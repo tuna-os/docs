@@ -134,7 +134,8 @@ export default function Office(): ReactNode {
                 Install the whole suite
               </Heading>
               <p className={styles.sectionSub}>
-                Add the Flatpak remote, then install all three apps at once.
+                TunaOS installs all three apps on its first start with a network. On
+                another system, add the Flatpak remote, then install all three at once.
               </p>
             </div>
             <pre className={styles.code}>
