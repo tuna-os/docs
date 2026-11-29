@@ -1,0 +1,204 @@
+---
+sidebar_position: 3
+title: "Step 2: Write the USB stick"
+sidebar_label: "2. Write the USB stick"
+description: Use TunaOS Media Writer to put TunaOS on a USB stick. Choose a desktop, pick the right stick, and wait for the check.
+---
+
+import {StepHeader, StepDone, OsChoice, OsPanel, Shot, Drawing, Check, Checklist} from '@site/src/components/Guide';
+
+<StepHeader n={2} />
+
+# Step 2: Write the USB stick
+
+In this step the app downloads TunaOS and writes it on your stick. Plan for 15
+to 40 minutes. Most of it is the download and the build. Your own part takes two
+minutes.
+
+<Drawing id="erase-twice" caption="The app erases the stick in Step 2. The installer erases the drive of the computer in Step 4." />
+
+:::warning[The stick is erased]
+Everything on the USB stick is lost. Use an empty stick, or one that you do not need.
+Unplug other USB drives, such as external hard disks. Then the list in the app
+has no wrong choice.
+:::
+
+<Checklist title="Before you open the app">
+  <Check id="s2-stick">The stick has 16 GB or more, and you do not need what is on it.</Check>
+  <Check id="s2-space">The computer you write from has about 25 GB of free space.</Check>
+  <Check id="s2-power">The computer runs on mains power and stays awake.</Check>
+</Checklist>
+
+The build needs space for the download, the files and the finished ISO. The
+Windows app checks the space first and stops with an error (see the picture at
+the end of this page). The Linux app can fail late with the same message
+([media-writer#4](https://github.com/tuna-os/media-writer/issues/4)).
+
+<OsChoice>
+<OsPanel os="windows">
+
+<h3>1. Choose your desktop</h3>
+
+1. Plug in the USB stick.
+2. Open **TunaOS Media Writer**.
+3. Select the desktop that you want. The app starts on GNOME.
+4. Leave the list **System base** as it is, or read the note below.
+5. Select **Continue**.
+
+<Shot id="app-windows-choose" caption="Step 1 of 4 in the Windows app. Box 1: your desktop. Box 2: the system base. Box 3: Continue." />
+
+<h3>2. Choose your USB stick</h3>
+
+1. Look at the list. Find your stick by its name and size.
+2. Select your stick. If you have two similar sticks, unplug one.
+3. Select **Write to USB stick**.
+4. Read the question. It names the stick and its size. Check them again.
+5. Select the red **Erase and write**.
+
+<Shot id="app-windows-destination" caption="Step 2 of 4. Box 1: the stick. Box 2: the button turns blue when you select a stick." />
+<Shot id="app-windows-confirm" caption="The last question before the erase. The red button erases. The blue button cancels." />
+
+<h3>3. Wait</h3>
+
+The app shows two stages. First it makes the ISO. Then it puts the ISO on the stick.
+
+Do not unplug the stick. Do not close the app. Windows can ask for your permission
+when the write starts. Say yes.
+
+<Shot id="app-windows-building" caption="Stage 1: the app builds the ISO. This can take a long time." />
+<Shot id="app-windows-writing" caption="Stage 2: the app writes the ISO to the stick and checks it." />
+
+<h3>4. Done</h3>
+
+When you see **All done**, close the app and unplug the stick.
+
+<Shot id="app-windows-done" caption="The last page. Your stick is ready." />
+
+</OsPanel>
+<OsPanel os="macos">
+
+<h3>1. Choose your desktop</h3>
+
+1. Plug in the USB stick.
+2. Open **TunaOS Media Writer**.
+3. Select the desktop that you want. The app starts on GNOME.
+4. Leave the list **Base system** as it is, or read the note below.
+5. Select **Continue**.
+
+<Shot id="app-macos-choose" caption="Step 1 in the macOS app. Box 1: your desktop. Box 2: the base system. Box 3: Continue." />
+
+<h3>2. Choose your USB stick</h3>
+
+1. Look at the list. Find your stick by its name and size.
+2. Check the line above the list. It must say **Intel or AMD PC**.
+3. Select your stick. If you have two similar sticks, unplug one.
+4. Select **Write to USB stick**.
+5. Read the question. Check the name and the size of the stick.
+6. Select **Erase and Write**.
+
+<Shot id="app-macos-destination" caption="Step 2. Box 1: the stick. Box 2: Write to USB stick." />
+<Shot id="app-macos-confirm" caption="The last question before the erase." />
+
+<h3>3. Wait</h3>
+
+The app shows two stages. First it makes the ISO. Then it puts the ISO on the stick.
+
+Keep the stick in and keep the Mac awake. macOS asks for your administrator
+password when the write starts. This is normal.
+
+<Shot id="app-macos-building" caption="Stage 1: the app builds the ISO." />
+<Shot id="app-macos-writing" caption="Stage 2: the app writes the ISO to the stick." />
+
+<h3>4. Done</h3>
+
+When you see **Your USB stick is ready**, select **Quit** and unplug the stick.
+
+<Shot id="app-macos-done" caption="The last page." />
+
+</OsPanel>
+<OsPanel os="linux">
+
+<h3>1. Choose your desktop</h3>
+
+1. Plug in the USB stick.
+2. Open **TunaOS Media Writer**.
+3. Select the desktop that you want. The app starts on GNOME.
+4. Leave the list **Based on** as it is, or read the note below.
+5. Select **Continue**.
+
+<Shot id="app-linux-choose" caption="The first page of the Linux app. Box 1: your desktop. Box 2: the system. Box 3: Continue." />
+
+<h3>2. Choose your USB stick</h3>
+
+1. Look at the list under **USB sticks**. Find your stick by its name and size.
+2. Select your stick. If you have two similar sticks, unplug one.
+3. Read the question. It names the stick and its size.
+4. Select **Erase**.
+
+<Shot id="app-linux-destination" caption="The stick page. Box 1: the stick. The other row saves an ISO file and does not touch a stick." />
+<Shot id="app-linux-confirm" caption="The last question before the erase." />
+
+<h3>3. Wait</h3>
+
+The app shows two stages. First it makes the ISO. Then it puts the ISO on the stick.
+
+Keep the stick plugged in. A system prompt asks for your permission when the write
+starts. Say yes.
+
+<Shot id="app-linux-building" caption="Stage 1: the app builds the ISO." />
+<Shot id="app-linux-writing" caption="Stage 2: the app writes the ISO to the stick." />
+
+<h3>4. Done</h3>
+
+When you see **Your USB stick is ready**, close the app and unplug the stick.
+
+<Shot id="app-linux-done" caption="The last page." />
+
+</OsPanel>
+</OsChoice>
+
+## Which system base?
+
+The list under the desktops is the base: the system under the desktop. The app
+selects AlmaLinux Kitten 10 at first. No installer test has run on it yet.
+AlmaLinux 10 (Albacore) with GNOME or KDE has test runs that pass. So does Fedora
+(Bonito). See [the test status](../validation.mdx).
+
+Take what the app offers if you do not want to think about it. If the list has
+**Albacore**, you can choose it for the most tested path. Your desktop looks the
+same on every base.
+
+## Which stick is mine?
+
+1. Read the name and the size in the list. A 32 GB stick shows as about 32 GB or a little less.
+2. Do the unplug test. Unplug the stick. Wait. The row must go away.
+3. Plug the stick in again. The row must come back.
+
+The app shows only drives that it may write to. It tries to leave out your system
+drive. We still ask you to check, because an erase cannot be undone.
+
+## How long will it take?
+
+- **Download:** 15 to 35 minutes on a home internet line, as the app team measured.
+- **Build:** a few minutes. The bar can sit at 100 percent for a while. This is a known fault ([media-writer#6](https://github.com/tuna-os/media-writer/issues/6)).
+- **Write and check:** a few minutes. The app reads the stick back and compares it.
+
+## If something goes wrong
+
+- **Not enough space.** Free about 25 GB on the computer, or write from another computer. A failed build throws the download away, so a retry starts at 0 percent ([media-writer#5](https://github.com/tuna-os/media-writer/issues/5)).
+- **Could not download TunaOS.** Check your internet. Select **Try again**.
+- **The USB stick did not verify.** The write was not exact. Write again. If it fails again, use another stick.
+- **The USB stick changed.** You unplugged it or plugged in another. Start the write again.
+- **XFCE on the default base fails after the download.** This is a known fault ([media-writer#3](https://github.com/tuna-os/media-writer/issues/3)). Choose another desktop.
+- **The computer offers to format or repair the stick.** Choose **Cancel**. A format destroys the boot files.
+
+More in [Something went wrong](./troubleshooting.mdx).
+
+<Shot id="app-windows-error" caption="The Windows app stops early if the computer has too little free space. It says what it needs." />
+
+## Only save an ISO file
+
+The stick page has a row **Save ISO file only**. It saves the ISO and does not
+touch a stick. You need this for a [virtual machine](./try-in-a-vm.mdx).
+
+<StepDone id="write-usb" next={{to: '/docs/install-guide/start-from-usb', label: 'Next: Step 3, start from the stick'}} />

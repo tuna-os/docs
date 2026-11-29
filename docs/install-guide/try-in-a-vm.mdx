@@ -1,0 +1,66 @@
+---
+sidebar_position: 11
+title: "Try TunaOS in a virtual machine first"
+sidebar_label: "Try it in a VM first"
+description: The safest first try. Run TunaOS in a window on your computer. Nothing on your computer changes.
+---
+
+import {Command, Drawing} from '@site/src/components/Guide';
+
+# Try TunaOS in a virtual machine first
+
+A virtual machine is a pretend computer in a window. TunaOS runs in it. Your real
+drive, your files and your Windows or macOS stay as they are. To undo all of it,
+delete the machine.
+
+This is also the way our own tests run. Every picture in this guide comes from a
+virtual machine. So it is the closest to what the guide shows.
+
+## What you need
+
+- A computer with 8 GB of memory or more, and 50 GB of free space. The least that works is 4 GB and 25 GB.
+- A virtual machine program. See the list below.
+- An ISO file of TunaOS. You make it in [Step 1](./get-media-writer.mdx) and [Step 2](./write-usb-stick.mdx). On the stick page, select **Save ISO file only**.
+
+## Make the ISO
+
+1. Do Step 1 to get the app.
+2. In the app, choose a desktop. GNOME is a good first try.
+3. On the stick page, select **Save ISO file only**.
+4. Save the file where you can find it.
+
+The browser builder at [iso.tunaos.org](https://iso.tunaos.org/) also makes an ISO.
+
+## Make the machine
+
+Give the machine at least 4 GB of memory, 2 processor cores, and a 50 GB disk.
+Turn on **UEFI** (also called EFI). A machine that uses the old BIOS mode does not
+start the installer. Attach the ISO as a CD or DVD.
+
+- **VirtualBox.** Create a new machine. In **Settings**, **System**, turn on **Enable EFI**. In **Storage**, add the ISO to the optical drive.
+- **VMware.** Create a new machine from the ISO. In the machine options, set the firmware type to UEFI.
+- **QEMU with virt-manager (Linux).** Choose **Local install media**. Before you start, tick **Customize configuration before install** and set the firmware to UEFI. The full walkthrough is in [Test TunaOS in a VM](../tunaos/evaluating-in-a-vm.md).
+- **UTM (a Mac with an Apple chip).** UTM runs ARM systems fast and x86 systems slowly. Our installer tests run on x86 only. We do not know if the ARM installer works in UTM.
+
+We did not run each of these programs for this guide. The settings are the ones that
+the programs document. The QEMU steps are in our [VM guide](../tunaos/evaluating-in-a-vm.md).
+
+:::note[Desktops that need a virtual GPU]
+niri and the xfwl4 compositor of Brussels need a GPU render node. In a VM they
+need a virtual GPU with 3D, for example `virtio-gpu` with `virgl`. Without it the
+live session shows a black screen. Choose GNOME, KDE or XFCE for a first try.
+:::
+
+## Then follow the guide
+
+Start the machine. The installer opens. Do [Step 4](./run-the-installer.mdx) and [Step 5](./recovery-key.mdx).
+The virtual disk is the only drive in the list. The installer cannot erase anything else.
+
+After the first start, take a snapshot. Then you can try updates and rollbacks and
+return to a clean state.
+
+## What a VM does not show
+
+A VM does not test your real hardware: Wi-Fi, sound, the TPM, Secure Boot and the
+firmware. Those are the parts of a real install that can fail. If the VM works, the
+install steps work. It does not tell you that your laptop works.

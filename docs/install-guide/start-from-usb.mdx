@@ -1,0 +1,133 @@
+---
+sidebar_position: 4
+title: "Step 3: Start your computer from the USB stick"
+sidebar_label: "3. Start from the stick"
+description: Open the boot menu of your PC or Intel Mac, choose the UEFI entry of the USB stick, and keep Secure Boot on. Keys for each brand.
+---
+
+import {StepHeader, StepDone, BootKeys, Drawing, DesktopPicker, InstallerShot, Check, Checklist} from '@site/src/components/Guide';
+
+<StepHeader n={3} />
+
+# Step 3: Start your computer from the USB stick
+
+Now you start the computer that gets TunaOS from the stick. TunaOS then runs
+from the stick, and the installer opens. The computer erases nothing yet. You can still stop.
+
+<Checklist title="Before you restart">
+  <Check id="s3-backup">Your files have a copy somewhere else.</Check>
+
+  <Check id="s3-power">A laptop has its power cable in.</Check>
+
+  <Check id="s3-stick">The stick from Step 2 sits in a USB port of the computer, not in a hub.</Check>
+
+  <Check id="s3-phone">You have this page open on your phone. The screen of the computer will go away.</Check>
+</Checklist>
+
+## 1. Open the boot menu
+
+The boot menu is a list of the places the computer can start from. Your computer
+shows it when you push a key at the right time. The key depends on the brand.
+
+1. Shut the computer down. Do not use sleep.
+2. Plug in the stick.
+3. Turn the computer on.
+4. Push the key for your brand again and again, as soon as the screen lights up.
+5. Stop when a menu shows.
+
+<BootKeys />
+
+These keys come from the habits of each brand, and from our own install docs. We
+did not test them on real computers. If a key does nothing, try the next one.
+
+### The PC starts Windows again
+
+Use the menu of Windows instead.
+
+1. In Windows, open **Settings**, then **System**, then **Recovery**. On Windows 10 it is **Settings**, **Update & Security**, **Recovery**.
+2. Next to **Advanced startup**, select **Restart now**.
+3. Select **Use a device**, then select the USB stick.
+
+### A Mac with an Intel processor
+
+1. Plug in the stick.
+2. Restart the Mac. At once, push and hold the **Option** key (⌥).
+3. Let go when the Mac shows the startup disks.
+4. Select the disk named **EFI Boot**, then push Return.
+
+Macs from 2018 to 2020 have a T2 security chip. They do not start from a stick
+until you allow it.
+
+1. Restart, hold **Command** and **R** to open macOS Recovery.
+2. Open **Utilities**, then **Startup Security Utility**.
+3. Set **Secure Boot** to **No Security**. Allow external boot media.
+4. Restart and do the four steps above.
+
+On T2 Macs the keyboard, the trackpad, the sound and Wi-Fi can fail in TunaOS.
+Test them before you install, and keep a USB keyboard and mouse near.
+
+### A Mac with an Apple chip
+
+TunaOS cannot start on a Mac with an Apple chip (M1 or newer). Stop here. Read
+[Apple Silicon Macs](../apple-silicon.md).
+
+### A virtual machine
+
+A virtual machine does not need a stick or a key. You attach the ISO.
+Read [Try TunaOS in a virtual machine](./try-in-a-vm.mdx).
+
+## 2. Choose the UEFI entry of the stick
+
+The menu lists the drives of the computer. Your stick shows with its brand name,
+for example `SanDisk` or `USB HDD`.
+
+<Drawing id="boot-menu-illustration" caption="An illustration. We did not photograph a real menu. Your menu looks different." />
+
+If the stick shows twice, choose the entry that starts with **UEFI**. TunaOS does
+not start in the old Legacy or CSM mode.
+
+Use the arrow keys and Enter. Some menus take the mouse.
+
+## 3. Keep Secure Boot on
+
+Secure Boot is a check in the firmware of your computer. It starts only boot
+files that carry a trusted signature. The TunaOS images use signed boot files.
+So leave Secure Boot **on**. Do not turn it off.
+
+One image needs an extra step. **Marlin** (Arch Linux) needs your computer to
+accept the TunaOS key (a MOK key) one time. The [Secure Boot guide](../secure-boot.md)
+shows how. All other images start with no extra step.
+
+Your screen can show **Secure Boot violation** or **Security Violation**. Write the
+stick again with Media Writer and try once more. If the message stays, read the
+[Secure Boot guide](../secure-boot.md).
+
+## 4. What a TPM is
+
+A TPM is a small security chip in the computer. Most PCs that run Windows 11 have
+one. TunaOS uses it to unlock your encrypted drive with no typing.
+
+You do not need to change anything. If your computer has no TPM, the installer
+asks for a passphrase. You then type it each time the computer starts. In both
+cases the installer shows a recovery key. That is [Step 5](./recovery-key.mdx).
+
+## What you should see
+
+After a short wait the computer shows the TunaOS desktop, and the installer opens
+on top of it. The installer window shows a Welcome page.
+
+<DesktopPicker />
+<InstallerShot page="live" />
+
+## If the computer does not start from the stick
+
+1. **Push the key earlier.** Start to push at once after you turn the computer on.
+2. **Use another port.** Use a port on the computer, not on a hub. A blue port is a faster USB 3 port.
+3. **Write the stick again.** Use Media Writer.
+4. **Use another stick.** Take one with 16 GB or more.
+5. **Check the mode.** The firmware must use **UEFI**, not Legacy or CSM.
+6. **Check Secure Boot.** A violation message is in the list above.
+
+More in [Something went wrong](./troubleshooting.mdx).
+
+<StepDone id="boot-usb" next={{to: '/docs/install-guide/run-the-installer', label: 'Next: Step 4, run the installer'}} />

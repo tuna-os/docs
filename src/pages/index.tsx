@@ -424,8 +424,8 @@ function FinalCta(): ReactNode {
           <Link className={clsx('button', styles.btnPrimary)} to="/download">
             Install TunaOS
           </Link>
-          <Link className={clsx('button', styles.btnGhost)} to="/docs/start-from-usb">
-            Start from a USB stick
+          <Link className={clsx('button', styles.btnGhost)} to="/docs/install-guide">
+            First time? Follow the step-by-step guide
           </Link>
         </div>
       </div>

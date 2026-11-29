@@ -1,0 +1,134 @@
+---
+sidebar_position: 6
+title: "Step 5: Save your recovery key"
+sidebar_label: "5. Save the recovery key"
+description: Why the recovery key matters, what its page looks like, how to save it on paper, in a password manager or with your phone, and how to test it. Includes a printable sheet.
+---
+
+import {StepHeader, StepDone, DesktopPicker, InstallerShot, Drawing, PrintSheet, Check, Checklist, Command} from '@site/src/components/Guide';
+
+<StepHeader n={5} />
+
+# Step 5: Save your recovery key
+
+This is the most important step. Read it all before you tick the box in the installer.
+
+:::danger[The installer shows the key one time]
+The installer shows your recovery key once. It does not show it again, and
+nobody can get it back for you. If you lose the key and your computer cannot
+unlock the drive by itself, your files are gone.
+:::
+
+## Why there is a key
+
+TunaOS encrypts your drive. The chip in your computer (the TPM) normally unlocks
+it with no typing. The chip can fail to do it. A new motherboard, a firmware
+update or a change of Secure Boot settings can do this. Then the drive stays
+locked. The recovery key is the one way back in.
+
+<Drawing id="recovery-key-diagram" caption="Two ways to unlock the drive. The key is your backup." />
+
+If your computer has no TPM, you type a passphrase at each start. The recovery key
+is still your backup, if you forget the passphrase.
+
+## What the page looks like
+
+The page has a title with the words recovery key. It shows the key as letters in
+groups, with dashes between the groups. It has a box that says you saved the key.
+The **Done** button stays grey until you tick the box.
+
+<DesktopPicker />
+<InstallerShot page="key" />
+
+The key has 64 letters in 8 groups of 8. It uses only lower case letters. It has
+no digits. Your key is different from the one in the picture. The key in the
+picture belongs to a test machine that no longer exists.
+
+Some desktops also show a **Copy to clipboard** button, and a button for a QR code.
+
+<InstallerShot page="keyticked" />
+
+## How to save it
+
+Make **two copies** in two places. Pick from this list.
+
+- **Password manager. Best.** Select **Copy to clipboard**. Make a new entry that is named for the computer, for example `TunaOS key, my laptop`. Paste the key in. Use a manager that you can reach from another device.
+- **Paper.** Write the key by hand, or print the sheet below. Keep the paper with your important papers, not in the laptop bag.
+- **A photo with your phone.** Hold the phone close to the screen. Check that you can read every letter on the photo. A photo is a good quick copy. Make a second copy that is not a photo.
+- **The QR code.** Select the QR button. Scan the code with the camera of your phone. The phone shows the key as text. Copy the text to your password manager.
+
+Do not save the key only on the computer that it protects. If the drive stays
+locked, you cannot open that copy.
+
+## Do these steps now
+
+<Checklist title="In the installer">
+  <Check id="s5-copy1">I saved copy 1: password manager, or paper.</Check>
+
+  <Check id="s5-copy2">I saved copy 2, in another place.</Check>
+
+  <Check id="s5-read">I read my copy back, group by group, against the screen. Every letter is right.</Check>
+
+  <Check id="s5-tick">I ticked the box in the installer. The Done button turned on.</Check>
+
+  <Check id="s5-done">I selected Done.</Check>
+</Checklist>
+
+1. Do not tick the box yet.
+2. Save copy 1. Then save copy 2.
+3. Read each group on the screen. Read the same group on your copy. Do this for all 8.
+4. Tick **I have saved my recovery key**.
+5. Select **Done**.
+
+Then the installer asks you to restart.
+
+1. Select **Reboot** or **Continue**.
+2. When the screen goes dark, pull out the USB stick.
+3. Wait. The computer starts TunaOS from its own drive.
+
+<InstallerShot page="restart" />
+
+## Print a sheet
+
+This sheet has boxes for the key. Print it, or copy the key onto a plain sheet.
+The button prints the sheet and nothing else.
+
+<PrintSheet />
+
+## Test your key
+
+A key that you saved wrongly is as bad as no key. You can test the key without a
+restart, after the install. Do this when [Step 6](./first-start.mdx) is done. This
+is the same check that our installer test runs. We did not run these exact lines on
+a real computer.
+
+1. Open a terminal.
+2. Find the encrypted partition. Look for the line with `crypto_LUKS`.
+
+<Command>{`lsblk -f`}</Command>
+
+3. Run this command with the name of that partition. It asks for the key. Type it from your copy.
+
+<Command>{`sudo cryptsetup open --test-passphrase --disable-external-tokens /dev/nvme0n1p3`}</Command>
+
+4. If the command prints nothing, the key works. If it says **No key available with this passphrase**, the key or your copy is wrong.
+
+The command only tests the key. It does not unlock or change anything. Replace
+`/dev/nvme0n1p3` with your own partition.
+
+If the test fails, check each letter of your copy. A wrong letter is the usual
+cause. If your copy is wrong and the installer is gone, you cannot see the key
+again. Make a new key while the computer still works. See the next section.
+
+## If you lose the key
+
+Nobody can give the key back. Your computer still starts while the TPM works. So
+make a new key now. The tool `systemd-cryptenroll` adds one and prints it.
+Save it as in this step. We did not test this command on TunaOS.
+
+<Command>{`sudo systemd-cryptenroll --recovery-key /dev/nvme0n1p3`}</Command>
+
+If the TPM fails and you have no key, the drive is lost. You must erase it and
+install again. Ask in the [Matrix chat](https://matrix.to/#/%23tunaos:reilly.asia) if you need help.
+
+<StepDone id="key" next={{to: '/docs/install-guide/first-start', label: 'Next: Step 6, your first start'}} />

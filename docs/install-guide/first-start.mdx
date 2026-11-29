@@ -1,0 +1,128 @@
+---
+sidebar_position: 7
+title: "Step 6: Your first start"
+sidebar_label: "6. First start"
+description: What you should see when TunaOS starts from your own drive for the first time. Pictures for each desktop.
+---
+
+import {StepHeader, StepDone, DesktopPicker, InstallerShot, ForDesktop, FirstStartNote, Shot} from '@site/src/components/Guide';
+
+<StepHeader n={6} />
+
+# Step 6: Your first start
+
+The computer now starts TunaOS from its own drive. The USB stick is out. This
+page shows what you should see. Choose your desktop to see the right pictures.
+
+<DesktopPicker />
+<FirstStartNote />
+
+## 1. The first screen
+
+The first start can take longer than the next ones. Wait for a screen with a
+name or a setup window. The screen can go dark for a moment. This is normal.
+
+If your computer has a TPM, you type nothing to unlock the drive. If it has none,
+a screen asks for your passphrase. Type it. If the screen asks for the **recovery
+key**, see [Something went wrong](./troubleshooting.mdx#the-computer-asks-for-the-recovery-key).
+
+## 2. Set up or log in
+
+<ForDesktop is={['gnome']}>
+
+GNOME shows a setup. It asks about privacy, your time zone, your name and your password.
+It does not ask again for the language and the keyboard that you chose in the installer.
+
+1. Select **Start Setup**.
+2. Choose your privacy options. Leave **Location Services** on if you want maps and weather.
+3. Check the time zone. Select your city.
+4. Type your name. The user name follows.
+5. Type a password twice. The bar shows how strong it is.
+6. Select **Start Using Albacore** on the last page.
+
+<Shot id="gnome-fb-welcome" caption="The first page of the setup." />
+<Shot id="gnome-fb-privacy" caption="Privacy." />
+<Shot id="gnome-fb-timezone" caption="Time zone." />
+<Shot id="gnome-fb-account" caption="Your name and user name." />
+<Shot id="gnome-fb-password" caption="Your password. Type it twice." />
+<Shot id="gnome-fb-done" caption="The last page of the setup." />
+
+</ForDesktop>
+
+<ForDesktop is={['tuna']}>
+
+Tuna is GNOME. The setup is the GNOME setup: Welcome, Privacy, Time zone, your
+name, your password, and a last page. The pictures of that setup are in the GNOME
+choice above. This is the last page on Tuna.
+
+<Shot id="tuna-fb-done" caption="The last page of the setup." />
+
+</ForDesktop>
+
+<ForDesktop is={['pantheon']}>
+
+Pantheon asks for your language, your keyboard and your account. The installer
+did not ask for them.
+
+1. Select your language.
+2. Select your keyboard layout.
+3. Type your name, a user name and a password twice. Check the **Device name**.
+
+<Shot id="pantheon-fb-language" caption="Your language." />
+<Shot id="pantheon-fb-keyboard" caption="Your keyboard layout." />
+<Shot id="pantheon-fb-account" caption="Your account." />
+<InstallerShot page="login" />
+
+</ForDesktop>
+
+<ForDesktop is={['kde', 'cosmic', 'xfce', 'niri']}>
+
+The installer already asked for your account. The first start shows the login screen.
+
+1. Find your user name on the screen.
+2. Type your password.
+3. Press Enter.
+
+<InstallerShot page="login" />
+
+</ForDesktop>
+
+## 3. Your desktop
+
+After you log in, the desktop opens. Some desktops show a first-run window.
+
+<InstallerShot page="desktop" />
+
+<ForDesktop is={['cosmic']}>
+
+COSMIC shows an **Accessibility setup** window first. It has a screen reader, a
+magnifier and a display scale. Make your choices and select **Next**.
+
+</ForDesktop>
+
+<ForDesktop is={['niri']}>
+
+niri shows a **Welcome** window that lists the key shortcuts. You control niri with the
+keyboard. Select `Skip` or `Get Started`. Read [the niri quick start](/docs/niri-quickstart).
+
+</ForDesktop>
+
+<ForDesktop is={['gnome', 'tuna']}>
+
+GNOME opens in the Activities view. You see the wallpaper and a dock. Select the
+grid of dots to see all apps. Press the Super key (the Windows key) to come back.
+
+</ForDesktop>
+
+## 4. Check that it worked
+
+Go to [Did it work?](./did-it-work.mdx). It has a short checklist.
+
+## What else to know on day one
+
+- **Apps.** Open **Software** and look for what you need. Flathub is on, so a large set of apps is ready.
+- **Wi-Fi.** Use the network icon in the top bar or the panel.
+- **Updates.** See [Step 7](./updates-and-undo.mdx).
+- **The USB stick.** You can now erase it and use it for other things.
+
+<StepDone id="first-start" next={{to: '/docs/install-guide/updates-and-undo', label: 'Next: Step 7, updates and undo'}} />

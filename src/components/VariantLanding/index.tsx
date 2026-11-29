@@ -256,7 +256,7 @@ function Cta({variant}: {variant: Variant}): ReactNode {
           <Link className={clsx('button button--lg', styles.btnPrimary)} to="/download">
             Install
           </Link>
-          <Link className={clsx('button button--lg', styles.btnGhost)} to="/docs/start-from-usb">
+          <Link className={clsx('button button--lg', styles.btnGhost)} to="/docs/install-guide/start-from-usb">
             Start from a USB stick
           </Link>
         </div>

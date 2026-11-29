@@ -17,3 +17,7 @@
 /docs/xfce-linux/ /docs/brussels 301
 /docs/xfce-linux/PROJECT_STATUS /docs/brussels/ROADMAP 301
 /docs/xfce-linux/* /docs/brussels/:splat 301
+
+# The boot-menu page moved into the first-time install guide.
+/docs/start-from-usb /docs/install-guide/start-from-usb 301
+/docs/start-from-usb/ /docs/install-guide/start-from-usb 301

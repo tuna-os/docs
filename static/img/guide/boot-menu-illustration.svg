@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 330" role="img" aria-labelledby="t d">
+  <title id="t">Illustration of a boot menu</title>
+  <desc id="d">A generic boot menu with four lines. The line for the USB stick, which starts with UEFI, has a box around it.</desc>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+    .t{font-size:17px;font-weight:700;fill:#1d1f21}
+    .m{font-size:16px;fill:#e8edf2}
+    .s{font-size:15px;fill:#3b4650}
+  </style>
+  <rect width="420" height="330" rx="14" fill="#f3f6f9"/>
+  <rect x="20" y="20" width="380" height="188" rx="8" fill="#14181d" stroke="#2c3540" stroke-width="2"/>
+  <text x="36" y="50" class="m" font-weight="700" fill="#9bb8d6">Boot Menu</text>
+  <text x="36" y="86" class="m">Windows Boot Manager</text>
+  <rect x="30" y="98" width="360" height="38" rx="7" fill="#2a4a70"/>
+  <rect x="29" y="97" width="362" height="40" rx="8" fill="none" stroke="#ff7a1a" stroke-width="3.5"/>
+  <text x="40" y="123" class="m" font-weight="700">UEFI: SanDisk Ultra (USB stick)</text>
+  <text x="36" y="164" class="m">UEFI: Network boot</text>
+  <text x="36" y="194" class="m">Enter firmware setup</text>
+  <text x="20" y="240" class="t">Pick the UEFI line that names your USB stick.</text>
+  <text x="20" y="270" class="s">Illustration only. Your menu looks different.</text>
+  <text x="20" y="294" class="s">Use the arrow keys and Enter. Some menus</text>
+  <text x="20" y="314" class="s">also take the mouse.</text>
+</svg>

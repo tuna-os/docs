@@ -1,0 +1,170 @@
+---
+sidebar_position: 10
+title: "Something went wrong"
+sidebar_label: "Something went wrong"
+description: Symptoms and fixes for the first install of TunaOS. The USB stick, the boot menu, the installer and the first start.
+---
+
+import {Command} from '@site/src/components/Guide';
+
+# Something went wrong
+
+Find what you see. Each entry says what to try, in order. If nothing helps, ask in
+the [Matrix chat](https://matrix.to/#/%23tunaos:reilly.asia). Say the step, the brand of your computer and what the
+screen shows.
+
+## While you make the stick
+
+### Windows says "Windows protected your PC"
+
+The Media Writer app is not code-signed yet. [Check the file](./get-media-writer.mdx#check-the-file)
+against the checksum. If the numbers match, select **More info**, then **Run anyway**.
+See [media-writer#18](https://github.com/tuna-os/media-writer/issues/18).
+
+### macOS says it cannot check the app
+
+Apple has not notarized the app yet. Check the file as above. Then open **System Settings**,
+**Privacy & Security**, and select **Open Anyway**.
+
+### The Linux app does not open the .flatpak file
+
+Ubuntu and Debian have no Flatpak at first. Run the two commands in
+[Step 1](./get-media-writer.mdx), restart the computer, and try again.
+
+### Not enough space
+
+The build needs about 25 GB of free space on the computer that makes the stick. Free
+the space, or use another computer. A failed build starts again at 0 percent
+([media-writer#5](https://github.com/tuna-os/media-writer/issues/5)).
+
+### Could not download TunaOS
+
+Check your internet. Select **Try again**. A slow line can take 15 to 35 minutes.
+
+### The USB stick did not verify
+
+The app wrote the stick and read it back. The two did not match. Write again. If it
+fails again, use another stick. Sticks do fail.
+
+### The progress sits at 99 or 100 percent
+
+The app can look stuck while it builds. This is a known fault
+([media-writer#6](https://github.com/tuna-os/media-writer/issues/6)). Wait at least 15 minutes.
+Do not unplug the stick.
+
+### The computer offers to format the stick
+
+Choose **Cancel**. A format destroys the boot files. Write the stick again if you did format it.
+
+## While you start from the stick
+
+### The stick does not show in the boot menu
+
+1. Plug the stick into another port on the computer, not a hub.
+2. Write the stick again, or use another stick.
+3. Look in the firmware settings. The mode must be **UEFI**, not Legacy or CSM.
+4. Look for the entry that starts with **UEFI**.
+5. Some laptops hide the drive when the firmware uses a RAID mode (Intel RST or VMD). We did not test this with TunaOS. The Bazzite project describes the same trap on its [install help page](https://docs.bazzite.gg/General/Installation_Guide/troubleshoot_guide/).
+
+### The computer starts Windows or macOS again
+
+The boot menu key did not work, or you pushed it too late. Use the Windows menu in
+[Step 3](./start-from-usb.mdx#the-pc-starts-windows-again), or push the key again and again from the first moment.
+
+### Secure Boot violation, or Security Violation
+
+Write the stick again. If the message stays, read the [Secure Boot guide](../secure-boot.md). Do not
+turn Secure Boot off unless you know why.
+
+### The screen is black
+
+On a virtual machine, niri and the Brussels desktop need a render node. Give the
+machine a virtual GPU with 3D, such as `virtio-gpu` with `virgl`. On a real computer,
+wait two minutes, then try another desktop in Step 2.
+
+### The installer does not open
+
+The computer must start from the **UEFI** entry of the stick. TunaOS does not start in
+Legacy or CSM mode. See [Step 3](./start-from-usb.mdx#2-choose-the-uefi-entry-of-the-stick).
+
+### A Mac does not start from the stick
+
+A Mac with an Apple chip cannot start TunaOS. See [Apple Silicon Macs](../apple-silicon.md).
+An Intel Mac with a T2 chip needs a setting. See [Step 3](./start-from-usb.mdx#a-mac-with-an-intel-processor).
+
+## In the installer
+
+### The installer shows no drives
+
+The installer shows whole drives only. In a virtual machine, add a virtual disk first.
+On a real laptop, check that a RAID mode in the firmware does not hide the drive. We
+did not test this. Ask in the chat with the model of your laptop.
+
+### My drive is in the list but I cannot select it
+
+It is too small. TunaOS needs about 20 GB. Pick a larger drive.
+
+### The keyboard types the wrong letters
+
+Select **Back**, and pick the right layout. Test it in the box on the page if the page has one.
+
+### The install fails or stops
+
+1. Read the sentence on the failure page. It says whether your drive changed.
+2. Open the log from that page.
+3. Select **Try again**.
+4. Make sure that the drive has 20 GB or more.
+5. Look for the problem in [GitHub Issues](https://github.com/tuna-os/tunaOS/issues), or ask in the chat.
+
+### The bar does not move
+
+In recent tests the bar did not move during the copy. It jumped to full at the end
+([tunaOS#5167](https://github.com/tuna-os/tunaOS/issues/5167)). Wait. Do not turn off the computer.
+
+## After the install
+
+### The computer asks for the recovery key
+
+The TPM did not unlock the drive. A firmware update or a change of Secure Boot
+settings can cause this. Type the recovery key from [Step 5](./recovery-key.mdx). Then
+enroll the TPM again, as the [installer page](../installer.mdx#tpm-unlock-stops-after-a-secure-boot-change) shows.
+
+### The computer asks for a passphrase
+
+If your computer has no TPM, this is normal. You chose a passphrase, or the installer made
+you one. If you have a TPM and the computer still asks, the TPM did not unlock the drive. Use the recovery key.
+
+### I lost the recovery key
+
+Read [If you lose the key](./recovery-key.mdx#if-you-lose-the-key). Nobody can give it back.
+
+### The computer starts the stick again
+
+The stick is still in. Pull it out, and restart. Or open the boot menu and pick your drive.
+
+### No Wi-Fi, or no sound
+
+Some hardware needs firmware or drivers. On a Mac with a T2 chip, the keyboard, the
+trackpad, the sound and Wi-Fi can fail. Use a USB keyboard and a wired network, and
+ask in the chat with the model of your computer.
+
+### The desktop looks wrong, or too big or too small
+
+Open the settings of your desktop and change the display scale.
+
+### I want to undo an update
+
+See [Step 7](./updates-and-undo.mdx).
+
+### I want to go back to Windows
+
+Use the Windows installer from Microsoft on another stick. It erases TunaOS. We did not
+write a guide for this.
+
+## Collect details for a bug report
+
+If you ask for help, these commands give the people who help you what they need.
+
+<Command>{`bootc status`}</Command>
+
+<Command>{`journalctl -b -p err --no-pager | head -50`}</Command>
