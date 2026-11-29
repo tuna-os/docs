@@ -45,6 +45,8 @@ requirements.
 - Raspberry Pi 4 and newer
 - Other ARM64 single-board computers
 - Modern ARM-based laptops and desktops
+- The installer tests run on x86_64 only. No installer test covers an ARM64
+  image yet.
 
 ### Apple Silicon Macs
 TunaOS is **not available yet** for Macs with an Apple chip (M1 and newer).
@@ -78,6 +80,12 @@ An installer for M1 and M2 Macs is in development. See
 
 ## Graphics Requirements
 
+### Render node
+The niri desktop and the xfwl4 compositor of Brussels need a GPU render node.
+Every real GPU has one. A virtual machine has one only with a virtual GPU with
+3D, such as `virtio-gpu` with `virgl`. Without it, the live session shows a
+black screen. Most other desktops started in our hosted tests without a GPU.
+
 ### Integrated Graphics
 - Intel HD Graphics 4000 or newer
 - AMD Radeon R5/R7 series or newer
@@ -98,9 +106,12 @@ An installer for M1 and M2 Macs is in development. See
 ## Network Requirements
 
 ### Installation
+- The native installer copies the system from the medium. The medium holds a
+  fixed set of Flatpak apps. We did not test an install with the network
+  blocked.
 - Internet connection required for:
-  - Initial system updates
-  - Flatpak application installation
+  - Updates after the install
+  - More Flatpak applications
   - Homebrew package downloads
 
 ### Bandwidth Recommendations
@@ -116,7 +127,9 @@ An installer for M1 and M2 Macs is in development. See
 
 ### Security Features
 - **Secure Boot**: Supported — see [Secure Boot & UEFI Guide](secure-boot.md)
-- **TPM**: Optional but recommended
+- **TPM**: Optional but recommended. The installer encrypts the disk by
+  default. A TPM 2.0 chip unlocks it at each start. Without one, you type a
+  passphrase at each start. The recovery key works in both cases.
 - **Intel TXT/AMD SVM**: Supported for virtualization
 
 ## Compatibility Notes
@@ -152,11 +165,7 @@ walkthrough.
 - [ ] Make the USB installer: see [Download and install](/download)
 
 ### Choosing Your Variant
-- **Yellowfin**: AlmaLinux Kitten 10. The recommended image.
-- **Albacore**: Enterprise stability (AlmaLinux 10)
-- **Bonito**: The newest software, from Fedora 44 - *Development*
-- **Skipjack**: CentOS base - *Development*
-
-Do you need help with the choice? Read
-[the variant guide](choosing-a-variant.md), or ask in the
-[Matrix chat](https://matrix.to/#/%23tunaos:reilly.asia).
+Read [the variant guide](choosing-a-variant.md). It shows what each variant is
+for and what the installer tests found. Ask in the
+[Matrix chat](https://matrix.to/#/%23tunaos:reilly.asia) if you need help with
+the choice.

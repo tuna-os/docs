@@ -9,15 +9,51 @@ title: "FAQ"
 
 **What is TunaOS?**
 
-TunaOS is a collection of bootc-based, immutable desktop operating system images built on Enterprise Linux (AlmaLinux, CentOS Stream, Fedora). It brings modern desktops (GNOME, KDE, COSMIC, XFCE, Niri) to a stable, enterprise-grade foundation.
+TunaOS is a set of bootc-based, immutable desktop operating system images. The bases are AlmaLinux, CentOS Stream, Fedora, Ubuntu, Debian, Arch and openSUSE, and BuildStream builds on GNOME OS. The desktops are GNOME, the Tuna flavor, KDE, COSMIC, XFCE, niri and Pantheon. The goal is one experience on every base.
 
 **Is TunaOS a Linux distribution?**
 
-Yes — but not in the traditional sense. TunaOS images are bootable OCI containers, not traditional packages. You pull images and switch between them like containers to receive a full desktop experience.
+Yes, but not in the traditional sense. TunaOS images are bootable OCI containers, not traditional packages. You pull images and switch between them like containers. The project also tries to make the distribution under the desktop matter as little as it can.
 
 **Is TunaOS free?**
 
 Yes. Apache 2.0 licenses TunaOS as open source.
+
+## About this project
+
+### Why does TunaOS exist?
+
+It is an experiment. Most people who use a desktop do not care which distribution is under it. They care about the desktop, the installer, how updates work, and whether the screen reader works. We want to find out how little the distribution has to matter, if you build everything else the same way on each base. It is also an act of AI hubris: AI agents build and test most of it, under human direction. We publish the evidence, good and bad.
+
+### Is it really the same on every distro?
+
+Not yet. Here is what is true on 2026-11-29:
+
+- **The same on the cells that pass.** Ten cells pass the seven-stage installer test from USB and CD. They are on Fedora, AlmaLinux, CentOS Stream and Ubuntu. They show the same installer flow, the same encryption and recovery key, the same update model and a desktop.
+- **Not the same everywhere.** On Arch, openSUSE and Hummingbird the test fails. On Yellowfin, Flounder and most other cells nobody has run it. No run proves those cells.
+- **Different on purpose.** The desktops differ. The first-boot screens differ by desktop. The bases differ in package versions and in support time.
+- **Not tested on real hardware.** Every run uses a virtual machine.
+
+See [How we test the install](validation.mdx) for the grid and the limits.
+
+### What is not done?
+
+- Most cells have no installer run. The grid on [How we test the install](validation.mdx) shows which.
+- The new installer is not the default download. [ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md) sets 14 green nightly runs as one exit criterion. The nightly run is off.
+- The install progress bar does not move during the copy ([tunaOS#5167](https://github.com/tuna-os/tunaOS/issues/5167)).
+- Tromsø has an old image and no installer run. Athens has no public image. Brussels has no second image for the rollback stage. See [sibling images](siblings.md).
+- [Ubuntu Core Desktop](ubuntu-core-desktop.md) builds and boots in CI. We do not publish it.
+- We do not support Apple Silicon Macs. We do not support laptops that use the Snapdragon X Elite.
+
+### Who builds it?
+
+AI agents write most of the code, the docs and the tests, under the direction of the project owner. The owner decides what ships and approves every build that publishes an image. An agent, not a person, reads most test pictures. You can [lend your AI CLI](https://hub.tunaos.org/#contribute) to the effort.
+
+### What is the Tuna flavor?
+
+The `tuna` flavor is the TunaOS-branded GNOME-style desktop. Its session is `tuna`. It comes from [tuna-desktop](/docs/tuna-desktop). Each variant has a `tuna` flavor in the build matrix, for example `ghcr.io/tuna-os/bonito:tuna`.
+
+It is the flavor with the most installer evidence: it passes on Bonito, Albacore, Skipjack and Grouper. It fails on Marlin, Sailfin and Hummingbird, and it has no run on the others. Some `:tuna` images are old. They need a rebuild.
 
 ## Installation
 
@@ -31,7 +67,7 @@ Three ways. The [download page](https://tunaos.org/download) shows all three:
 
 **Where do I download the ISOs?**
 
-TunaOS has no prebuilt ISOs. The ISO is built for you from the current image: use TunaOS Media Writer from [tunaos.org/download](https://tunaos.org/download), or [build it in your browser](https://iso.tunaos.org).
+TunaOS has no prebuilt ISOs. The ISO is built for you from the current image: use TunaOS Media Writer from [tunaos.org/download](https://tunaos.org/download), or [build it in your browser](https://iso.tunaos.org). CI also builds a hybrid medium for the new installer. It is one file that boots as a CD and as a USB stick. CI does not publish it by default. See [Install TunaOS](installer.mdx).
 
 **Can I keep Windows?**
 
@@ -51,11 +87,12 @@ Yes, with [wootc](https://tunaos.org/wootc). It installs TunaOS next to Windows,
 | Debian | Flounder | Debian 13 (Trixie) |
 | openSUSE | Sailfin | openSUSE Tumbleweed |
 | Gentoo | Guppy | Gentoo Linux |
+| GNOME, branded for TunaOS | Any `:tuna` tag | — |
 | GNOME | Any `:gnome` tag | — |
-| KDE Plasma | Any `:kde` or Tromsø | — |
+| KDE Plasma | Any `:kde` tag, or Tromsø (old image) | — |
 | COSMIC | Any `:cosmic` tag | — |
 | Pantheon | Any `:pantheon` tag (Gurnard) | — |
-| Lightweight | Brussels | freedesktop-sdk |
+| Lightweight | Brussels | GNOME OS (XFCE only) |
 | Tiling WM | Any `:niri` tag | — |
 | RHEL (local build) | Redfin | RHEL 10 |
 
@@ -86,8 +123,8 @@ They differ by base OS:
 - **Skipjack** — CentOS Stream 10 (RHEL upstream)
 - **Bonito** — Fedora 44 (latest packages, ARM64 support)
 
-All four support the same desktop environments and hardware variants. Desktop
-availability differs across the wider variant family, though. Gurnard ships
+Most desktops and hardware variants are on all four. Skipjack has no XFCE flavor.
+Desktop availability differs across the wider variant family, too. Gurnard ships
 **Base + Pantheon** (elementary OS's desktop). Grouper, Flounder, and Marlin add
 XFCE to the core GNOME/KDE/COSMIC/Niri set. See the variant page for the exact
 desktop × architecture matrix.

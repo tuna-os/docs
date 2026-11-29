@@ -45,9 +45,9 @@ core: one image, one transaction, rollback on failure.
   base. Package management, kernel, and system services follow TunaOS's
   bootc model — atomic image updates via `sudo bootc upgrade`, not `apt
   upgrade` on a live system.
-- **Gurnard does not ship AppCenter.** elementary's curated AppCenter store
-  is elementary-specific infrastructure and does not ship on Gurnard.
-  Install apps from Flathub instead (pre-enabled — see below).
+- **AppCenter is not the way to install apps.** The image installs the
+  `appcenter` package. The default dock launchers of Pantheon need it ([tunaOS#5150](https://github.com/tuna-os/tunaOS/pull/5150)). We did not
+  test it. Install apps from Flathub instead (pre-enabled — see below).
 - **Homebrew and Flathub ship in the image**, like every other TunaOS
   variant. Stock elementary OS does not ship either one by default.
 
@@ -67,8 +67,8 @@ core: one image, one transaction, rollback on failure.
 
 ## Installing apps
 
-Gurnard ships with **Flathub pre-enabled** — there is no AppCenter. Install
-apps the same way as any other TunaOS variant:
+Gurnard ships with **Flathub pre-enabled**. Install apps the same way as any
+other TunaOS variant:
 
 ```bash
 flatpak install flathub org.gnome.TextEditor
@@ -76,6 +76,17 @@ flatpak install flathub org.gnome.TextEditor
 
 or open the **GNOME Software** app store in the image, which also installs
 from Flathub.
+
+## Installer test status
+
+Status on 2026-11-29.
+
+- **Pantheon:** passes all seven stages from USB and CD, run [46170085570](https://github.com/tuna-os/tunaOS/actions/runs/46170085570). An agent read the pictures. They show the top bar with a clock and indicators, and the dock with five launchers.
+- **Known fault:** the `gala` window manager crashed at the disk page in about 3 of 8 earlier lanes. It did not crash in the last 4 lanes. That is not a fix.
+- **Tuna:** no installer run. The `:tuna` image is old and needs a rebuild.
+- The run tested the image from build 46164859591. A later image can differ.
+
+See [How we test the install](validation.mdx).
 
 ## Bug reports
 

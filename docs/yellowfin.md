@@ -43,6 +43,15 @@ Each desktop is a separate image tag:
 | COSMIC | `ghcr.io/tuna-os/yellowfin:cosmic` |
 | Niri | `ghcr.io/tuna-os/yellowfin:niri` |
 | GNOME with NVIDIA drivers and CUDA | `ghcr.io/tuna-os/yellowfin:gnome-nvidia` |
+| XFCE | `ghcr.io/tuna-os/yellowfin:xfce` |
+| Tuna (TunaOS-branded GNOME) | `ghcr.io/tuna-os/yellowfin:tuna` |
+
+## Installer test status
+
+Status on 2026-11-29. No installer test has run on any Yellowfin cell. The
+images are built and pass the build gates, but no run proves the seven-stage
+install here. Albacore uses AlmaLinux 10, a close relative. Its GNOME, KDE and
+Tuna cells pass. See [How we test the install](validation.mdx).
 
 ## Install
 

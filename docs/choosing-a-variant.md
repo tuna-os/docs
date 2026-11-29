@@ -4,9 +4,11 @@ sidebar_position: 2
 
 # Choosing Your TunaOS Variant
 
-TunaOS publishes multiple operating system variants across several Linux base distributions and desktop environments. All variants are built on container-native **bootc** technology, giving you atomic image-based updates, Flathub app delivery out of the box, and integrated Homebrew tooling.
+TunaOS publishes variants on several Linux bases. All of them are built on container-native **bootc** technology. You get atomic image updates, Flathub apps out of the box, and integrated Homebrew tooling.
 
-This decision guide helps you pick the right variant for your hardware, stability needs, and desktop preference.
+We test one claim: once you use the desktop, the base should matter little. The desktop, the installer, the update model, the first boot and the accessibility aim to be the same on each base. So choose a base for what still differs: the support lifetime, how new the packages are, your hardware, and the CPU architecture. Then choose a desktop. The [test status](validation.mdx) shows how far the claim holds today.
+
+This guide helps you pick the variant for your hardware, your stability needs and your desktop.
 
 ---
 
@@ -22,7 +24,7 @@ If you are not sure where to start, follow these recommended paths:
 - **Arch Linux:** Choose **[Marlin](/marlin)** (Arch Linux). Newest packages on a composefs-native bootc base with continuous updates.
 - **Apple Silicon Macs:** TunaOS is not available yet. See [Apple Silicon Macs](apple-silicon.md).
 
-> **Not sure?** Start with **[Yellowfin](/yellowfin)** (AlmaLinux Kitten 10) with GNOME. The download page recommends it.
+> **Not sure?** Start with **[Yellowfin](/yellowfin)** (AlmaLinux Kitten 10) with GNOME. The download page recommends it. No installer test has run on a Yellowfin cell yet. Albacore has the same EL10 base, and its GNOME, KDE and Tuna cells pass. If you want the most tested path, choose Albacore or Bonito.
 
 ---
 
@@ -30,22 +32,24 @@ If you are not sure where to start, follow these recommended paths:
 
 The table below summarizes the key attributes for each TunaOS variant:
 
-| Variant | Base Distribution | Stability / Cadence | Target Audience & Best For | Architectures |
-| :--- | :--- | :--- | :--- | :--- |
-| **[Albacore](/albacore)** | AlmaLinux 10 | Enterprise (10-yr lifecycle) | Flagship daily driver, enterprise workstations | `amd64`, `amd64-v2`, `arm64` |
-| **[Yellowfin](/yellowfin)** | AlmaLinux Kitten 10 | Fresh + Enterprise | Developers, lead developer's daily driver | `amd64`, `amd64-v2`, `arm64` |
-| **[Skipjack](/skipjack)** | CentOS Stream 10 | Rolling preview | Upstream RHEL testing and contribution | `amd64`, `arm64` |
-| **[Redfin](/redfin)** | RHEL 10 | Enterprise (Local-build) | Secure enterprise workspaces (requires local build) | `amd64`, `arm64` |
-| **[Bonito](/bonito)** | Fedora 44 | Bleeding edge | Latest mainline kernel, Mesa, and toolchains | `amd64`, `arm64` |
-| **[Bonito Rawhide](/bonito-rawhide)** | Fedora Rawhide | Rawhide development | Fedora upstream development and testing | `amd64`, `arm64` |
-| **[Hummingbird](/hummingbird)** | Fedora Hummingbird | Experimental | Hardened container-native base testing | `amd64`, `arm64` |
-| **[Grouper](/grouper)** | Ubuntu 26.04 | Beta | Ubuntu bootc on composefs, published for testing | `amd64` |
-| **[Gurnard](/gurnard)** | Ubuntu 24.04 LTS | Stable LTS | elementary OS Pantheon desktop experience | `amd64`, `arm64` |
-| **[Marlin](/marlin)** | Arch Linux | Rolling release | Absolute newest packages on Arch rolling | `amd64` |
-| **[Flounder](/flounder)** | Debian 13 Trixie | Debian stable | Stable Debian base with containerized delivery | `amd64` |
-| **[Flounder Sid](/flounder-sid)** | Debian Sid | Debian unstable | Rolling Debian development base | `amd64` |
-| **[Sailfin](/sailfin)** | openSUSE Tumbleweed | openSUSE rolling | Transactional openSUSE rolling package base | `amd64` |
-| **[Guppy](/guppy)** | Gentoo Linux | Gentoo stable | Source-based Gentoo compiled on bootc layers | `amd64` |
+| Variant | Base Distribution | Stability / Cadence | Target Audience & Best For | Architectures | Installer test (2026-11-29) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **[Albacore](/albacore)** | AlmaLinux 10 | Enterprise (10-yr lifecycle) | Flagship daily driver, enterprise workstations | `amd64`, `amd64-v2`, `arm64` | GNOME, KDE and Tuna pass |
+| **[Yellowfin](/yellowfin)** | AlmaLinux Kitten 10 | Fresh + Enterprise | Developers, lead developer's daily driver | `amd64`, `amd64-v2`, `arm64` | Not run |
+| **[Skipjack](/skipjack)** | CentOS Stream 10 | Rolling preview | Upstream RHEL testing and contribution | `amd64`, `arm64` | Tuna passes |
+| **[Redfin](/redfin)** | RHEL 10 | Enterprise (Local-build) | Secure enterprise workspaces (requires local build) | `amd64`, `arm64` | Not run |
+| **[Bonito](/bonito)** | Fedora 44 | Bleeding edge | Latest mainline kernel, Mesa, and toolchains | `amd64`, `arm64` | Tuna, KDE, COSMIC and XFCE pass. niri is partial. GNOME is not run |
+| **[Bonito Rawhide](/bonito-rawhide)** | Fedora Rawhide | Rawhide development | Fedora upstream development and testing | `amd64`, `arm64` | Not run |
+| **[Hummingbird](/hummingbird)** | Fedora Hummingbird | Experimental | Hardened container-native base testing | `amd64`, `arm64` | Tuna fails at stage 5 |
+| **[Grouper](/grouper)** | Ubuntu 26.04 | Beta | Ubuntu bootc on composefs, published for testing | `amd64` | Tuna passes |
+| **[Gurnard](/gurnard)** | Ubuntu 24.04 LTS | Stable LTS | elementary OS Pantheon desktop experience | `amd64`, `arm64` | Pantheon passes |
+| **[Marlin](/marlin)** | Arch Linux | Rolling release | Absolute newest packages on Arch rolling | `amd64` | Tuna fails at stage 5 |
+| **[Flounder](/flounder)** | Debian 13 Trixie | Debian stable | Stable Debian base with containerized delivery | `amd64` | Not run |
+| **[Flounder Sid](/flounder-sid)** | Debian Sid | Debian unstable | Rolling Debian development base | `amd64` | Not run |
+| **[Sailfin](/sailfin)** | openSUSE Tumbleweed | openSUSE rolling | Transactional openSUSE rolling package base | `amd64` | Tuna fails at stage 1 |
+| **[Guppy](/guppy)** | Gentoo Linux | Gentoo stable | Source-based Gentoo compiled on bootc layers | `amd64` | Not run |
+
+The last column shows the result of the [seven-stage install test](validation.mdx). "Pass" means that the cell passed all seven stages from USB and CD in a virtual machine. "Not run" means that the image exists and has no installer run. It does not mean that the image is bad.
 
 ---
 
@@ -53,12 +57,22 @@ The table below summarizes the key attributes for each TunaOS variant:
 
 Each variant offers desktop flavors tailored to different workflows:
 
+- **Tuna:** The TunaOS-branded GNOME desktop. Every variant has a `tuna` flavor in the build matrix. It is the flavor that the installer tests cover most. See [Tuna in the FAQ](faq.md#what-is-the-tuna-flavor).
 - **GNOME:** Polished default desktop with modern backports across enterprise bases.
 - **KDE Plasma:** Feature-rich, endlessly customizable desktop for power users.
 - **COSMIC:** Next-generation Rust-built desktop from System76 (see the [COSMIC Quick Start](/docs/cosmic-quickstart)).
 - **Niri:** Keyboard-driven, scrollable-tiling Wayland compositor (see the [Niri Quick Start](/docs/niri-quickstart)).
 - **XFCE:** A lightweight classic desktop that runs on Wayland via the new `xfwl4` compositor.
 - **Pantheon:** elementary OS's minimal, simple desktop (featured on [Gurnard](/gurnard)).
+
+Not every base has every desktop. The grid on the [test status page](validation.mdx) shows which cells exist.
+
+---
+
+## Other images
+
+- **[Brussels, Tromsø and Athens](siblings.md)** are BuildStream desktops on GNOME OS or freedesktop-sdk. Brussels is XFCE only. Tromsø is KDE. Athens is Pantheon and has no public image.
+- **[Ubuntu Core Desktop](ubuntu-core-desktop.md)** is a disk image of Canonical's snap-based desktop. TunaOS builds and boot-tests it. We do not publish it.
 
 ---
 
