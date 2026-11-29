@@ -59,7 +59,7 @@ export const DESKTOPS: DesktopInfo[] = [
     id: 'cosmic',
     label: 'COSMIC',
     cell: 'Bonito (Fedora 44) with COSMIC',
-    run: '46200071843',
+    run: '46311063559',
     status: 'Our tests passed all seven stages on a virtual computer. The installer screens are not final yet.',
     firstStart: 'COSMIC asks for your name and password in the installer. A short window about accessibility opens at the first login.',
   },
@@ -162,15 +162,15 @@ const KDE: Row[] = [
 ];
 
 const COSMIC: Row[] = [
-  ['cosmic-live', 'usb-1-live-boot.png', 'The first page of the COSMIC installer, Welcome to Bonito, with buttons Try Bonito and Get started.'],
+  ['cosmic-live', 'usb-2-ocr-00.png', 'The first page of the COSMIC installer, Welcome to Bonito, with buttons Try Bonito and Get started and an Accessibility button. The fish icon is in the dock.'],
   ['cosmic-language', 'usb-2-ocr-01.png', 'The Language page, step 2 of 11: a list with the first row Keep the image setting.'],
   ['cosmic-keyboard', 'usb-2-ocr-02.png', 'The Keyboard page, step 3 of 11: a list with the first row Keep the image setting.'],
   ['cosmic-timezone', 'usb-2-ocr-03.png', 'The Time zone page, step 4 of 11: a search box, a list and a Location services switch.'],
-  ['cosmic-disk', 'usb-2-ocr-04-disk.png', 'The Select a disk page: Everything on the disk you pick will be erased. One disk: Virtual disk, /dev/vda, 64 GiB, VirtIO.'],
+  ['cosmic-disk', 'usb-2-ocr-04.png', 'The Select a disk page: Everything on the disk you pick will be erased. One disk: Virtual disk, /dev/vda, 64 GiB, VirtIO.'],
   ['cosmic-account', 'usb-2-ocr-05.png', 'The Create your account page: Username, Full name, Password, Confirm password and Computer name.'],
   ['cosmic-confirm', 'usb-2-ocr-06.png', 'The Confirm installation page: a warning that everything on /dev/vda will be erased and cannot be undone, a bar of the disk after the install, and a red Install button.'],
-  ['cosmic-progress', 'usb-2-ocr-07.png', 'The Installing Bonito page: 8 percent, the text Setting up your drive, and Do not power off the computer.'],
-  ['cosmic-key', 'usb-4-unlock.png', 'The Recovery key page: Write it down now. The installer will not show it again. The key, two buttons and a tick box.'],
+  ['cosmic-progress', 'usb-2-ocr-07.png', 'The Installing Bonito page: 8 percent, a progress bar, and Do not power off the computer.'],
+  ['cosmic-key', 'usb-4-unlock.png', 'The Recovery key page: Write it down now. The installer will not show it again. The key (blurred in this picture), two buttons and a tick box.'],
   ['cosmic-keyticked', 'usb-4-ticked.png', 'The same page with the tick box ticked. Box 1 marks the tick box. Box 2 marks the Done button.'],
   ['cosmic-restart', 'usb-4-after-key.png', 'The Handoff page: The installation is complete. The computer restarts into the installed system. Buttons Not now and Continue.'],
   ['cosmic-login', 'usb-5-first-boot-setup.png', 'The COSMIC login screen: a clock, the user name tester and a password field, on a nebula wallpaper.'],
