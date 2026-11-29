@@ -1,66 +1,72 @@
 ---
 sidebar_position: 11
-title: "Try TunaOS in a virtual machine first"
-sidebar_label: "Try it in a VM first"
+title: "Try TunaOS in a window first"
+sidebar_label: "Try it in a window first"
 description: The safest first try. Run TunaOS in a window on your computer. Nothing on your computer changes.
 ---
 
-import {Command, Drawing} from '@site/src/components/Guide';
+import {Drawing, Shot} from '@site/src/components/Guide';
 
-# Try TunaOS in a virtual machine first
+# Try TunaOS in a window first
 
-A virtual machine is a pretend computer in a window. TunaOS runs in it. Your real
-drive, your files and your Windows or macOS stay as they are. To undo all of it,
-delete the machine.
+A virtual machine is a pretend computer in a window. TunaOS runs inside it. Your
+real drive, your files and your Windows or macOS stay as they are. To undo it all,
+delete the window.
 
-This is also the way our own tests run. Every picture in this guide comes from a
-virtual machine. So it is the closest to what the guide shows.
+<Drawing id="i-vm-window" caption="A computer in a window." />
+
+Every picture in this guide comes from a pretend computer like this. So it is
+the closest to what the guide shows.
 
 ## What you need
 
 - A computer with 8 GB of memory or more, and 50 GB of free space. The least that works is 4 GB and 25 GB.
-- A virtual machine program. See the list below.
-- An ISO file of TunaOS. You make it in [Step 1](./get-media-writer.mdx) and [Step 2](./write-usb-stick.mdx). On the stick page, select **Save ISO file only**.
+- A program that makes pretend computers. VirtualBox and VMware are two.
+- A TunaOS file. You make it in Step 1 and Step 2. On the stick page, choose **Save ISO file only**.
 
-## Make the ISO
+## Make the file
 
-1. Do Step 1 to get the app.
-2. In the app, choose a desktop. GNOME is a good first try.
-3. On the stick page, select **Save ISO file only**.
-4. Save the file where you can find it.
+<Drawing id="i-download" caption="Save the file where you can find it." />
 
-The browser builder at [iso.tunaos.org](https://iso.tunaos.org/) also makes an ISO.
+1. Do [Step 1](./get-media-writer.mdx) to get the app.
+2. In the app, tap a desktop. GNOME is a good first try.
+3. On the stick page, tap **Save ISO file only**.
+4. Save the file in a folder that you can find.
 
-## Make the machine
+:::tip[You should see]
+A page that shows the folder of your saved file.
+:::
 
-Give the machine at least 4 GB of memory, 2 processor cores, and a 50 GB disk.
-Turn on **UEFI** (also called EFI). A machine that uses the old BIOS mode does not
-start the installer. Attach the ISO as a CD or DVD.
+The browser builder at [iso.tunaos.org](https://iso.tunaos.org/) also makes the file.
 
-- **VirtualBox.** Create a new machine. In **Settings**, **System**, turn on **Enable EFI**. In **Storage**, add the ISO to the optical drive.
-- **VMware.** Create a new machine from the ISO. In the machine options, set the firmware type to UEFI.
-- **QEMU with virt-manager (Linux).** Choose **Local install media**. Before you start, tick **Customize configuration before install** and set the firmware to UEFI. The full walkthrough is in [Test TunaOS in a VM](../tunaos/evaluating-in-a-vm.md).
-- **UTM (a Mac with an Apple chip).** UTM runs ARM systems fast and x86 systems slowly. Our installer tests run on x86 only. We do not know if the ARM installer works in UTM.
+## Make the pretend computer
 
-We did not run each of these programs for this guide. The settings are the ones that
-the programs document. The QEMU steps are in our [VM guide](../tunaos/evaluating-in-a-vm.md).
+Give it at least 4 GB of memory, 2 processor cores and a 50 GB disk. Turn on
+**UEFI** (also called EFI). A pretend computer in the old mode does not start the
+installer. Attach the file as a CD or DVD.
 
-:::note[Desktops that need a virtual GPU]
-niri and the xfwl4 compositor of Brussels need a GPU render node. In a VM they
-need a virtual GPU with 3D, for example `virtio-gpu` with `virgl`. Without it the
-live session shows a black screen. Choose GNOME, KDE or XFCE for a first try.
+- **VirtualBox.** Make a new machine. In **Settings**, **System**, tick **Enable EFI**. In **Storage**, add the file to the optical drive.
+- **VMware.** Make a new machine from the file. In the machine options, set the firmware to UEFI.
+- **virt-manager on Linux.** Choose **Local install media**. Before you start, tick **Customize configuration before install** and set the firmware to UEFI. The full walk-through is in [Test TunaOS in a VM](../tunaos/evaluating-in-a-vm.md).
+- **UTM on a Mac with an Apple chip.** UTM runs ARM systems fast and x86 systems slowly. Our installer tests run on x86 only. We do not know if the ARM installer works in UTM.
+
+We did not run each program for this guide. The settings are the ones that each
+program documents.
+
+:::info[Black screen?]
+niri and Brussels need extra graphics support in a pretend computer. Pick GNOME, KDE or XFCE for a first try.
 :::
 
 ## Then follow the guide
 
 Start the machine. The installer opens. Do [Step 4](./run-the-installer.mdx) and [Step 5](./recovery-key.mdx).
-The virtual disk is the only drive in the list. The installer cannot erase anything else.
+The pretend disk is the only drive in the list. Your real drive stays as it is.
 
-After the first start, take a snapshot. Then you can try updates and rollbacks and
-return to a clean state.
+After the first start, take a snapshot. A snapshot is a saved copy of the window.
+You can then try updates and go back.
 
-## What a VM does not show
+## What a pretend computer does not show
 
-A VM does not test your real hardware: Wi-Fi, sound, the TPM, Secure Boot and the
-firmware. Those are the parts of a real install that can fail. If the VM works, the
-install steps work. It does not tell you that your laptop works.
+It does not test your real hardware: Wi-Fi, sound, the TPM chip and Secure Boot.
+Those are the parts of a real install that can fail. If the pretend computer works,
+the steps work. It does not tell you that your laptop works.

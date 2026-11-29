@@ -1,79 +1,84 @@
 ---
 sidebar_position: 8
-title: "Step 7: Updates, and how to undo one"
-sidebar_label: "7. Updates and undo"
-description: How TunaOS updates, how to check your system, and how to go back to the previous system if an update causes a problem.
+title: "Step 7: Updates, and going back"
+sidebar_label: "7. Updates"
+description: How TunaOS updates, and how to go back to the old system if an update ever causes a problem.
 ---
 
-import {StepHeader, StepDone, Drawing, Command} from '@site/src/components/Guide';
+import {StepHeader, StepDone, Drawing} from '@site/src/components/Guide';
 
 <StepHeader n={7} />
 
-# Step 7: Updates, and how to undo one
+# Step 7: Updates, and going back
 
-TunaOS updates the whole system as one new image. It does not change files one by
-one. The computer keeps the previous system. If an update causes a problem, you go back.
+You are almost done. TunaOS gets better with updates. This page tells you
+what to expect. There is nothing you must do now.
 
-<Drawing id="rollback-diagram" caption="After an update the computer holds two systems. The start menu lists both." />
+<Drawing id="i-update" caption="After an update, your old system is still there." />
 
-## Look at your system
+## Updates are gentle
 
-Open a terminal. Run this command. It shows which image you run, and which one is
-kept for a rollback.
+TunaOS updates the whole system as one piece, not file by file. The computer
+keeps your old system next to the new one. So if an update ever goes wrong, you
+can go back to how things were. Your files stay where they are.
 
-<Command>{`bootc status`}</Command>
+Updates for apps come through the **Software** app. Open it and look for its
+**Updates** page.
 
-## Update
+:::note[A TunaOS System app is coming]
+We plan a small app for this, called TunaOS System. It will show which version you run and
+whether an update is ready, with buttons and no typing. It does not exist yet, and
+we cannot say when it will. Until then, there is no point-and-click page for system
+updates that we can show you. Nothing is wrong if you do not see one.
+:::
 
-This command pulls the newest image and restarts the computer into it. Save your
-work first.
+<details>
+<summary>Curious how this works?</summary>
 
-<Command>{`sudo bootc upgrade && sudo systemctl reboot`}</Command>
+Today the system updates start with a tool that you type commands into. We left
+those steps out of this guide on purpose. If you are curious, read the
+[advanced page on updates](../bootc-rollback.md). It is for experienced users.
 
-You can also turn on a daily check. The timer fetches and applies updates by itself.
-We did not check whether it is on at first.
+We did not check which updates install by themselves on a new install. Ask us in
+the [community chat](https://matrix.to/#/%23tunaos:reilly.asia) if you are not sure.
 
-<Command>{`sudo systemctl enable --now bootc-fetch-apply-updates.timer`}</Command>
+</details>
 
-Apps from Flathub update in the **Software** app.
+## If you ever want to go back
 
-## Go back
+This is optional. Most people never need it.
 
-If the new system has a problem, you have two ways back. Both keep your files.
-
-### From the start menu
+**What to do**
 
 1. Restart the computer.
-2. Right after the logo, tap the Space bar. The start menu shows both systems.
-3. Use the arrow keys to pick the previous system. Press Enter.
+2. Right after the logo, tap the Space bar. A menu shows.
+3. Use the arrow keys to pick the old system.
+4. Press Enter.
 
-We did not try this on a real computer. The Space bar is how the boot loader
-(systemd-boot) shows its menu. If the menu does not show, see the full guide
-[Rollback and updates](../bootc-rollback.md).
+:::tip[You should see]
+A menu with two TunaOS lines. One is the new system. One is the old one.
+:::
 
-### From the terminal
+:::info[If not]
+No menu? Try again, and tap Space several times right after the logo. We did not try
+this on a real computer, so tell us how it goes.
+:::
 
-If you can reach the desktop, run this. It marks the previous system for the next start.
+<details>
+<summary>Curious how this works?</summary>
 
-<Command>{`sudo bootc rollback && sudo systemctl reboot`}</Command>
+Our test installs TunaOS on a pretend computer. It switches to a second system,
+restarts, and goes back. Then it checks that the computer starts. This shows that
+going back works on a pretend computer. Read [How we test the install](../validation.mdx).
+The Space bar is how the boot loader (systemd-boot) shows its menu.
 
-## What our test proves
+</details>
 
-Stage 7 of the install test switches a fresh install to a second image, restarts,
-and rolls back. It then checks that the computer starts again. This shows that
-the switch and the rollback work on a virtual machine, on the cells that pass.
+## Need help?
 
-It does not prove that every real computer comes back. Read
-[How we test the install](../validation.mdx) for the cells and for what the test
-does not show.
+<Drawing id="i-chat-help" caption="Ask us. Tell us what you saw." />
 
-## When to ask for help
-
-- The computer does not start after an update, and the start menu has no previous system.
-- A rollback does not fix the problem.
-- You see an error that you cannot read.
-
-Ask in the [Matrix chat](https://matrix.to/#/%23tunaos:reilly.asia). Say what you saw, and paste the
-output of `bootc status` if you can reach a terminal.
+Ask in the [community chat](https://matrix.to/#/%23tunaos:reilly.asia). Send a photo of the
+screen and the model of your computer. That helps us a lot.
 
 <StepDone id="updates" next={{to: '/docs/install-guide/did-it-work', label: 'Did it work? The checklist'}} />

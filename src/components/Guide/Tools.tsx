@@ -6,37 +6,6 @@ import styles from './guide.module.css';
 
 const GUIDE_URL = 'https://tunaos.org/docs/install-guide';
 
-// A command with a Copy button that is always visible. The button is 44 pixels
-// high, for a thumb. `children` is the text of the command.
-export function Command({children, label = 'Terminal'}: {children: string; label?: string}): ReactNode {
-  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
-  const text = children.trim();
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setState('copied');
-    } catch {
-      setState('failed');
-    }
-    window.setTimeout(() => setState('idle'), 2500);
-  };
-  return (
-    <div className={styles.command}>
-      <div className={styles.commandHead}>
-        <span>{label}</span>
-        <button type="button" onClick={copy}>
-          {state === 'copied' ? 'Copied' : state === 'failed' ? 'Select and copy' : 'Copy'}
-        </button>
-      </div>
-      <pre>
-        <code>{text}</code>
-      </pre>
-      <span className={styles.srOnly} role="status">
-        {state === 'copied' ? 'Copied to the clipboard.' : ''}
-      </span>
-    </div>
-  );
-}
 
 // The boot-menu keys, one card for each brand, with a search box.
 export function BootKeys(): ReactNode {

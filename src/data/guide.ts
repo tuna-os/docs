@@ -44,61 +44,56 @@ export const DESKTOPS: DesktopInfo[] = [
     label: 'GNOME',
     cell: 'Albacore (AlmaLinux 10) with GNOME',
     run: '46182189725',
-    status: 'All seven test stages pass in a virtual machine, from USB and from CD.',
-    firstStart: 'GNOME asks for your account at the first start, not in the installer.',
+    status: 'Our tests passed all seven stages on a virtual computer.',
+    firstStart: 'GNOME asks for your name and password at the first start, not in the installer.',
   },
   {
     id: 'kde',
     label: 'KDE Plasma',
     cell: 'Albacore (AlmaLinux 10) with KDE',
     run: '46176146745',
-    status:
-      'All seven stages pass in a virtual machine. The installer screens come from a commit that is not merged yet.',
-    firstStart: 'KDE asks for your account in the installer. The first start is the login screen.',
+    status: 'Our tests passed all seven stages on a virtual computer. The installer screens are not final yet.',
+    firstStart: 'KDE asks for your name and password in the installer. The first start is the login screen.',
   },
   {
     id: 'cosmic',
     label: 'COSMIC',
     cell: 'Bonito (Fedora 44) with COSMIC',
     run: '46200071843',
-    status:
-      'All seven stages pass in a virtual machine. The installer screens come from a commit that is not merged yet.',
-    firstStart: 'COSMIC asks for your account in the installer. A short accessibility window opens at the first login.',
+    status: 'Our tests passed all seven stages on a virtual computer. The installer screens are not final yet.',
+    firstStart: 'COSMIC asks for your name and password in the installer. A short window about accessibility opens at the first login.',
   },
   {
     id: 'xfce',
     label: 'XFCE',
     cell: 'Bonito (Fedora 44) with XFCE',
     run: '46215623415',
-    status:
-      'All seven stages pass in a virtual machine. The installer screens come from a commit that is not merged yet.',
-    firstStart: 'XFCE asks for your account in the installer. The first start is the login screen.',
+    status: 'Our tests passed all seven stages on a virtual computer. The installer screens are not final yet.',
+    firstStart: 'XFCE asks for your name and password in the installer. The first start is the login screen.',
   },
   {
     id: 'niri',
     label: 'Niri',
     cell: 'Bonito (Fedora 44) with niri',
     run: '46185028574',
-    status:
-      'Partly proven. The run passes with an installer build that is not merged yet. The installer that we ship fails stage 4, the recovery key.',
-    firstStart: 'niri asks for your account in the installer. A Welcome window with key shortcuts opens at the first login.',
+    status: 'Only part of the tests passed. The installer that we ship fails the recovery key test.',
+    firstStart: 'niri asks for your name and password in the installer. A Welcome window with key shortcuts opens at the first login.',
   },
   {
     id: 'pantheon',
     label: 'Pantheon',
     cell: 'Gurnard (Ubuntu 24.04) with Pantheon',
     run: '46170085570',
-    status:
-      'All seven stages pass in a virtual machine. The shell crashed in about 3 of 8 earlier runs. It did not in the last 4.',
-    firstStart: 'Pantheon asks for language, keyboard and account at the first start, not in the installer.',
+    status: 'Our tests passed all seven stages on a virtual computer. The desktop crashed in some earlier runs.',
+    firstStart: 'Pantheon asks for your language, keyboard, name and password at the first start, not in the installer.',
   },
   {
     id: 'tuna',
     label: 'Tuna',
-    cell: 'Bonito (Fedora 44) with Tuna (GNOME with TunaOS branding)',
+    cell: 'Bonito (Fedora 44) with Tuna (GNOME with the TunaOS look)',
     run: '46189487282',
-    status: 'All seven stages pass in a virtual machine. We have only a few pictures of this one. Its pages are the GNOME pages.',
-    firstStart: 'Tuna asks for your account at the first start, like GNOME.',
+    status: 'Our tests passed all seven stages on a virtual computer. We have only a few pictures of it. Its pages are the GNOME pages.',
+    firstStart: 'Tuna asks for your name and password at the first start, like GNOME.',
   },
 ];
 
@@ -111,13 +106,26 @@ export type Shot = {
   size: GuideImageSize;
 };
 
+// The logo of each desktop. They are small marks that name the desktop. Each one
+// belongs to its project (see the credits on the first page of the guide).
+// Pantheon has no mark here, so it gets a plain icon that we drew. Tuna uses the
+// TunaOS fish.
+export const DESKTOP_LOGOS: Record<DesktopId, string> = {
+  gnome: '/img/desktops/gnome.svg',
+  kde: '/img/desktops/kde.svg',
+  cosmic: '/img/desktops/cosmic.svg',
+  xfce: '/img/desktops/xfce.svg',
+  niri: '/img/desktops/niri.svg',
+  pantheon: '/img/guide/logo-pantheon.svg',
+  tuna: '/img/identity/emoji/tunaos.svg',
+};
+
 // [id, file name of the original in the run, alt text]. The id is
 // `<desktop>-<page>`. The processed files are static/img/guide/<id>-sm.webp and
 // -lg.webp (see GUIDE_IMAGES). Boxes and numbers are drawn on the pictures.
 type Row = [string, string, string];
 
 const GNOME: Row[] = [
-  ['gnome-live', 'usb-1-live-boot.png', 'The live desktop of Albacore with GNOME: a sea wallpaper and the top bar. The installer window opens by itself.'],
   ['gnome-language', 'usb-2-page-01.png', 'The Welcome page of the GNOME installer: a search box and a list of languages. English (United States) has a tick.'],
   ['gnome-keyboard', 'usb-2-page-02.png', 'The Keyboard Layout page: a search box and a list of layouts. English (US) has a tick.'],
   ['gnome-tryinstall', 'usb-2-page-03.png', 'The Welcome Albacore page with two buttons, Try Albacore and Install Now. Orange box 1 marks Install Now.'],
@@ -221,8 +229,6 @@ const PANTHEON: Row[] = [
 ];
 
 const TUNA: Row[] = [
-  ['tuna-live', 'usb-1-live-boot.png', 'The live session of Bonito with the Tuna desktop. The installer window shows its Welcome page, small, in the Activities view.'],
-  ['tuna-key', 'usb-4-unlock.png', 'The Back Up Recovery Key page of the Tuna installer, in the Activities view.'],
   ['tuna-fb-done', 'usb-5-setup-last.png', 'The All done page of the first start: Bonito is ready to be used, and a button Start Using Bonito.'],
   ['tuna-desktop', 'usb-6-desktop-status.png', 'The Tuna desktop: a fishing pier wallpaper and a dock with Firefox, Files and the app grid.'],
   ['tuna-login', 'usb-7-switch.png', 'The login screen: the user name Tester and the word Bonito on a blue background.'],
@@ -284,30 +290,7 @@ export function runOf(desktop: DesktopId): string {
   return RUNS[desktop];
 }
 
-export type DrawingId = 'boot-menu-illustration' | 'erase-twice' | 'recovery-key-diagram' | 'rollback-diagram';
-
-export const DRAWINGS: Record<DrawingId, {alt: string; w: number; h: number}> = {
-  'boot-menu-illustration': {
-    alt: 'A drawing of a boot menu with four lines. The line for the USB stick, which starts with UEFI, has an orange box.',
-    w: 420,
-    h: 330,
-  },
-  'erase-twice': {
-    alt: 'A drawing: step 2 erases the USB stick and puts the installer on it. Step 4 erases the drive in the computer and puts TunaOS on it.',
-    w: 420,
-    h: 420,
-  },
-  'recovery-key-diagram': {
-    alt: 'A drawing of a lock with two boxes. Box 1: the TPM chip unlocks the drive by itself. Box 2: the recovery key that you saved unlocks it if the TPM cannot.',
-    w: 420,
-    h: 430,
-  },
-  'rollback-diagram': {
-    alt: 'A drawing of a start menu with two lines: the new system after the update, and the system from before. The line from before has an orange box.',
-    w: 420,
-    h: 300,
-  },
-};
+export {DRAWINGS, type DrawingId} from './guide-drawings';
 
 // Pages of the installer, in order. `none` tells the reader why a desktop has
 // no picture for a page, and where the choice is made instead.
@@ -317,6 +300,7 @@ export type PageId =
   | 'keyboard'
   | 'timezone'
   | 'tryinstall'
+  | 'passphrase'
   | 'source'
   | 'session'
   | 'disk'
@@ -367,9 +351,24 @@ export const PAGE_NONE: Partial<Record<PageId, Partial<Record<DesktopId, string>
     pantheon: NOT_HERE,
     tuna: NOT_HERE,
   },
+  live: {
+    tuna: 'We have no clean picture of the Tuna installer window yet. In our test run it shows as a small card in the GNOME overview. It looks like the GNOME installer.',
+  },
+  key: {
+    tuna: 'We have no clean picture of this page on Tuna. It looks like the GNOME page.',
+  },
+};
+
+// The first page of the installer. On GNOME and Pantheon the first page is the
+// language page. The live desktop alone, with no installer window, is not a
+// picture of the installer, so it is not used.
+const FIRST_PAGE: Partial<Record<DesktopId, string>> = {
+  gnome: 'gnome-language',
+  pantheon: 'pantheon-language',
 };
 
 export function shotFor(desktop: DesktopId, page: string): Shot | undefined {
+  if (page === 'live' && FIRST_PAGE[desktop]) return SHOTS[FIRST_PAGE[desktop]];
   return SHOTS[`${desktop}-${page}`];
 }
 

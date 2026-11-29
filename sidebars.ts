@@ -29,6 +29,7 @@ const sidebars: SidebarsConfig = {
             'install-guide/troubleshooting',
             'install-guide/try-in-a-vm',
             'install-guide/keep-windows',
+            'install-guide/credits',
           ],
         },
         'installer',

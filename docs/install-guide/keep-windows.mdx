@@ -2,52 +2,66 @@
 sidebar_position: 12
 title: "Keep Windows"
 sidebar_label: "Keep Windows"
-description: The USB installer erases the whole drive. This page says what works for keeping Windows, what is alpha, and what we have not tested on real hardware.
+description: The USB installer replaces the whole drive. This page says what works for keeping Windows, what is early, and what we have not tested on real hardware.
 ---
+
+import {Drawing} from '@site/src/components/Guide';
 
 # Keep Windows
 
-The USB installer in this guide erases the whole drive. It does not make room
-next to Windows. If you want to keep Windows, you have two options. We have not
-tested either on a real computer.
+The install stick in this guide replaces the whole drive. It does not make room next
+to Windows. If you want to keep Windows, you have two options. We have not
+tested either one on a real computer.
 
 ## Option 1: a second drive
 
-If your PC has two internal drives, you can put Windows on one and TunaOS on the other.
+If your PC has two inside drives, put Windows on one and TunaOS on the other.
 
-1. Back up the files on both drives.
+<Drawing id="i-two-drives" caption="One drive for Windows. One for TunaOS." />
+
+**What to do**
+
+1. Copy the files from both drives.
 2. If you can, unplug the drive that has Windows. Then the installer cannot pick it.
-3. Run the installer from [Step 4](./run-the-installer.mdx). On the drive page, pick the other drive.
+3. Do [Step 4](./run-the-installer.mdx). On the drive page, pick the other drive.
 4. Plug the Windows drive in again after the install.
-5. Pick between Windows and TunaOS in the boot menu of your firmware ([Step 3](./start-from-usb.mdx)).
+5. Choose Windows or TunaOS in the start-up menu ([Step 3](./start-from-usb.mdx)).
+
+:::tip[You should see]
+At start-up you can pick Windows or TunaOS.
+:::
+
+:::info[If not]
+Only one system starts? Open the start-up menu with the key for your brand, and pick the other drive.
+:::
 
 We know this: the installer erases the drive that you pick, and it shows whole
 drives ([the installer page](../installer.mdx)). We do not know how a PC with two drives
-behaves, or how its boot menu shows Windows. We tested neither.
+behaves, or how its menu shows Windows. We tested neither.
 
-## Option 2: wootc (alpha)
+## Option 2: wootc (early)
 
-wootc installs TunaOS next to Windows, with no USB stick. Windows stays on the
-computer, and you choose at each start.
+wootc puts TunaOS next to Windows, with no USB stick. Windows stays on the
+computer. You choose at each start.
 
 - It needs Windows 10 or 11, and an administrator account.
-- It stops if drive C: has BitLocker encryption. Use the USB installer on those PCs. The USB installer will erase Windows.
-- It is alpha. The project tested it in virtual machines. It did not pass its hardware, offline and long-run gates ([wootc status](https://github.com/tuna-os/media-writer/blob/main/windows/docs/status.md)).
+- It stops if drive C: has BitLocker encryption. Use the USB stick on those PCs. The stick will replace Windows.
+- It is early software. The project tested it in virtual machines. It did not pass its tests on real hardware ([wootc status](https://github.com/tuna-os/media-writer/blob/main/windows/docs/status.md)).
 - Get it from the [download page](/download#windows). Read [how wootc works, and how to remove it](/wootc).
 
 ## What does not work
 
-- **Shrink Windows and install in the free space.** The installer uses the full drive. It has no page for this.
-- **Dual boot on a Mac.** The installer erases the drive of the Mac. TunaOS does not run on a Mac with an Apple chip.
+- **Shrink Windows and install in the free space.** The installer uses the whole drive. It has no page for this.
+- **Two systems on a Mac.** The installer replaces the drive of the Mac. TunaOS does not run on a Mac with an Apple chip.
 
-## In flight
+## Work in progress
 
 The new [media-writer](https://github.com/tuna-os/media-writer) project will make one
-app for Windows, macOS and Linux. It will also "move this computer to TunaOS". It has no
-release yet. The download page still shows wootc, and an older Media Writer
+app for Windows, macOS and Linux. It will also move a computer to TunaOS. It has no
+release yet. The download page still shows wootc and an older Media Writer
 ([media-writer#8](https://github.com/tuna-os/media-writer/issues/8)).
 
-## Be calm and careful
+## Go slowly
 
-Dual boot is the step where people most often lose data. Back up first. Do it on a
-spare PC first, if you can. If you want no risk, [use a virtual machine](./try-in-a-vm.mdx).
+Having two systems is the step where people most often lose data. Copy your files
+first. If you can, try it on a spare PC. If you want no risk, [use a window](./try-in-a-vm.mdx).
