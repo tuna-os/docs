@@ -50,8 +50,8 @@ export const DESKTOPS: DesktopInfo[] = [
   {
     id: 'kde',
     label: 'KDE Plasma',
-    cell: 'Albacore (AlmaLinux 10) with KDE',
-    run: '46176146745',
+    cell: 'Bonito (Fedora 44) with KDE',
+    run: '46306272082',
     status: 'Our tests passed all seven stages on a virtual computer. The installer screens are not final yet.',
     firstStart: 'KDE asks for your name and password in the installer. The first start is the login screen.',
   },
@@ -154,11 +154,11 @@ const KDE: Row[] = [
   ['kde-account', 'usb-2-native-07.png', 'The User Account page, step 6 of 11: Full name, Username, Password and Confirm password.'],
   ['kde-confirm', 'usb-2-native-08.png', 'The Confirm installation page, step 7 of 11. Box 1 marks a warning that everything on /dev/vda will be erased. Below it: target disk, encryption TPM, host name and user. Box 2 marks the Install button.'],
   ['kde-progress', 'usb-3-progress.png', 'The Installing page, step 8 of 11, with the text Do not power off the computer and a log.'],
-  ['kde-key', 'usb-4-unlock.png', 'The Save your recovery key page, step 9 of 11: a padlock, the key, the buttons Copy to clipboard and Show QR Code for Recovery Key, a tick box and a grey Done button.'],
+  ['kde-key', 'usb-3-install.png', 'The Save your recovery key page, step 9 of 11: a padlock, the key (blurred in this picture), the buttons Copy to clipboard and Show QR Code for Recovery Key, a tick box and a grey Done button.'],
   ['kde-keyticked', 'usb-4-after-key.png', 'The same page with the tick box ticked and the text Saving the recovery key to the disk.'],
   ['kde-restart', 'usb-4-done.png', 'The Restart the computer page, step 10 of 11, with buttons Not now and Continue.'],
   ['kde-login', 'usb-5-first-boot-setup.png', 'The Plasma login screen: a clock, the user name tester and a password field.'],
-  ['kde-desktop', 'usb-6-desktop-status.png', 'The Plasma desktop: a tuna and sea wallpaper and a panel at the bottom with a clock.'],
+  ['kde-desktop', 'usb-6-desktop-status.png', 'The Plasma desktop with a Plasma Welcome Center window open over it, a fishing pier wallpaper and a panel at the bottom with a clock.'],
 ];
 
 const COSMIC: Row[] = [
