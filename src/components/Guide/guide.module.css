@@ -159,6 +159,8 @@
 }
 
 .stepDone :global(.button) {
+  white-space: normal;
+  max-width: 100%;
   min-height: 48px;
   flex: 1 1 14rem;
 }
@@ -376,60 +378,100 @@
   font-weight: 700;
 }
 
-/* ── Commands ─────────────────────────────────────────────────────────── */
+/* ── Logos and icons ─────────────────────────────────────────────────── */
 
-.command {
-  margin: 1rem 0;
-  border: 1px solid var(--ifm-color-emphasis-300);
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--ifm-pre-background, var(--ifm-color-emphasis-100));
+.stepIcon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
 }
 
-.commandHead {
+.stepTop {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0 0.5rem;
+}
+
+.stepTop .stepKicker {
+  margin: 0;
+}
+
+.logoChip {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid var(--ifm-color-emphasis-300);
+}
+
+.logoChip img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.choiceButton .logoChip {
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+
+.credits img {
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
+}
+
+.credits ul {
+  display: grid;
   gap: 0.5rem;
-  padding: 0 0.5rem 0 0.9rem;
-  border-bottom: 1px solid var(--ifm-color-emphasis-300);
-  font-size: 0.8rem;
-  font-weight: 700;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 52px;
+  margin: 0;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 10px;
+  background: var(--ifm-background-surface-color);
+}
+
+.card .logoChip {
+  width: 36px;
+  height: 36px;
+}
+
+.card .logoChip img {
+  width: 26px;
+  height: 26px;
+}
+
+.helpLine {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
   color: var(--ifm-color-emphasis-800);
 }
 
-.commandHead button {
-  min-height: 44px;
-  min-width: 64px;
-  padding: 0 0.9rem;
-  border: 0;
-  background: transparent;
-  color: var(--ifm-color-primary-darkest);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-[data-theme='dark'] .commandHead button {
-  color: var(--ifm-color-primary-lighter);
-}
-
-.command pre {
-  margin: 0;
-  padding: 0.75rem 0.9rem;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.command code {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.mark {
+  vertical-align: text-bottom;
 }
 
 /* ── Boot keys ────────────────────────────────────────────────────────── */

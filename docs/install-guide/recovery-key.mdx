@@ -1,134 +1,127 @@
 ---
 sidebar_position: 6
 title: "Step 5: Save your recovery key"
-sidebar_label: "5. Save the recovery key"
-description: Why the recovery key matters, what its page looks like, how to save it on paper, in a password manager or with your phone, and how to test it. Includes a printable sheet.
+sidebar_label: "5. Save the key"
+description: Why the recovery key matters, what its page looks like, and how to save it on paper, in a password manager or with your phone. Includes a sheet to print.
 ---
 
-import {StepHeader, StepDone, DesktopPicker, InstallerShot, Drawing, PrintSheet, Check, Checklist, Command} from '@site/src/components/Guide';
+import {StepHeader, StepDone, DesktopPicker, InstallerShot, Drawing, PrintSheet, Check, Checklist} from '@site/src/components/Guide';
 
 <StepHeader n={5} />
 
 # Step 5: Save your recovery key
 
-This is the most important step. Read it all before you tick the box in the installer.
+This is the one step to take your time on. It takes about five minutes.
 
-:::danger[The installer shows the key one time]
-The installer shows your recovery key once. It does not show it again, and
-nobody can get it back for you. If you lose the key and your computer cannot
-unlock the drive by itself, your files are gone.
+:::note[Keep your recovery key]
+The installer shows your recovery key once. It is a long secret code that can
+unlock your drive if the computer ever cannot do it by itself. So save it in
+two places before you tap **Done**. Then you are all set.
 :::
-
-## Why there is a key
-
-TunaOS encrypts your drive. The chip in your computer (the TPM) normally unlocks
-it with no typing. The chip can fail to do it. A new motherboard, a firmware
-update or a change of Secure Boot settings can do this. Then the drive stays
-locked. The recovery key is the one way back in.
-
-<Drawing id="recovery-key-diagram" caption="Two ways to unlock the drive. The key is your backup." />
-
-If your computer has no TPM, you type a passphrase at each start. The recovery key
-is still your backup, if you forget the passphrase.
 
 ## What the page looks like
 
-The page has a title with the words recovery key. It shows the key as letters in
-groups, with dashes between the groups. It has a box that says you saved the key.
-The **Done** button stays grey until you tick the box.
+The page has the words **recovery key**. It shows the key as letters in groups,
+with a dash between the groups. It has a box that says you saved the key. The
+**Done** button stays grey until you tick the box.
 
 <DesktopPicker />
 <InstallerShot page="key" />
 
-The key has 64 letters in 8 groups of 8. It uses only lower case letters. It has
-no digits. Your key is different from the one in the picture. The key in the
-picture belongs to a test machine that no longer exists.
+:::tip[You should see]
+A key of 64 small letters in 8 groups of 8. It has no digits. Your key is not the
+same as the one in the picture. That key belongs to a test computer that we deleted.
+:::
 
-Some desktops also show a **Copy to clipboard** button, and a button for a QR code.
+Some desktops also show a **Copy to clipboard** button and a button for a QR
+code. A QR code is a square picture that your phone camera can read.
 
-<InstallerShot page="keyticked" />
+## Save it in two places
 
-## How to save it
+<Drawing id="i-two-copies" caption="Two places. Not only on this computer." />
 
-Make **two copies** in two places. Pick from this list.
+Pick two of these.
 
-- **Password manager. Best.** Select **Copy to clipboard**. Make a new entry that is named for the computer, for example `TunaOS key, my laptop`. Paste the key in. Use a manager that you can reach from another device.
-- **Paper.** Write the key by hand, or print the sheet below. Keep the paper with your important papers, not in the laptop bag.
-- **A photo with your phone.** Hold the phone close to the screen. Check that you can read every letter on the photo. A photo is a good quick copy. Make a second copy that is not a photo.
-- **The QR code.** Select the QR button. Scan the code with the camera of your phone. The phone shows the key as text. Copy the text to your password manager.
+- **Password manager. Best.** Tap **Copy to clipboard**. Make a new entry in your password manager. Name it after your computer. Paste the key.
+- **Paper.** Write the key by hand, or print the sheet below. Keep the paper with your important papers. Do not keep it in the laptop bag.
+- **A photo.** Hold your phone close to the screen and take a photo. Zoom in. Check that every letter is easy to read.
+- **The QR code.** Tap the QR button. Scan the code with your phone. Copy the text into your password manager.
 
-Do not save the key only on the computer that it protects. If the drive stays
-locked, you cannot open that copy.
+Do not save the key only on this computer. If the drive stays locked, you cannot open that copy.
 
-## Do these steps now
+<Drawing id="i-photo-key" caption="A photo is a good quick copy. Make a second copy that is not a photo." />
+
+## What to do
 
 <Checklist title="In the installer">
-  <Check id="s5-copy1">I saved copy 1: password manager, or paper.</Check>
+  <Check id="s5-copy1">I saved copy 1: a password manager, or paper.</Check>
 
   <Check id="s5-copy2">I saved copy 2, in another place.</Check>
 
-  <Check id="s5-read">I read my copy back, group by group, against the screen. Every letter is right.</Check>
+  <Check id="s5-read">I read my copy against the screen, group by group. Every letter is right.</Check>
 
   <Check id="s5-tick">I ticked the box in the installer. The Done button turned on.</Check>
 
-  <Check id="s5-done">I selected Done.</Check>
+  <Check id="s5-done">I tapped Done.</Check>
 </Checklist>
 
 1. Do not tick the box yet.
 2. Save copy 1. Then save copy 2.
-3. Read each group on the screen. Read the same group on your copy. Do this for all 8.
+3. Read each group on the screen. Read the same group on your copy. Do this 8 times.
 4. Tick **I have saved my recovery key**.
-5. Select **Done**.
+5. Tap **Done**.
 
-Then the installer asks you to restart.
+<InstallerShot page="keyticked" />
 
-1. Select **Reboot** or **Continue**.
+:::tip[You should see]
+The box has a tick and the **Done** button is on.
+:::
+
+:::info[If not]
+**Done** is still grey? Tick the box first. Then the button turns on.
+:::
+
+## Restart
+
+Next the installer asks you to restart.
+
+**What to do**
+
+1. Tap **Reboot** or **Continue**.
 2. When the screen goes dark, pull out the USB stick.
 3. Wait. The computer starts TunaOS from its own drive.
 
+<Drawing id="i-pull-stick" caption="Pull out the stick when the screen goes dark." />
 <InstallerShot page="restart" />
+
+:::tip[You should see]
+A page that says the install is done, and a button to restart.
+:::
+
+*Why pull out the stick?* If it stays in, the computer may start the installer again.
 
 ## Print a sheet
 
-This sheet has boxes for the key. Print it, or copy the key onto a plain sheet.
-The button prints the sheet and nothing else.
+This sheet has boxes for the key. Print it, or copy the key onto plain paper.
 
 <PrintSheet />
 
-## Test your key
+## Check your copy
 
-A key that you saved wrongly is as bad as no key. You can test the key without a
-restart, after the install. Do this when [Step 6](./first-start.mdx) is done. This
-is the same check that our installer test runs. We did not run these exact lines on
-a real computer.
+A key that you copied wrongly is as bad as no key. So check it twice.
 
-1. Open a terminal.
-2. Find the encrypted partition. Look for the line with `crypto_LUKS`.
+1. Read your copy aloud, one group at a time, while a friend looks at the screen. Or look yourself.
+2. Check the groups that have letters that look alike. These are **i** and **l**, and **u** and **v**.
+3. Do this before you tap **Done**. After that you cannot see the key again.
 
-<Command>{`lsblk -f`}</Command>
-
-3. Run this command with the name of that partition. It asks for the key. Type it from your copy.
-
-<Command>{`sudo cryptsetup open --test-passphrase --disable-external-tokens /dev/nvme0n1p3`}</Command>
-
-4. If the command prints nothing, the key works. If it says **No key available with this passphrase**, the key or your copy is wrong.
-
-The command only tests the key. It does not unlock or change anything. Replace
-`/dev/nvme0n1p3` with your own partition.
-
-If the test fails, check each letter of your copy. A wrong letter is the usual
-cause. If your copy is wrong and the installer is gone, you cannot see the key
-again. Make a new key while the computer still works. See the next section.
+<Drawing id="i-chat-help" caption="Lost the key? Ask us in the community chat. Do not wait." />
 
 ## If you lose the key
 
-Nobody can give the key back. Your computer still starts while the TPM works. So
-make a new key now. The tool `systemd-cryptenroll` adds one and prints it.
-Save it as in this step. We did not test this command on TunaOS.
-
-<Command>{`sudo systemd-cryptenroll --recovery-key /dev/nvme0n1p3`}</Command>
-
-If the TPM fails and you have no key, the drive is lost. You must erase it and
-install again. Ask in the [Matrix chat](https://matrix.to/#/%23tunaos:reilly.asia) if you need help.
+Nobody can give the key back. Your computer still starts while the TPM works. If
+you are in this spot, ask us in the
+[community chat](https://matrix.to/#/%23tunaos:reilly.asia). People there can
+help you make a new key. Without any key, you could not open the drive again, and
+you would start over with a new install.
 
 <StepDone id="key" next={{to: '/docs/install-guide/first-start', label: 'Next: Step 6, your first start'}} />

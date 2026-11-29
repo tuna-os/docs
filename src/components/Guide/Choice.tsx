@@ -1,10 +1,21 @@
 import type {ReactNode} from 'react';
 import {createContext, useContext, useEffect, useId} from 'react';
-import {DEFAULT_DESKTOP, DESKTOPS, RUN_URL, noneFor, shotFor, type DesktopId, type PageId} from '@site/src/data/guide';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import {DEFAULT_DESKTOP, DESKTOPS, DESKTOP_LOGOS, RUN_URL, noneFor, shotFor, type DesktopId, type PageId} from '@site/src/data/guide';
 import {detectPlatform} from '@site/src/data/media-writer';
 import {Shot} from './Figure';
 import {createStore, useStore} from './store';
 import styles from './guide.module.css';
+
+// A small logo on a white chip, so it shows on the light and the dark theme.
+function Logo({src}: {src: string}): ReactNode {
+  const url = useBaseUrl(src);
+  return (
+    <span className={styles.logoChip} aria-hidden="true">
+      <img src={url} alt="" width={20} height={20} loading="lazy" />
+    </span>
+  );
+}
 
 export type OsId = 'windows' | 'macos' | 'linux';
 
@@ -26,7 +37,7 @@ function Buttons<T extends string>({
   onChange,
 }: {
   label: string;
-  options: {id: T; label: string}[];
+  options: {id: T; label: string; logo?: string}[];
   value: T | null;
   onChange: (id: T) => void;
 }): ReactNode {
@@ -39,6 +50,7 @@ function Buttons<T extends string>({
       <div role="group" aria-labelledby={labelId} className={styles.choiceButtons}>
         {options.map((o) => (
           <button key={o.id} type="button" aria-pressed={value === o.id} className={styles.choiceButton} onClick={() => onChange(o.id)}>
+            {o.logo && <Logo src={o.logo} />}
             {o.label}
           </button>
         ))}
@@ -64,10 +76,37 @@ export function OsChoice({children}: {children: ReactNode}): ReactNode {
   }, []);
   return (
     <OsContext.Provider value={os}>
-      <Buttons label="Which computer will you write the USB stick on?" options={OS_OPTIONS} value={os} onChange={(id) => osStore.set(id)} />
+      <Buttons label="Which computer will you make the stick on?" options={OS_OPTIONS} value={os} onChange={(id) => osStore.set(id)} />
       {os === null && <p className={styles.small}>Tap one. Until you do, the page shows all three.</p>}
       {children}
     </OsContext.Provider>
+  );
+}
+
+const DESKTOP_BLURB: Record<DesktopId, string> = {
+  gnome: 'Clean and simple, with big controls.',
+  kde: 'A taskbar and a start menu. It looks the most like Windows.',
+  xfce: 'Light and classic. It suits older computers.',
+  cosmic: 'A new desktop with flexible workspaces.',
+  niri: 'You control it with the keyboard. It is not for a first install.',
+  pantheon: 'The look of elementary OS.',
+  tuna: 'GNOME with the TunaOS look.',
+};
+
+// One card for each desktop: its logo, its name and one line about it.
+export function DesktopCards(): ReactNode {
+  const order: DesktopId[] = ['gnome', 'kde', 'xfce', 'cosmic', 'niri', 'pantheon', 'tuna'];
+  return (
+    <ul className={styles.cards}>
+      {order.map((id) => (
+        <li key={id} className={styles.card}>
+          <Logo src={DESKTOP_LOGOS[id]} />
+          <span>
+            <strong>{DESKTOPS.find((d) => d.id === id)?.label}.</strong> {DESKTOP_BLURB[id]}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -90,8 +129,8 @@ export function DesktopPicker(): ReactNode {
   return (
     <div className={styles.picker}>
       <Buttons
-        label="Which desktop did you choose in Step 1? The pictures follow your choice."
-        options={DESKTOPS.map((d) => ({id: d.id, label: d.label}))}
+        label="Which desktop did you pick? The pictures change to match."
+        options={DESKTOPS.map((d) => ({id: d.id, label: d.label, logo: DESKTOP_LOGOS[d.id]}))}
         value={desktop}
         onChange={(id) => desktopStore.set(id)}
       />

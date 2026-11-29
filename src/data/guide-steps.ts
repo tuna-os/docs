@@ -9,18 +9,19 @@ export type GuideStep = {
   id: string;
   title: string;
   short: string;
+  icon: string;
   time: string;
   to: string;
 };
 
 export const GUIDE_STEPS: GuideStep[] = [
-  {n: 1, id: 'get-app', title: 'Get TunaOS Media Writer', short: 'Get the app', time: 'about 5 minutes', to: `${GUIDE_BASE}/get-media-writer`},
-  {n: 2, id: 'write-usb', title: 'Write the USB stick', short: 'Write the USB stick', time: '15 to 40 minutes, mostly waiting', to: `${GUIDE_BASE}/write-usb-stick`},
-  {n: 3, id: 'boot-usb', title: 'Start your computer from the USB stick', short: 'Start from the stick', time: '5 to 10 minutes', to: `${GUIDE_BASE}/start-from-usb`},
-  {n: 4, id: 'installer', title: 'Run the installer', short: 'Run the installer', time: '10 to 20 minutes', to: `${GUIDE_BASE}/run-the-installer`},
-  {n: 5, id: 'key', title: 'Save your recovery key', short: 'Save the recovery key', time: 'about 5 minutes', to: `${GUIDE_BASE}/recovery-key`},
-  {n: 6, id: 'first-start', title: 'Your first start', short: 'First start', time: 'about 5 minutes', to: `${GUIDE_BASE}/first-start`},
-  {n: 7, id: 'updates', title: 'Updates, and how to undo one', short: 'Updates and undo', time: 'about 5 minutes to read', to: `${GUIDE_BASE}/updates-and-undo`},
+  {n: 1, id: 'get-app', title: 'Get the app', short: 'Get the app', icon: 'app', time: 'about 5 minutes', to: `${GUIDE_BASE}/get-media-writer`},
+  {n: 2, id: 'write-usb', title: 'Make the install stick', short: 'Make the stick', icon: 'stick', time: '15 to 40 minutes, mostly waiting', to: `${GUIDE_BASE}/write-usb-stick`},
+  {n: 3, id: 'boot-usb', title: 'Start from the stick', short: 'Start from the stick', icon: 'menu', time: '5 to 10 minutes', to: `${GUIDE_BASE}/start-from-usb`},
+  {n: 4, id: 'installer', title: 'Install TunaOS', short: 'Install TunaOS', icon: 'installer', time: '10 to 20 minutes', to: `${GUIDE_BASE}/run-the-installer`},
+  {n: 5, id: 'key', title: 'Save your recovery key', short: 'Save the key', icon: 'key', time: 'about 5 minutes', to: `${GUIDE_BASE}/recovery-key`},
+  {n: 6, id: 'first-start', title: 'Your first start', short: 'First start', icon: 'desktop', time: 'about 5 minutes', to: `${GUIDE_BASE}/first-start`},
+  {n: 7, id: 'updates', title: 'Updates, and going back', short: 'Updates', icon: 'update', time: 'about 5 minutes to read', to: `${GUIDE_BASE}/updates-and-undo`},
 ];
 
 export const GUIDE_OTHER = {
