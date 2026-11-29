@@ -229,6 +229,7 @@ const PANTHEON: Row[] = [
 ];
 
 const TUNA: Row[] = [
+  ['tuna-live', 'usb-1-live-boot.png', 'The Welcome page of the Tuna installer (a language list) in front, in the GNOME Activities view. The fish icon is in the dock and above it.'],
   ['tuna-fb-done', 'usb-5-setup-last.png', 'The All done page of the first start: Bonito is ready to be used, and a button Start Using Bonito.'],
   ['tuna-desktop', 'usb-6-desktop-status.png', 'The Tuna desktop: a fishing pier wallpaper and a dock with Firefox, Files and the app grid.'],
   ['tuna-login', 'usb-7-switch.png', 'The login screen: the user name Tester and the word Bonito on a blue background.'],
@@ -291,6 +292,7 @@ export const SHOTS: Record<string, Shot> = Object.fromEntries([
 const RUN_OF_SHOT: Record<string, string> = {
   'niri-live': '46305569097',
   'niri-session': '46305569097',
+  'tuna-live': '46312240965',
 };
 
 export function runOf(desktop: DesktopId, shot?: string): string {
@@ -357,9 +359,6 @@ export const PAGE_NONE: Partial<Record<PageId, Partial<Record<DesktopId, string>
     xfce: NOT_HERE,
     pantheon: NOT_HERE,
     tuna: NOT_HERE,
-  },
-  live: {
-    tuna: 'We have no clean picture of the Tuna installer window yet. In our test run it shows as a small card in the GNOME overview. It looks like the GNOME installer.',
   },
   key: {
     tuna: 'We have no clean picture of this page on Tuna. It looks like the GNOME page.',
