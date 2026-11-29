@@ -1,0 +1,136 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.scroll {
+  overflow-x: auto;
+  border-radius: 10px;
+  background: var(--tu-panel);
+}
+.table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  display: table;
+  margin: 0;
+}
+.table th,
+.table td {
+  border: none;
+  background: transparent;
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+}
+.table tr {
+  background: transparent;
+  border-top: 1px solid var(--tu-line);
+}
+.table thead tr {
+  border-top: none;
+}
+.caption {
+  caption-side: bottom;
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+  font-size: 0.75rem;
+  color: var(--tu-dim);
+}
+.corner,
+.colHead {
+  font-family: var(--tu-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tu-dim);
+}
+.rowHead {
+  white-space: nowrap;
+  font-weight: 700;
+}
+.rowHead a {
+  color: var(--tu-ink);
+}
+.base {
+  display: block;
+  font-weight: 400;
+  font-size: 0.74rem;
+  color: var(--tu-dim);
+}
+.cell {
+  white-space: nowrap;
+}
+.cellLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--tu-ink);
+  text-decoration: none;
+}
+a.cellLink:hover .stateText {
+  text-decoration: underline;
+}
+.stateText {
+  font-size: 0.74rem;
+  color: var(--tu-dim);
+}
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 0.8rem;
+  line-height: 1;
+  border: 1.5px solid currentColor;
+}
+.proven {
+  color: #7bd88f;
+}
+.partial {
+  color: #e6c15a;
+}
+.failing {
+  color: #f08a7e;
+}
+.unrun {
+  color: #8d96a0;
+}
+.none {
+  color: #5d656d;
+  border-style: dashed;
+}
+.legend {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--tu-dim);
+}
+.legend strong {
+  color: var(--tu-ink);
+}
+.more {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--tu-dim);
+}
+@media (max-width: 560px) {
+  .stateText {
+    display: none;
+  }
+  .table {
+    min-width: 520px;
+  }
+}
+.more a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

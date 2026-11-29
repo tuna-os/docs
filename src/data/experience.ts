@@ -1,0 +1,242 @@
+// What we can show for "one experience, many bases".
+//
+// Every state below comes from a run of the `image-installer.yml` workflow in
+// tuna-os/tunaOS (or from the sibling repository named in the note). A run id
+// links to that run. A cell with no run id has no run: it is never "proven".
+// Sources, read on AS_OF: the installer program's INTEGRATION-LOG.md and
+// desktops/*.md, DESKTOP-STANDARD.md, and tunaOS installer-medium/docs/
+// retire-path.md. Update this file when a newer run changes a cell, and move
+// AS_OF with it. Do not write a state here that no run backs.
+
+export const AS_OF = '2026-11-29';
+
+export const RUN_URL = 'https://github.com/tuna-os/tunaOS/actions/runs/';
+
+export type CellState =
+  | 'proven' // all 7 stages pass on USB and on CD, pictures read
+  | 'partial' // some stages pass, or all pass with a caveat in the note
+  | 'failing' // a run failed at a named stage
+  | 'unrun' // the image is built, no installer run exists
+  | 'none'; // no such image
+
+export type Cell = {
+  state: CellState;
+  runs?: string[];
+  note?: string;
+};
+
+export type Desktop = 'tuna' | 'gnome' | 'kde' | 'cosmic' | 'xfce' | 'niri' | 'pantheon';
+
+export const DESKTOP_COLUMNS: {id: Desktop; label: string}[] = [
+  {id: 'tuna', label: 'Tuna'},
+  {id: 'gnome', label: 'GNOME'},
+  {id: 'kde', label: 'KDE'},
+  {id: 'cosmic', label: 'COSMIC'},
+  {id: 'xfce', label: 'XFCE'},
+  {id: 'niri', label: 'niri'},
+  {id: 'pantheon', label: 'Pantheon'},
+];
+
+export type Row = {
+  id: string;
+  name: string;
+  base: string;
+  // Page on this site.
+  to: string;
+  cells: Partial<Record<Desktop, Cell>>;
+};
+
+const NONE: Cell = {state: 'none'};
+const UNRUN: Cell = {state: 'unrun'};
+
+export const ROWS: Row[] = [
+  {
+    id: 'bonito',
+    name: 'Bonito',
+    base: 'Fedora 44',
+    to: '/docs/bonito',
+    cells: {
+      tuna: {state: 'proven', runs: ['46189487282']},
+      gnome: UNRUN,
+      kde: {state: 'proven', runs: ['45836370728'], note: 'Older run, installer built from an unmerged commit.'},
+      cosmic: {state: 'proven', runs: ['46200071843', '46204562342'], note: 'USB and CD in two runs. Installer built from an unmerged commit.'},
+      xfce: {state: 'proven', runs: ['46215623415'], note: 'Installer built from an unmerged commit.'},
+      niri: {state: 'partial', runs: ['46194175531'], note: 'Passes with an unmerged installer build. The installer we ship fails stage 4.'},
+      pantheon: NONE,
+    },
+  },
+  {
+    id: 'albacore',
+    name: 'Albacore',
+    base: 'AlmaLinux 10',
+    to: '/docs/albacore',
+    cells: {
+      tuna: {state: 'proven', runs: ['46202635042']},
+      gnome: {state: 'proven', runs: ['46182189725']},
+      kde: {state: 'proven', runs: ['46185991965'], note: 'Installer built from an unmerged commit.'},
+      cosmic: UNRUN,
+      xfce: UNRUN,
+      niri: UNRUN,
+      pantheon: NONE,
+    },
+  },
+  {
+    id: 'yellowfin',
+    name: 'Yellowfin',
+    base: 'AlmaLinux Kitten 10',
+    to: '/docs/yellowfin',
+    cells: {tuna: UNRUN, gnome: UNRUN, kde: UNRUN, cosmic: UNRUN, xfce: UNRUN, niri: UNRUN, pantheon: NONE},
+  },
+  {
+    id: 'skipjack',
+    name: 'Skipjack',
+    base: 'CentOS Stream 10',
+    to: '/docs/skipjack',
+    cells: {
+      tuna: {state: 'proven', runs: ['46213691137']},
+      gnome: UNRUN,
+      kde: UNRUN,
+      cosmic: UNRUN,
+      xfce: NONE,
+      niri: UNRUN,
+      pantheon: NONE,
+    },
+  },
+  {
+    id: 'grouper',
+    name: 'Grouper',
+    base: 'Ubuntu 26.04',
+    to: '/docs/grouper',
+    cells: {
+      tuna: {state: 'proven', runs: ['46233709017'], note: 'Run on a test branch with fixes that are now merged.'},
+      gnome: UNRUN,
+      kde: UNRUN,
+      cosmic: UNRUN,
+      xfce: UNRUN,
+      niri: NONE,
+      pantheon: NONE,
+    },
+  },
+  {
+    id: 'gurnard',
+    name: 'Gurnard',
+    base: 'Ubuntu 24.04',
+    to: '/docs/gurnard-pantheon',
+    cells: {
+      tuna: UNRUN,
+      gnome: NONE,
+      kde: NONE,
+      cosmic: NONE,
+      xfce: NONE,
+      niri: NONE,
+      pantheon: {state: 'proven', runs: ['46170085570'], note: 'The gala shell crashed in about 3 of 8 earlier lanes. It did not in the last 4.'},
+    },
+  },
+  {
+    id: 'marlin',
+    name: 'Marlin',
+    base: 'Arch Linux',
+    to: '/docs/marlin',
+    cells: {
+      tuna: {state: 'failing', runs: ['46211392105'], note: 'Stages 1 to 3 pass. Stage 5 fails: the TPM does not unlock. A fix merged and needs an image rebuild.'},
+      gnome: UNRUN,
+      kde: UNRUN,
+      cosmic: UNRUN,
+      xfce: UNRUN,
+      niri: UNRUN,
+      pantheon: NONE,
+    },
+  },
+  {
+    id: 'sailfin',
+    name: 'Sailfin',
+    base: 'openSUSE Tumbleweed',
+    to: '/variants',
+    cells: {
+      tuna: {state: 'failing', runs: ['46237406530'], note: 'Stage 1 fails: the live session does not start the installer. Three defects found, two fixed.'},
+      gnome: UNRUN,
+      kde: UNRUN,
+      cosmic: UNRUN,
+      xfce: UNRUN,
+      niri: UNRUN,
+      pantheon: NONE,
+    },
+  },
+  {
+    id: 'flounder',
+    name: 'Flounder',
+    base: 'Debian 13',
+    to: '/variants',
+    cells: {tuna: UNRUN, gnome: UNRUN, kde: UNRUN, cosmic: NONE, xfce: UNRUN, niri: NONE, pantheon: NONE},
+  },
+  {
+    id: 'hummingbird',
+    name: 'Hummingbird',
+    base: 'Fedora Hummingbird',
+    to: '/variants',
+    cells: {
+      tuna: {state: 'failing', runs: ['46235546660'], note: 'Stages 1 to 3 pass. Stage 5 fails: the installed system asks for the disk passphrase.'},
+      gnome: UNRUN,
+      kde: NONE,
+      cosmic: UNRUN,
+      xfce: NONE,
+      niri: NONE,
+      pantheon: NONE,
+    },
+  },
+  {
+    id: 'brussels',
+    name: 'Brussels',
+    base: 'GNOME OS',
+    to: '/docs/siblings',
+    cells: {
+      xfce: {
+        state: 'partial',
+        runs: ['46285672565'],
+        note: 'Stages 1 to 6 pass. Stage 7 needs a second image. Stage 4 fails without a TPM.',
+      },
+    },
+  },
+  {
+    id: 'tromso',
+    name: 'Tromsø',
+    base: 'freedesktop-sdk',
+    to: '/docs/siblings',
+    cells: {kde: {state: 'unrun', note: 'The published image is old. A new build is in progress.'}},
+  },
+  {
+    id: 'athens',
+    name: 'Athens',
+    base: 'GNOME OS',
+    to: '/docs/siblings',
+    cells: {pantheon: {state: 'unrun', note: 'No public image.'}},
+  },
+];
+
+export type StateInfo = {label: string; mark: string; meaning: string};
+
+export const STATES: Record<CellState, StateInfo> = {
+  proven: {label: 'proven', mark: '✓', meaning: 'All 7 stages pass on USB and CD in a run. A person or agent read the pictures.'},
+  partial: {label: 'partial', mark: '◐', meaning: 'Some stages pass, or a caveat applies. Read the note.'},
+  failing: {label: 'failing', mark: '✗', meaning: 'The latest run failed at a named stage.'},
+  unrun: {label: 'not run', mark: '·', meaning: 'The image exists. No installer run exists. Not proven.'},
+  none: {label: 'not built', mark: '–', meaning: 'This base has no image for this desktop.'},
+};
+
+export const STAGES: {n: number; name: string; text: string}[] = [
+  {n: 1, name: 'Live boot', text: 'The medium boots to a desktop, and the installer opens.'},
+  {n: 2, name: 'Pages', text: 'Every installer page shows, with the language, keyboard and disk chosen.'},
+  {n: 3, name: 'Install', text: 'The install ends with no error.'},
+  {n: 4, name: 'Recovery key', text: 'The key is shown and saved. The TPM unlocks the disk. The key unlocks it without the TPM.'},
+  {n: 5, name: 'First boot', text: 'The installed system boots, and the first-boot setup ends in a login.'},
+  {n: 6, name: 'Desktop', text: 'The user has a desktop session. bootc status works. SELinux is enforcing.'},
+  {n: 7, name: 'Switch and roll back', text: 'The system switches to a second image, then rolls back.'},
+];
+
+export function countStates(): Record<CellState, number> {
+  const counts: Record<CellState, number> = {proven: 0, partial: 0, failing: 0, unrun: 0, none: 0};
+  for (const row of ROWS) {
+    for (const cell of Object.values(row.cells)) counts[cell.state] += 1;
+  }
+  return counts;
+}

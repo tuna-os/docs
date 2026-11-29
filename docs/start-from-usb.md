@@ -9,7 +9,7 @@ description: Open the boot menu of your PC or Intel Mac, choose the UEFI entry o
 You have a USB stick with TunaOS on it. Now start the computer from that
 stick. TunaOS then runs from the stick, and the installer opens.
 
-:::warning Back up your files first
+:::warning[Back up your files first]
 The installer erases the drive of the computer, with Windows or macOS and
 all files on it. To keep Windows, use [wootc](https://tunaos.org/wootc)
 instead of the USB stick.

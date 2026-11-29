@@ -9,8 +9,11 @@ Welcome to the TunaOS community! Whether you are a user, contributor, or curious
 
 ## How these projects are made
 
-All the projects here are made primarily with LLMs. They span the range of
-slop to not. Some are useful and usable while others are definitely not.
+All the projects here are made primarily with LLMs, under human direction.
+They span the range of slop to not. Some are useful and usable while others
+are definitely not. TunaOS is an experiment in how little the Linux
+distribution has to matter. [How we test the install](validation.mdx) shows what
+we proved and what we did not.
 
 ## Donate AI CLI time
 
@@ -36,7 +39,7 @@ See the full [Contributor Guide](https://github.com/tuna-os/tunaOS/blob/main/CON
 
 | Level | What you do | How to start |
 |---|---|---|
-| **Tester** | Run images, report bugs | Install any variant, open issues |
+| **Tester** | Run images, report bugs | Install a variant, open issues. A cell with no installer run in the [status grid](validation.mdx) is the most useful test. Real hardware is not covered at all |
 | **Contributor** | Fix bugs, improve docs | Pick a [starter issue](https://github.com/search?q=org%3Atuna-os+is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22&type=issues), open PRs |
 | **Maintainer** | Own a desktop flavor or variant | Build regularly, review PRs, earn trust |
 

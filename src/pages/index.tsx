@@ -7,6 +7,8 @@ import Layout from '@theme/Layout';
 import VariantCarousel from '@site/src/components/VariantCarousel';
 import ProjectCarousel from '@site/src/components/ProjectCarousel';
 import HomepageFeatures from '@site/src/components/HomepageFeatures';
+import OneExperience from '@site/src/components/OneExperience';
+import {ROWS, STAGES, countStates} from '@site/src/data/experience';
 import Icon, {type IconName} from '@site/src/components/Icon';
 import WallOfFame from '@site/src/components/WallOfFame';
 import Heading from '@theme/Heading';
@@ -57,13 +59,15 @@ type SectionHeadProps = {
   title: string;
   sub?: string;
   eyebrow?: string;
+  // On the heading, not the section: Docusaurus checks anchors on Heading ids.
+  id?: string;
 };
 
-function SectionHead({title, sub, eyebrow}: SectionHeadProps): ReactNode {
+function SectionHead({title, sub, eyebrow, id}: SectionHeadProps): ReactNode {
   return (
     <div className={styles.sectionHead}>
       {eyebrow && <span className={styles.sectionEyebrow}>{eyebrow}</span>}
-      <Heading as="h2" className={styles.sectionTitle}>
+      <Heading as="h2" id={id} className={styles.sectionTitle}>
         {title}
       </Heading>
       {sub && <p className={styles.sectionSub}>{sub}</p>}
@@ -91,29 +95,36 @@ function Hero(): ReactNode {
         <div className={styles.heroGrid}>
           <div className={styles.heroText}>
             <Heading as="h1" className={styles.heroTitle}>
-              <span className={styles.grad}>Enterprise Linux</span> desktops, ready to install.
+              <span className={styles.grad}>An act of AI hubris:</span> how little can the Linux distribution matter?
             </Heading>
             <div className={styles.badgeRow}>
-              <span className={styles.badge}>GNOME 50</span>
-              <span className={styles.badge}>AlmaLinux 10</span>
-              <span className={styles.badge}>CentOS 10</span>
-              <span className={styles.badge}>Fedora 44</span>
+              <span className={styles.badge}>Fedora</span>
+              <span className={styles.badge}>AlmaLinux</span>
+              <span className={styles.badge}>CentOS Stream</span>
+              <span className={styles.badge}>Ubuntu</span>
+              <span className={styles.badge}>Debian</span>
+              <span className={styles.badge}>Arch</span>
+              <span className={styles.badge}>openSUSE</span>
+              <span className={styles.badge}>GNOME OS</span>
             </div>
             <p className={styles.heroLede}>
-              TunaOS is a Linux desktop built on AlmaLinux, CentOS Stream, Fedora and other
-              systems, with GNOME, KDE, COSMIC, Niri or XFCE. Each update installs as one piece,
-              and you can go back to the previous version if something breaks.
+              TunaOS tests one idea. Once you sit at the desktop, the distribution under it should not matter.
+              You get the same desktop, the same installer, the same update model, the same first boot and the
+              same accessibility. The base can be Fedora, AlmaLinux, Ubuntu, Arch, openSUSE, Debian or GNOME OS.
               <br /><br />
-              The org also maintains the tools that build and boot-test those images, a
-              set of GTK4 applications published as Flatpaks, and RPM and DEB repositories for
-              packages Enterprise Linux does not ship.
+              It is hubris because AI agents build and test most of it, under human direction. So we say what
+              we proved, with a link to each run, and what we did not.{' '}
+              <Link to="#one-experience">See the grid</Link>.
+              <br /><br />
+              The org also keeps the tools that build and boot-test these images, GTK4 apps published as
+              Flatpaks, and RPM and DEB repositories for packages the bases do not ship.
             </p>
             <div className={styles.btnGroup}>
               <Link className={clsx('button', styles.btnPrimary)} to="/download">
                 Install TunaOS
               </Link>
-              <Link className={clsx('button', styles.btnGhost)} to="/variants">
-                Compare images
+              <Link className={clsx('button', styles.btnGhost)} to="/docs/validation">
+                See the evidence
               </Link>
             </div>
             <p className={styles.heroContribute}>
@@ -422,6 +433,123 @@ function FinalCta(): ReactNode {
   );
 }
 
+function OneExperienceBand(): ReactNode {
+  const counts = countStates();
+  const tunaProven = ROWS.filter((r) => r.cells.tuna?.state === 'proven').length;
+  const promise: Array<{icon: IconName; name: string; desc: string; limit: string}> = [
+    {
+      icon: 'monitor',
+      name: 'The same desktop',
+      desc: 'The Tuna flavor is a TunaOS-branded GNOME. Each variant has one in the build matrix. GNOME, KDE, COSMIC, XFCE, niri and Pantheon come where the base has the packages.',
+      limit: `Tuna passes the install test on ${tunaProven} bases. The other bases are not proven yet.`,
+    },
+    {
+      icon: 'disc',
+      name: 'The same installer',
+      desc: 'One daemon, fishermand, does the disk work for every desktop. Each desktop has its own native screens on top. One medium file boots as a CD and as a USB stick.',
+      limit: 'CI builds this medium and tests it. The ISO you download today may still use the older installer.',
+    },
+    {
+      icon: 'layers',
+      name: 'The same updates',
+      desc: 'Every image is a bootc image. An update is a whole new image. The old one stays, and you can roll back.',
+      limit: 'Stage 7 of the test switches and rolls back. Brussels has only one image, so it cannot run this stage.',
+    },
+    {
+      icon: 'shield',
+      name: 'The same first boot',
+      desc: 'The disk is encrypted by default. A TPM unlocks it, and a recovery key unlocks it without the TPM. The language and keyboard you chose carry over.',
+      limit: 'The no-TPM path is proven on fewer cells than the TPM path.',
+    },
+    {
+      icon: 'users',
+      name: 'The same accessibility',
+      desc: 'Each image should ship a screen reader, and the installer should carry the setting to the installed system.',
+      limit: 'Proven on COSMIC. Not confirmed on every desktop.',
+    },
+  ];
+
+  return (
+    <section className={clsx(styles.section, styles.sectionGlow)}>
+      <div className="container">
+        <SectionHead
+          id="one-experience"
+          eyebrow="The experiment"
+          title="One experience, many bases"
+          sub={`We test the same install on each base and desktop. ${counts.proven} cells are proven so far. Most are not. The grid shows which.`}
+        />
+        <div className={styles.promiseGrid}>
+          {promise.map((p) => (
+            <div key={p.name} className={styles.promiseCard}>
+              <div className={styles.cardTop}>
+                <span className={styles.cardIcon}>
+                  <Icon name={p.icon} size={22} />
+                </span>
+              </div>
+              <Heading as="h3" className={styles.cardName}>
+                {p.name}
+              </Heading>
+              <p className={styles.cardBlurb}>{p.desc}</p>
+              <p className={styles.promiseLimit}>{p.limit}</p>
+            </div>
+          ))}
+        </div>
+        <OneExperience compact />
+      </div>
+    </section>
+  );
+}
+
+function HowWeCheckBand(): ReactNode {
+  return (
+    <section className={clsx(styles.section, styles.sectionTint)}>
+      <div className="container">
+        <SectionHead
+          id="how-we-check"
+          eyebrow="Evidence"
+          title="How we check it"
+          sub="A desktop counts as done when a real install passes seven stages. It must pass from a USB stick and from a CD. Someone reads the pictures."
+        />
+        <div className={styles.checkGrid}>
+          <ol className={styles.stageList}>
+            {STAGES.map((s) => (
+              <li key={s.n} className={styles.stageItem}>
+                <span className={styles.stageNo}>{s.n}</span>
+                <span>
+                  <strong>{s.name}.</strong> {s.text}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div className={styles.limits}>
+            <Heading as="h3" className={styles.cardName}>
+              What this does not show
+            </Heading>
+            <ul>
+              <li>The runs use virtual machines. Real hardware is not covered.</li>
+              <li>An AI agent reads the pictures. A person does not read each one.</li>
+              <li>
+                Most passing runs use a test branch. It holds main and the fishermand pin of tunaOS#5135, which is
+                still open.
+              </li>
+              <li>Several desktop screens come from unmerged installer commits, built in CI for the test.</li>
+              <li>The nightly run is off. The release gate asks for 14 green nights.</li>
+            </ul>
+            <div className={styles.btnGroup}>
+              <Link className={clsx('button', styles.btnPrimary)} to="/docs/validation">
+                Read the standard and the status
+              </Link>
+              <Link className={clsx('button', styles.btnGhost)} to="/docs/faq#is-it-really-the-same-on-every-distro">
+                Is it really the same?
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function Home(): ReactNode {
   const {siteConfig} = useDocusaurusContext();
 
@@ -459,13 +587,15 @@ export default function Home(): ReactNode {
 
   return (
     <Layout
-      title={`${siteConfig.title} — Cloud-Native Enterprise Linux`}
-      description="Enterprise Linux desktop images built with bootc, the tools that build and test them, and the GTK4 apps published as Flatpaks.">
+      title={`${siteConfig.title}: the distribution should not matter`}
+      description="An experiment, built mostly by AI agents, in how little the Linux distribution under your desktop has to matter. One desktop, installer, update model and first boot on Fedora, AlmaLinux, Ubuntu, Arch, openSUSE and more. With the test evidence.">
       <Hero />
       <FinalCta />
       <Backdrop />
       <CarouselSection />
       <main>
+        <OneExperienceBand />
+        <HowWeCheckBand />
         <InstallPathsBand />
         <HomepageFeaturesBand />
         <PipelineBand />

@@ -23,7 +23,7 @@ export const DEFAULT_STEPS: WalkthroughStep[] = [
   {file: '01_welcome', title: 'Welcome', blurb: 'Install now, or try TunaOS from the USB stick first.'},
   {file: '02_disk_select', title: 'Pick a drive', blurb: 'Choose the drive for TunaOS. Everything on it is erased.'},
   {file: '03_confirm', title: 'Confirm', blurb: 'One last look before the installer erases the drive.'},
-  {file: '04_installing', title: 'Installing', blurb: 'TunaOS is copied to the drive. Stay connected to the internet.'},
+  {file: '04_installing', title: 'Installing', blurb: 'TunaOS is copied to the drive.'},
   {file: '05_installing_progress', title: 'Almost there', blurb: 'The installer finishes the start-up files.'},
   {file: '06_done', title: 'Done', blurb: 'Restart and remove the USB stick.'},
 ];

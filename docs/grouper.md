@@ -45,8 +45,19 @@ Each desktop is a separate image tag:
 | --- | --- |
 | GNOME | `ghcr.io/tuna-os/grouper:gnome` |
 | KDE Plasma | `ghcr.io/tuna-os/grouper:kde` |
-| Niri | `ghcr.io/tuna-os/grouper:niri` |
+| COSMIC | `ghcr.io/tuna-os/grouper:cosmic` |
 | XFCE | `ghcr.io/tuna-os/grouper:xfce` |
+| Tuna (TunaOS-branded GNOME) | `ghcr.io/tuna-os/grouper:tuna` |
+
+## Installer test status
+
+Status on 2026-11-29.
+
+- **Tuna:** passes all seven stages from USB and CD, run [46233709017](https://github.com/tuna-os/tunaOS/actions/runs/46233709017). The run used a test branch with fixes that are now merged.
+- **GNOME, KDE, COSMIC, XFCE:** no installer run. Not proven.
+- Grouper has no Niri flavor.
+
+See [How we test the install](validation.mdx).
 
 ## Install
 

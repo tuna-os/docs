@@ -49,6 +49,21 @@ Each desktop is a separate image tag:
 | COSMIC | `ghcr.io/tuna-os/bonito:cosmic` |
 | Niri | `ghcr.io/tuna-os/bonito:niri` |
 | GNOME with NVIDIA drivers and CUDA | `ghcr.io/tuna-os/bonito:gnome-nvidia` |
+| XFCE | `ghcr.io/tuna-os/bonito:xfce` |
+| Tuna (TunaOS-branded GNOME) | `ghcr.io/tuna-os/bonito:tuna` |
+
+## Installer test status
+
+Status on 2026-11-29. Bonito has the most installer runs of any variant.
+
+- **Tuna:** passes all seven stages from USB and CD, run [46189487282](https://github.com/tuna-os/tunaOS/actions/runs/46189487282).
+- **KDE Plasma:** passes, run [45836370728](https://github.com/tuna-os/tunaOS/actions/runs/45836370728). It is an older run, and the KDE screens came from an unmerged commit.
+- **COSMIC:** passes. The USB run is [46200071843](https://github.com/tuna-os/tunaOS/actions/runs/46200071843) and the CD run is [46204562342](https://github.com/tuna-os/tunaOS/actions/runs/46204562342). The COSMIC screens came from an unmerged commit.
+- **XFCE:** passes, run [46215623415](https://github.com/tuna-os/tunaOS/actions/runs/46215623415). The XFCE screens came from an unmerged commit.
+- **Niri:** partial. It passes with an unmerged installer build, for example run [46194175531](https://github.com/tuna-os/tunaOS/actions/runs/46194175531). The installer that `main` pins fails stage 4.
+- **GNOME:** no installer run. Not proven.
+
+See [How we test the install](validation.mdx).
 
 ## Install
 
