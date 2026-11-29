@@ -67,7 +67,7 @@ export function Shot({id, caption}: ShotProps): ReactNode {
           <span className={styles.source}>
             {' '}
             From a test run in a virtual machine: {info.cell},{' '}
-            <a href={`${RUN_URL}${runOf(info.id)}`}>run {runOf(info.id)}</a>.
+            <a href={`${RUN_URL}${runOf(info.id, id)}`}>run {runOf(info.id, id)}</a>.
           </span>
         )}
         {kind === 'app' && (

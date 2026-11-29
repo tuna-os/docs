@@ -196,8 +196,8 @@ const XFCE: Row[] = [
 ];
 
 const NIRI: Row[] = [
-  ['niri-live', 'usb-1-live-boot.png', 'The first page of the niri installer, Welcome to Bonito, with buttons Try Bonito and Install now.'],
-  ['niri-session', 'usb-2-ocr-01.png', 'The Session page, step 2 of 11: keyboard, language, time zone, network state and a privacy switch.'],
+  ['niri-live', 'niri-live-installer-fullscreen-welcome.png', 'The first page of the niri installer, full screen: Welcome to Bonito, with buttons Try Bonito and Install now.'],
+  ['niri-session', 'niri-live-installer-fullscreen-session.png', 'The Session page, step 2 of 11, full screen: keyboard, language, time zone, network state and a privacy switch.'],
   ['niri-source', 'usb-2-ocr-02.png', 'The What do you want to install page: Install Bonito (to your internal disk) is selected.'],
   ['niri-disk', 'usb-2-ocr-03-disk.png', 'The Destination page with a warning and one disk selected: Virtual disk, /dev/vda, 64 GiB.'],
   ['niri-encryption', 'usb-2-ocr-04.png', 'The Disk encryption page: Passphrase, TPM and TPM + passphrase. TPM is selected.'],
@@ -286,8 +286,15 @@ export const SHOTS: Record<string, Shot> = Object.fromEntries([
   ...build(APPS),
 ]);
 
-export function runOf(desktop: DesktopId): string {
-  return RUNS[desktop];
+// The run of one picture. Two niri pictures come from a newer test run with a
+// full-screen installer (a test build of the frontend, not yet the published one).
+const RUN_OF_SHOT: Record<string, string> = {
+  'niri-live': '46305569097',
+  'niri-session': '46305569097',
+};
+
+export function runOf(desktop: DesktopId, shot?: string): string {
+  return (shot && RUN_OF_SHOT[shot]) || RUNS[desktop];
 }
 
 export {DRAWINGS, type DrawingId} from './guide-drawings';
