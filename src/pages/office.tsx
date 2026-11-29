@@ -10,7 +10,7 @@ import styles from '@site/src/css/page.module.css';
 
 const INSTALL_ALL = [
   'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo',
-  'flatpak install tuna-os org.tunaos.letters org.tunaos.tables org.tunaos.decks',
+  'flatpak install tuna-os org.tunaos.letters org.tunaos.tables org.tunaos.decks org.tunaos.lifafa',
 ].join('\n');
 
 const APPS: {
@@ -58,6 +58,19 @@ const APPS: {
       'Master slides from PPTX',
       'Object inspector + presenter pill',
       'Multi-page PDF export',
+    ],
+  },
+  {
+    id: 'lifafa',
+    name: 'Lifafa',
+    icon: 'box',
+    flatpak: 'org.tunaos.lifafa',
+    summary: 'Email client for GNOME, with native Tuta and Proton Mail accounts.',
+    features: [
+      'IMAP, POP3, JMAP and Microsoft 365',
+      'Native Tuta and Proton Mail',
+      'Built on Hylki by hyprlab',
+      'Keyring-backed accounts',
     ],
   },
 ];
@@ -114,11 +127,11 @@ export default function Office(): ReactNode {
         <div className={styles.heroInner}>
           <span className={styles.eyebrow}>GNOME office suite</span>
           <Heading as="h1" className={styles.heroTitle}>
-            Letters, Tables and Decks
+            Letters, Tables, Decks and Lifafa
           </Heading>
           <p className={styles.heroLede}>
-            A word processor, a spreadsheet and a presentation app for the GNOME
-            desktop, written in Rust with GTK 4 and Libadwaita and shipped as Flatpaks.
+            A word processor, a spreadsheet, a presentation app and an email client
+            for the GNOME desktop, written in Rust with GTK 4 and Libadwaita and shipped as Flatpaks.
             No WebKit and no Electron. They read DOCX, ODT, XLSX, XLS, ODS and PPTX,
             and export PDF.
           </p>
@@ -134,8 +147,8 @@ export default function Office(): ReactNode {
                 Install the whole suite
               </Heading>
               <p className={styles.sectionSub}>
-                TunaOS installs all three apps on its first start with a network. On
-                another system, add the Flatpak remote, then install all three at once.
+                TunaOS installs all four apps on its first start with a network. On
+                another system, add the Flatpak remote, then install all four at once.
               </p>
             </div>
             <pre className={styles.code}>
@@ -154,7 +167,7 @@ export default function Office(): ReactNode {
             <div className={styles.sectionHead}>
               <Heading as="h2" className={styles.sectionTitle}>
                 <span className={styles.sectionMark}>02.</span>
-                The three apps
+                The four apps
               </Heading>
             </div>
             <div className={styles.grid}>

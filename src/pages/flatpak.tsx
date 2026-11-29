@@ -35,6 +35,12 @@ const APPS: {
     description: 'Pure Rust GTK4 presentation app — native canvas editing.',
   },
   {
+    id: 'org.tunaos.lifafa',
+    name: 'Lifafa',
+    icon: 'box',
+    description: 'Email client for GNOME — IMAP, JMAP, Microsoft 365, Tuta and Proton Mail.',
+  },
+  {
     id: 'org.tunaos.mariner',
     name: 'Mariner',
     icon: 'box',

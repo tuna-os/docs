@@ -172,7 +172,7 @@ TunaOS images are immutable — `/usr` is read-only at runtime. However:
 
 - **Homebrew** is pre-installed for user-space tools
 - **Flatpak** is pre-enabled for GUI apps. Flathub and the TunaOS remote are both set up
-- **Apps in every image** are Firefox, Bazaar, Letters, Tables and Decks
+- **Apps in every image** are Firefox, Bazaar, Letters, Tables, Decks and Lifafa
 - **Toolbox/Distrobox** provides a mutable container for `dnf`/`apt`
 - **Custom images** — use `bootc usr-overlay` for a temporary change, or build a derived image (see the [customization guide](layering.md))
 

@@ -3,6 +3,7 @@
   "apps": [
     {"name": "tuna-os/letters", "issue_repo": "tuna-os/gtk-office-suite", "id": "org.tunaos.letters", "archs": ["amd64", "arm64"]},
     {"name": "tuna-os/tables", "issue_repo": "tuna-os/gtk-office-suite", "id": "org.tunaos.tables", "archs": ["amd64", "arm64"]},
+    {"name": "tuna-os/lifafa", "issue_repo": "tuna-os/gtk-office-suite", "id": "org.tunaos.lifafa", "archs": ["amd64", "arm64"]},
     {"name": "tuna-os/decks", "issue_repo": "tuna-os/gtk-office-suite", "id": "org.tunaos.decks", "archs": ["amd64", "arm64"]},
     {"name": "tuna-os/mariner", "id": "org.tunaos.mariner", "archs": ["amd64", "arm64"]},
     {"name": "tuna-os/mandelbrot", "id": "org.tunaos.mandelbrot", "archs": ["amd64", "arm64"]},

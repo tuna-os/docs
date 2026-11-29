@@ -14,6 +14,7 @@ TunaOS publishes its Flatpak applications through a custom OCI remote. Each app 
 | **Tables** 📊 | Pure Rust GTK4 spreadsheet | `org.tunaos.tables` | [GitHub](https://github.com/tuna-os/gtk-office-suite) |
 | **Decks** 📽️ | Pure Rust GTK4 presentation app | `org.tunaos.decks` | [GitHub](https://github.com/tuna-os/gtk-office-suite) |
 | **Letters** 📝 | Pure Rust GTK4 word processor | `org.tunaos.letters` | [GitHub](https://github.com/tuna-os/gtk-office-suite) |
+| **Lifafa** ✉️ | Email client with native Tuta and Proton Mail accounts | `org.tunaos.lifafa` | [GitHub](https://github.com/tuna-os/gtk-office-suite) |
 | **Tavern** 🍺 | Homebrew GUI client | `org.tunaos.tavern` | [GitHub](https://github.com/tuna-os/Tavern) |
 | **Mariner** 🛠️ | GTK4 + libadwaita file manager (GNOME Files alternative with type-ahead, dual-pane, Quick Look) | `org.tunaos.mariner` | [GitHub](https://github.com/tuna-os/mariner) |
 | **Mandelbrot** 🌀 | GNOME Matrix messaging client (forked from Fractal, MatrixRTC voice/video) | `org.tunaos.mandelbrot` | [GitHub](https://github.com/tuna-os/mandelbrot) |
@@ -55,7 +56,7 @@ flatpak install tuna-os org.tunaos.tables org.tunaos.decks org.tunaos.letters
 
 # Everything on the remote
 flatpak install tuna-os org.tunaos.tables org.tunaos.decks org.tunaos.letters \
-  org.tunaos.tavern org.tunaos.mariner \
+  org.tunaos.lifafa org.tunaos.tavern org.tunaos.mariner \
   org.tunaos.mandelbrot org.tunaos.dualcut
 ```
 
