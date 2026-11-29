@@ -98,6 +98,7 @@ export const GUIDE_IMAGES: Record<string, GuideImageSize> = {
   'pantheon-tryinstall': {w: 960, h: 700, sm: 640, lg: 960},
   'tuna-desktop': {w: 1280, h: 800, sm: 640, lg: 1024},
   'tuna-fb-done': {w: 1280, h: 800, sm: 640, lg: 1024},
+  'tuna-live': {w: 1280, h: 800, sm: 640, lg: 1024},
   'tuna-login': {w: 1280, h: 800, sm: 640, lg: 1024},
   'xfce-account': {w: 656, h: 566, sm: 656},
   'xfce-confirm': {w: 656, h: 566, sm: 656},
