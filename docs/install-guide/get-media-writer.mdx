@@ -1,0 +1,145 @@
+---
+sidebar_position: 2
+title: "Step 1: Get TunaOS Media Writer"
+sidebar_label: "1. Get the app"
+description: Download TunaOS Media Writer for Windows, macOS or Linux, check the file, and open it.
+---
+
+import {StepHeader, StepDone, OsChoice, OsPanel, Command} from '@site/src/components/Guide';
+
+<StepHeader n={1} />
+
+# Step 1: Get TunaOS Media Writer
+
+TunaOS Media Writer is a small app. It downloads TunaOS and writes it on your USB
+stick. You install it on the computer that you use to make the stick. This does
+not need to be the computer that gets TunaOS.
+
+:::note[What exists today]
+Version 0.2.0 came out on 2026-11-20. It has a build for Windows 10 and 11, for macOS 13 or newer, and for Linux. It makes a USB stick and does nothing else.
+The release page lists the files and their checksums.
+The apps are not code-signed yet, so your system will warn you. Read the next steps before you open the file.
+:::
+
+<OsChoice>
+<OsPanel os="windows">
+
+1. Open the [download page](/download) on the Windows PC.
+2. Select **Get TunaOS Media Writer for Windows**. The file is an `.msi` and is 86 MB.
+3. When the download ends, open the file from your Downloads folder.
+4. Windows can show **Windows protected your PC**. This is why: the file has no signature yet.
+5. [Check the file](#check-the-file) now, before you go on.
+6. If the check passes, select **More info**, then **Run anyway**.
+7. Select **Yes** if Windows asks to allow changes.
+8. Open **TunaOS Media Writer** from the Start menu.
+
+</OsPanel>
+<OsPanel os="macos">
+
+1. Open the [download page](/download) on the Mac.
+2. Select **Get TunaOS Media Writer for macOS**. The file is a `.dmg` and is 26 MB.
+3. When the download ends, open the file.
+4. Copy the **TunaOS Media Writer** app to your **Applications** folder.
+5. [Check the file](#check-the-file) now, before you go on.
+6. Open the app. macOS can say that it cannot check the app. Apple has not notarized it yet.
+7. If it does, open **System Settings**, then **Privacy & Security**, and select **Open Anyway**.
+
+An Apple silicon Mac can run the app. The stick that it makes is for a PC. The Mac cannot start TunaOS from it.
+
+</OsPanel>
+<OsPanel os="linux">
+
+The Linux app is a Flatpak bundle. Fedora, Linux Mint and most other systems have Flatpak. Ubuntu and Debian do not.
+
+1. On Ubuntu or Debian, run the two commands below once. Then restart the computer.
+2. Open the [download page](/download) and select **Get TunaOS Media Writer**. The file is 7 MB.
+3. [Check the file](#check-the-file) now, before you go on.
+4. Open the file with **Software**, or run the install command below.
+5. Open **TunaOS Media Writer** from your app menu.
+
+<Command>{`sudo apt install flatpak gnome-software-plugin-flatpak
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo`}</Command>
+
+<Command>{`flatpak install ~/Downloads/TunaOS-Media-Writer-Linux-x86_64.flatpak`}</Command>
+
+The file for a computer with an ARM processor has `aarch64` in its name. Use that one only on an ARM computer.
+
+</OsPanel>
+</OsChoice>
+
+## Check the file
+
+A checksum is a long number that comes from the contents of a file. If one byte
+changes, the number changes. TunaOS publishes the numbers for each release in a
+file called `SHA256SUMS`. You work out the number for your file and compare.
+
+1. Open the [release page](https://github.com/tuna-os/iso-builder/releases/tag/media-writer-v0.2.0).
+2. Find the file `SHA256SUMS` and read the line for your file.
+3. Run the command for your system, in the folder of the download.
+4. Compare the two numbers. They must be the same, letter for letter.
+
+<OsChoice>
+<OsPanel os="windows">
+
+Open **PowerShell** from the Start menu and run:
+
+<Command label="PowerShell">{`Get-FileHash $HOME\\Downloads\\TunaOS-Media-Writer-Windows-x64.msi -Algorithm SHA256`}</Command>
+
+</OsPanel>
+<OsPanel os="macos">
+
+Open **Terminal** from Applications, then Utilities, and run:
+
+<Command>{`shasum -a 256 ~/Downloads/TunaOS-Media-Writer-macOS.dmg`}</Command>
+
+</OsPanel>
+<OsPanel os="linux">
+
+Open a terminal and run:
+
+<Command>{`sha256sum ~/Downloads/TunaOS-Media-Writer-Linux-x86_64.flatpak`}</Command>
+
+</OsPanel>
+</OsChoice>
+
+This is what `SHA256SUMS` says for version 0.2.0. A newer release has different numbers.
+Read the file on the release page.
+
+<Command label="SHA256SUMS">{`ed65f9b48b4dd5a9923d606c489e1fe7f1c9987f628dd7039c0335b5e80701c2  TunaOS-Media-Writer-macOS.dmg
+b08befec0d9500aca7544b1a35d1ec9e23aeffdc1d67b1968873e66c459ba039  TunaOS-Media-Writer-Windows-x64.msi
+070c716594546a90b81ad2fb9a80941552a1582d07301776dd5820bab0315027  TunaOS-Media-Writer-Linux-x86_64.flatpak
+1df60702bcc0777703dff1e110319e69fd39dc6b799c07ec3bfddd75f6117706  TunaOS-Media-Writer-Linux-aarch64.flatpak`}</Command>
+
+:::tip[If the numbers differ]
+Delete the file. Download it again. If the numbers still differ, do not open the file. Ask in the [Matrix chat](https://matrix.to/#/%23tunaos:reilly.asia).
+:::
+
+### What a checksum does not tell you
+
+A checksum shows that your file matches the release page. It does not show who
+made the release. A signature shows that. The release file `signing.json` says
+that the macOS app has only an ad hoc signature. The Windows and Linux apps have
+none. Windows and macOS warn you because of this.
+
+TunaOS does sign its system images, with a tool called cosign. That check is for
+experts. See [Verify TunaOS downloads](../verifying-downloads.md).
+
+## Without the app
+
+You can also build the ISO in your browser at [iso.tunaos.org](https://iso.tunaos.org/)
+and write it with balenaEtcher or Rufus. The builder page has the steps.
+
+TunaOS has no ready-made ISO, so no server publishes a checksum for one. The
+builder says so itself: its checks show that the pieces arrived whole. They do
+not show who made them. Media Writer is the simpler path for a first install.
+
+## In flight, not shipped
+
+This work has no release yet. Do not count on it.
+
+- **A prepared installer image.** Media Writer will fetch the installer image that CI tested. It will write it, read it back and compare the hash. Today it builds an ISO instead. See [iso-builder#665](https://github.com/tuna-os/iso-builder/issues/665).
+- **One app for all of it.** The new [media-writer](https://github.com/tuna-os/media-writer) repository joins the USB writer and the move-this-computer mode. It has no release yet. The download page still links the 0.2.0 apps ([media-writer#8](https://github.com/tuna-os/media-writer/issues/8)).
+- **Signed apps.** Windows and macOS will stop warning you when the apps carry a signature ([media-writer#18](https://github.com/tuna-os/media-writer/issues/18)).
+- **Safer drive lists.** One shared filter will keep system drives and the ISO drive out of the list ([iso-builder#620](https://github.com/tuna-os/iso-builder/issues/620)).
+
+<StepDone id="get-app" next={{to: '/docs/install-guide/write-usb-stick', label: 'Next: Step 2, write the USB stick'}} />

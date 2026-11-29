@@ -137,7 +137,7 @@ black screen. Most other desktops started in our hosted tests without a GPU.
 ### Supported Hardware
 - Most standard PC hardware from 2013 onwards
 - Macs with an Intel processor. See
-  [Start your computer from the USB stick](start-from-usb.md) for the
+  [Start your computer from the USB stick](install-guide/start-from-usb.mdx) for the
   Mac steps and the limits on T2 Macs.
 - Many ARM single-board computers
 

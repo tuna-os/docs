@@ -1,0 +1,61 @@
+---
+sidebar_position: 9
+title: "Did it work?"
+sidebar_label: "Did it work?"
+description: A short checklist and a picture of what success looks like on each desktop.
+---
+
+import {DesktopPicker, InstallerShot, Check, Checklist, Command} from '@site/src/components/Guide';
+
+# Did it work?
+
+Tick each line. If one fails, follow the link.
+
+<Checklist title="Your checklist">
+  <Check id="w-desktop">I see my desktop after I log in. It looks like the picture below.</Check>
+
+  <Check id="w-login">I logged in with the password that I chose.</Check>
+
+  <Check id="w-stick">I took out the USB stick, and the computer still starts.</Check>
+
+  <Check id="w-net">The network works. I can open a web page.</Check>
+
+  <Check id="w-key">My recovery key is in two places. I read it back against the screen.</Check>
+
+  <Check id="w-status">The command `bootc status` runs and names my image.</Check>
+</Checklist>
+
+## What success looks like
+
+<DesktopPicker />
+<InstallerShot page="desktop" />
+
+Your wallpaper and your icons can differ a little. These are signs that it is right: you
+see a desktop of your own user, a panel or a dock, and no error message.
+
+## Check the system from a terminal
+
+<Command>{`bootc status`}</Command>
+
+The output names the image that you run, for example `ghcr.io/tuna-os/albacore`. If
+the command is not found or shows an error, ask in the [Matrix chat](https://matrix.to/#/%23tunaos:reilly.asia).
+
+Our test also checks that SELinux is on. You can look:
+
+<Command>{`getenforce`}</Command>
+
+The answer is `Enforcing` on the bases that have SELinux.
+
+## If a line failed
+
+- **No desktop, or an error.** See [Something went wrong](./troubleshooting.mdx).
+- **The computer asks for a key or a passphrase.** See [the recovery key help](./troubleshooting.mdx#the-computer-asks-for-the-recovery-key).
+- **No network.** See [Something went wrong](./troubleshooting.mdx#no-wi-fi-or-no-sound).
+- **You do not have a recovery key in two places.** Go back to [Step 5](./recovery-key.mdx) and make a new key.
+
+## What this checklist does not prove
+
+We wrote this guide from virtual machine runs. No real computer has run it end to
+end. So a pass on your computer is useful news for us. If it worked, or if it
+did not, tell us in the [Matrix chat](https://matrix.to/#/%23tunaos:reilly.asia) or on
+[GitHub](https://github.com/tuna-os/tunaOS/issues). Say which computer you have.

@@ -224,7 +224,7 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
           not sure) and your USB stick.
         </li>
         <li>
-          <Link to="/docs/start-from-usb">Start your computer from the USB stick</Link>.
+          <Link to="/docs/install-guide/start-from-usb">Start your computer from the USB stick</Link>.
         </li>
         <li>
           <Link to="/docs/installer">Install TunaOS</Link> (about 15 minutes).
@@ -409,6 +409,11 @@ export default function InstallChooser(): ReactNode {
   for (const id of ['usb', 'windows', 'linux']) brokenLinks.collectAnchor(id);
   return (
     <div className={styles.chooser}>
+      <aside className={styles.notice} role="note">
+        <strong>Never installed Linux?</strong> Follow the{' '}
+        <Link to="/docs/install-guide">first-time install guide</Link>. It has seven short steps with
+        pictures, and it works on a phone.
+      </aside>
       {platform?.kind === 'mobile' && <PhoneNotice />}
       {platform?.kind === 'macos' && <AppleSiliconNotice armMac={visitor.armMac} />}
       <div className={styles.pair}>

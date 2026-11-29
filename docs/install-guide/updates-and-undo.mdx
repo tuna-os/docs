@@ -1,0 +1,79 @@
+---
+sidebar_position: 8
+title: "Step 7: Updates, and how to undo one"
+sidebar_label: "7. Updates and undo"
+description: How TunaOS updates, how to check your system, and how to go back to the previous system if an update causes a problem.
+---
+
+import {StepHeader, StepDone, Drawing, Command} from '@site/src/components/Guide';
+
+<StepHeader n={7} />
+
+# Step 7: Updates, and how to undo one
+
+TunaOS updates the whole system as one new image. It does not change files one by
+one. The computer keeps the previous system. If an update causes a problem, you go back.
+
+<Drawing id="rollback-diagram" caption="After an update the computer holds two systems. The start menu lists both." />
+
+## Look at your system
+
+Open a terminal. Run this command. It shows which image you run, and which one is
+kept for a rollback.
+
+<Command>{`bootc status`}</Command>
+
+## Update
+
+This command pulls the newest image and restarts the computer into it. Save your
+work first.
+
+<Command>{`sudo bootc upgrade && sudo systemctl reboot`}</Command>
+
+You can also turn on a daily check. The timer fetches and applies updates by itself.
+We did not check whether it is on at first.
+
+<Command>{`sudo systemctl enable --now bootc-fetch-apply-updates.timer`}</Command>
+
+Apps from Flathub update in the **Software** app.
+
+## Go back
+
+If the new system has a problem, you have two ways back. Both keep your files.
+
+### From the start menu
+
+1. Restart the computer.
+2. Right after the logo, tap the Space bar. The start menu shows both systems.
+3. Use the arrow keys to pick the previous system. Press Enter.
+
+We did not try this on a real computer. The Space bar is how the boot loader
+(systemd-boot) shows its menu. If the menu does not show, see the full guide
+[Rollback and updates](../bootc-rollback.md).
+
+### From the terminal
+
+If you can reach the desktop, run this. It marks the previous system for the next start.
+
+<Command>{`sudo bootc rollback && sudo systemctl reboot`}</Command>
+
+## What our test proves
+
+Stage 7 of the install test switches a fresh install to a second image, restarts,
+and rolls back. It then checks that the computer starts again. This shows that
+the switch and the rollback work on a virtual machine, on the cells that pass.
+
+It does not prove that every real computer comes back. Read
+[How we test the install](../validation.mdx) for the cells and for what the test
+does not show.
+
+## When to ask for help
+
+- The computer does not start after an update, and the start menu has no previous system.
+- A rollback does not fix the problem.
+- You see an error that you cannot read.
+
+Ask in the [Matrix chat](https://matrix.to/#/%23tunaos:reilly.asia). Say what you saw, and paste the
+output of `bootc status` if you can reach a terminal.
+
+<StepDone id="updates" next={{to: '/docs/install-guide/did-it-work', label: 'Did it work? The checklist'}} />

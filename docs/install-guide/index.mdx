@@ -1,0 +1,108 @@
+---
+sidebar_position: 1
+title: "Install TunaOS: a first-time guide"
+sidebar_label: Start here
+description: A step-by-step guide for people who have never installed Linux. Seven short steps, with pictures, that you can follow on a phone or a second computer.
+---
+
+import {ContinueOnPhone, GuideProgress, Checklist, Check} from '@site/src/components/Guide';
+
+# Install TunaOS: a first-time guide
+
+You do not need to know Linux. This guide takes you from nothing to a TunaOS
+desktop that works. It has seven steps. Each step is one short page with one
+action at a time, and a picture of what you should see.
+
+<ContinueOnPhone />
+
+## Before you start
+
+Plan for about 1 to 1.5 hours. You work for about 30 minutes. The rest is time
+that you wait for downloads and copies. These times are estimates. We have not
+timed the steps on real computers.
+
+:::danger[The installer erases the whole drive]
+The installer erases everything on the drive that you pick. That includes
+Windows or macOS, your photos and your documents. There is no undo.
+
+Copy your files to another drive or to cloud storage first. Then open a few of
+the copies, to see that they work.
+:::
+
+<Checklist title="What you need">
+  <Check id="need-computer">A computer to install TunaOS on, with an Intel or AMD processor. A Mac with an Intel chip works too.</Check>
+
+  <Check id="need-backup">A copy of your files, on another drive or in the cloud. You opened a few copies.</Check>
+
+  <Check id="need-stick">A USB stick with 16 GB or more. TunaOS erases it.</Check>
+
+  <Check id="need-writer">A computer to make the stick on: Windows 10 or 11, macOS 13 or newer, or Linux. It needs about 25 GB of free space.</Check>
+
+  <Check id="need-net">An internet connection for the download.</Check>
+
+  <Check id="need-power">The power cable, if the computer is a laptop.</Check>
+
+  <Check id="need-paper">A pen and paper, or a password manager. You will save a recovery key.</Check>
+
+  <Check id="need-phone">This guide on your phone or on a second computer.</Check>
+</Checklist>
+
+:::warning[Macs with an Apple chip]
+TunaOS does not run on a Mac with an Apple chip (M1 or newer) yet. Do not write
+a stick for it. Read [Apple Silicon Macs](../apple-silicon.md). You can still use
+such a Mac to make a stick for a PC.
+:::
+
+## What is a Linux distribution?
+
+A Linux distribution is a complete operating system that uses Linux inside, like
+Windows or macOS, but made by many groups. You do not need to pick one. You pick
+a desktop, which is the look and feel that you see. TunaOS puts it on a base
+system that you can leave at its default. [The variant guide](../choosing-a-variant.md)
+has more, if you want it.
+
+## Pick a desktop
+
+These are the desktops. If you are not sure, take GNOME or KDE Plasma. They have
+the most test runs.
+
+- **GNOME.** A clean desktop with big, simple controls and an app overview.
+- **KDE Plasma.** A familiar layout with a taskbar and a start menu. It looks the most like Windows.
+- **XFCE.** A light, classic desktop. It suits older computers.
+- **COSMIC.** A new desktop with flexible workspaces and optional tiling.
+- **Niri.** A tiling layout that you control with the keyboard. It is not for a first install.
+- **Pantheon.** The desktop of elementary OS, on an Ubuntu base. It comes with the Gurnard image.
+- **Tuna.** GNOME with the TunaOS look. The test runs cover it on most bases.
+
+Your choice does not lock you in. You can switch later with
+[bootc-migrate](/docs/bootc-migrate).
+
+## The seven steps
+
+<GuideProgress />
+
+## Other ways
+
+- [Try TunaOS in a virtual machine first](./try-in-a-vm.mdx). Nothing on your computer changes. It is the safest way to look.
+- [Keep Windows](./keep-windows.mdx). The USB installer does not do this. Read what works and what we have not tested.
+- [Something went wrong](./troubleshooting.mdx). Find your symptom and a fix.
+- Already on Linux with bootc, for example Bluefin or Bazzite? Use the [advanced path](/download#linux) and keep your files.
+
+## What we know, and what we do not
+
+We say what we proved and what we did not. The details are in [How we test the install](../validation.mdx).
+
+- **The pictures come from test runs.** They show a virtual machine, not a real computer. CI took the screenshots of the installer. An agent read them.
+- **No real computer has run this guide.** Our boot menu and TPM steps come from vendor habits. We marked each guess.
+- **The installer on your stick can look different.** The pictures show the new native installer that CI builds. We did not check which installer the ISO of Media Writer carries today. See [Step 4](./run-the-installer.mdx).
+- **Media Writer is early.** Version 0.2.0 is out for Windows, macOS and Linux. It has no code signature yet. Some parts are in flight, and each page says which.
+
+Every picture has a label. **Real screenshot** is from a CI run of the installer.
+**Real app** is from a CI run of TunaOS Media Writer, with test drives.
+**Illustration** is a picture that we drew. We do not fake the screens of a BIOS
+or of another vendor.
+
+## Get help
+
+Ask in the [Matrix chat](https://matrix.to/#/%23tunaos:reilly.asia). Or look for your problem in
+[GitHub Issues](https://github.com/tuna-os/tunaOS/issues). Say which step you are on and what you see.
