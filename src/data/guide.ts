@@ -208,7 +208,7 @@ const NIRI: Row[] = [
   ['niri-key', 'usb-4-unlock.png', 'The Back Up Recovery Key page: the key, three buttons and a grey Done button.'],
   ['niri-keyticked', 'usb-4-ticked.png', 'The same page after I have saved my recovery key is chosen. The Done button is on.'],
   ['niri-login', 'usb-5-greeter-user.png', 'The niri login screen: a clock and a password field on a blurred wallpaper.'],
-  ['niri-desktop', 'usb-6-desktop-status.png', 'The niri desktop with a Welcome window that lists the key shortcuts.'],
+  ['niri-desktop', 'niri-desktop-clean.png', 'The niri desktop: a bar at the top with a clock, battery and network icons, and an abstract purple and dark wallpaper with a hat-wearing bird in a circle.'],
 ];
 
 const PANTHEON: Row[] = [
@@ -293,6 +293,7 @@ const RUN_OF_SHOT: Record<string, string> = {
   'niri-live': '46305569097',
   'niri-session': '46305569097',
   'tuna-live': '46312240965',
+  'niri-desktop': '46317100340',
 };
 
 export function runOf(desktop: DesktopId, shot?: string): string {
