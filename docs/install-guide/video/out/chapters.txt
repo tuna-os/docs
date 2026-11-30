@@ -1,0 +1,13 @@
+00:00 Install TunaOS
+00:04 Step 1 — boot the USB stick
+00:09 Step 2 — language, keyboard, time zone
+00:14 One installer per desktop
+00:19 Quiet by design
+00:23 Step 3 — copying the system
+00:28 Step 4 — save your recovery key
+00:34 Step 5 — first start
+00:39 Step 6 — your desktop, Tuna
+00:43 Same desktop, Ubuntu base
+00:47 Same desktop, tiling session
+00:51 Tested, not promised
+00:56 Install TunaOS
