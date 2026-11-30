@@ -16,7 +16,7 @@
 
 import {GUIDE_IMAGES, type GuideImageSize} from './guide-images';
 
-export const GUIDE_AS_OF = '2026-11-29';
+export const GUIDE_AS_OF = '2026-11-30';
 
 export const GUIDE_BASE = '/docs/install-guide';
 export const IMG_BASE = '/img/guide/';
@@ -236,13 +236,18 @@ const TUNA: Row[] = [
 ];
 
 const APPS: Row[] = [
-  ['app-linux-choose', '1-choose.png', 'TunaOS Media Writer on Linux, Choose your desktop: five cards, GNOME, KDE Plasma, COSMIC, Niri and XFCE, a System row, and the buttons Open build request and Continue. Box 1 marks the GNOME card, box 2 the System row, box 3 Continue.'],
-  ['app-linux-destination', '2-destination.png', 'TunaOS Media Writer on Linux, Choose a USB stick: one stick, SanDisk Ultra 32.0 GB, and a row Save ISO file only. Box 1 marks the stick.'],
-  ['app-linux-confirm', '2-confirm-erase.png', 'A question, Erase SanDisk Ultra (32.0 GB)? Everything on it will be deleted. Buttons Cancel and Erase. Box 1 marks Erase.'],
-  ['app-linux-building', '3-progress-building.png', 'The progress page of the Linux app: the word Building, a bar at 33 percent, and the text Keep the USB stick plugged in until this finishes.'],
-  ['app-linux-writing', '3-progress-writing.png', 'The progress page of the Linux app: the word Writing, a bar at 31 percent, and the text Keep the USB stick plugged in until this finishes.'],
-  ['app-linux-done', '4-done-usb.png', 'The last page of the Linux app: a green tick, Your USB stick is ready, and Restart your computer and boot from it.'],
-  ['app-linux-error', '5-error.png', 'An error page of the Linux app: Could not download TunaOS, with the buttons Try again and Show details. This one comes from a test that cuts the network.'],
+  ['app-linux-start', '7-start.png', 'The first page of TunaOS Media Writer on Linux: What would you like to do, with Move this computer to TunaOS and Write a USB installer.'],
+  ['app-linux-choose', '1-choose.png', 'Choose your desktop: cards for GNOME, KDE Plasma, COSMIC, Niri and XFCE, a System list, and Continue.'],
+  ['app-linux-destination', '2-destination.png', 'Choose a USB stick: the stick with its label and a summary of what is on it, and a row to save the installer as a file.'],
+  ['app-linux-confirm', '2-confirm-erase.png', 'The last question before the erase. It names the stick, its size and what is on it. Buttons Cancel and Erase.'],
+  ['app-linux-downloading', '3-progress-downloading.png', 'Downloading TunaOS, with the amount downloaded so far and the stages Download, Build, Write and Check below.'],
+  ['app-linux-building', '3-progress-building.png', 'Making the installer, with the current step and the stages Download, Build, Write and Check below.'],
+  ['app-linux-writing', '3-progress-writing.png', 'Writing to the USB stick, with the stages Download, Build, Write and Check below.'],
+  ['app-linux-done', '4-done-usb.png', 'The last page: a green tick, Your USB stick is ready, with How to install TunaOS and Make another.'],
+  ['app-linux-error', '5-error.png', 'An error page: Could not download TunaOS, with the buttons Try again and Show details. This one comes from a test that cuts the network.'],
+  ['app-linux-error-storage', '5-error-storage.png', 'Not enough space: This needs about 26 GB free; you have 14 GB. Buttons Try again and Show details.'],
+  ['app-linux-error-mismatch', '5-error-image-mismatch.png', 'This system is being updated: the published installer does not fit this system yet. Buttons Choose a different system, Try again and Show details.'],
+  ['app-windows-start', 'startup.png', 'The first page of TunaOS Media Writer on Windows: What would you like to do, with Move this PC to TunaOS and Write a USB installer.'],
   ['app-windows-choose', '1-choose.png', 'TunaOS Media Writer on Windows, step 1 of 4, Choose your desktop: GNOME, KDE Plasma, COSMIC, Niri and XFCE, a System base list and the button Continue. Box 1 marks GNOME, box 2 the System base list, box 3 Continue.'],
   ['app-windows-destination', '2-destination.png', 'TunaOS Media Writer on Windows, step 2 of 4, Choose your USB stick: SanDisk Ultra 15.4 GB and Kingston DataTraveler 3.0 30.9 GB. Box 1 marks the first stick. Box 2 marks the button Write to USB stick.'],
   ['app-windows-confirm', '2b-erase-confirm.png', 'A question, Erase SanDisk Ultra (15.4 GB)? Everything on it will be deleted. A red button Erase and write and a blue button Cancel. Box 1 marks Erase and write.'],

@@ -24,25 +24,29 @@ as external hard disks. Then you cannot pick the wrong one.
 <Checklist title="Before you open the app">
   <Check id="s2-stick">The stick has 16 GB or more. I do not need what is on it.</Check>
 
-  <Check id="s2-space">The computer has about 25 GB of free space.</Check>
+  <Check id="s2-space">The computer has plenty of free space. The app checks before it starts.</Check>
 
   <Check id="s2-power">The computer has power and stays awake.</Check>
 </Checklist>
 
-*Why 25 GB?* The app downloads TunaOS and builds a big file before it writes the
-stick. The Windows app checks the space first. The Linux app can fail late with a
-message about space ([media-writer#4](https://github.com/tuna-os/media-writer/issues/4)).
+*How much space?* The app checks before it starts and says what it needs. GNOME needs about 40 GB.
 
 <OsChoice>
 <OsPanel os="windows">
 
-<h3>1. Choose your desktop</h3>
+<h3>0. What to do</h3>
 
 1. Plug in the USB stick.
 2. Open **TunaOS Media Writer**.
-3. Tap the desktop that you want. The app starts on GNOME.
-4. Leave **System base** as it is.
-5. Tap **Continue**.
+3. The first page asks what you want to do. Tap **Write a USB installer**.
+
+<Shot id="app-windows-start" caption="The first page asks what you want to do." />
+
+<h3>1. Choose your desktop</h3>
+
+1. Tap the desktop that you want. The app starts on GNOME.
+2. Leave **System base** as it is.
+3. Tap **Continue**.
 
 <Shot id="app-windows-choose" caption="Box 1: your desktop. Box 2: leave this. Box 3: Continue." />
 
@@ -84,13 +88,17 @@ When you see **All done**, close the app and unplug the stick.
 </OsPanel>
 <OsPanel os="macos">
 
-<h3>1. Choose your desktop</h3>
+<h3>0. What to do</h3>
 
 1. Plug in the USB stick.
 2. Open **TunaOS Media Writer**.
-3. Click the desktop that you want. The app starts on GNOME.
-4. Leave **Base system** as it is.
-5. Click **Continue**.
+3. The first page asks what you want to do. Click **Write a USB installer**.
+
+<h3>1. Choose your desktop</h3>
+
+1. Click the desktop that you want. The app starts on GNOME.
+2. Leave **Base system** as it is.
+3. Click **Continue**.
 
 <Shot id="app-macos-choose" caption="Box 1: your desktop. Box 2: leave this. Box 3: Continue." />
 
@@ -133,15 +141,21 @@ When you see **Your USB stick is ready**, click **Quit** and unplug the stick.
 </OsPanel>
 <OsPanel os="linux">
 
-<h3>1. Choose your desktop</h3>
+<h3>0. What to do</h3>
 
 1. Plug in the USB stick.
 2. Open **TunaOS Media Writer**.
-3. Tap the desktop that you want. The app starts on GNOME.
-4. Leave **Based on** as it is.
-5. Tap **Continue**.
+3. The first page asks what you want to do. Tap **Write a USB installer**.
 
-<Shot id="app-linux-choose" caption="Box 1: your desktop. Box 2: leave this. Box 3: Continue." />
+<Shot id="app-linux-start" caption="The first page asks what you want to do." />
+
+<h3>1. Choose your desktop</h3>
+
+1. Tap the desktop that you want. The app starts on GNOME.
+2. Leave **Based on** as it is.
+3. Tap **Continue**.
+
+<Shot id="app-linux-choose" caption="Pick a desktop. The list below it names the system under it." />
 
 :::tip[You should see]
 A list of your USB sticks, with the title **Choose a USB stick**.
@@ -149,39 +163,39 @@ A list of your USB sticks, with the title **Choose a USB stick**.
 
 <h3>2. Choose your stick</h3>
 
-1. Find your stick under **USB sticks**. Look at its name and its size.
+1. Find your stick under **USB sticks**. Look at its name and its size. The row can also tell you what is on the stick.
 2. Tap your stick.
-3. Read the question. It names the stick. Check the name again.
+3. Read the question. It names the stick and what is on it.
 4. Tap **Erase**.
 
-<Shot id="app-linux-destination" caption="Box 1: your stick. The other row saves a file and does not touch a stick." />
+<Shot id="app-linux-destination" caption="The stick page. The other row saves a file and does not touch a stick." />
 <Shot id="app-linux-confirm" caption="The last question before the erase." />
 
 :::info[If not]
 No stick in the list? Unplug it, wait, and plug it in again. Use another USB port.
 :::
 
-<h3>3. Wait</h3>
-
 1. Keep the stick plugged in.
 2. If your system asks for permission, say yes.
+3. The page shows four stages: Download, Build, Write and Check. The dot marks the one it is on.
 
-<Drawing id="i-wait" caption="Two stages. The app makes the file, then writes the stick." />
-<Shot id="app-linux-building" caption="Stage 1: the app makes the file." />
-<Shot id="app-linux-writing" caption="Stage 2: the app writes the stick." />
+<Drawing id="i-wait" caption="The app downloads, makes the file, then writes the stick." />
+<Shot id="app-linux-downloading" caption="First the app downloads TunaOS." />
+<Shot id="app-linux-building" caption="Then it makes the installer." />
+<Shot id="app-linux-writing" caption="Then it writes the stick." />
 
 <h3>4. Done</h3>
 
 When you see **Your USB stick is ready**, close the app and unplug the stick.
 
-<Shot id="app-linux-done" caption="The last page." />
+<Shot id="app-linux-done" caption="The last page. It also offers to make another stick." />
 
 </OsPanel>
 </OsChoice>
 
 ## Which stick is mine?
 
-Your list shows the name and the size of each stick. A 32 GB stick shows as
+Your list shows the name and the size of each stick. The row can also tell you what is on the stick. A 32 GB stick shows as
 about 32 GB. If you are not sure, do the unplug test.
 
 <Drawing id="i-unplug-test" caption="The row that goes away is your stick." />
@@ -194,30 +208,28 @@ about 32 GB. If you are not sure, do the unplug test.
 ## Which base should I take?
 
 The app shows a list called **System base**. It is the system under your
-desktop. You do not need to change it. The app starts on AlmaLinux Kitten 10, a base.
-We have not run an install test on that one yet.
-
-If **Albacore** is in the list, you can take it. Our tests passed on Albacore
-with GNOME and with KDE. Your desktop looks the same on every base.
+desktop. You do not need to change it. The app starts on Fedora. Your desktop
+looks the same on every base.
 
 ## How long will it take?
 
 - **Download:** 15 to 35 minutes on a home line. This is what the app team measured.
-- **Make the file:** a few minutes. The bar can sit at 100 percent for a while. This is a known fault ([media-writer#6](https://github.com/tuna-os/media-writer/issues/6)).
+- **Make the file:** a few minutes. The page names each stage as it goes.
 - **Write and check:** a few minutes.
 
 ## If something goes wrong
 
 <Drawing id="i-chat-help" caption="Stuck? Ask us in the community chat." />
 
-- **Not enough space.** Free about 25 GB, or use another computer. A failed build starts again at 0 percent ([media-writer#5](https://github.com/tuna-os/media-writer/issues/5)).
+- **Not enough space.** Make room on the computer, or use another computer. Your download is kept, so trying again is quick.
 - **Could not download TunaOS.** Check your internet. Tap **Try again**.
+- **The installer does not fit yet.** The app says the installer does not fit this system yet. Pick another desktop, or try again in a few days.
 - **The USB stick did not verify.** The write was not exact. Try again. If it fails again, use another stick.
 - **The USB stick changed.** You unplugged it. Plug it in and start again.
-- **The XFCE desktop fails after the download.** This is a known fault ([media-writer#3](https://github.com/tuna-os/media-writer/issues/3)). Pick another desktop.
 - **Your computer offers to format the stick.** Choose **Cancel**. A format removes the files that start TunaOS.
 
-<Shot id="app-windows-error" caption="The Windows app stops early when there is not enough space. It says how much it needs." />
+<Shot id="app-linux-error-storage" caption="Not enough space. The app says what it needs and what you have." />
+<Shot id="app-linux-error-mismatch" caption="The installer does not fit this system yet. It offers another desktop." />
 
 More in [Something went wrong](./troubleshooting.mdx).
 
