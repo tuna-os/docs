@@ -8,7 +8,7 @@
 // retire-path.md. Update this file when a newer run changes a cell, and move
 // AS_OF with it. Do not write a state here that no run backs.
 
-export const AS_OF = '2026-11-29';
+export const AS_OF = '2026-11-30';
 
 export const RUN_URL = 'https://github.com/tuna-os/tunaOS/actions/runs/';
 
@@ -60,8 +60,12 @@ export const ROWS: Row[] = [
       gnome: UNRUN,
       kde: {state: 'proven', runs: ['45836370728'], note: 'Older run, installer built from an unmerged commit.'},
       cosmic: {state: 'proven', runs: ['46200071843', '46204562342'], note: 'USB and CD in two runs. Installer built from an unmerged commit.'},
-      xfce: {state: 'proven', runs: ['46215623415'], note: 'Installer built from an unmerged commit.'},
-      niri: {state: 'partial', runs: ['46194175531'], note: 'Passes with an unmerged installer build. The installer we ship fails stage 4.'},
+      xfce: {state: 'proven', runs: ['46215623415'], note: 'Run on a test branch with the fishermand pin (tunaOS#5135, still open).'},
+      niri: {
+        state: 'partial',
+        runs: ['46194175531', '46312029758'],
+        note: 'Install stages pass with a proof installer build (the shipped one fails stage 4). On the current image the installed desktop is blank grey (stages 5 and 6); cause under diagnosis.',
+      },
       pantheon: NONE,
     },
   },
