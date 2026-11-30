@@ -84,6 +84,12 @@ export default function OneExperience({compact = false}: {compact?: boolean}): R
                 <th scope="row" className={styles.rowHead}>
                   <Link to={row.to}>{row.name}</Link>
                   <span className={styles.base}>{row.base}</span>
+                  <Link
+                    to="/download"
+                    className={styles.install}
+                    aria-label={`Install ${row.name}: download and install guide`}>
+                    Install
+                  </Link>
                 </th>
                 {DESKTOP_COLUMNS.map((d) => (
                   <CellView key={d.id} cell={row.cells[d.id] ?? {state: 'none'}} />
