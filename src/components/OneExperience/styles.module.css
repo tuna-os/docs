@@ -134,3 +134,8 @@ a.cellLink:hover .stateText {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.install {
+  display: block;
+  font-weight: 400;
+  font-size: 0.74rem;
+}
