@@ -353,8 +353,10 @@
 }
 
 .choiceButton[aria-pressed='true'] {
-  background: var(--ifm-color-primary-darkest);
-  border-color: var(--ifm-color-primary-darkest);
+  /* White text needs 4.5:1. primary-darkest computes to a blue near #3d8ad0
+     (3.65:1), so the pressed choice gets its own blue (#2b6cb0 is 5.42:1). */
+  background: #2b6cb0;
+  border-color: #2b6cb0;
   color: #fff;
 }
 
