@@ -1,0 +1,82 @@
+# TunaOS install walkthrough — video recipe
+#
+# This file IS the video. Edit the shots, captions or durations here, drop
+# in new screenshots, run build.py, and the mp4, the subtitles and the
+# chapters come out again. Re-render whenever the installer screens change.
+#
+# shot: file in assets/ (1280x800 e2e screenshot), or CARD for a title card.
+# title: big line. sub: small line under it. seconds: how long it stays.
+# srt: true adds a subtitle entry (title + sub). Every entry becomes a chapter.
+
+meta:
+  size: [1920, 1080]
+  out: "tunaos-install-walkthrough.mp4"
+
+segments:
+  - shot: CARD
+    title: "Install TunaOS"
+    sub: "Watch the whole install before you download it"
+    note: "tunaos.org — every screen below passed automated installs on USB and CD"
+    seconds: 4
+
+  - shot: 01-live-boot.png
+    title: "Step 1 — boot the USB stick"
+    sub: "Every desktop starts here: Try it, or install it."
+    seconds: 5
+
+  - shot: 02-language.png
+    title: "Step 2 — language, keyboard, time zone"
+    sub: "Pick once here and the installed system keeps it."
+    seconds: 5
+
+  - shot: 09-kde-installer.png
+    title: "One installer per desktop"
+    sub: "GNOME, KDE, COSMIC, XFCE, niri and Pantheon each have native screens."
+    seconds: 5
+
+  - shot: 08-cosmic-welcome.png
+    title: "Quiet by design"
+    sub: "One job per page. Accessibility lives behind one button."
+    seconds: 4
+
+  - shot: 03-install.png
+    title: "Step 3 — copying the system"
+    sub: "Nothing is written to your disk until you confirm on the last page."
+    seconds: 5
+
+  - shot: 04-recovery-key.png
+    title: "Step 4 — save your recovery key"
+    sub: "Shown once. Photograph it or write it down, then tick the box."
+    seconds: 6
+
+  - shot: 05-first-boot.png
+    title: "Step 5 — first start"
+    sub: "Create your user and finish setup on first boot."
+    seconds: 5
+
+  - shot: 10-tuna-desktop.png
+    title: "Step 6 — your desktop, Tuna"
+    sub: "The TunaOS-branded GNOME session on Fedora."
+    seconds: 4
+
+  - shot: 07-pantheon-desktop.png
+    title: "Same desktop, Ubuntu base"
+    sub: "Pantheon on Ubuntu: top bar, indicators and dock all running."
+    seconds: 4
+
+  - shot: 06-niri-desktop.png
+    title: "Same desktop, tiling session"
+    sub: "A clean first login on niri — no pop-ups in the way."
+    seconds: 4
+
+  - shot: CARD
+    title: "Tested, not promised"
+    sub: "Green on the site means a run id backs it. Real hardware is still untested."
+    note: "tunaos.org/#one-experience"
+    seconds: 5
+
+  - shot: CARD
+    title: "Install TunaOS"
+    sub: "Follow along on your phone while you install."
+    note: "tunaos.org/docs/install-guide"
+    seconds: 4

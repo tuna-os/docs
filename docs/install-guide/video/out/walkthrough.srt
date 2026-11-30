@@ -1,0 +1,52 @@
+1
+00:00:00,000 --> 00:00:04,000
+Install TunaOS. Watch the whole install before you download it
+
+2
+00:00:04,000 --> 00:00:09,000
+Step 1 — boot the USB stick. Every desktop starts here: Try it, or install it.
+
+3
+00:00:09,000 --> 00:00:14,000
+Step 2 — language, keyboard, time zone. Pick once here and the installed system keeps it.
+
+4
+00:00:14,000 --> 00:00:19,000
+One installer per desktop. GNOME, KDE, COSMIC, XFCE, niri and Pantheon each have native screens.
+
+5
+00:00:19,000 --> 00:00:23,000
+Quiet by design. One job per page. Accessibility lives behind one button.
+
+6
+00:00:23,000 --> 00:00:28,000
+Step 3 — copying the system. Nothing is written to your disk until you confirm on the last page.
+
+7
+00:00:28,000 --> 00:00:34,000
+Step 4 — save your recovery key. Shown once. Photograph it or write it down, then tick the box.
+
+8
+00:00:34,000 --> 00:00:39,000
+Step 5 — first start. Create your user and finish setup on first boot.
+
+9
+00:00:39,000 --> 00:00:43,000
+Step 6 — your desktop, Tuna. The TunaOS-branded GNOME session on Fedora.
+
+10
+00:00:43,000 --> 00:00:47,000
+Same desktop, Ubuntu base. Pantheon on Ubuntu: top bar, indicators and dock all running.
+
+11
+00:00:47,000 --> 00:00:51,000
+Same desktop, tiling session. A clean first login on niri — no pop-ups in the way.
+
+12
+00:00:51,000 --> 00:00:56,000
+Tested, not promised. Green on the site means a run id backs it. Real hardware is still untested.
+
+13
+00:00:56,000 --> 00:01:00,000
+Install TunaOS. Follow along on your phone while you install.
+
