@@ -1,6 +1,9 @@
-# Regenerates static/iso-index.json from the live R2 bucket so the
-# /download page reflects whatever ISOs are actually published, with no
-# per-product code changes here.
+# Retired 2026-11-30: ISOs are no longer published to R2 (the bucket is
+# empty by design; images ship via GHCR and Media Writer, release ISOs via
+# GitHub Releases). The schedule below is disabled so the automation stops
+# refreshing an empty index. Kept on workflow_dispatch for manual use until
+# the index is re-sourced (GitHub Releases), then this file goes away.
+# See tuna-os/tunaOS#5209 and docs PR #831.
 #
 # Lists the bucket with rclone (org-wide R2 secrets, same as the ISO
 # repos), transforms the listing with scripts/build-iso-index.mjs, and
@@ -14,10 +17,9 @@
 name: update-iso-index
 
 on:
-  schedule:
-    # Every 6 hours — frequent enough to catch new nightly/weekly ISOs
-    # without spamming commits (the step only commits on a real diff).
-    - cron: '0 */6 * * *'
+  # Disabled: R2 no longer carries ISOs (see header). Manual runs only.
+  #  schedule:
+  #    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 concurrency:
