@@ -29,6 +29,7 @@ concurrency:
 permissions:
   contents: write
   pull-requests: write
+  actions: write # dispatch lint.yml on the PR branch
 
 jobs:
   update-index:
@@ -73,6 +74,18 @@ jobs:
           body: |
             Automated refresh of the R2 ISO inventory for /download.
             Auto-merges after the required checks pass.
+
+      # A PR opened with GITHUB_TOKEN starts no pull_request workflow runs, so
+      # the required Lint checks never report on it. workflow_dispatch is the
+      # documented exception: the run it creates attaches its check runs to
+      # the head of this branch, which is the PR's head commit.
+      - name: Run Lint against the PR branch
+        if: steps.cpr.outputs.pull-request-operation == 'created' || steps.cpr.outputs.pull-request-operation == 'updated'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: automation/update-iso-index
+        run: gh workflow run lint.yml --ref "$BRANCH" --repo "$GITHUB_REPOSITORY"
 
       - name: Enable auto-merge
         if: steps.cpr.outputs.pull-request-number != ''

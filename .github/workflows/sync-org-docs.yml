@@ -14,6 +14,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write # dispatch lint.yml on the PR branch
 
 jobs:
   sync:
@@ -57,6 +58,7 @@ jobs:
         run: npm run build
 
       - name: Create PR if changed
+        id: cpr
         uses: peter-evans/create-pull-request@v8.1.3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -69,3 +71,15 @@ jobs:
           branch: automation/sync-org-docs
           delete-branch: true
           labels: documentation
+
+      # A PR opened with GITHUB_TOKEN starts no pull_request workflow runs, so
+      # the required Lint checks never report on it. workflow_dispatch is the
+      # documented exception: the run it creates attaches its check runs to
+      # the head of this branch, which is the PR's head commit.
+      - name: Run Lint against the PR branch
+        if: steps.cpr.outputs.pull-request-operation == 'created' || steps.cpr.outputs.pull-request-operation == 'updated'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: automation/sync-org-docs
+        run: gh workflow run lint.yml --ref "$BRANCH" --repo "$GITHUB_REPOSITORY"
