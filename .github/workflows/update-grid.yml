@@ -1,0 +1,64 @@
+# Set the front-page grid (src/data/experience.ts) from the stage records of
+# tuna-os/tunaOS image-installer.yml runs, and propose the change as one PR on
+# a fixed branch. scripts/update-grid.py says which runs count and how a record
+# becomes proven, partial or failing; it only moves a cell to a newer run.
+#
+# Runs after the tunaOS installer nightly (06:23 UTC, up to 6 hours). The PR
+# is not auto-merged: AGENTS.md "Evidence rules" say a green run alone is not
+# enough, so a person or agent opens the pictures of each run in the PR body
+# and then merges. Nothing in the grid needs a hand edit.
+#
+# The token reads public tunaOS runs and artifacts; no secret is needed.
+name: update-grid
+
+on:
+  schedule:
+    - cron: '45 12 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: update-grid
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  update-grid:
+    runs-on: ubuntu-26.04
+    if: ${{ github.repository == 'tuna-os/docs' }}
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7.0.1 # zizmor: ignore[artipacked] create-pull-request pushes the branch from this checkout
+
+      - name: Read installer runs and set the grid
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/update-grid.py --report "$RUNNER_TEMP/grid.md"
+          python3 -m unittest discover -s scripts -p test_update_grid.py
+          {
+            echo "Cells read from the newest tunaOS image-installer run on main"
+            echo "(schedule or dispatch) that is newer than the run in the cell."
+            echo
+            cat "$RUNNER_TEMP/grid.md"
+            echo
+            echo "Before merging, open the screenshots of each run (artifact"
+            echo "image-installer-<variant>-<desktop>). A green run alone is not"
+            echo "enough (AGENTS.md, Evidence rules)."
+          } > "$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update grid PR
+        uses: peter-evans/create-pull-request@v8.1.3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: automation/update-grid
+          delete-branch: true
+          add-paths: src/data/experience.ts
+          commit-message: 'chore(grid): set cells from image-installer runs'
+          title: 'chore(grid): set cells from image-installer runs'
+          body-path: ${{ runner.temp }}/body.md
