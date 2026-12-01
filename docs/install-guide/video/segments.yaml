@@ -1,82 +1,139 @@
-# TunaOS install walkthrough — video recipe
+# TunaOS install walkthrough: the storyboard.
 #
-# This file IS the video. Edit the shots, captions or durations here, drop
-# in new screenshots, run build.py, and the mp4, the subtitles and the
-# chapters come out again. Re-render whenever the installer screens change.
+# The footage is one continuous screen recording of an automated installer
+# test run in a virtual machine (README.md: how to record and download it).
+# Each segment cuts a time range out of a recording, may speed it up, and
+# gets a caption. Times are anchored to marks: the moments the test harness
+# took its stage screenshots (marks/*.json). A new recording has new times
+# but the same mark names, so this file still cuts it right. Check the cut
+# list with `python3 build.py --check`, then watch the mp4.
 #
-# shot: file in assets/ (1280x800 e2e screenshot), or CARD for a title card.
-# title: big line. sub: small line under it. seconds: how long it stays.
-# srt: true adds a subtitle entry (title + sub). Every entry becomes a chapter.
+# from / to:  seconds, "end", or {mark: <shot name>, offset: <seconds>}
+# speed:      2 plays twice as fast; the video shows a "2x speed" badge
+# chapter:    starts a YouTube chapter here (keep each one 10 s or longer)
+# card:       a title card instead of footage, for `seconds`
 
 meta:
   size: [1920, 1080]
-  out: "tunaos-install-walkthrough.mp4"
+  fps: 30
+  out: tunaos-install-walkthrough.mp4
+  footer: "Virtual machine, automated test run 46693713745 (albacore:gnome)"
+  thumbnail:
+    clip: live
+    from: {mark: 2-page-02, offset: 1}
+    title: "Install TunaOS, start to finish"
+    sub: "A real screen recording of a test install"
+
+clips:
+  live: recording/usb-live.mp4
+  installed: recording/usb-installed.mp4
 
 segments:
-  - shot: CARD
-    title: "Install TunaOS"
-    sub: "Watch the whole install before you download it"
-    note: "tunaos.org — every screen below passed automated installs on USB and CD"
-    seconds: 4
-
-  - shot: 01-live-boot.png
-    title: "Step 1 — boot the USB stick"
-    sub: "Every desktop starts here: Try it, or install it."
+  - card: "Install TunaOS"
+    sub: "Albacore with GNOME, from the USB stick to the desktop."
+    note: "Recorded in a virtual machine during an automated test run."
     seconds: 5
+    chapter: "Boot the USB stick"
 
-  - shot: 02-language.png
-    title: "Step 2 — language, keyboard, time zone"
-    sub: "Pick once here and the installed system keeps it."
-    seconds: 5
+  - clip: live
+    from: 0
+    to: {mark: 1-live-boot, offset: -5}
+    speed: 4
+    title: "Step 1: boot the USB stick"
+    sub: "Firmware, boot menu, then the live desktop starts."
 
-  - shot: 09-kde-installer.png
-    title: "One installer per desktop"
-    sub: "GNOME, KDE, COSMIC, XFCE, niri and Pantheon each have native screens."
-    seconds: 5
+  - clip: live
+    from: {mark: 1-live-boot, offset: -5}
+    to: {mark: 2-page-02, offset: -1}
+    speed: 3
+    title: "Step 2: language and keyboard"
+    sub: "Pick them once. The installed system keeps them."
+    chapter: "Language and keyboard"
 
-  - shot: 08-cosmic-welcome.png
-    title: "Quiet by design"
-    sub: "One job per page. Accessibility lives behind one button."
-    seconds: 4
+  - clip: live
+    from: {mark: 2-page-02, offset: -1}
+    to: {mark: 2-page-03, offset: -1}
+    speed: 1
+    title: "Try it, or install it"
+    sub: "Nothing changes on your disk until you confirm."
 
-  - shot: 03-install.png
-    title: "Step 3 — copying the system"
-    sub: "Nothing is written to your disk until you confirm on the last page."
-    seconds: 5
+  - clip: live
+    from: {mark: 2-page-03, offset: -1}
+    to: {mark: 3-step-04, offset: -8}
+    speed: 3
+    title: "Step 3: choose the disk"
+    sub: "Back up the disk first. The install erases it."
+    chapter: "Choose the disk"
 
-  - shot: 04-recovery-key.png
-    title: "Step 4 — save your recovery key"
-    sub: "Shown once. Photograph it or write it down, then tick the box."
-    seconds: 6
+  - clip: live
+    from: {mark: 3-step-04, offset: -8}
+    to: {mark: 3-progress, offset: 3}
+    speed: 2
+    title: "Confirm, then install"
+    sub: "This is the last chance to stop."
 
-  - shot: 05-first-boot.png
-    title: "Step 5 — first start"
-    sub: "Create your user and finish setup on first boot."
-    seconds: 5
+  - clip: live
+    from: {mark: 3-progress, offset: 3}
+    to: {mark: 3-install}
+    speed: 8
+    title: "Step 4: copying the system"
+    sub: "About two minutes here. Real disks can take longer."
+    chapter: "Copying the system"
 
-  - shot: 10-tuna-desktop.png
-    title: "Step 6 — your desktop, Tuna"
-    sub: "The TunaOS-branded GNOME session on Fedora."
-    seconds: 4
+  - clip: live
+    from: {mark: 3-install}
+    to: {mark: 4-done, offset: -1}
+    speed: 1.5
+    title: "Step 5: save your recovery key"
+    sub: "It unlocks the disk if the TPM cannot. Write it down."
+    chapter: "Recovery key"
 
-  - shot: 07-pantheon-desktop.png
-    title: "Same desktop, Ubuntu base"
-    sub: "Pantheon on Ubuntu: top bar, indicators and dock all running."
-    seconds: 4
+  - clip: live
+    from: {mark: 4-done, offset: -1}
+    to: end
+    speed: 1
+    title: "Installation complete"
+    sub: "Remove the USB stick and restart."
 
-  - shot: 06-niri-desktop.png
-    title: "Same desktop, tiling session"
-    sub: "A clean first login on niri — no pop-ups in the way."
-    seconds: 4
+  - clip: installed
+    from: 0
+    to: {mark: 5-first-boot-setup, offset: -1}
+    speed: 3
+    title: "Step 6: first start"
+    sub: "The TPM unlocks the disk. No passphrase to type."
+    chapter: "First start"
 
-  - shot: CARD
-    title: "Tested, not promised"
-    sub: "Green on the site means a run id backs it. Real hardware is still untested."
-    note: "tunaos.org/#one-experience"
-    seconds: 5
+  - clip: installed
+    from: {mark: 5-first-boot-setup, offset: -1}
+    to: {mark: 5-setup-02, offset: 1}
+    speed: 1.5
+    title: "Welcome and privacy"
+    sub: "Location services are your choice."
 
-  - shot: CARD
-    title: "Install TunaOS"
-    sub: "Follow along on your phone while you install."
+  - clip: installed
+    from: {mark: 5-setup-02, offset: 1}
+    to: {mark: 5-setup-06, offset: -1}
+    speed: 1.5
+    title: "Time zone"
+    sub: "Search for a city near you."
+
+  - clip: installed
+    from: {mark: 5-setup-06, offset: -1}
+    to: {mark: 5-setup-last, offset: -1}
+    speed: 2
+    title: "Step 7: create your account"
+    sub: "Your name, a username and a password."
+    chapter: "Create your account"
+
+  - clip: installed
+    from: {mark: 5-setup-last, offset: -1}
+    to: {mark: 5-setup-last, offset: 14}
+    speed: 1
+    title: "Your desktop"
+    sub: "Firefox, the Bazaar app store and the GNOME desktop."
+    chapter: "Your desktop"
+
+  - card: "Tested, not promised"
+    sub: "This was a virtual machine. Real hardware can look and behave differently."
     note: "tunaos.org/docs/install-guide"
-    seconds: 4
+    seconds: 6
