@@ -38,11 +38,6 @@ jobs:
             id: org.tunaos.tavern
             repo: tuna-os/Tavern
             manifest: org.tunaos.tavern.json
-          - name: bootc-installer
-            id: org.bootcinstaller.Installer
-            repo: projectbluefin/bootc-installer
-            manifest: flatpak/org.bootcinstaller.Installer.json
-            branch: prod
           - name: mariner
             id: org.tunaos.mariner
             repo: tuna-os/mariner
