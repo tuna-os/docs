@@ -23,7 +23,8 @@ Which runs count:
   - only runs newer than every run id already in the cell. A hand-entered
     newer run is never replaced by an older one, and a cell with no newer
     run keeps its state, runs and note. Artifacts expire after 7 days; an
-    expired artifact is skipped, never read as a failure.
+    expired artifact is skipped, never read as a failure, and only runs of
+    the last --days (14) are read.
 
 State of a record (DESKTOP-STANDARD; never the job conclusion):
   proven   both lanes (usb, cdrom) have all 7 stage ids with status "pass"
@@ -95,7 +96,10 @@ def stage_statuses(record):
     seen = {}
     for stage in record.get("stages") or []:
         if isinstance(stage, dict) and stage.get("id") in STAGE_IDS:
-            seen.setdefault(stage["id"], str(stage.get("status") or "missing"))
+            status = str(stage.get("status") or "missing")
+            # A stage listed twice passes only when every entry passes.
+            if seen.get(stage["id"], "pass") == "pass":
+                seen[stage["id"]] = status
     return {sid: seen.get(sid, "missing") for sid in STAGE_IDS}
 
 
@@ -138,7 +142,7 @@ def _lane_sentences(record):
     ]
     if not_run:
         out.append(("notrun", f"{_stage_words(not_run)} did not run"))
-    if len(passed) == len(STAGES) and record.get("code", 0) not in (0, None):
+    if len(passed) == len(STAGES) and record.get("code") != 0:
         out.append(("code", "The test ended with an error"))
     return out
 
@@ -148,7 +152,7 @@ def evaluate(records):
     proven = all(
         records.get(lane) is not None
         and all(st == "pass" for st in stage_statuses(records[lane]).values())
-        and records[lane].get("code", 0) in (0, None)
+        and records[lane].get("code") == 0
         for lane in LANES
     )
     if proven:
@@ -371,6 +375,17 @@ class GitHub:
         with self._open(f"{API}/{path}") as resp:
             return json.load(resp)
 
+    def get_all(self, path, key):
+        """Every item of a paged list endpoint (`path` has no page or per_page)."""
+        items, page = [], 1
+        while True:
+            sep = "&" if "?" in path else "?"
+            batch = self.get_json(f"{path}{sep}per_page=100&page={page}").get(key) or []
+            items.extend(batch)
+            if len(batch) < 100:
+                return items
+            page += 1
+
     def get_zip(self, url):
         """Bytes of an artifact zip, or None when it is gone."""
         try:
@@ -424,10 +439,13 @@ def records_from_zip(data):
     return recs, lanes
 
 
-def runs_newest_first(gh, repo, max_pages):
+def runs_newest_first(gh, repo, max_pages, since):
+    # Older runs have expired artifacts (retention 7 days), so reading them
+    # only spends API calls.
     for page in range(1, max_pages + 1):
         data = gh.get_json(
-            f"repos/{repo}/actions/workflows/{WORKFLOW}/runs?branch={BRANCH}&status=completed&per_page=100&page={page}"
+            f"repos/{repo}/actions/workflows/{WORKFLOW}/runs?branch={BRANCH}&status=completed"
+            f"&created=%3E%3D{since}&per_page=100&page={page}"
         )
         runs = data.get("workflow_runs") or []
         for run in runs:
@@ -441,19 +459,19 @@ def runs_newest_first(gh, repo, max_pages):
             return
 
 
-def find_evidence(gh, repo, wanted, max_pages=5, log=print):
+def find_evidence(gh, repo, wanted, max_pages=5, log=print, since="2000-01-01"):
     """{cell: (run id, records)} of the newest usable run per cell.
 
     `wanted` is {cell: threshold}; a run is read only when its id is above
     the threshold (the largest run id already in that cell)."""
     found = {}
     pending = dict(wanted)
-    for run in sorted(runs_newest_first(gh, repo, max_pages), key=lambda r: r["id"], reverse=True):
+    for run in sorted(runs_newest_first(gh, repo, max_pages, since), key=lambda r: r["id"], reverse=True):
         rid = run["id"]
         pending = {c: t for c, t in pending.items() if rid > t}
         if not pending:
             break
-        jobs = gh.get_json(f"repos/{repo}/actions/runs/{rid}/jobs?per_page=100").get("jobs") or []
+        jobs = gh.get_all(f"repos/{repo}/actions/runs/{rid}/jobs", "jobs")
         hits = []
         for job in jobs:
             m = re.fullmatch(r"e2e \(([a-z0-9-]+:[a-z0-9-]+)\)", job.get("name", ""))
@@ -464,7 +482,7 @@ def find_evidence(gh, repo, wanted, max_pages=5, log=print):
                     log(f"{m.group(1)}: run {rid} job {job.get('conclusion')}, skipped")
         if not hits:
             continue
-        artifacts = gh.get_json(f"repos/{repo}/actions/runs/{rid}/artifacts?per_page=100").get("artifacts") or []
+        artifacts = gh.get_all(f"repos/{repo}/actions/runs/{rid}/artifacts", "artifacts")
         for cell in hits:
             name = "image-installer-" + cell.replace(":", "-")
             matching = sorted(
@@ -545,6 +563,7 @@ def main(argv=None):
     parser.add_argument("--repo", default=REPO)
     parser.add_argument("--today", default=datetime.datetime.now(datetime.UTC).date().isoformat())
     parser.add_argument("--max-pages", type=int, default=5, help="pages of 100 runs to read")
+    parser.add_argument("--days", type=int, default=14, help="read runs created in this many days")
     parser.add_argument("--report", default="", help="write a Markdown decision table here")
     parser.add_argument("--dry-run", action="store_true", help="print the table, write nothing")
     args = parser.parse_args(argv)
@@ -554,7 +573,10 @@ def main(argv=None):
         text = handle.read()
     try:
         gh = GitHub(token())
-        evidence = find_evidence(gh, args.repo, thresholds(text), args.max_pages, log=lambda m: print(m, file=sys.stderr))
+        since = (datetime.date.fromisoformat(args.today) - datetime.timedelta(days=args.days)).isoformat()
+        evidence = find_evidence(
+            gh, args.repo, thresholds(text), args.max_pages, log=lambda m: print(m, file=sys.stderr), since=since
+        )
     except AuthError as err:
         print(f"update-grid: cannot read {args.repo} runs: {err}", file=sys.stderr)
         return 2

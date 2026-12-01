@@ -98,6 +98,13 @@ class Evaluate(unittest.TestCase):
         records["cdrom"] = dict(records["cdrom"], code=1)
         self.assertNotEqual(grid.evaluate(records)[0], "proven")
 
+    def test_missing_code_or_duplicate_failed_stage_is_not_proven(self):
+        records, _ = fixture("46215623415-bonito-xfce")
+        no_code = {k: v for k, v in records["usb"].items() if k != "code"}
+        self.assertNotEqual(grid.evaluate(dict(records, usb=no_code))[0], "proven")
+        twice = dict(records["cdrom"], stages=records["cdrom"]["stages"] + [{"id": "install", "status": "fail"}])
+        self.assertEqual(grid.evaluate(dict(records, cdrom=twice))[0], "failing")
+
     def test_unverified_stage_is_partial(self):
         records, _ = fixture("46215623415-bonito-xfce")
         stages = [dict(s) for s in records["usb"]["stages"]]
@@ -186,9 +193,12 @@ class FakeGitHub:
         if "/runs?" in path:
             return {"workflow_runs": self.runs}
         rid = int(re.search(r"runs/(\d+)/", path).group(1))
-        if "/jobs" in path:
-            return {"jobs": self.jobs.get(rid, [])}
-        return {"artifacts": self.artifacts.get(rid, [])}
+        page = int(re.search(r"[?&]page=(\d+)", path).group(1))
+        key = "jobs" if "/jobs" in path else "artifacts"
+        items = (self.jobs if key == "jobs" else self.artifacts).get(rid, [])
+        return {key: items[(page - 1) * 100 : page * 100]}
+
+    get_all = grid.GitHub.get_all
 
     def get_zip(self, url):
         self.downloads.append(url)
@@ -257,6 +267,13 @@ class FindEvidence(unittest.TestCase):
         rid, records = found["bonito:xfce"]
         self.assertEqual(rid, 200)
         self.assertEqual(grid.evaluate(records)[0], "failing")
+
+    def test_artifact_on_a_later_page(self):
+        # A nightly uploads an evidence and a receipt artifact per cell.
+        arts = [art(200, f"bonito:x{i}") for i in range(150)] + [art(200, "bonito:xfce")]
+        zips = {arts[-1]["archive_download_url"]: self.proven}
+        found = self.find(FakeGitHub([run(200)], {200: [job("bonito:xfce")]}, {200: arts}, zips), {"bonito:xfce": 0})
+        self.assertEqual(found["bonito:xfce"][0], 200)
 
     def test_flavor_suffix_jobs_are_not_cells(self):
         gh = FakeGitHub([run(200)], {200: [job("bonito:xfce-nvidia")]}, {200: [art(200, "bonito:xfce-nvidia")]}, {})
