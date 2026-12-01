@@ -37,6 +37,9 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.1.0'
         - 'peter-evans/create-pull-request@v8.1.3'
+    '.github/workflows/update-grid.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'peter-evans/create-pull-request@v8.1.3'
     '.github/workflows/update-iso-index.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.1.0'
