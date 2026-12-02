@@ -10,7 +10,7 @@
 // retire-path.md. Update this file when a newer run changes a cell, and move
 // AS_OF with it. Do not write a state here that no run backs.
 
-export const AS_OF = '2026-11-30';
+export const AS_OF = '2026-12-02';
 
 export const RUN_URL = 'https://github.com/tuna-os/tunaOS/actions/runs/';
 
@@ -65,15 +65,19 @@ export const ROWS: Row[] = [
     base: 'Fedora 44',
     to: '/docs/bonito',
     cells: {
-      tuna: {state: 'proven', runs: ['46189487282']},
-      gnome: UNRUN,
-      kde: {state: 'proven', runs: ['45836370728'], note: 'Older run, installer built from an unmerged commit.'},
-      cosmic: {state: 'proven', runs: ['46200071843', '46204562342'], note: 'USB and CD in two runs. Installer built from an unmerged commit.'},
-      xfce: {state: 'proven', runs: ['46215623415'], note: 'Run on a test branch with the fishermand pin (tunaOS#5135, still open).'},
+      tuna: {state: 'proven', runs: ['46891287166']},
+      gnome: {
+        state: 'failing',
+        runs: ['46891287166'],
+        note: 'Stages 1 and 2 pass on USB and CD. Stage 3 (Install) fails on USB and CD.',
+      },
+      kde: {state: 'proven', runs: ['46891287166']},
+      cosmic: {state: 'proven', runs: ['46891287166']},
+      xfce: {state: 'proven', runs: ['46891287166']},
       niri: {
-        state: 'partial',
-        runs: ['46194175531', '46312029758'],
-        note: 'Install stages pass with a proof installer build (the shipped one fails stage 4). On the current image the installed desktop is blank grey (stages 5 and 6); cause under diagnosis.',
+        state: 'failing',
+        runs: ['46891287166'],
+        note: 'Stages 1, 2, 3, 5, 6 and 7 pass on USB and CD. Stage 4 (Recovery key) fails on USB and CD. On the current image the installed desktop is blank grey (stages 5 and 6); cause under diagnosis.',
       },
       pantheon: NONE,
     },
@@ -84,12 +88,16 @@ export const ROWS: Row[] = [
     base: 'AlmaLinux 10',
     to: '/docs/albacore',
     cells: {
-      tuna: {state: 'proven', runs: ['46202635042']},
-      gnome: {state: 'proven', runs: ['46182189725']},
-      kde: {state: 'proven', runs: ['46185991965'], note: 'Installer built from an unmerged commit.'},
-      cosmic: UNRUN,
-      xfce: UNRUN,
-      niri: UNRUN,
+      tuna: {state: 'proven', runs: ['46891287166']},
+      gnome: {state: 'proven', runs: ['46891287166']},
+      kde: {state: 'proven', runs: ['46891287166']},
+      cosmic: {state: 'proven', runs: ['46891287166']},
+      xfce: {state: 'proven', runs: ['46891287166']},
+      niri: {
+        state: 'failing',
+        runs: ['46891287166'],
+        note: 'Stages 1 to 3 pass on USB and CD. Stage 4 (Recovery key) fails on USB and CD.',
+      },
       pantheon: NONE,
     },
   },
@@ -98,7 +106,19 @@ export const ROWS: Row[] = [
     name: 'Yellowfin',
     base: 'AlmaLinux Kitten 10',
     to: '/docs/yellowfin',
-    cells: {tuna: UNRUN, gnome: UNRUN, kde: UNRUN, cosmic: UNRUN, xfce: UNRUN, niri: UNRUN, pantheon: NONE},
+    cells: {
+      tuna: {state: 'proven', runs: ['46891287166']},
+      gnome: {state: 'proven', runs: ['46891287166']},
+      kde: {state: 'proven', runs: ['46891287166']},
+      cosmic: {state: 'proven', runs: ['46891287166']},
+      xfce: {state: 'proven', runs: ['46891287166']},
+      niri: {
+        state: 'failing',
+        runs: ['46891287166'],
+        note: 'Stages 1, 2, 3, 5, 6 and 7 pass on USB and CD. Stage 4 (Recovery key) fails on USB and CD.',
+      },
+      pantheon: NONE,
+    },
   },
   {
     id: 'skipjack',
@@ -106,12 +126,32 @@ export const ROWS: Row[] = [
     base: 'CentOS Stream 10',
     to: '/docs/skipjack',
     cells: {
-      tuna: {state: 'proven', runs: ['46213691137']},
-      gnome: UNRUN,
-      kde: UNRUN,
-      cosmic: UNRUN,
+      tuna: {
+        state: 'failing',
+        runs: ['46891287166'],
+        note: 'Stages 1 and 2 pass on USB and CD. Stage 3 (Install) fails on USB and CD.',
+      },
+      gnome: {
+        state: 'failing',
+        runs: ['46891287166'],
+        note: 'Stages 1 and 2 pass on USB and CD. Stage 3 (Install) fails on USB and CD.',
+      },
+      kde: {
+        state: 'failing',
+        runs: ['46891287166'],
+        note: 'Stages 1 and 2 pass on USB and CD. Stage 3 (Install) fails on USB and CD.',
+      },
+      cosmic: {
+        state: 'failing',
+        runs: ['46891287166'],
+        note: 'Stages 1 and 2 pass on USB and CD. Stage 3 (Install) fails on USB and CD.',
+      },
       xfce: NONE,
-      niri: UNRUN,
+      niri: {
+        state: 'failing',
+        runs: ['46891287166'],
+        note: 'Stages 1 and 2 pass on USB and CD. Stage 3 (Install) fails on USB and CD.',
+      },
       pantheon: NONE,
     },
   },
@@ -121,8 +161,12 @@ export const ROWS: Row[] = [
     base: 'Ubuntu 26.04',
     to: '/docs/grouper',
     cells: {
-      tuna: {state: 'proven', runs: ['46233709017'], note: 'Run on a test branch with fixes that are now merged.'},
-      gnome: UNRUN,
+      tuna: {state: 'proven', runs: ['46891287166']},
+      gnome: {
+        state: 'failing',
+        runs: ['46891287166'],
+        note: 'Stages 1 and 2 pass on USB and CD. Stage 3 (Install) fails on USB and CD.',
+      },
       kde: UNRUN,
       cosmic: UNRUN,
       xfce: UNRUN,
@@ -136,13 +180,21 @@ export const ROWS: Row[] = [
     base: 'Ubuntu 24.04',
     to: '/docs/gurnard-pantheon',
     cells: {
-      tuna: UNRUN,
+      tuna: {
+        state: 'failing',
+        runs: ['46891287166'],
+        note: 'Stages 1 and 2 pass on USB and CD. Stage 3 (Install) fails on USB and CD.',
+      },
       gnome: NONE,
       kde: NONE,
       cosmic: NONE,
       xfce: NONE,
       niri: NONE,
-      pantheon: {state: 'proven', runs: ['46170085570'], note: 'The gala shell crashed in about 3 of 8 earlier lanes. It did not in the last 4.'},
+      pantheon: {
+        state: 'failing',
+        runs: ['46891287166'],
+        note: 'Stages 1 to 4 pass on USB and CD. Stage 5 (First boot) is not verified on USB and CD. Stage 6 (Desktop) fails on USB and CD.',
+      },
     },
   },
   {
@@ -154,8 +206,8 @@ export const ROWS: Row[] = [
       tuna: {state: 'failing', runs: ['46211392105'], note: 'Stages 1 to 3 pass. Stage 5 fails: the TPM does not unlock. A fix merged and needs an image rebuild.'},
       gnome: UNRUN,
       kde: UNRUN,
-      cosmic: UNRUN,
-      xfce: UNRUN,
+      cosmic: {state: 'proven', runs: ['46891287166']},
+      xfce: {state: 'proven', runs: ['46891287166']},
       niri: UNRUN,
       pantheon: NONE,
     },
@@ -166,12 +218,24 @@ export const ROWS: Row[] = [
     base: 'openSUSE Tumbleweed',
     to: '/variants',
     cells: {
-      tuna: {state: 'failing', runs: ['46237406530'], note: 'Stage 1 fails: the live session does not start the installer. Three defects found, two fixed.'},
-      gnome: UNRUN,
-      kde: UNRUN,
-      cosmic: UNRUN,
-      xfce: UNRUN,
-      niri: UNRUN,
+      tuna: {state: 'proven', runs: ['46891287166']},
+      gnome: {state: 'proven', runs: ['46891287166']},
+      kde: {
+        state: 'failing',
+        runs: ['46891287166'],
+        note: 'Stages 1 to 4 pass on USB and CD. Stage 5 (First boot) is not verified on USB and CD. Stage 6 (Desktop) fails on USB and CD.',
+      },
+      cosmic: {
+        state: 'failing',
+        runs: ['46891287166'],
+        note: 'All 7 stages pass on USB. Stages 1 to 6 pass on CD. Stage 7 (Switch and roll back) fails on CD.',
+      },
+      xfce: {state: 'failing', runs: ['46891287166'], note: 'Stage 1 (Live boot) fails on USB and CD.'},
+      niri: {
+        state: 'failing',
+        runs: ['46891287166'],
+        note: 'Stages 1, 2, 3, 5 and 6 pass on USB and CD. Stage 4 (Recovery key) fails on USB and CD.',
+      },
       pantheon: NONE,
     },
   },
@@ -180,7 +244,23 @@ export const ROWS: Row[] = [
     name: 'Flounder',
     base: 'Debian 13',
     to: '/variants',
-    cells: {tuna: UNRUN, gnome: UNRUN, kde: UNRUN, cosmic: NONE, xfce: UNRUN, niri: NONE, pantheon: NONE},
+    cells: {
+      tuna: {
+        state: 'partial',
+        runs: ['46891287166'],
+        note: 'Stages 1 to 6 pass on USB and CD. Stage 7 did not run on USB and CD.',
+      },
+      gnome: UNRUN,
+      kde: {state: 'proven', runs: ['46891287166']},
+      cosmic: NONE,
+      xfce: {
+        state: 'failing',
+        runs: ['46891287166'],
+        note: 'Stages 1 to 4 pass on USB and CD. Stage 5 (First boot) is not verified on USB and CD. Stage 6 (Desktop) fails on USB and CD.',
+      },
+      niri: NONE,
+      pantheon: NONE,
+    },
   },
   {
     id: 'hummingbird',
@@ -188,7 +268,11 @@ export const ROWS: Row[] = [
     base: 'Fedora Hummingbird',
     to: '/variants',
     cells: {
-      tuna: {state: 'failing', runs: ['46235546660'], note: 'Stages 1 to 3 pass. Stage 5 fails: the installed system asks for the disk passphrase.'},
+      tuna: {
+        state: 'failing',
+        runs: ['46891287166'],
+        note: 'Stages 1, 2, 3, 5 and 6 pass on USB and CD. Stage 4 (Recovery key) fails on USB and CD.',
+      },
       gnome: UNRUN,
       kde: NONE,
       cosmic: UNRUN,
@@ -205,8 +289,8 @@ export const ROWS: Row[] = [
     cells: {
       xfce: {
         state: 'partial',
-        runs: ['46285672565'],
-        note: 'Stages 1 to 6 pass. Stage 7 needs a second image. Stage 4 fails without a TPM.',
+        runs: ['46891287166'],
+        note: 'Stages 1 to 6 pass on USB and CD. Stage 7 did not run on USB and CD.',
       },
     },
   },
@@ -215,7 +299,9 @@ export const ROWS: Row[] = [
     name: 'Tromsø',
     base: 'freedesktop-sdk',
     to: '/docs/siblings',
-    cells: {kde: {state: 'unrun', note: 'The published image is old. A new build is in progress.'}},
+    cells: {
+      kde: {state: 'failing', runs: ['46891287166'], note: 'Stage 1 (Live boot) fails on USB and CD.'},
+    },
   },
   {
     id: 'athens',
