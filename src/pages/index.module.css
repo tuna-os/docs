@@ -721,6 +721,29 @@
 
 /* ── Bento: install paths ───────────────────────────────────────────────── */
 
+.cardMeta {
+  margin: 0.5rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--tu-dim);
+}
+
+.cardLinks {
+  margin: 0.75rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.cardLinks a {
+  color: var(--tu-accent-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cardDisabled {
+  opacity: 0.55;
+}
+
 .pathGrid {
   display: grid;
   /* Three routes: the recommended one on the left, the other two stacked. */
@@ -1226,7 +1249,7 @@
   line-height: 1.65;
 }
 
-.pathGrid {
+.winPathGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
@@ -1256,7 +1279,7 @@
 }
 
 @media (max-width: 960px) {
-  .pathGrid {
+  .winPathGrid {
     grid-template-columns: 1fr;
   }
 }

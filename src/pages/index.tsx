@@ -204,6 +204,130 @@ function RecommendedBand(): ReactNode {
  * step, the BitLocker check first instead of as a footnote, and the
  * undo stated on the card, not below it.
  */
+/**
+ * The desktop chooser (owner decisions, James, 2026-12-02). Seven desktops,
+ * one friendly line each, no screenshots on this page — every card links to
+ * the desktop's own upstream site for pictures, so the site stays light and
+ * upstream stays the authority on its own look. The recommended images are
+ * the BuildStream ones where they exist (GNOME is Dakota); where no
+ * BuildStream image is ready, the card names a proven bootc image as the
+ * interim and says a BuildStream one is in the works — handover issues
+ * track each swap. COSMIC points at Razorfin, a community project James
+ * chose to recommend. niri is shown greyed out: its install passes but the
+ * desktop does not come up properly yet (tunaOS#5211, high priority), so
+ * it gets no download until a build passes.
+ */
+type DesktopChoice = {
+  name: string;
+  blurb: string;
+  image: string;
+  get?: {label: string; href: string; external?: boolean};
+  looks: {href: string; external?: boolean};
+  disabled?: boolean;
+};
+
+const DESKTOPS: DesktopChoice[] = [
+  {
+    name: 'Tuna',
+    blurb: 'Our own desktop. Clean and calm, designed by us — and the one we test the most.',
+    image: 'You get: Bonito, our most tested image.',
+    get: {label: 'Get it on the download page', href: '/download'},
+    looks: {href: '/bonito'},
+  },
+  {
+    name: 'GNOME',
+    blurb: 'Simple and focused. Big, friendly windows that stay out of your way.',
+    image: 'You get: Dakota, the flagship — the download we recommend above.',
+    get: {
+      label: 'Download the Dakota ISO',
+      href: 'https://projectbluefin.dev/dakota-live-latest.iso',
+      external: true,
+    },
+    looks: {href: 'https://www.gnome.org/', external: true},
+  },
+  {
+    name: 'KDE Plasma',
+    blurb: "The most familiar if you're coming from Windows: a start menu, a taskbar, and lots you can tweak.",
+    image: 'You get: Bonito for now. A BuildStream KDE is in the works.',
+    get: {label: 'Get it on the download page', href: '/download'},
+    looks: {href: 'https://kde.org/plasma-desktop/', external: true},
+  },
+  {
+    name: 'COSMIC',
+    blurb: 'New and modern. Windows snap into tidy tiles on their own, if you like things organized.',
+    image: 'You get: Razorfin, a community project we recommend.',
+    get: {label: 'Get Razorfin', href: 'https://razorfin.org', external: true},
+    looks: {href: 'https://system76.com/cosmic/', external: true},
+  },
+  {
+    name: 'XFCE',
+    blurb: 'Light and quick, with a classic menu and panels. A good pick for an older computer.',
+    image: 'You get: Bonito for now. A BuildStream XFCE is in the works.',
+    get: {label: 'Get it on the download page', href: '/download'},
+    looks: {href: 'https://www.xfce.org/', external: true},
+  },
+  {
+    name: 'Pantheon',
+    blurb: 'Elegant and minimal, a bit like a Mac. Simple on purpose.',
+    image: 'You get: Gurnard for now. A BuildStream Pantheon is in the works.',
+    get: {label: 'Get it on the download page', href: '/download'},
+    looks: {href: 'https://elementary.io/', external: true},
+  },
+  {
+    name: 'niri',
+    blurb: 'Something different: your windows sit on an endless scrolling strip, side by side.',
+    image: 'Not ready yet: the install works, but the desktop does not come up properly. We are fixing it.',
+    looks: {href: 'https://github.com/YaLTeR/niri', external: true},
+    disabled: true,
+  },
+];
+
+function DesktopBand(): ReactNode {
+  return (
+    <section className={styles.section}>
+      <div className="container">
+        <SectionHead
+          id="desktops"
+          eyebrow="Desktops"
+          title="Or choose your desktop"
+          sub="Underneath, every one of these is the same TunaOS — same installer, same updates. The desktop is just the look and feel. Pick the one that sounds like you. No pictures here on purpose: each card links to the desktop's own site, which shows it best."
+        />
+        <div className={styles.stepGrid}>
+          {DESKTOPS.map((d) => (
+            <div
+              key={d.name}
+              className={clsx(styles.stepCard, d.disabled && styles.cardDisabled)}>
+              <Heading as="h3" className={styles.cardName}>
+                {d.name}
+              </Heading>
+              <p className={styles.cardBlurb}>{d.blurb}</p>
+              <p className={styles.cardMeta}>{d.image}</p>
+              <p className={styles.cardLinks}>
+                {d.get &&
+                  (d.get.external ? (
+                    <a href={d.get.href} target="_blank" rel="noopener noreferrer">
+                      {d.get.label}
+                    </a>
+                  ) : (
+                    <Link to={d.get.href}>{d.get.label}</Link>
+                  ))}
+                {d.get && ' · '}
+                {d.looks.external ? (
+                  <a href={d.looks.href} target="_blank" rel="noopener noreferrer">
+                    See what it looks like
+                  </a>
+                ) : (
+                  <Link to={d.looks.href}>See what it looks like</Link>
+                )}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function WindowsBand(): ReactNode {
   return (
     <section className={clsx(styles.section, styles.sectionTint)}>
@@ -214,7 +338,7 @@ function WindowsBand(): ReactNode {
           title="Coming from Windows? Start with one question"
           sub="Do you want to keep Windows on this computer, or replace it? That one answer picks your path. Both paths start the same way: copy your important files somewhere safe first."
         />
-        <div className={styles.pathGrid}>
+        <div className={styles.winPathGrid}>
           <div className={styles.stepCard}>
             <div className={styles.cardTop}>
               <span className={styles.cardIcon}>
@@ -806,6 +930,7 @@ export default function Home(): ReactNode {
       <Backdrop />
       <main>
         <RecommendedBand />
+        <DesktopBand />
         <WindowsBand />
         <PromiseBand />
         <InstallPathsBand />
