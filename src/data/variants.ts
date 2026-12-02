@@ -106,10 +106,9 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     name: 'Albacore',
     base: 'AlmaLinux 10',
     baseUrl: 'https://almalinux.org',
-    recommended: true,
     blurb: '10-year support cycle. The rock-solid daily driver for work.',
     lede:
-      'Albacore is the flagship — a cloud-native desktop on AlmaLinux 10 with a full decade of support behind it. The variant you install on the machine you depend on every day.',
+      'Albacore is a cloud-native desktop on AlmaLinux 10 with a full decade of support behind it. The variant you install on the machine you depend on every day.',
     accent: '#0b6e4f',
     accent2: '#0ea5e9',
     stats: [

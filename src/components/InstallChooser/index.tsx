@@ -20,10 +20,15 @@ const DOWNLOADS_URL = 'https://iso.tunaos.org/downloads.json';
 const RELEASES_URL = 'https://github.com/tuna-os/iso-builder/releases/latest';
 const BROWSER_BUILDER_URL = 'https://iso.tunaos.org/';
 const ETCHER_URL = 'https://etcher.balena.io/';
+// The "not sure" defaults on this page point at the most proven bootc
+// image: Bonito's Tuna desktop is the grid cell with the most installer
+// runs and no caveat (src/data/experience.ts). The site's headline
+// recommendation is Dakota, but Dakota is a direct ISO download, not a
+// Media Writer or rebase choice, so it does not appear here.
 const RECOMMENDED_ISO = {
-  name: 'Yellowfin (AlmaLinux Kitten 10) with GNOME',
+  name: 'Bonito (Fedora 44) with the Tuna desktop',
 };
-const REBASE_COMMAND = 'sudo bootc-migrate --target-image ghcr.io/tuna-os/yellowfin:gnome';
+const REBASE_COMMAND = 'sudo bootc-migrate --target-image ghcr.io/tuna-os/bonito:tuna';
 const FLATPAK_SETUP = [
   'sudo apt install flatpak gnome-software-plugin-flatpak',
   'flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo',
@@ -372,7 +377,7 @@ function LinuxCard(): ReactNode {
           <code>{REBASE_COMMAND}</code>
         </pre>
         <p className={styles.meta}>
-          Replace <code>yellowfin:gnome</code> with the image and desktop you want, for example{' '}
+          Replace <code>bonito:tuna</code> with the image and desktop you want, for example{' '}
           <code>albacore:kde</code>. Plain <code>sudo bootc switch</code> takes the same image name.
         </p>
 
