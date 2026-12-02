@@ -63,13 +63,16 @@ CTA in the hero and has its own landing page.
    the matrix, the picker and the landing pages read the same arrays.
    A hand-maintained second copy is how images went missing from menus before.
 7. **Build state is read, never written.** What has shipped — which ISOs
-   exist, how big they are, when they were built — comes from the release
-   bucket's own index (`static/iso-index.json`, refreshed by
-   `update-iso-index.yml`) through `useIsoIndex`. `/matrix` renders the shape
-   of things from `src/data/` immediately and the live state on arrival, and
-   says "built; live ISO state loads with the index" in between rather than
-   asserting something it cannot yet know. Never hand-write a build status
-   into the site: it would be wrong within a day and nobody would notice.
+   exist, how big they are, when they were built — comes from the ISO index
+   (`static/iso-index.json`) through `useIsoIndex`. TunaOS publishes no
+   prebuilt ISOs (#819), so the R2 bucket is empty and the index has no
+   entries. `update-iso-index.yml` runs only on manual dispatch (#851) until
+   the index reads GitHub Releases instead. Until then `/matrix` shows no
+   live ISO for any cell. `/matrix` renders the shape of things from
+   `src/data/` immediately and the live state on arrival, and says "built;
+   live ISO state loads with the index" in between rather than asserting
+   something it cannot yet know. Never hand-write a build status into the
+   site: it would be wrong within a day and nobody would notice.
 
 8. **bootc-migrate is the smarter `bootc switch`.** Anywhere the site tells
    someone to move to another image (another base, desktop or project), it
