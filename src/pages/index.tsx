@@ -8,12 +8,14 @@ import VariantCarousel from '@site/src/components/VariantCarousel';
 import ProjectCarousel from '@site/src/components/ProjectCarousel';
 import HomepageFeatures from '@site/src/components/HomepageFeatures';
 import OneExperience from '@site/src/components/OneExperience';
-import {ROWS, STAGES, countStates} from '@site/src/data/experience';
+import Wordmark from '@site/src/components/Wordmark';
+import {AS_OF, ROWS, STAGES, countStates, runUrl} from '@site/src/data/experience';
+import {WOOTC_INSTALLER_SIZE, WOOTC_INSTALLER_URL} from '@site/src/data/wootc';
 import Icon, {type IconName} from '@site/src/components/Icon';
 import WallOfFame from '@site/src/components/WallOfFame';
 import Heading from '@theme/Heading';
 
-import {VARIANTS as ALL_VARIANTS} from '@site/src/data/variants';
+import {MAIN_VARIANTS} from '@site/src/data/variants';
 
 import styles from './index.module.css';
 
@@ -95,36 +97,29 @@ function Hero(): ReactNode {
         <div className={styles.heroGrid}>
           <div className={styles.heroText}>
             <Heading as="h1" className={styles.heroTitle}>
-              <span className={styles.grad}>An act of AI hubris:</span> how little can the Linux distribution matter?
+              <span className={styles.grad}>Linux</span> that does not make you become a
+              Linux person.
             </Heading>
-            <div className={styles.badgeRow}>
-              <span className={styles.badge}>Fedora</span>
-              <span className={styles.badge}>AlmaLinux</span>
-              <span className={styles.badge}>CentOS Stream</span>
-              <span className={styles.badge}>Ubuntu</span>
-              <span className={styles.badge}>Debian</span>
-              <span className={styles.badge}>Arch</span>
-              <span className={styles.badge}>openSUSE</span>
-              <span className={styles.badge}>GNOME OS</span>
-            </div>
             <p className={styles.heroLede}>
-              TunaOS tests one idea. Once you sit at the desktop, the distribution under it should not matter.
-              You get the same desktop, the same installer, the same update model, the same first boot and the
-              same accessibility. The base can be Fedora, AlmaLinux, Ubuntu, Arch, openSUSE, Debian or GNOME OS.
+              TunaOS is a complete desktop for an ordinary computer. It installs in
+              minutes, keeps itself up to date, and comes with the apps most people
+              open every day. One image is proven end to end, and it is the download
+              we recommend below.
               <br /><br />
-              It is hubris because AI agents build and test most of it, under human direction. So we say what
-              we proved, with a link to each run, and what we did not.{' '}
-              <Link to="#one-experience">See the grid</Link>.
-              <br /><br />
-              The org also keeps the tools that build and boot-test these images, GTK4 apps published as
-              Flatpaks, and RPM and DEB repositories for packages the bases do not ship.
+              Underneath, TunaOS is an experiment: the same desktop, installer and
+              update model on many Linux bases, built mostly by AI agents under human
+              direction. We say what we proved, with a link to each run, and what we
+              did not. <Link to="#one-experience">See the grid</Link>.
             </p>
             <div className={styles.btnGroup}>
-              <Link className={clsx('button', styles.btnPrimary)} to="/download">
-                Install TunaOS
+              <Link className={clsx('button', styles.btnPrimary)} to="#start">
+                Start with the recommended download
               </Link>
-              <Link className={clsx('button', styles.btnGhost)} to="/docs/validation">
-                See the evidence
+              <Link className={clsx('button', styles.btnGhost)} to="#windows">
+                Coming from Windows?
+              </Link>
+              <Link className={clsx('button', styles.btnGhost)} to="/download">
+                All the ways to install
               </Link>
             </div>
             <p className={styles.heroContribute}>
@@ -140,17 +135,173 @@ function Hero(): ReactNode {
   );
 }
 
-function CarouselSection(): ReactNode {
+/**
+ * The one download a first-time visitor is asked to make. The choice is
+ * evidence-led: Bonito has the most installer runs of any variant
+ * (docs/bonito.md), and its Tuna cell is proven in src/data/experience.ts
+ * with no caveat. The proof line renders from that cell, so the claim on
+ * the page changes if the state ever does. Note the tension this leaves:
+ * src/data/variants.ts flags Albacore `recommended`, and the download page
+ * recommends a Yellowfin image that has no installer run at all. Those are
+ * James's to align; this card follows the runs.
+ */
+function RecommendedBand(): ReactNode {
+  const row = ROWS.find((r) => r.id === 'bonito');
+  const cell = row?.cells.tuna;
+  const run = cell?.runs?.[0];
   return (
     <section className={styles.section}>
       <div className="container">
-        <div className={styles.carouselGrid}>
-          <div className={styles.carouselPanel}>
-            <ProjectCarousel projects={FEATURED_PROJECTS} />
+        <SectionHead
+          id="start"
+          eyebrow="Start here"
+          title="The download we recommend"
+          sub="One image and one desktop, chosen because the test evidence backs them. Everything else on this page is optional."
+        />
+        <div className={styles.recCard}>
+          <Wordmark variantId="bonito" height={40} className={styles.recWordmark} />
+          <Heading as="h3" className={styles.recName}>
+            Bonito, with the Tuna desktop
+          </Heading>
+          <p className={styles.recBase}>Fedora 44 · our own GNOME desktop</p>
+          <p className={styles.recText}>
+            Bonito is the most tested TunaOS image. Its Tuna desktop passes all seven
+            install stages, from a USB stick and from a CD. The disk is encrypted by
+            default, an update keeps the old system until the new one proves itself,
+            and the step-by-step guide assumes you have never installed a system
+            before.
+          </p>
+          {cell?.state === 'proven' && run && (
+            <p className={styles.recProof}>
+              Proven: all 7 stages, on USB and on CD —{' '}
+              <a href={runUrl(run)} target="_blank" rel="noopener noreferrer">
+                run {run}
+              </a>
+              . State of the grid on {AS_OF}.
+            </p>
+          )}
+          <p className={styles.recCaveat}>
+            One caveat, stated plainly: the ISO you download today may still use the
+            older installer. The runs above use the new one.
+          </p>
+          <div className={styles.btnGroup}>
+            <Link className={clsx('button', styles.btnPrimary)} to="/download">
+              Download Bonito
+            </Link>
+            <Link className={clsx('button', styles.btnGhost)} to="/docs/install-guide">
+              Follow the step-by-step guide
+            </Link>
           </div>
-          <div className={styles.carouselPanel}>
-            <VariantCarousel variants={ALL_VARIANTS} />
-          </div>
+          <p className={styles.recNote}>
+            Prefer a different base? <Link to="#one-experience">See what is proven</Link>{' '}
+            before you choose.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function WindowsBand(): ReactNode {
+  const steps: Array<{icon: IconName; name: string; desc: string}> = [
+    {
+      icon: 'window',
+      name: 'Download and open the installer',
+      desc: 'Open TunaOS-Installer.exe. It is not signed yet, so if Windows says it protected your PC, choose More info, then Run anyway. Choose Yes when it asks for administrator rights.',
+    },
+    {
+      icon: 'monitor',
+      name: 'Choose an image and a password',
+      desc: 'That is the whole form. Restart when the installer asks you to.',
+    },
+    {
+      icon: 'arrow-right',
+      name: 'Pick a system at each start',
+      desc: 'At each start the computer asks whether you want TunaOS or Windows. Windows is still there, unchanged, whenever you want it.',
+    },
+  ];
+
+  return (
+    <section className={clsx(styles.section, styles.sectionTint)}>
+      <div className="container">
+        <SectionHead
+          id="windows"
+          eyebrow="From Windows"
+          title="Coming from Windows? No USB stick, no repartitioning"
+          sub="wootc is a small Windows app that installs TunaOS next to Windows. Windows stays on the computer, and you choose a system at each start."
+        />
+        <div className={styles.stepGrid}>
+          {steps.map((s, i) => (
+            <div key={s.name} className={styles.stepCard}>
+              <div className={styles.cardTop}>
+                <span className={styles.cardIcon}>
+                  <Icon name={s.icon} size={22} />
+                </span>
+                <span className={styles.cardIndex}>{String(i + 1).padStart(2, '0')}</span>
+              </div>
+              <Heading as="h3" className={styles.cardName}>
+                {s.name}
+              </Heading>
+              <p className={styles.cardBlurb}>{s.desc}</p>
+            </div>
+          ))}
+        </div>
+        <p className={styles.winNote}>
+          wootc is an alpha, so back up your files first. If drive C: is encrypted with
+          BitLocker, this alpha stops; use the <Link to="/download">USB installer</Link>{' '}
+          instead. Changed your mind later? Uninstall wootc in Windows from Settings,
+          then Apps, like any other app.
+        </p>
+        <div className={styles.bandFooter}>
+          <a className={clsx('button', styles.btnPrimary)} href={WOOTC_INSTALLER_URL}>
+            Download for Windows ({WOOTC_INSTALLER_SIZE})
+          </a>{' '}
+          <Link className={clsx('button', styles.btnGhostSmall)} to="/wootc">
+            How wootc works
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function VariantsBand(): ReactNode {
+  return (
+    <section className={styles.section}>
+      <div className="container">
+        <SectionHead
+          eyebrow="Images"
+          title="The four main images"
+          sub="These are the images we ask people to choose between. The other bases are real and published; they are for people who came looking for them, and they live on the variants page."
+        />
+        <VariantCarousel variants={MAIN_VARIANTS} />
+        <div className={styles.bandFooter}>
+          <Link className={clsx('button', styles.btnGhostSmall)} to="/variants">
+            All variants
+          </Link>{' '}
+          <Link className={clsx('button', styles.btnGhostSmall)} to="/docs/choosing-a-variant">
+            Choosing a variant
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ProjectsBand(): ReactNode {
+  return (
+    <section className={styles.section}>
+      <div className="container">
+        <SectionHead
+          eyebrow="Projects"
+          title="The projects"
+          sub="The installers, builders and desktops the org maintains, including the BuildStream images Athens, Tromsø and Brussels."
+        />
+        <ProjectCarousel projects={FEATURED_PROJECTS} />
+        <div className={styles.bandFooter}>
+          <Link className={clsx('button', styles.btnGhostSmall)} to="/projects">
+            All projects
+          </Link>
         </div>
       </div>
     </section>
@@ -433,8 +584,7 @@ function FinalCta(): ReactNode {
   );
 }
 
-function OneExperienceBand(): ReactNode {
-  const counts = countStates();
+function PromiseBand(): ReactNode {
   const tunaProven = ROWS.filter((r) => r.cells.tuna?.state === 'proven').length;
   const promise: Array<{icon: IconName; name: string; desc: string; limit: string}> = [
     {
@@ -470,13 +620,12 @@ function OneExperienceBand(): ReactNode {
   ];
 
   return (
-    <section className={clsx(styles.section, styles.sectionGlow)}>
+    <section className={styles.section}>
       <div className="container">
         <SectionHead
-          id="one-experience"
-          eyebrow="The experiment"
-          title="One experience, many bases"
-          sub={`We test the same install on each base and desktop. ${counts.proven} cells are proven so far. Most are not. The grid shows which.`}
+          eyebrow="What you get"
+          title="One experience, whichever base you pick"
+          sub="The same desktop, installer, update model and first boot on every base. Each card says what is proven today, and what is not."
         />
         <div className={styles.promiseGrid}>
           {promise.map((p) => (
@@ -494,6 +643,22 @@ function OneExperienceBand(): ReactNode {
             </div>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+function GridBand(): ReactNode {
+  const counts = countStates();
+  return (
+    <section className={clsx(styles.section, styles.sectionGlow)}>
+      <div className="container">
+        <SectionHead
+          id="one-experience"
+          eyebrow="The experiment"
+          title="One experience, many bases"
+          sub={`We test the same install on each base and desktop. ${counts.proven} cells are proven so far. Most are not. The grid shows which.`}
+        />
         <OneExperience compact />
       </div>
     </section>
@@ -587,21 +752,25 @@ export default function Home(): ReactNode {
 
   return (
     <Layout
-      title={`${siteConfig.title}: the distribution should not matter`}
-      description="An experiment, built mostly by AI agents, in how little the Linux distribution under your desktop has to matter. One desktop, installer, update model and first boot on Fedora, AlmaLinux, Ubuntu, Arch, openSUSE and more. With the test evidence.">
+      title={`${siteConfig.title} — a complete, friendly Linux desktop`}
+      description="A complete Linux desktop that installs in minutes and keeps itself up to date: one recommended download proven end to end, a Windows installer that needs no USB stick, and the test evidence to check both.">
       <Hero />
-      <FinalCta />
       <Backdrop />
-      <CarouselSection />
       <main>
-        <OneExperienceBand />
-        <HowWeCheckBand />
+        <RecommendedBand />
+        <WindowsBand />
+        <PromiseBand />
         <InstallPathsBand />
+        <VariantsBand />
+        <GridBand />
+        <HowWeCheckBand />
         <HomepageFeaturesBand />
         <PipelineBand />
+        <ProjectsBand />
         <AppsBand />
         <DocsBand />
         <WallOfFame />
+        <FinalCta />
       </main>
     </Layout>
   );
