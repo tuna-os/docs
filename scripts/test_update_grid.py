@@ -379,6 +379,16 @@ class SiblingRepositories(unittest.TestCase):
         found = grid.find_all_evidence(newer_tunaos, {"brussels:xfce": 0}, log=lambda m: None)
         self.assertEqual(found["brussels:xfce"][0], "46700000003")
 
+    def test_a_sibling_without_the_workflow_changes_nothing(self):
+        class NoWorkflowGitHub(MultiRepoGitHub):
+            def get_json(self, path):
+                if path.startswith("repos/tuna-os/brussels/"):
+                    raise grid.NoWorkflow("404")
+                return super().get_json(path)
+
+        gh = NoWorkflowGitHub({})
+        self.assertEqual(grid.find_all_evidence(gh, {"brussels:xfce": 0}, log=lambda m: None), {})
+
     def test_a_sibling_repository_only_fills_its_own_row(self):
         gh = MultiRepoGitHub({"tuna-os/brussels": self.sibling(46700000001, self.proven, "x / e2e (bonito:xfce)")})
         self.assertEqual(grid.find_all_evidence(gh, {"bonito:xfce": 0}, log=lambda m: None), {})

@@ -119,6 +119,10 @@ class AuthError(RuntimeError):
     """The token can not read the runs: a hard failure, never "no change"."""
 
 
+class NoWorkflow(LookupError):
+    """The API answered 404: the repository has no such workflow (yet)."""
+
+
 # --- State of a record -------------------------------------------------------
 
 
@@ -400,6 +404,8 @@ class GitHub:
         except urllib.error.HTTPError as err:
             if err.code in (401, 403):
                 raise AuthError(f"{err.code} for {url}: {err.read()[:200]!r}") from err
+            if err.code == 404:
+                raise NoWorkflow(f"404 for {url}") from err
             raise
 
     def get_json(self, path):
@@ -582,7 +588,15 @@ def find_all_evidence(gh, wanted, max_pages=5, log=print, since="2000-01-01"):
         mine = {c: t for c, t in wanted.items() if c.partition(":")[0] == row}
         if not mine:
             continue
-        for cell, (rid, recs) in find_evidence(gh, repo, mine, max_pages, log, since).items():
+        try:
+            evidence = find_evidence(gh, repo, mine, max_pages, log, since)
+        except NoWorkflow:
+            # A sibling row can be on the grid before its repository has an
+            # installer workflow (icefish, docs#859). It has no runs yet, so
+            # its cells keep what they show.
+            log(f"{repo}: no {WORKFLOW}; its cells are unchanged")
+            continue
+        for cell, (rid, recs) in evidence.items():
             if cell not in found or rid > run_number(found[cell][0]):
                 found[cell] = (run_ref(repo, rid), recs)
     return found
