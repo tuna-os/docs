@@ -1,17 +1,17 @@
 ---
 sidebar_position: 5
-title: Brussels, Tromsø and Athens
+title: Brussels, Tromsø, Athens and Icefish
 sidebar_label: Sibling images
-description: The three BuildStream desktop images of TunaOS, and what is true of each one today.
+description: The sibling desktop images of TunaOS, and what is true of each one today.
 ---
 
-# Brussels, Tromsø and Athens
+# Brussels, Tromsø, Athens and Icefish
 
-Three TunaOS images are not bootc images from a Fedora, Ubuntu or Arch base.
-Each one is a desktop that BuildStream builds on top of an OCI runtime. We
-call them siblings. They test the same claim as the other images: the base
-should not change what you get. Here the base is GNOME OS or
-[freedesktop-sdk](https://freedesktop-sdk.io/).
+Four TunaOS images are not bootc images from a Fedora, Ubuntu or Arch base.
+We call them siblings. They test the same claim as the other images: the base
+should not change what you get. BuildStream builds three of them on GNOME OS or
+[freedesktop-sdk](https://freedesktop-sdk.io/). Nix builds Icefish from
+[NixOS](https://nixos.org/).
 
 A sibling must meet the same standard as every other desktop. See
 [How we test the install](validation.mdx). The table below says what is true
@@ -22,6 +22,7 @@ on 2026-11-29. `Unproven` means that no run on a current image shows it.
 | Brussels | XFCE on Wayland | Yes | Yes | Stages 1 to 6 pass. Stage 7 is not run. |
 | Tromsø | KDE Plasma 6 | Yes, but old | Unproven | Unproven: no run |
 | Athens | Pantheon | No | No | Unproven: no run |
+| Icefish | GNOME, KDE, COSMIC, niri, XFCE | Yes, but see below | Yes | Unproven: no installer medium |
 
 ## Brussels
 
@@ -76,6 +77,29 @@ Athens is Pantheon on a GNOME OS runtime. It is experimental.
   [tunaOS#5129](https://github.com/tuna-os/tunaOS/issues/5129).
 
 More: [Athens docs](/docs/athens).
+
+## Icefish
+
+Icefish is NixOS as a bootc image. Nix builds one image for each desktop. It
+is experimental.
+
+- **Image.** `ghcr.io/tuna-os/icefish:<desktop>`, for `gnome`, `kde`,
+  `cosmic`, `niri`, `xfce` and `base`. CI signs each image.
+- **Do not install the images from 2026-12-01.** They do not boot in a
+  virtual machine with a virtio disk. The fix is in
+  [icefish#2](https://github.com/tuna-os/icefish/pull/2). The next build
+  replaces them.
+- **Tests.** The CI installs each image on an empty disk and starts it. Then
+  it restarts the machine and checks that your files and accounts stay.
+  GNOME, KDE, COSMIC and XFCE show a desktop. niri starts, but it shows
+  nothing on a virtual GPU without 3D.
+- **First account.** On the first start, the computer asks for a user name
+  and a password in a text screen. Then the login screen opens.
+- **Not done.** There is no ISO and no installer yet. If an update fails,
+  the computer does not go back to the last image by itself. See
+  [tunaOS#5246](https://github.com/tuna-os/tunaOS/issues/5246).
+
+More: [Icefish docs](/docs/icefish).
 
 ## Dakota
 
