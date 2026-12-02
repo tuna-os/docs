@@ -89,7 +89,7 @@ export default function Variants(): ReactNode {
             </div>
             <div className={clsx(page.btnRow, page.btnRowLeft)}>
               <Link className={clsx('button', page.btnPrimary)} to="/download">
-                Download an ISO
+                Get Media Writer
               </Link>
               <Link className={clsx('button', page.btnGhost)} to="/matrix">
                 Build matrix

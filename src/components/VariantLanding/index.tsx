@@ -78,7 +78,7 @@ function Hero({variant, isoNames}: {variant: Variant; isoNames: Set<string> | nu
             </a>
           ) : (
             <Link className={clsx('button button--lg', styles.btnPrimary)} to="/download">
-              Browse images
+              Get {variant.name} with Media Writer
             </Link>
           )}
           {/* Only the bases with a reference page under docs/ get a docs
@@ -254,7 +254,7 @@ function Cta({variant}: {variant: Variant}): ReactNode {
         </p>
         <div className={styles.heroButtons}>
           <Link className={clsx('button button--lg', styles.btnPrimary)} to="/download">
-            Install
+            Make a USB installer
           </Link>
           <Link className={clsx('button button--lg', styles.btnGhost)} to="/docs/install-guide/start-from-usb">
             Start from a USB stick

@@ -174,7 +174,7 @@ const DESKTOPS: DesktopChoice[] = [
     name: 'Tuna',
     blurb: 'Our own desktop. Clean and calm, designed by us — and the one we test the most.',
     image: 'You get: Bonito, our most tested image.',
-    get: {label: 'Get it on the download page', href: '/download'},
+    get: {label: 'Get Tuna on Bonito', href: '/bonito'},
     looks: {href: '/bonito'},
   },
   {
@@ -192,28 +192,28 @@ const DESKTOPS: DesktopChoice[] = [
     name: 'KDE Plasma',
     blurb: "The most familiar if you're coming from Windows: a start menu, a taskbar, and lots you can tweak.",
     image: 'You get: Bonito for now. A BuildStream KDE is in the works.',
-    get: {label: 'Get it on the download page', href: '/download'},
+    get: {label: 'Get KDE on Bonito', href: '/bonito'},
     looks: {href: 'https://kde.org/plasma-desktop/', external: true},
   },
   {
     name: 'COSMIC',
     blurb: 'New and modern. Windows snap into tidy tiles on their own, if you like things organized.',
     image: 'You get: Razorfin, a community project we recommend.',
-    get: {label: 'Get Razorfin', href: 'https://razorfin.org', external: true},
+    get: {label: 'Get COSMIC (Razorfin)', href: 'https://razorfin.org', external: true},
     looks: {href: 'https://system76.com/cosmic/', external: true},
   },
   {
     name: 'XFCE',
     blurb: 'Light and quick, with a classic menu and panels. A good pick for an older computer.',
     image: 'You get: Bonito for now. A BuildStream XFCE is in the works.',
-    get: {label: 'Get it on the download page', href: '/download'},
+    get: {label: 'Get XFCE on Bonito', href: '/bonito'},
     looks: {href: 'https://www.xfce.org/', external: true},
   },
   {
     name: 'Pantheon',
     blurb: 'Elegant and minimal, a bit like a Mac. Simple on purpose.',
     image: 'You get: Gurnard for now. A BuildStream Pantheon is in the works.',
-    get: {label: 'Get it on the download page', href: '/download'},
+    get: {label: 'Get Pantheon on Gurnard', href: '/gurnard'},
     looks: {href: 'https://elementary.io/', external: true},
   },
   {
@@ -245,24 +245,35 @@ function DesktopBand(): ReactNode {
               </Heading>
               <p className={styles.cardBlurb}>{d.blurb}</p>
               <p className={styles.cardMeta}>{d.image}</p>
-              <p className={styles.cardLinks}>
+              <div className={styles.cardActions}>
                 {d.get &&
-                  (d.get.external ? (
-                    <a href={d.get.href} target="_blank" rel="noopener noreferrer">
+                  (d.get.external && !d.get.href.endsWith('.iso') ? (
+                    <a
+                      className={clsx('button', styles.btnPrimary, styles.cardCta)}
+                      href={d.get.href}
+                      target="_blank"
+                      rel="noopener noreferrer">
+                      {d.get.label}
+                    </a>
+                  ) : d.get.external ? (
+                    <a className={clsx('button', styles.btnPrimary, styles.cardCta)} href={d.get.href}>
                       {d.get.label}
                     </a>
                   ) : (
-                    <Link to={d.get.href}>{d.get.label}</Link>
+                    <Link className={clsx('button', styles.btnPrimary, styles.cardCta)} to={d.get.href}>
+                      {d.get.label}
+                    </Link>
                   ))}
-                {d.get && ' · '}
-                {d.looks.external ? (
-                  <a href={d.looks.href} target="_blank" rel="noopener noreferrer">
-                    See what it looks like
-                  </a>
-                ) : (
-                  <Link to={d.looks.href}>See what it looks like</Link>
-                )}
-              </p>
+                <p className={styles.cardLinks}>
+                  {d.looks.external ? (
+                    <a href={d.looks.href} target="_blank" rel="noopener noreferrer">
+                      See what it looks like
+                    </a>
+                  ) : (
+                    <Link to={d.looks.href}>See what it looks like</Link>
+                  )}
+                </p>
+              </div>
             </div>
           ))}
         </div>
@@ -364,7 +375,7 @@ function WindowsBand(): ReactNode {
               <Link className={clsx('button', styles.btnPrimary)} to="/docs/install-guide">
                 Follow the step-by-step guide
               </Link>{' '}
-              <Link className={clsx('button', styles.btnGhostSmall)} to="/download">
+              <Link className={clsx('button', styles.btnGhost)} to="/download">
                 All the ways to install
               </Link>
             </div>
@@ -376,7 +387,7 @@ function WindowsBand(): ReactNode {
           the tested one. Whichever path you take, the backup comes first.
         </p>
         <div className={styles.bandFooter}>
-          <Link className={clsx('button', styles.btnGhostSmall)} to="/from-windows">
+          <Link className={clsx('button', styles.btnGhost)} to="/from-windows">
             Both paths in full, on one page
           </Link>
         </div>
