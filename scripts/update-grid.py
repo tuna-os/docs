@@ -481,13 +481,17 @@ def runs_newest_first(gh, repo, max_pages, since):
     # only spends API calls.
     for page in range(1, max_pages + 1):
         data = gh.get_json(
-            f"repos/{repo}/actions/workflows/{WORKFLOW}/runs?branch={BRANCH}&status=completed"
+            # No `status=completed` filter: GitHub's index for that filter
+            # lags, and it left out main run 46891287166 hours after it
+            # completed. The status is checked below instead.
+            f"repos/{repo}/actions/workflows/{WORKFLOW}/runs?branch={BRANCH}"
             f"&created=%3E%3D{since}&per_page=100&page={page}"
         )
         runs = data.get("workflow_runs") or []
         for run in runs:
             if (
-                run.get("event") in EVENTS
+                run.get("status", "completed") == "completed"
+                and run.get("event") in EVENTS
                 and run.get("head_branch") == BRANCH
                 and (run.get("head_repository") or {}).get("full_name", repo) == repo
             ):
