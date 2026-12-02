@@ -194,64 +194,120 @@ function RecommendedBand(): ReactNode {
   );
 }
 
+/**
+ * The Windows journey, decision-first. A Windows visitor's real first
+ * question is "do I keep Windows or replace it?", and the site used to
+ * answer it three different ways: this band pushed wootc (keep), the
+ * install guide assumed replace, and the page that explains the choice
+ * sat at position 12 in the guide's sidebar. So the band now asks the
+ * question and gives each answer its own numbered path: one action per
+ * step, the BitLocker check first instead of as a footnote, and the
+ * undo stated on the card, not below it.
+ */
 function WindowsBand(): ReactNode {
-  const steps: Array<{icon: IconName; name: string; desc: string}> = [
-    {
-      icon: 'window',
-      name: 'Download and open the installer',
-      desc: 'Open TunaOS-Installer.exe. It is not signed yet, so if Windows says it protected your PC, choose More info, then Run anyway. Choose Yes when it asks for administrator rights.',
-    },
-    {
-      icon: 'monitor',
-      name: 'Choose an image and a password',
-      desc: 'That is the whole form. Restart when the installer asks you to.',
-    },
-    {
-      icon: 'arrow-right',
-      name: 'Pick a system at each start',
-      desc: 'At each start the computer asks whether you want TunaOS or Windows. Windows is still there, unchanged, whenever you want it.',
-    },
-  ];
-
   return (
     <section className={clsx(styles.section, styles.sectionTint)}>
       <div className="container">
         <SectionHead
           id="windows"
           eyebrow="From Windows"
-          title="Coming from Windows? No USB stick, no repartitioning"
-          sub="wootc is a small Windows app that installs TunaOS next to Windows. Windows stays on the computer, and you choose a system at each start."
+          title="Coming from Windows? Start with one question"
+          sub="Do you want to keep Windows on this computer, or replace it? That one answer picks your path. Both paths start the same way: copy your important files somewhere safe first."
         />
-        <div className={styles.stepGrid}>
-          {steps.map((s, i) => (
-            <div key={s.name} className={styles.stepCard}>
-              <div className={styles.cardTop}>
-                <span className={styles.cardIcon}>
-                  <Icon name={s.icon} size={22} />
-                </span>
-                <span className={styles.cardIndex}>{String(i + 1).padStart(2, '0')}</span>
-              </div>
-              <Heading as="h3" className={styles.cardName}>
-                {s.name}
-              </Heading>
-              <p className={styles.cardBlurb}>{s.desc}</p>
+        <div className={styles.pathGrid}>
+          <div className={styles.stepCard}>
+            <div className={styles.cardTop}>
+              <span className={styles.cardIcon}>
+                <Icon name="window" size={22} />
+              </span>
+              <span className={styles.pathTag}>Keep Windows</span>
             </div>
-          ))}
+            <Heading as="h3" className={styles.cardName}>
+              Install next to Windows — no USB stick
+            </Heading>
+            <ol className={styles.pathSteps}>
+              <li>
+                <strong>Check BitLocker first.</strong> Search the Start menu for
+                &quot;Manage BitLocker&quot;. If it is on for drive C:, this path stops
+                here — use the USB path instead.
+              </li>
+              <li>
+                <strong>Download and open the installer.</strong> It is not signed yet,
+                so if Windows says it protected your PC, choose More info, then Run
+                anyway. Choose Yes when it asks for administrator rights.
+              </li>
+              <li>
+                <strong>Choose an image and a password.</strong> That is the whole
+                form. Restart when the installer asks you to.
+              </li>
+              <li>
+                <strong>Pick a system at each start.</strong> TunaOS or Windows.
+                Windows is still there, unchanged, whenever you want it.
+              </li>
+            </ol>
+            <p className={styles.cardBlurb}>
+              Changed your mind later? Uninstall it in Windows Settings, under Apps,
+              like any other app.
+            </p>
+            <div className={styles.bandFooter}>
+              <a className={clsx('button', styles.btnPrimary)} href={WOOTC_INSTALLER_URL}>
+                Download for Windows ({WOOTC_INSTALLER_SIZE})
+              </a>{' '}
+              <Link className={clsx('button', styles.btnGhostSmall)} to="/wootc">
+                How wootc works
+              </Link>
+            </div>
+          </div>
+          <div className={styles.stepCard}>
+            <div className={styles.cardTop}>
+              <span className={styles.cardIcon}>
+                <Icon name="disc" size={22} />
+              </span>
+              <span className={styles.pathTag}>Replace Windows</span>
+            </div>
+            <Heading as="h3" className={styles.cardName}>
+              Install from a USB stick — Windows goes away
+            </Heading>
+            <ol className={styles.pathSteps}>
+              <li>
+                <strong>Back up first.</strong> This path erases the whole drive,
+                Windows included. Copy your files to another drive or the cloud, and
+                open a few copies to check they work.
+              </li>
+              <li>
+                <strong>Make the stick.</strong> Our Media Writer app puts TunaOS on
+                a USB stick of 16 GB or more.
+              </li>
+              <li>
+                <strong>Try it before you install.</strong> Start the computer from
+                the stick and use TunaOS. Nothing on the drive changes until you
+                press the final Install button.
+              </li>
+              <li>
+                <strong>Install, guided.</strong> Seven short steps with pictures,
+                written for people who have never installed a system. About an hour
+                and a half, most of it waiting.
+              </li>
+            </ol>
+            <p className={styles.cardBlurb}>
+              This is the path our install guide covers end to end, and the one to
+              take if BitLocker blocks the other path.
+            </p>
+            <div className={styles.bandFooter}>
+              <Link className={clsx('button', styles.btnPrimary)} to="/docs/install-guide">
+                Follow the step-by-step guide
+              </Link>{' '}
+              <Link className={clsx('button', styles.btnGhostSmall)} to="/download">
+                All the ways to install
+              </Link>
+            </div>
+          </div>
         </div>
         <p className={styles.winNote}>
-          wootc is an alpha, so back up your files first. If drive C: is encrypted with
-          BitLocker, this alpha stops; use the <Link to="/download">USB installer</Link>{' '}
-          instead. Changed your mind later? Uninstall wootc in Windows from Settings,
-          then Apps, like any other app.
+          Stated plainly: the keep-Windows app (wootc) is an alpha. The project has
+          tested it in virtual machines, not yet on real hardware. The USB path is
+          the tested one. Whichever path you take, the backup comes first.
         </p>
-        <div className={styles.bandFooter}>
-          <a className={clsx('button', styles.btnPrimary)} href={WOOTC_INSTALLER_URL}>
-            Download for Windows ({WOOTC_INSTALLER_SIZE})
-          </a>{' '}
-          <Link className={clsx('button', styles.btnGhostSmall)} to="/wootc">
-            How wootc works
-          </Link>
-        </div>
       </div>
     </section>
   );

@@ -1226,6 +1226,41 @@
   line-height: 1.65;
 }
 
+.pathGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.pathTag {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tu-accent-soft);
+}
+
+.pathSteps {
+  margin: 0.75rem 0 1rem;
+  padding-left: 1.25rem;
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+
+.pathSteps li {
+  margin-bottom: 0.6rem;
+}
+
+.pathSteps li:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 960px) {
+  .pathGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .winNote {
   max-width: 68ch;
   margin: 1.5rem 0 0;
