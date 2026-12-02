@@ -312,7 +312,87 @@ class FindEvidence(unittest.TestCase):
             if cell["state"] in ("partial", "failing"):
                 self.assertTrue(cell.get("note"), name)
             for r in cell.get("runs", []):
-                self.assertRegex(r, r"^\d{10,12}$")
+                self.assertRegex(r, r"^(tuna-os/[a-z0-9-]+:)?\d{10,12}$")
+
+
+class MultiRepoGitHub:
+    """One FakeGitHub per repository, picked by the API path."""
+
+    def __init__(self, repos):
+        self.repos = repos
+
+    def _fake(self, path):
+        repo = re.match(r"repos/([^/]+/[^/]+)/", path).group(1)
+        return self.repos.get(repo, FakeGitHub([], {}, {}, {}))
+
+    def get_json(self, path):
+        return self._fake(path).get_json(path)
+
+    def get_all(self, path, key):
+        return grid.GitHub.get_all(self._fake(path), path, key)
+
+    def get_zip(self, url):
+        for fake in self.repos.values():
+            if url in fake.zips:
+                return fake.get_zip(url)
+        return None
+
+
+def sibling_run(repo, rid):
+    return {"id": rid, "event": "workflow_dispatch", "head_branch": "main", "head_repository": {"full_name": repo}}
+
+
+class SiblingRepositories(unittest.TestCase):
+    """docs#859: a sibling that runs its cell from its own Actions shows on the grid."""
+
+    def setUp(self):
+        self.proven = artifact_zip(*fixture("46215623415-bonito-xfce"))
+        self.failing = artifact_zip(*fixture("46204440391-brussels-xfce"))
+
+    def sibling(self, rid, zip_data, name="image-installer / e2e (brussels:xfce)"):
+        a = art(rid, "brussels:xfce")
+        return FakeGitHub(
+            [sibling_run("tuna-os/brussels", rid)],
+            {rid: [{"name": name, "status": "completed", "conclusion": "success"}]},
+            {rid: [a]},
+            {a["archive_download_url"]: zip_data},
+        )
+
+    def tunaos(self, rid, zip_data):
+        a = art(rid, "brussels:xfce")
+        return FakeGitHub([run(rid)], {rid: [job("brussels:xfce")]}, {rid: [a]}, {a["archive_download_url"]: zip_data})
+
+    def test_a_called_job_of_the_sibling_repository_is_read(self):
+        gh = MultiRepoGitHub({"tuna-os/brussels": self.sibling(46700000001, self.proven)})
+        found = grid.find_all_evidence(gh, {"brussels:xfce": 0}, log=lambda m: None)
+        self.assertEqual(found["brussels:xfce"][0], "tuna-os/brussels:46700000001")
+
+    def test_the_newest_run_wins_across_repositories(self):
+        newer_sibling = MultiRepoGitHub(
+            {"tuna-os/tunaOS": self.tunaos(46700000001, self.failing), "tuna-os/brussels": self.sibling(46700000002, self.proven)}
+        )
+        found = grid.find_all_evidence(newer_sibling, {"brussels:xfce": 0}, log=lambda m: None)
+        self.assertEqual(found["brussels:xfce"][0], "tuna-os/brussels:46700000002")
+        newer_tunaos = MultiRepoGitHub(
+            {"tuna-os/tunaOS": self.tunaos(46700000003, self.failing), "tuna-os/brussels": self.sibling(46700000002, self.proven)}
+        )
+        found = grid.find_all_evidence(newer_tunaos, {"brussels:xfce": 0}, log=lambda m: None)
+        self.assertEqual(found["brussels:xfce"][0], "46700000003")
+
+    def test_a_sibling_repository_only_fills_its_own_row(self):
+        gh = MultiRepoGitHub({"tuna-os/brussels": self.sibling(46700000001, self.proven, "x / e2e (bonito:xfce)")})
+        self.assertEqual(grid.find_all_evidence(gh, {"bonito:xfce": 0}, log=lambda m: None), {})
+
+    def test_a_sibling_run_reference_round_trips_and_links(self):
+        text = EXPERIENCE.read_text()
+        gh = MultiRepoGitHub({"tuna-os/brussels": self.sibling(99999999999, self.proven)})
+        updates, report = grid.plan(text, grid.find_all_evidence(gh, grid.thresholds(text), log=lambda m: None))
+        out = grid.rewrite(text, updates, "2026-12-02")
+        self.assertEqual(grid.grid_cells(out)["brussels:xfce"]["runs"], ["tuna-os/brussels:99999999999"])
+        self.assertEqual(grid.thresholds(out)["brussels:xfce"], 99999999999)
+        self.assertEqual(grid.rewrite(out, updates, "2026-12-03"), out)
+        self.assertIn("https://github.com/tuna-os/brussels/actions/runs/99999999999", grid.report_markdown(report))
+        self.assertEqual(grid.run_link("46285672565"), "https://github.com/tuna-os/tunaOS/actions/runs/46285672565")
 
 
 if __name__ == "__main__":

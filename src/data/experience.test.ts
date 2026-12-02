@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {AS_OF, DESKTOP_COLUMNS, ROWS, STAGES, STATES, countStates} from './experience';
+import {AS_OF, DESKTOP_COLUMNS, ROWS, STAGES, STATES, countStates, runUrl} from './experience';
 
 // The home page and /docs/validation print these facts. The tests keep the
 // claims honest: a "proven" cell must name a run, and an unrun cell must not.
@@ -35,7 +35,7 @@ describe('experience facts', () => {
         if (cell.state === 'proven' || cell.state === 'partial' || cell.state === 'failing') {
           expect(cell.runs?.length ?? 0).toBeGreaterThan(0);
         }
-        for (const run of cell.runs ?? []) expect(run).toMatch(/^\d{10,12}$/);
+        for (const run of cell.runs ?? []) expect(run).toMatch(/^(tuna-os\/[a-z0-9-]+:)?\d{10,12}$/);
       }
     }
   });
@@ -62,5 +62,10 @@ describe('experience facts', () => {
     const cells = ROWS.reduce((n, r) => n + Object.keys(r.cells).length, 0);
     expect(total).toBe(cells);
     expect(counts.proven).toBeGreaterThan(0);
+  });
+
+  it('links tunaOS and sibling runs', () => {
+    expect(runUrl('46285672565')).toBe('https://github.com/tuna-os/tunaOS/actions/runs/46285672565');
+    expect(runUrl('tuna-os/brussels:46700000002')).toBe('https://github.com/tuna-os/brussels/actions/runs/46700000002');
   });
 });

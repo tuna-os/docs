@@ -4,7 +4,7 @@ import {
   AS_OF,
   DESKTOP_COLUMNS,
   ROWS,
-  RUN_URL,
+  runUrl,
   STATES,
   countStates,
   type Cell,
@@ -35,7 +35,7 @@ function CellView({cell}: {cell: Cell}): ReactNode {
       {first ? (
         <a
           className={styles.cellLink}
-          href={`${RUN_URL}${first}`}
+          href={runUrl(first)}
           title={label}
           aria-label={label}
           target="_blank"

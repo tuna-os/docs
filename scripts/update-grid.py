@@ -38,9 +38,14 @@ partial or failing cell gets a note made from the record, plus any sentence
 of the old note that says "under diagnosis". AS_OF moves to today only when
 a cell changes, so a run with no new result leaves the file byte-identical.
 
-Sibling repositories (tromso, brussels) call the same workflow from their own
-Actions; RUN_URL links tunaOS runs only, so their rows read the tromso:kde
-and brussels:xfce jobs of tunaOS runs. Athens has no installer run.
+Sibling repositories (SIBLING_REPOS) call the same workflow from their own
+Actions with workflow_call, so their rows read both: the <row>:<desktop> jobs
+of tunaOS runs and of the sibling's own runs (a called job is named
+"<caller job> / e2e (<cell>)"). The newest usable run wins. A run of a
+sibling repository is stored as "<owner>/<repo>:<run id>"; a tunaOS run as
+its bare id. Run ids are unique across GitHub and grow with time, so the
+"newer than the cell" threshold compares the id part. Athens has no
+installer run.
 
 Usage: scripts/update-grid.py [--file src/data/experience.ts] [--today DATE]
        [--report report.md] [--dry-run]
@@ -61,6 +66,32 @@ import zipfile
 
 API = "https://api.github.com"
 REPO = "tuna-os/tunaOS"
+# Grid row id -> the sibling repository that runs that row's cells itself.
+SIBLING_REPOS = {
+    "brussels": "tuna-os/brussels",
+    "tromso": "tuna-os/tromso",
+    "icefish": "tuna-os/icefish",
+}
+# "e2e (cell)" in a tunaOS run; "<caller job> / e2e (cell)" when a sibling
+# repository calls the workflow.
+JOB_RE = re.compile(r"(?:.+ / )?e2e \(([a-z0-9-]+:[a-z0-9-]+)\)")
+RUN_REF_RE = re.compile(r"(?:[\w.-]+/[\w.-]+:)?\d+")
+
+
+def run_ref(repo, rid):
+    """How a run is stored in a cell: a bare id for tunaOS, owner/repo:id otherwise."""
+    return str(rid) if repo == REPO else f"{repo}:{rid}"
+
+
+def run_number(ref):
+    """The run id of a stored run reference."""
+    return int(str(ref).rsplit(":", 1)[-1])
+
+
+def run_link(ref):
+    """The Actions page of a stored run reference."""
+    repo, _, rid = str(ref).rpartition(":")
+    return f"https://github.com/{repo or REPO}/actions/runs/{rid}"
 WORKFLOW = "image-installer.yml"
 BRANCH = "main"
 EVENTS = frozenset({"schedule", "workflow_dispatch"})
@@ -273,7 +304,7 @@ def parse_cell(value):
     cell = {"state": state.group(1)}
     runs = re.search(r"\bruns:\s*\[([^\]]*)\]", value)
     if runs:
-        cell["runs"] = re.findall(r"'(\d+)'", runs.group(1))
+        cell["runs"] = re.findall(r"'(" + RUN_REF_RE.pattern + r")'", runs.group(1))
     note = re.search(r"\bnote:\s*'((?:[^'\\]|\\.)*)'", value, re.S)
     if note:
         cell["note"] = _unquote(note.group(1))
@@ -474,7 +505,7 @@ def find_evidence(gh, repo, wanted, max_pages=5, log=print, since="2000-01-01"):
         jobs = gh.get_all(f"repos/{repo}/actions/runs/{rid}/jobs", "jobs")
         hits = []
         for job in jobs:
-            m = re.fullmatch(r"e2e \(([a-z0-9-]+:[a-z0-9-]+)\)", job.get("name", ""))
+            m = JOB_RE.fullmatch(job.get("name", ""))
             if m and m.group(1) in pending and job.get("status") == "completed":
                 if job.get("conclusion") in JOB_CONCLUSIONS:
                     hits.append(m.group(1))
@@ -540,18 +571,31 @@ def thresholds(text):
     for name, cell in grid_cells(text).items():
         if cell["state"] == "none":
             continue
-        out[name] = max((int(r) for r in cell.get("runs") or []), default=0)
+        out[name] = max((run_number(r) for r in cell.get("runs") or []), default=0)
     return out
 
 
-def report_markdown(report, run_url):
+def find_all_evidence(gh, wanted, max_pages=5, log=print, since="2000-01-01"):
+    """find_evidence over tunaOS and each sibling repository; the newest run per cell wins."""
+    found = {cell: (run_ref(REPO, rid), recs) for cell, (rid, recs) in find_evidence(gh, REPO, wanted, max_pages, log, since).items()}
+    for row, repo in SIBLING_REPOS.items():
+        mine = {c: t for c, t in wanted.items() if c.partition(":")[0] == row}
+        if not mine:
+            continue
+        for cell, (rid, recs) in find_evidence(gh, repo, mine, max_pages, log, since).items():
+            if cell not in found or rid > run_number(found[cell][0]):
+                found[cell] = (run_ref(repo, rid), recs)
+    return found
+
+
+def report_markdown(report, run_url=None):
     lines = [
         "| Cell | Run | Stages | Was | Now |",
         "| --- | --- | --- | --- | --- |",
     ]
     for cell, rid, lanes, was, now, changed in report:
         mark = now if changed else f"{now} (no change)"
-        lines.append(f"| {cell} | [{rid}]({run_url}{rid}) | {lanes} | {was} | {mark} |")
+        lines.append(f"| {cell} | [{rid}]({run_link(rid)}) | {lanes} | {was} | {mark} |")
     if not report:
         lines.append("| (none) | | No newer run with a stage record | | |")
     return "\n".join(lines) + "\n"
@@ -574,14 +618,16 @@ def main(argv=None):
     try:
         gh = GitHub(token())
         since = (datetime.date.fromisoformat(args.today) - datetime.timedelta(days=args.days)).isoformat()
-        evidence = find_evidence(
-            gh, args.repo, thresholds(text), args.max_pages, log=lambda m: print(m, file=sys.stderr), since=since
-        )
+        log = lambda m: print(m, file=sys.stderr)  # noqa: E731
+        if args.repo == REPO:
+            evidence = find_all_evidence(gh, thresholds(text), args.max_pages, log=log, since=since)
+        else:
+            evidence = find_evidence(gh, args.repo, thresholds(text), args.max_pages, log=log, since=since)
     except AuthError as err:
         print(f"update-grid: cannot read {args.repo} runs: {err}", file=sys.stderr)
         return 2
     updates, report = plan(text, evidence)
-    table = report_markdown(report, f"https://github.com/{args.repo}/actions/runs/")
+    table = report_markdown(report)
     print(table)
     if args.report:
         with open(args.report, "w", encoding="utf-8") as handle:

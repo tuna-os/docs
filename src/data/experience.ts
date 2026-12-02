@@ -1,8 +1,10 @@
 // What we can show for "one experience, many bases".
 //
 // Every state below comes from a run of the `image-installer.yml` workflow in
-// tuna-os/tunaOS (or from the sibling repository named in the note). A run id
-// links to that run. A cell with no run id has no run: it is never "proven".
+// tuna-os/tunaOS, or of a sibling repository that calls that workflow itself.
+// A tunaOS run is its bare id; a sibling run is "<owner>/<repo>:<id>"
+// (scripts/update-grid.py). runUrl() links either. A cell with no run id has
+// no run: it is never "proven".
 // Sources, read on AS_OF: the installer program's INTEGRATION-LOG.md and
 // desktops/*.md, DESKTOP-STANDARD.md, and tunaOS installer-medium/docs/
 // retire-path.md. Update this file when a newer run changes a cell, and move
@@ -11,6 +13,13 @@
 export const AS_OF = '2026-11-30';
 
 export const RUN_URL = 'https://github.com/tuna-os/tunaOS/actions/runs/';
+
+// The Actions page of a run of a cell: a bare id is a tunaOS run,
+// "<owner>/<repo>:<id>" a run of that repository.
+export function runUrl(run: string): string {
+  const at = run.lastIndexOf(':');
+  return at < 0 ? `${RUN_URL}${run}` : `https://github.com/${run.slice(0, at)}/actions/runs/${run.slice(at + 1)}`;
+}
 
 export type CellState =
   | 'proven' // all 7 stages pass on USB and on CD, pictures read
@@ -214,6 +223,21 @@ export const ROWS: Row[] = [
     base: 'GNOME OS',
     to: '/docs/siblings',
     cells: {pantheon: {state: 'unrun', note: 'No public image.'}},
+  },
+  {
+    id: 'icefish',
+    name: 'Icefish',
+    base: 'NixOS',
+    to: '/docs/siblings',
+    cells: {
+      tuna: NONE,
+      gnome: {state: 'unrun', note: 'No installer medium yet (tunaOS#5291).'},
+      kde: {state: 'unrun', note: 'No installer medium yet (tunaOS#5291).'},
+      cosmic: {state: 'unrun', note: 'No installer medium yet (tunaOS#5291).'},
+      xfce: {state: 'unrun', note: 'No installer medium yet (tunaOS#5291).'},
+      niri: {state: 'unrun', note: 'No installer medium yet (tunaOS#5291).'},
+      pantheon: NONE,
+    },
   },
 ];
 
