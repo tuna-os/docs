@@ -103,7 +103,7 @@ function Hero(): ReactNode {
             <p className={styles.heroLede}>
               TunaOS is a complete desktop for an ordinary computer. It installs in
               minutes, keeps itself up to date, and comes with the apps most people
-              open every day. One image is proven end to end, and it is the download
+              open every day. One image leads the pack, and it is the download
               we recommend below.
               <br /><br />
               Underneath, TunaOS is an experiment: the same desktop, installer and
@@ -136,19 +136,17 @@ function Hero(): ReactNode {
 }
 
 /**
- * The one download a first-time visitor is asked to make. The choice is
- * evidence-led: Bonito has the most installer runs of any variant
- * (docs/bonito.md), and its Tuna cell is proven in src/data/experience.ts
- * with no caveat. The proof line renders from that cell, so the claim on
- * the page changes if the state ever does. Note the tension this leaves:
+ * The one download a first-time visitor is asked to make. The choice is the
+ * owner's (James, 2026-12-02): recommend the BuildStream flagship, Dakota —
+ * Bluefin built from source on GNOME OS — over the bootc images the test
+ * grid covers. Dakota has no cell in src/data/experience.ts, so this card
+ * claims no installer proof for it and says so on the page; the grid below
+ * remains the evidence for the bootc images. Note the tension this leaves:
  * src/data/variants.ts flags Albacore `recommended`, and the download page
  * recommends a Yellowfin image that has no installer run at all. Those are
- * James's to align; this card follows the runs.
+ * James's to align; this card follows his call.
  */
 function RecommendedBand(): ReactNode {
-  const row = ROWS.find((r) => r.id === 'bonito');
-  const cell = row?.cells.tuna;
-  const run = cell?.runs?.[0];
   return (
     <section className={styles.section}>
       <div className="container">
@@ -156,44 +154,38 @@ function RecommendedBand(): ReactNode {
           id="start"
           eyebrow="Start here"
           title="The download we recommend"
-          sub="One image and one desktop, chosen because the test evidence backs them. Everything else on this page is optional."
+          sub="The flagship image, built from source. Everything else on this page is optional."
         />
         <div className={styles.recCard}>
-          <Wordmark variantId="bonito" height={40} className={styles.recWordmark} />
           <Heading as="h3" className={styles.recName}>
-            Bonito, with the Tuna desktop
+            Dakota
           </Heading>
-          <p className={styles.recBase}>Fedora 44 · our own GNOME desktop</p>
-          <p className={styles.recText}>
-            Bonito is the most tested TunaOS image. Its Tuna desktop passes all seven
-            install stages, from a USB stick and from a CD. The disk is encrypted by
-            default, an update keeps the old system until the new one proves itself,
-            and the step-by-step guide assumes you have never installed a system
-            before.
+          <p className={styles.recBase}>
+            GNOME · built from source with BuildStream on freedesktop-sdk and GNOME OS
           </p>
-          {cell?.state === 'proven' && run && (
-            <p className={styles.recProof}>
-              Proven: all 7 stages, on USB and on CD —{' '}
-              <a href={runUrl(run)} target="_blank" rel="noopener noreferrer">
-                run {run}
-              </a>
-              . State of the grid on {AS_OF}.
-            </p>
-          )}
+          <p className={styles.recText}>
+            Dakota is the flagship: the Bluefin desktop rebuilt from source, with the
+            latest GNOME and the same system libraries Flatpak apps are built against.
+            Its stable stream is promoted weekly, Secure Boot is supported, and every
+            build is reproducible — same inputs, same image, every time.
+          </p>
           <p className={styles.recCaveat}>
-            One caveat, stated plainly: the ISO you download today may still use the
-            older installer. The runs above use the new one.
+            Stated plainly: Dakota is a Project Bluefin image, and it is not part of
+            the installer test grid below — that grid covers the TunaOS bootc images.
+            We recommend it as the flagship, not as a grid-proven install.
           </p>
           <div className={styles.btnGroup}>
-            <Link className={clsx('button', styles.btnPrimary)} to="/download">
-              Download Bonito
-            </Link>
-            <Link className={clsx('button', styles.btnGhost)} to="/docs/install-guide">
-              Follow the step-by-step guide
+            <a
+              className={clsx('button', styles.btnPrimary)}
+              href="https://projectbluefin.dev/dakota-live-latest.iso">
+              Download the Dakota ISO
+            </a>
+            <Link className={clsx('button', styles.btnGhost)} to="/dakota">
+              About Dakota
             </Link>
           </div>
           <p className={styles.recNote}>
-            Prefer a different base? <Link to="#one-experience">See what is proven</Link>{' '}
+            Prefer one of the bootc images? <Link to="#one-experience">See what is proven</Link>{' '}
             before you choose.
           </p>
         </div>
@@ -753,7 +745,7 @@ export default function Home(): ReactNode {
   return (
     <Layout
       title={`${siteConfig.title} — a complete, friendly Linux desktop`}
-      description="A complete Linux desktop that installs in minutes and keeps itself up to date: one recommended download proven end to end, a Windows installer that needs no USB stick, and the test evidence to check both.">
+      description="A complete Linux desktop that installs in minutes and keeps itself up to date: one recommended download, a Windows installer that needs no USB stick, and the test evidence to check both.">
       <Hero />
       <Backdrop />
       <main>
