@@ -432,6 +432,11 @@ function WindowsBand(): ReactNode {
           tested it in virtual machines, not yet on real hardware. The USB path is
           the tested one. Whichever path you take, the backup comes first.
         </p>
+        <div className={styles.bandFooter}>
+          <Link className={clsx('button', styles.btnGhostSmall)} to="/from-windows">
+            Both paths in full, on one page
+          </Link>
+        </div>
       </div>
     </section>
   );
