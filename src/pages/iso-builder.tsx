@@ -103,7 +103,7 @@ export default function IsoBuilderPage(): ReactNode {
             <div className={clsx(styles.btnRow, styles.btnRowLeft)}>
               <Link
                 className={clsx('button', styles.btnPrimary)}
-                href={`${APP_URL}/?image=tuna-os/yellowfin:gnome`}>
+                href={`${APP_URL}/?image=tuna-os/bonito:tuna`}>
                 Open the builder
               </Link>
               <Link className={clsx('button', styles.btnGhost)} to="/docs/install-guide/start-from-usb">
