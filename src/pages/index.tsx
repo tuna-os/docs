@@ -8,12 +8,14 @@ import VariantCarousel from '@site/src/components/VariantCarousel';
 import ProjectCarousel from '@site/src/components/ProjectCarousel';
 import HomepageFeatures from '@site/src/components/HomepageFeatures';
 import OneExperience from '@site/src/components/OneExperience';
-import {ROWS, STAGES, countStates} from '@site/src/data/experience';
+import Wordmark from '@site/src/components/Wordmark';
+import {AS_OF, ROWS, STAGES, countStates, runUrl} from '@site/src/data/experience';
+import {WOOTC_INSTALLER_SIZE, WOOTC_INSTALLER_URL} from '@site/src/data/wootc';
 import Icon, {type IconName} from '@site/src/components/Icon';
 import WallOfFame from '@site/src/components/WallOfFame';
 import Heading from '@theme/Heading';
 
-import {VARIANTS as ALL_VARIANTS} from '@site/src/data/variants';
+import {MAIN_VARIANTS} from '@site/src/data/variants';
 
 import styles from './index.module.css';
 
@@ -95,36 +97,29 @@ function Hero(): ReactNode {
         <div className={styles.heroGrid}>
           <div className={styles.heroText}>
             <Heading as="h1" className={styles.heroTitle}>
-              <span className={styles.grad}>An act of AI hubris:</span> how little can the Linux distribution matter?
+              <span className={styles.grad}>Linux</span> that does not make you become a
+              Linux person.
             </Heading>
-            <div className={styles.badgeRow}>
-              <span className={styles.badge}>Fedora</span>
-              <span className={styles.badge}>AlmaLinux</span>
-              <span className={styles.badge}>CentOS Stream</span>
-              <span className={styles.badge}>Ubuntu</span>
-              <span className={styles.badge}>Debian</span>
-              <span className={styles.badge}>Arch</span>
-              <span className={styles.badge}>openSUSE</span>
-              <span className={styles.badge}>GNOME OS</span>
-            </div>
             <p className={styles.heroLede}>
-              TunaOS tests one idea. Once you sit at the desktop, the distribution under it should not matter.
-              You get the same desktop, the same installer, the same update model, the same first boot and the
-              same accessibility. The base can be Fedora, AlmaLinux, Ubuntu, Arch, openSUSE, Debian or GNOME OS.
+              TunaOS is a complete desktop for an ordinary computer. It installs in
+              minutes, keeps itself up to date, and comes with the apps most people
+              open every day. One image leads the pack, and it is the download
+              we recommend below.
               <br /><br />
-              It is hubris because AI agents build and test most of it, under human direction. So we say what
-              we proved, with a link to each run, and what we did not.{' '}
-              <Link to="#one-experience">See the grid</Link>.
-              <br /><br />
-              The org also keeps the tools that build and boot-test these images, GTK4 apps published as
-              Flatpaks, and RPM and DEB repositories for packages the bases do not ship.
+              Underneath, TunaOS is an experiment: the same desktop, installer and
+              update model on many Linux bases, built mostly by AI agents under human
+              direction. We say what we proved, with a link to each run, and what we
+              did not. <Link to="#one-experience">See the grid</Link>.
             </p>
             <div className={styles.btnGroup}>
-              <Link className={clsx('button', styles.btnPrimary)} to="/download">
-                Install TunaOS
+              <Link className={clsx('button', styles.btnPrimary)} to="#start">
+                Start with the recommended download
               </Link>
-              <Link className={clsx('button', styles.btnGhost)} to="/docs/validation">
-                See the evidence
+              <Link className={clsx('button', styles.btnGhost)} to="#windows">
+                Coming from Windows?
+              </Link>
+              <Link className={clsx('button', styles.btnGhost)} to="/download">
+                All the ways to install
               </Link>
             </div>
             <p className={styles.heroContribute}>
@@ -140,17 +135,345 @@ function Hero(): ReactNode {
   );
 }
 
-function CarouselSection(): ReactNode {
+/**
+ * The one download a first-time visitor is asked to make. The choice is the
+ * owner's (James, 2026-12-02): recommend the BuildStream flagship, Dakota —
+ * Bluefin built from source on GNOME OS — over the bootc images the test
+ * grid covers. Dakota has no cell in src/data/experience.ts, so this card
+ * claims no installer proof for it and says so on the page; the grid below
+ * remains the evidence for the bootc images. Note the tension this leaves:
+ * src/data/variants.ts flags Albacore `recommended`, and the download page
+ * recommends a Yellowfin image that has no installer run at all. Those are
+ * James's to align; this card follows his call.
+ */
+function RecommendedBand(): ReactNode {
   return (
     <section className={styles.section}>
       <div className="container">
-        <div className={styles.carouselGrid}>
-          <div className={styles.carouselPanel}>
-            <ProjectCarousel projects={FEATURED_PROJECTS} />
+        <SectionHead
+          id="start"
+          eyebrow="Start here"
+          title="The download we recommend"
+          sub="The flagship image, built from source. Everything else on this page is optional."
+        />
+        <div className={styles.recCard}>
+          <Heading as="h3" className={styles.recName}>
+            Dakota
+          </Heading>
+          <p className={styles.recBase}>
+            GNOME · built from source with BuildStream on freedesktop-sdk and GNOME OS
+          </p>
+          <p className={styles.recText}>
+            Dakota is the flagship: the Bluefin desktop rebuilt from source, with the
+            latest GNOME and the same system libraries Flatpak apps are built against.
+            Its stable stream is promoted weekly, Secure Boot is supported, and every
+            build is reproducible — same inputs, same image, every time.
+          </p>
+          <p className={styles.recCaveat}>
+            Stated plainly: Dakota is a Project Bluefin image, and it is not part of
+            the installer test grid below — that grid covers the TunaOS bootc images.
+            We recommend it as the flagship, not as a grid-proven install.
+          </p>
+          <div className={styles.btnGroup}>
+            <a
+              className={clsx('button', styles.btnPrimary)}
+              href="https://projectbluefin.dev/dakota-live-latest.iso">
+              Download the Dakota ISO
+            </a>
+            <Link className={clsx('button', styles.btnGhost)} to="/dakota">
+              About Dakota
+            </Link>
           </div>
-          <div className={styles.carouselPanel}>
-            <VariantCarousel variants={ALL_VARIANTS} />
+          <p className={styles.recNote}>
+            Prefer one of the bootc images? <Link to="#one-experience">See what is proven</Link>{' '}
+            before you choose.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The Windows journey, decision-first. A Windows visitor's real first
+ * question is "do I keep Windows or replace it?", and the site used to
+ * answer it three different ways: this band pushed wootc (keep), the
+ * install guide assumed replace, and the page that explains the choice
+ * sat at position 12 in the guide's sidebar. So the band now asks the
+ * question and gives each answer its own numbered path: one action per
+ * step, the BitLocker check first instead of as a footnote, and the
+ * undo stated on the card, not below it.
+ */
+/**
+ * The desktop chooser (owner decisions, James, 2026-12-02). Seven desktops,
+ * one friendly line each, no screenshots on this page — every card links to
+ * the desktop's own upstream site for pictures, so the site stays light and
+ * upstream stays the authority on its own look. The recommended images are
+ * the BuildStream ones where they exist (GNOME is Dakota); where no
+ * BuildStream image is ready, the card names a proven bootc image as the
+ * interim and says a BuildStream one is in the works — handover issues
+ * track each swap. COSMIC points at Razorfin, a community project James
+ * chose to recommend. niri is shown greyed out: its install passes but the
+ * desktop does not come up properly yet (tunaOS#5211, high priority), so
+ * it gets no download until a build passes.
+ */
+type DesktopChoice = {
+  name: string;
+  blurb: string;
+  image: string;
+  get?: {label: string; href: string; external?: boolean};
+  looks: {href: string; external?: boolean};
+  disabled?: boolean;
+};
+
+const DESKTOPS: DesktopChoice[] = [
+  {
+    name: 'Tuna',
+    blurb: 'Our own desktop. Clean and calm, designed by us — and the one we test the most.',
+    image: 'You get: Bonito, our most tested image.',
+    get: {label: 'Get it on the download page', href: '/download'},
+    looks: {href: '/bonito'},
+  },
+  {
+    name: 'GNOME',
+    blurb: 'Simple and focused. Big, friendly windows that stay out of your way.',
+    image: 'You get: Dakota, the flagship — the download we recommend above.',
+    get: {
+      label: 'Download the Dakota ISO',
+      href: 'https://projectbluefin.dev/dakota-live-latest.iso',
+      external: true,
+    },
+    looks: {href: 'https://www.gnome.org/', external: true},
+  },
+  {
+    name: 'KDE Plasma',
+    blurb: "The most familiar if you're coming from Windows: a start menu, a taskbar, and lots you can tweak.",
+    image: 'You get: Bonito for now. A BuildStream KDE is in the works.',
+    get: {label: 'Get it on the download page', href: '/download'},
+    looks: {href: 'https://kde.org/plasma-desktop/', external: true},
+  },
+  {
+    name: 'COSMIC',
+    blurb: 'New and modern. Windows snap into tidy tiles on their own, if you like things organized.',
+    image: 'You get: Razorfin, a community project we recommend.',
+    get: {label: 'Get Razorfin', href: 'https://razorfin.org', external: true},
+    looks: {href: 'https://system76.com/cosmic/', external: true},
+  },
+  {
+    name: 'XFCE',
+    blurb: 'Light and quick, with a classic menu and panels. A good pick for an older computer.',
+    image: 'You get: Bonito for now. A BuildStream XFCE is in the works.',
+    get: {label: 'Get it on the download page', href: '/download'},
+    looks: {href: 'https://www.xfce.org/', external: true},
+  },
+  {
+    name: 'Pantheon',
+    blurb: 'Elegant and minimal, a bit like a Mac. Simple on purpose.',
+    image: 'You get: Gurnard for now. A BuildStream Pantheon is in the works.',
+    get: {label: 'Get it on the download page', href: '/download'},
+    looks: {href: 'https://elementary.io/', external: true},
+  },
+  {
+    name: 'niri',
+    blurb: 'Something different: your windows sit on an endless scrolling strip, side by side.',
+    image: 'Not ready yet: the install works, but the desktop does not come up properly. We are fixing it.',
+    looks: {href: 'https://github.com/YaLTeR/niri', external: true},
+    disabled: true,
+  },
+];
+
+function DesktopBand(): ReactNode {
+  return (
+    <section className={styles.section}>
+      <div className="container">
+        <SectionHead
+          id="desktops"
+          eyebrow="Desktops"
+          title="Or choose your desktop"
+          sub="Underneath, every one of these is the same TunaOS — same installer, same updates. The desktop is just the look and feel. Pick the one that sounds like you. No pictures here on purpose: each card links to the desktop's own site, which shows it best."
+        />
+        <div className={styles.stepGrid}>
+          {DESKTOPS.map((d) => (
+            <div
+              key={d.name}
+              className={clsx(styles.stepCard, d.disabled && styles.cardDisabled)}>
+              <Heading as="h3" className={styles.cardName}>
+                {d.name}
+              </Heading>
+              <p className={styles.cardBlurb}>{d.blurb}</p>
+              <p className={styles.cardMeta}>{d.image}</p>
+              <p className={styles.cardLinks}>
+                {d.get &&
+                  (d.get.external ? (
+                    <a href={d.get.href} target="_blank" rel="noopener noreferrer">
+                      {d.get.label}
+                    </a>
+                  ) : (
+                    <Link to={d.get.href}>{d.get.label}</Link>
+                  ))}
+                {d.get && ' · '}
+                {d.looks.external ? (
+                  <a href={d.looks.href} target="_blank" rel="noopener noreferrer">
+                    See what it looks like
+                  </a>
+                ) : (
+                  <Link to={d.looks.href}>See what it looks like</Link>
+                )}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function WindowsBand(): ReactNode {
+  return (
+    <section className={clsx(styles.section, styles.sectionTint)}>
+      <div className="container">
+        <SectionHead
+          id="windows"
+          eyebrow="From Windows"
+          title="Coming from Windows? Start with one question"
+          sub="Do you want to keep Windows on this computer, or replace it? That one answer picks your path. Both paths start the same way: copy your important files somewhere safe first."
+        />
+        <div className={styles.winPathGrid}>
+          <div className={styles.stepCard}>
+            <div className={styles.cardTop}>
+              <span className={styles.cardIcon}>
+                <Icon name="window" size={22} />
+              </span>
+              <span className={styles.pathTag}>Keep Windows</span>
+            </div>
+            <Heading as="h3" className={styles.cardName}>
+              Install next to Windows — no USB stick
+            </Heading>
+            <ol className={styles.pathSteps}>
+              <li>
+                <strong>Check BitLocker first.</strong> Search the Start menu for
+                &quot;Manage BitLocker&quot;. If it is on for drive C:, this path stops
+                here — use the USB path instead.
+              </li>
+              <li>
+                <strong>Download and open the installer.</strong> It is not signed yet,
+                so if Windows says it protected your PC, choose More info, then Run
+                anyway. Choose Yes when it asks for administrator rights.
+              </li>
+              <li>
+                <strong>Choose an image and a password.</strong> That is the whole
+                form. Restart when the installer asks you to.
+              </li>
+              <li>
+                <strong>Pick a system at each start.</strong> TunaOS or Windows.
+                Windows is still there, unchanged, whenever you want it.
+              </li>
+            </ol>
+            <p className={styles.cardBlurb}>
+              Changed your mind later? Uninstall it in Windows Settings, under Apps,
+              like any other app.
+            </p>
+            <div className={styles.bandFooter}>
+              <a className={clsx('button', styles.btnPrimary)} href={WOOTC_INSTALLER_URL}>
+                Download for Windows ({WOOTC_INSTALLER_SIZE})
+              </a>{' '}
+              <Link className={clsx('button', styles.btnGhostSmall)} to="/wootc">
+                How wootc works
+              </Link>
+            </div>
           </div>
+          <div className={styles.stepCard}>
+            <div className={styles.cardTop}>
+              <span className={styles.cardIcon}>
+                <Icon name="disc" size={22} />
+              </span>
+              <span className={styles.pathTag}>Replace Windows</span>
+            </div>
+            <Heading as="h3" className={styles.cardName}>
+              Install from a USB stick — Windows goes away
+            </Heading>
+            <ol className={styles.pathSteps}>
+              <li>
+                <strong>Back up first.</strong> This path erases the whole drive,
+                Windows included. Copy your files to another drive or the cloud, and
+                open a few copies to check they work.
+              </li>
+              <li>
+                <strong>Make the stick.</strong> Our Media Writer app puts TunaOS on
+                a USB stick of 16 GB or more.
+              </li>
+              <li>
+                <strong>Try it before you install.</strong> Start the computer from
+                the stick and use TunaOS. Nothing on the drive changes until you
+                press the final Install button.
+              </li>
+              <li>
+                <strong>Install, guided.</strong> Seven short steps with pictures,
+                written for people who have never installed a system. About an hour
+                and a half, most of it waiting.
+              </li>
+            </ol>
+            <p className={styles.cardBlurb}>
+              This is the path our install guide covers end to end, and the one to
+              take if BitLocker blocks the other path.
+            </p>
+            <div className={styles.bandFooter}>
+              <Link className={clsx('button', styles.btnPrimary)} to="/docs/install-guide">
+                Follow the step-by-step guide
+              </Link>{' '}
+              <Link className={clsx('button', styles.btnGhostSmall)} to="/download">
+                All the ways to install
+              </Link>
+            </div>
+          </div>
+        </div>
+        <p className={styles.winNote}>
+          Stated plainly: the keep-Windows app (wootc) is an alpha. The project has
+          tested it in virtual machines, not yet on real hardware. The USB path is
+          the tested one. Whichever path you take, the backup comes first.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function VariantsBand(): ReactNode {
+  return (
+    <section className={styles.section}>
+      <div className="container">
+        <SectionHead
+          eyebrow="Images"
+          title="The four main images"
+          sub="These are the images we ask people to choose between. The other bases are real and published; they are for people who came looking for them, and they live on the variants page."
+        />
+        <VariantCarousel variants={MAIN_VARIANTS} />
+        <div className={styles.bandFooter}>
+          <Link className={clsx('button', styles.btnGhostSmall)} to="/variants">
+            All variants
+          </Link>{' '}
+          <Link className={clsx('button', styles.btnGhostSmall)} to="/docs/choosing-a-variant">
+            Choosing a variant
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ProjectsBand(): ReactNode {
+  return (
+    <section className={styles.section}>
+      <div className="container">
+        <SectionHead
+          eyebrow="Projects"
+          title="The projects"
+          sub="The installers, builders and desktops the org maintains, including the BuildStream images Athens, Tromsø and Brussels."
+        />
+        <ProjectCarousel projects={FEATURED_PROJECTS} />
+        <div className={styles.bandFooter}>
+          <Link className={clsx('button', styles.btnGhostSmall)} to="/projects">
+            All projects
+          </Link>
         </div>
       </div>
     </section>
@@ -433,8 +756,7 @@ function FinalCta(): ReactNode {
   );
 }
 
-function OneExperienceBand(): ReactNode {
-  const counts = countStates();
+function PromiseBand(): ReactNode {
   const tunaProven = ROWS.filter((r) => r.cells.tuna?.state === 'proven').length;
   const promise: Array<{icon: IconName; name: string; desc: string; limit: string}> = [
     {
@@ -470,13 +792,12 @@ function OneExperienceBand(): ReactNode {
   ];
 
   return (
-    <section className={clsx(styles.section, styles.sectionGlow)}>
+    <section className={styles.section}>
       <div className="container">
         <SectionHead
-          id="one-experience"
-          eyebrow="The experiment"
-          title="One experience, many bases"
-          sub={`We test the same install on each base and desktop. ${counts.proven} cells are proven so far. Most are not. The grid shows which.`}
+          eyebrow="What you get"
+          title="One experience, whichever base you pick"
+          sub="The same desktop, installer, update model and first boot on every base. Each card says what is proven today, and what is not."
         />
         <div className={styles.promiseGrid}>
           {promise.map((p) => (
@@ -494,6 +815,22 @@ function OneExperienceBand(): ReactNode {
             </div>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+function GridBand(): ReactNode {
+  const counts = countStates();
+  return (
+    <section className={clsx(styles.section, styles.sectionGlow)}>
+      <div className="container">
+        <SectionHead
+          id="one-experience"
+          eyebrow="The experiment"
+          title="One experience, many bases"
+          sub={`We test the same install on each base and desktop. ${counts.proven} cells are proven so far. Most are not. The grid shows which.`}
+        />
         <OneExperience compact />
       </div>
     </section>
@@ -587,21 +924,26 @@ export default function Home(): ReactNode {
 
   return (
     <Layout
-      title={`${siteConfig.title}: the distribution should not matter`}
-      description="An experiment, built mostly by AI agents, in how little the Linux distribution under your desktop has to matter. One desktop, installer, update model and first boot on Fedora, AlmaLinux, Ubuntu, Arch, openSUSE and more. With the test evidence.">
+      title={`${siteConfig.title} — a complete, friendly Linux desktop`}
+      description="A complete Linux desktop that installs in minutes and keeps itself up to date: one recommended download, a Windows installer that needs no USB stick, and the test evidence to check both.">
       <Hero />
-      <FinalCta />
       <Backdrop />
-      <CarouselSection />
       <main>
-        <OneExperienceBand />
-        <HowWeCheckBand />
+        <RecommendedBand />
+        <DesktopBand />
+        <WindowsBand />
+        <PromiseBand />
         <InstallPathsBand />
+        <VariantsBand />
+        <GridBand />
+        <HowWeCheckBand />
         <HomepageFeaturesBand />
         <PipelineBand />
+        <ProjectsBand />
         <AppsBand />
         <DocsBand />
         <WallOfFame />
+        <FinalCta />
       </main>
     </Layout>
   );
