@@ -740,8 +740,12 @@
   text-underline-offset: 3px;
 }
 
+/* The not-ready card reads as unavailable through its dashed border and
+   its words, not through faded text — opacity here dropped the blurb,
+   the meta line and the link below the contrast minimum (axe, CI). */
 .cardDisabled {
-  opacity: 0.55;
+  background: transparent;
+  border: 1.5px dashed var(--tu-line);
 }
 
 .pathGrid {
