@@ -291,7 +291,7 @@ function WindowsCard({platform}: {platform: Platform | null}): ReactNode {
       ) : (
         <>
           <div className={clsx(page.btnRow, page.btnRowLeft, styles.actions)}>
-            <a className={clsx('button', page.btnPrimary)} href={WOOTC_INSTALLER_URL}>
+            <a className={clsx('button', page.btnGhost)} href={WOOTC_INSTALLER_URL}>
               Download TunaOS Installer for Windows
             </a>
           </div>

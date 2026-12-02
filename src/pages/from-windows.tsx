@@ -4,6 +4,7 @@ import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
 import WootcGetStarted from '@site/src/components/WootcGetStarted';
+import {WOOTC_INSTALLER_SIZE, WOOTC_INSTALLER_URL} from '@site/src/data/wootc';
 import page from '@site/src/css/page.module.css';
 import styles from './from-windows.module.css';
 
@@ -61,7 +62,7 @@ function ReplacePath(): ReactNode {
     },
   ];
   return (
-    <section className={clsx(page.section, page.sectionAlt)}>
+    <section id="replace" className={clsx(page.section, page.sectionAlt)}>
       <div className={clsx('container', page.sectionInner)}>
         <div className={page.sectionHead}>
           <Heading as="h2" className={page.sectionTitle}>
@@ -115,6 +116,14 @@ export default function FromWindows(): ReactNode {
             do the job. Both paths are on this page, and both start the same way:
             copy your important files somewhere safe first.
           </p>
+          <div className={clsx(page.btnRow, page.btnRowLeft)}>
+            <a className={clsx('button', page.btnPrimary)} href={WOOTC_INSTALLER_URL}>
+              Keep Windows — download the installer ({WOOTC_INSTALLER_SIZE})
+            </a>
+            <a className={clsx('button', page.btnGhost)} href="#replace">
+              Replace Windows — see the USB path
+            </a>
+          </div>
         </div>
       </header>
       <main>

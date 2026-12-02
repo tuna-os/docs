@@ -50,10 +50,9 @@
 /* ── Hero ─────────────────────────────────────────────────────────────── */
 
 .hero {
-  min-height: calc(100vh - 52px);
   display: flex;
   flex-direction: column;
-  padding: 7rem 0 4rem;
+  padding: 4.5rem 0 3.5rem;
   color: var(--tu-ink);
   background: transparent;
 }

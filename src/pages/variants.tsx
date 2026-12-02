@@ -57,11 +57,13 @@ export default function Variants(): ReactNode {
         <div className={page.heroInner}>
           <span className={page.eyebrow}>Images</span>
           <Heading as="h1" className={page.heroTitle}>
-            Which TunaOS image
+            Which TunaOS image is for you?
           </Heading>
           <p className={page.heroLede}>
-            The distro × desktop images are listed first. The independent BuildStream
-            family follows, with its own outputs and release status.
+            Most people do not need to pick from this page at all: the download we
+            recommend is Dakota, and it is the first thing on the homepage. This
+            page is the full catalogue — every base, every desktop — for people
+            who want to choose for themselves.
           </p>
         </div>
       </header>
@@ -75,8 +77,9 @@ export default function Variants(): ReactNode {
                 The four main images
               </Heading>
               <p className={page.sectionSub}>
-                All four are bootc OCI images with live ISOs, and all four ship GNOME,
-                KDE Plasma, COSMIC and Niri.
+                All four install the same way and keep themselves up to date the
+                same way. They differ in where their software comes from, and how
+                new that software is.
               </p>
             </div>
             <div className={clsx(page.grid, page.gridTight)}>
