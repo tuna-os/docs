@@ -1,5 +1,22 @@
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {describe, expect, it} from 'vitest';
 import {AS_OF, DESKTOP_COLUMNS, ROWS, STAGES, STATES, countStates, runUrl} from './experience';
+
+// The cells as scripts/update-grid.py reads this file. The nightly grid job
+// rewrites the file from that reading, so it must match what the site shows.
+function cellsAsTheGridWriterReadsThem(): Record<string, unknown> {
+  const script = fileURLToPath(new URL('../../scripts/update-grid.py', import.meta.url));
+  const file = fileURLToPath(new URL('./experience.ts', import.meta.url));
+  const program = [
+    'import importlib.util, json, sys',
+    'spec = importlib.util.spec_from_file_location("update_grid", sys.argv[1])',
+    'grid = importlib.util.module_from_spec(spec)',
+    'spec.loader.exec_module(grid)',
+    'print(json.dumps(grid.grid_cells(open(sys.argv[2], encoding="utf-8").read())))',
+  ].join('\n');
+  return JSON.parse(execFileSync('python3', ['-I', '-c', program, script, file], {encoding: 'utf8'}));
+}
 
 // The home page and /docs/validation print these facts. The tests keep the
 // claims honest: a "proven" cell must name a run, and an unrun cell must not.
@@ -62,6 +79,17 @@ describe('experience facts', () => {
     const cells = ROWS.reduce((n, r) => n + Object.keys(r.cells).length, 0);
     expect(total).toBe(cells);
     expect(counts.proven).toBeGreaterThan(0);
+  });
+
+  // docs#874: update-grid.py reads a subset of TypeScript. A cell it misreads
+  // (a double-quoted run id, a template-string note) loses its run threshold
+  // or its kept note, and a form it cannot read stops the nightly job.
+  it('is read by the grid writer exactly as the site reads it', () => {
+    const site: Record<string, unknown> = {};
+    for (const row of ROWS) {
+      for (const [desktop, cell] of Object.entries(row.cells)) site[`${row.id}:${desktop}`] = cell;
+    }
+    expect(cellsAsTheGridWriterReadsThem()).toEqual(site);
   });
 
   it('links tunaOS and sibling runs', () => {
