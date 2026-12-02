@@ -3,7 +3,8 @@ sidebar_position: 18
 title: "gnome parity"
 ---
 
-Tuna Desktop aims to look like GNOME 51 to the pixel, element by element and
+Tuna Desktop is a slop reimplementation of GNOME Shell, not the apps: it
+aims to look like GNOME 51's shell to the pixel, element by element and
 state by state. The harness below measures that against GNOME Shell 51.0
 itself, not against screenshots or memory.
 
@@ -144,6 +145,18 @@ size and are placed on their first commit, as Mutter does: a new window
 is centred, and later ones cascade by Mutter's 50px. The switcher is
 centred on the whole monitor, top bar included.
 
+The window switcher (`switch-windows`) follows GNOME's WindowSwitcher in
+`altTab.js`: square 140px items around 128px previews, the app's 48px
+icon over each preview's bottom-right corner and one title under the
+list, the selected window's. GNOME stacks the icon on the window's clone;
+Tuna Desktop draws the window images over every surface, so the icons
+sit on their own surface (`tuna-shell-switcher-icons`), the popup's size
+and place, which the compositor draws over the images. Window images,
+here and in the app switcher's thumbnails, fit the window with its
+client shadows, as `_createWindowClone` fits the window actor. On the
+paired `wm-windows-held` capture at 1280x800 the popup (405,301 to
+874,497), the items and the icons land on GNOME's pixels.
+
 GTK and St differ in a few ways that matter when matching numbers:
 
 - GTK's `min-width` excludes padding, St's does not.
@@ -155,6 +168,11 @@ GTK and St differ in a few ways that matter when matching numbers:
   them to sRGB, so Tuna Desktop does too.
 - GNOME's lock screen blurs the wallpaper with a Gaussian of about
   sigma 20 and dims it to 65%; fitted against GNOME's capture.
+- GNOME 51 blurs exactly the device pixels whose centres a GTK 4.24
+  rounded blur region holds; at 125% and 150%, GNOME 51.1 fills them from
+  the wrong part of the frame. The `blur-parity` lane compares the pixels
+  at every scale and the blur itself at scale 1
+  ([testing](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing.md#rounded-background-blur-parity)).
 
 ## Accessibility baseline
 
@@ -228,23 +246,47 @@ does on vkms, for a locked session; see `docs/brightness-contract.md`.
 State `16b-workspace-insertion-placeholder` compares GNOME 51’s native
 insertion handler with an actual held Tuna Desktop preview drag. Both place the
 marker at `[619,102,18,26]` and shift later thumbnails to x=643 and x=692.
-The strip crop `530,96,220,30` has mean channel difference 2.41 and 3.6%
-of pixels above the usual 24-level threshold. The marker crop
-`619,102,18,24` has mean difference 0.69 and 0.0% above threshold; its
-bottom two pixels are excluded because the actual Tuna Desktop drag ghost
-begins there, while the native synthetic handler has no ghost.
+The strip crop `530,96,220,30` has mean channel difference 0.95 and 0.8%
+of pixels above the usual 24-level threshold (2.41 and 3.6% before the
+antialiasing work below). The marker crop `619,102,18,24` has mean
+difference 0.65 and 0.0% above threshold; its bottom two pixels are
+excluded because the actual Tuna Desktop drag ghost begins there, while the
+native synthetic handler has no ghost.
+
+Two causes made Tuna Desktop's strip visibly less antialiased than GNOME's:
+
+- Rounded corners were whole-pixel spans. St draws each corner from a
+  cairo texture (`st-theme-node-drawing.c` `create_corner_pipeline`);
+  `crates/compositor/src/st_corner.rs` rasterizes the same path the way
+  cairo 1.18 does (arc splitting, 0.1px flattening in 24.8 fixed point,
+  non-zero fill over 15 sub-rows), within one level of pycairo. The active
+  thumbnail with its ring (`567,99,49,32`) went from 7.11 / 10.7% to
+  2.51 / 3.5%; `thumbnail_corners_antialias_as_gnome_51` pins GNOME's
+  corner pixels within two levels.
+- Window clones were snapped to whole pixels and sampled with plain linear
+  filtering. Mutter places them fractionally and, below half size, samples
+  a half-size copy and its mipmap chain (`meta-texture-mipmap.c`) with
+  `GL_LINEAR_MIPMAP_NEAREST`, to which Cogl adds a −0.5 LOD bias
+  (`_cogl_texture_min_filter_get_lod_bias`): the level below the one GL
+  would round to. `crates/compositor/src/scaled_surface.rs` draws the pixels
+  GL would cover with the matching buffer crop, from a half-size copy kept
+  per surface commit; Smithay (`MIPMAP-MINIFY-PATCH.diff`) pins the biased
+  level, since OpenGL ES has no LOD bias. Thumbnail clones use GNOME's
+  separate horizontal and vertical scale. The inactive thumbnail with a
+  window (`643,102,43,26`) went from 9.72 / 14.8% to 6.02 / 7.8%.
 
 [Recorded source and metrics](https://github.com/tuna-os/tuna-desktop/blob/main/tests/gnome-reference/workspace-insertion-comparison.json)
 and the [three-row comparison image](https://github.com/tuna-os/tuna-desktop/blob/main/tests/gnome-reference/workspace-insertion-strip.png)
-retain this evidence. Tuna Desktop binaries came from GTK job `111359239198`,
-run `37175952333`, checkout merge `49a70b0` (PR 240 head `ad87517` into
-PR 234 head `bd18c76`). The full GTK proof, including `G-WS-INSERT`,
-passed. Capture with `--workspace-insertion-only` isolates this state
-from screenshot-helper startup and fails if the placeholder is absent.
+(before and after at 4x: [workspace-insertion-aa-before-after.png](https://github.com/tuna-os/tuna-desktop/blob/main/tests/gnome-reference/workspace-insertion-aa-before-after.png))
+retain this evidence, captured with `scripts/tuna-parity-capture` against
+`scripts/tuna-gnome-reference`. `--workspace-insertion-only` gives a
+different window arrangement from the full capture, so the numbers above
+come from the full run.
 
-The candidate XWayland activation journey (#219) additionally checks native GTK
+The XWayland activation journey (#219, closed) additionally checks native GTK
 startup without an XWayland process, the first real X11 app launched from search,
 a killed compatibility process followed by same-display reconnect, preserved
 native window IDs, and listening-socket/display-lock cleanup on graceful exit.
 See `xwayland-on-demand.md`. These are runtime/lifecycle gates, separate from
-GNOME screenshot pixel comparisons; their exact-head CI qualification is pending.
+GNOME screenshot pixel comparisons; they run in `scripts/tuna-gtk-shell-proof`
+(`G-X11-DEMAND`, `G-X11-RESTART`, `G-X11-CLEANUP`; ledger P-SY-04).

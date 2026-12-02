@@ -117,6 +117,11 @@ flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.fl
 flatpak install tuna-os org.tunaos.compass
 ```
 
+TunaOS images install Compass for you on the Wayland desktops (GNOME, KDE, COSMIC, niri and
+Tuna Desktop; not XFCE or Pantheon, which start X11 sessions), from this remote, on the first
+start with a network. The declaration is `[flatpak_preinstall]` in
+[tuna-os/tunaOS](https://github.com/tuna-os/tunaOS).
+
 The runtime, `org.freedesktop.Platform//26.08`, comes from Flathub. Add Flathub too if you have
 not already:
 
@@ -214,8 +219,9 @@ is the binary. Start with [CONTRIBUTING.md](https://github.com/tuna-os/compass/b
 [architecture decisions](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/adr/README.md) and the
 [render harnesses](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/RENDER-HARNESSES.md).
 
-The original C++/Qt engine is still in `src/` as a behavioural reference. It is not built into
-any Compass package.
+The original C++/Qt engine has been removed
+([ADR-0021](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/adr/0021-remove-the-cpp-engine.md)). The pinned upstream Vicinae
+release is now the behavioural and benchmark reference.
 
 ## Credits
 

@@ -1,5 +1,5 @@
 ---
-sidebar_position: 13
+sidebar_position: 14
 title: "datetime proof"
 ---
 
@@ -23,7 +23,7 @@ keeps the bundle).
 | G-DATETIME-RTC | The RTC is kept in UTC (`LocalRTC=no`). No claim about RTC hardware accuracy; `SetLocalRTC` is never called. | — |
 | G-DATETIME-CLOCK | The panel clock (an AT-SPI dump of `tuna-shell-gtk`, 24-hour or 12-hour text) shows the system time within 120 s. | — |
 | G-DATETIME-CLOCK-TZ | Within 10 s of `SetTimezone` the panel clock shows the new zone's wall time and no longer the old one. | gnome-desktop 51.0 `libgnome-desktop/gnome-wall-clock.c` lines 77-85 and 449-486 (a monitor on `/etc/localtime` re-reads the zone) |
-| G-DATETIME-MANUAL | Manual time as the panel sets it: `SetTime` is refused while NTP is on (why the Date & Time row is insensitive then); `SetNTP(false)` stops the provider; an absolute `SetTime` moves the clock; the real time (carried on the monotonic clock) and NTP are written back, and the provider's enablement is unchanged. | `cc-datetime-page.c` `queue_set_ntp`, `on_timezone_changed`, `on_permission_changed` |
+| G-DATETIME-MANUAL | Manual time as the panel sets it: `SetTime` is refused while NTP is on (why the Date & Time row is insensitive then); `SetNTP(false)` stops the provider; an absolute `SetTime` moves the clock back 2 h 7 min; the real time (carried on the monotonic clock) and NTP are written back, the provider's enablement is unchanged, and no systemd timer's last trigger (`systemctl list-timers --output=json`, read before and after) lies ahead of the restored real time. | `cc-datetime-page.c` `queue_set_ntp`, `on_timezone_changed`, `on_permission_changed` |
 | G-DATETIME-CLOCK-SET | Within 10 s of the manual `SetTime` the panel clock shows the new time. | `gnome-wall-clock.c` (timerfd cancelled on clock set) |
 | G-DATETIME-POLKIT | The desktop user's own non-interactive `SetTimezone`, run from the user's systemd manager outside any logind session as GNOME launches apps, is allowed exactly when GNOME's rule grants it (member of the rule's privileged group) and otherwise refused with polkit's demand for interactive authentication; the zone is restored. | gnome-control-center 51.0 `panels/common/gnome-control-center.rules.in`, `panels/system/datetime/org.gnome.controlcenter.system.policy.in` (`datetime.configure` implies the timedate1 actions) |
 | G-DATETIME-NTP-ABSENT | A stopped provider reads `NTP=no`, `CanNTP=yes`; a missing one (runtime mask) reads `CanNTP=no` and `SetNTP(true)` is refused, the state in which Settings hides Automatic Date & Time; the provider is restored. | `cc-datetime-page.c` `is_ntp_available`, `on_can_ntp_changed` |
@@ -31,6 +31,21 @@ keeps the bundle).
 A gate with missing inputs fails as unevaluable; missing evidence is
 never a pass. A probe that fails halfway keeps its partial record, and
 the gate's detail carries the probe error.
+
+The manual time goes back, never forward. systemd fires a calendar timer
+once the realtime clock passes its next elapse, so a forward jump fires
+every `OnCalendar=` timer it skips, early. Marlin's `uupd.timer`
+(`OnCalendar=*-*-* 04:00:00`, `RandomizedDelaySec=15m`) did so whenever
+the old +2 h 7 min jump ran between about 01:53 and 04:15 UTC: uupd's
+update failed in the VM, and its "Some System Updates Failed" banners
+covered `V-STRIP-INSTALLED` (21 of 60 marlin-vm runs started 01:40–04:10
+UTC failed it, against 0 of 443 at other hours, 2026-11-07 to 11-21).
+A calendar timer's next elapse comes from its last trigger or activation,
+not from the jumped clock, so a jump back reaches none, and the restore
+ends at the real time. The gate fails if any timer fires while the clock
+is ahead of the real time. The lane's test layers now mask uupd and its
+timer altogether, since the timer also fired on its own at 04:00 UTC
+(`V-NO-UPDATER`, docs/vm-lifecycle.md).
 
 The published-flavor lane reads the installed `tuna-desktop` package version
 with Marlin's native `pacman -Q` into `desktop_package_version` in that evidence
@@ -87,7 +102,8 @@ from `/etc/geolocation`. See the upstream
 location file, preserves their original bytes/ownership/modes and the original
 service state, and restores them afterward. It never changes an application
 authorization or agent whitelist. Maps/Weather reuse the same typed fixture
-operations; the stage does not create a fake provider or private service bus.
+operations; the stage creates no private service bus, and its only provider
+substitute is the automatic-timezone reverse-geocode stub (#1355 below).
 
 The normal image, not this fixture, must admit the real `tuna-shell` agent.
 The packaged `tuna-geoclue-agent-policy` image-construction helper checks the
@@ -114,15 +130,15 @@ they do not qualify a signed image or the GeoClue runtime.
 
 The observer requires the session's genuine packaged `gsd-datetime` and
 GeoClue. [GNOME 51.1's actual timezone consumer](https://github.com/GNOME/gnome-settings-daemon/blob/51.1/plugins/datetime/gsd-timezone-monitor.c)
-obtains a city-level GeoClue location, then performs real reverse geocoding
+obtains a city-level GeoClue location, then performs reverse geocoding
 before it calls timedate1. The
 [GeocodeNominatim GNOME backend](https://github.com/GNOME/geocode-glib/blob/master/geocode-glib/geocode-nominatim.c)
 uses `https://nominatim.gnome.org`; the observer identifies that default in the
-original daemon's mapped packaged ELF without redirecting it. This backend
-identity is not network or application proof. The real provider must be
-reachable and the daemon's actual outcome must follow: a location file alone
-cannot prove that a zone was applied. An unavailable lookup is a failure,
-not a hardware waiver.
+original daemon's mapped packaged ELF. During the stage that host answers from
+the owned loopback reverse-geocode stub described below, never from the
+runner's network location. A location file alone cannot prove that a zone was
+applied: the daemon's own lookup must reach the stub and its actual outcome
+must follow. A lookup that never reaches the stub is a failure.
 
 The ordinary original user seeds `Pacific/Auckland` only as a manual negative
 control. Automatic timezone with the location master off, and the location
@@ -131,10 +147,11 @@ actual `/etc/localtime` for an entire ten-second observation window. Then a
 ready, bounded system-bus observer records the real datetime daemon's
 `SetTimezone` sender PID/UID while both settings are enabled. Within the
 initially specified 30-second external-service budget, the original daemon
-must receive the real New York location and timedate1 plus `/etc/localtime`
-must agree on `America/New_York`. The original shell's owner-bound AT-SPI clock
-and captured frame must follow within the existing ten-second/120-second
-clock bounds and exclude the old Auckland reading.
+must receive the real New York location, its own reverse lookup must reach the
+stub with that location and be answered `us`, and timedate1 plus
+`/etc/localtime` must agree on `America/New_York`. The original shell's
+owner-bound AT-SPI clock and captured frame must follow within the existing
+ten-second/120-second clock bounds and exclude the old Auckland reading.
 
 Root never sets the timezone as the automatic positive; its only timezone
 write is cleanup restoring the saved original state. Cleanup first disables
@@ -207,6 +224,41 @@ such as 97.618143743 and 104.999872142. Readiness then never held, and the
 30-second budget expired mid-snapshot. The host now bounds `deadline` with the
 same expression the guest used, so the bound stays exactly 44 s and any
 longer interval is still rejected.
+
+### Reverse geocoding answers from a fixture (#1355)
+
+PR #1355 run
+[46200338200](https://github.com/tuna-os/tuna-desktop/actions/runs/46200338200)
+failed `V-AUTOTZ`: the original `gsd-datetime` called
+`SetTimezone("America/Santiago")` while every snapshot showed its GeoClue
+client holding the fixture point (40.682, -74.045, accuracy 3001.83 m, the
+city-level blur of the static source). The location source was the fixture
+alone; the zone came from the reverse geocoder. GNOME 51.1's
+`find_timezone` keeps only the lookup's `country_code`, filters
+`/usr/share/zoneinfo/zone.tab` (`TZ_DATA_FILE` in
+[`tz.h`](https://gitlab.gnome.org/GNOME/gnome-settings-daemon/-/blob/51.1/plugins/datetime/tz.h))
+and libgweather's cities of that country, and applies the one nearest the
+GeoClue location. `nominatim.gnome.org/reverse` answers with the
+requester's IP geolocation and ignores `lat`/`lon`: the New York point, Santiago
+and London all return the same city for one client, and a request carrying
+`X-Forwarded-For: 200.68.0.1` returns Santiago, Chile. A runner whose egress
+geolocates to Chile therefore gets `cl`, and the Chilean zone.tab entry nearest
+New York is `America/Santiago` (8252 km; `Pacific/Easter` is 8383 km).
+libgweather's `find_by_country_code` is an exact lookup, so the lower-case
+code adds no cities. A passing run's `America/New_York` implies a `us` answer.
+
+Neither library offers a way to choose another provider:
+[`geocode_reverse_resolve_async`](https://gitlab.gnome.org/GNOME/geocode-glib/-/blob/3.26.4/geocode-glib/geocode-reverse.c)
+falls back to
+[`geocode_nominatim_get_gnome`](https://gitlab.gnome.org/GNOME/geocode-glib/-/blob/3.26.4/geocode-glib/geocode-nominatim.c),
+which hardcodes the base URL and reads no environment or settings, and
+gsd 51.1 never sets a backend. The stage therefore answers that host
+itself, in the test-only vm-lane layer and the guest; the shipped image is
+unchanged. `docs/vm-lifecycle.md` describes the stub, its trust and its
+assertions. The snapshots' GeoClue `source` label used to say "no clients
+created" even when it listed the daemon's client; it now reports the
+observed client count. The final snapshot in that run timed out only because
+the 30-second readiness deadline expired during it.
 
 ## Running
 
