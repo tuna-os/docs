@@ -1,12 +1,14 @@
 ---
 sidebar_position: 9
 title: "FACTORY STATUS"
+mdx:
+  format: md
 ---
 
 
 
 
-Measured 2026-11-19T14:35:11+00:00 from the live published indexes;
+Measured 2026-11-30T17:14:50+00:00 from the live published indexes;
 provenance (repomd revision, primary.xml sha256) is in
 `docs/factory-status.json`, which also carries the full built and
 needed lists this page truncates.
@@ -18,43 +20,51 @@ needs catalog version pins, which most entries do not carry yet.
 
 ## Progress since the last measurement
 
-Compared against 2026-11-18T14:24:09+00:00, the last measurement
+Compared against 2026-11-19T14:35:11+00:00, the last measurement
 that actually MERGED — so a large gap here means the daily
 refresh is not landing, which is its own defect:
 
+> **⚠ the previous measurement is 11 days old.** The refresh PR is not merging; every delta
+> below spans that whole window, and nothing in between
+> was recorded.
+
 | target/arch | built Δ | needed Δ | no movement for | newly built |
 |---|---|---|---|---|
-| debian/amd64 | +0 | +0 | 34 days | — |
-| debian/arm64 | +0 | +0 | 34 days | — |
-| el10/aarch64 | +0 | +0 | 34 days | — |
-| el10/x86_64 | +0 | +0 | 1 days | — |
-| eln/aarch64 | +0 | +0 | 1 days | — |
-| eln/x86_64 | +0 | +0 | 1 days | — |
-| fedora/x86_64 | +0 | +0 | 34 days | — |
-| gentoo/amd64 | +0 | +0 | 1 days | — |
-| hummingbird/aarch64 | +0 | +0 | 1 days | — |
-| hummingbird/x86_64 | +0 | +0 | 1 days | — |
-| noble/amd64 | +0 | +0 | 1 days | — |
-| noble/arm64 | +0 | +0 | 1 days | — |
-| opensuse-tumbleweed/aarch64 | +0 | +0 | 34 days | — |
-| opensuse-tumbleweed/x86_64 | +0 | +0 | 34 days | — |
-| rawhide/aarch64 | +0 | +0 | 1 days | — |
-| rawhide/x86_64 | +0 | +0 | 1 days | — |
-| trixie/amd64 | +0 | +0 | 1 days | — |
-| trixie/arm64 | +0 | +0 | 1 days | — |
-| ubuntu/amd64 | +0 | +0 | 34 days | — |
-| ubuntu/arm64 | +0 | +0 | 34 days | — |
+| debian/amd64 | +0 | +0 | 45 days | — |
+| debian/arm64 | +0 | +0 | 45 days | — |
+| el10/aarch64 | +0 | +0 | 45 days | — |
+| el10/x86_64 | +0 | +0 | 12 days | — |
+| eln/aarch64 | +0 | +0 | 12 days | — |
+| eln/x86_64 | +0 | +0 | 12 days | — |
+| fedora/x86_64 | +0 | +0 | 45 days | — |
+| gentoo/amd64 | +0 | +0 | 12 days | — |
+| hummingbird/aarch64 | +0 | +0 | 12 days | — |
+| hummingbird/x86_64 | +0 | +0 | 12 days | — |
+| noble/amd64 | +0 | +0 | 12 days | — |
+| noble/arm64 | +0 | +0 | 12 days | — |
+| opensuse-tumbleweed/aarch64 | +0 | +0 | 45 days | — |
+| opensuse-tumbleweed/x86_64 | +0 | +0 | 45 days | — |
+| rawhide/aarch64 | +0 | +0 | 12 days | — |
+| rawhide/x86_64 | +0 | +0 | 12 days | — |
+| trixie/amd64 | +0 | +0 | 12 days | — |
+| trixie/arm64 | +0 | +0 | 12 days | — |
+| ubuntu/amd64 | +0 | +0 | 45 days | — |
+| ubuntu/arm64 | +0 | +0 | 45 days | — |
 
 ## Reproducibility verification
 
 Sampled rebuilds against recorded ActionResults to monitor determinism
 and cache-reuse guarantees (#486):
 
-Overall: **100.0%** reproducible (1/1 sampled rebuilds verified; 0 quarantined).
+Overall: **0.0%** reproducible (0/1 sampled rebuilds verified; 1 quarantined).
 
 | Engine | Format | Sampled | Reproducible | Divergent | Rate |
 |---|---|---|---|---|---|
-| tideforge (arm64) | deb | 1 | 1 | 0 | 100.0% |
+| tideforge (amd64) | gpkg | 1 | 0 | 1 | 0.0% |
+
+**Quarantined recipes (divergent artifact digests detected upon rebuild):**
+
+- `tuna-desktop` (gentoo/amd64) — Artifact digest divergence between independent builds: [{'actual_digest': 'sha256:7317c8c391b866d3c1011de223c0e9b8d6a2ae256fcb84e01255179dc20838a4', 'actual_size': 19548160, 'expected_digest': 'sha256:f828551416b3ca0c7a7a03e8c9514c4f227c5c983540f5a16214d603227b9603', 'expected_size': 19548160, 'name': 'tuna-desktop-1.0.0_beta3-1.gpkg.tar'}]
 
 ## debian
 

@@ -1,5 +1,5 @@
 ---
-sidebar_position: 46
+sidebar_position: 43
 title: "security model"
 ---
 
@@ -102,7 +102,7 @@ the owner has not decided. Everything below describes what the code on
 | `tuna-compositor` | Everything below. Owns focus, stacking, input routing, the lock flag, capture authorization and privileged protocol exposure ([architecture](https://github.com/tuna-os/tuna-desktop/blob/main/docs/architecture.md#process-and-authority-boundaries)) | The trusted computing base of the session | `crates/compositor` |
 | Private PAM helper | Running the `tuna-lock` PAM transaction | Re-executes the compositor's own held image. It never takes an executable path from UI, environment or configuration ([private PAM helper](https://github.com/tuna-os/tuna-desktop/blob/main/docs/security/private-pam-helper.md)). | `crates/compositor/src/pam_helper.rs` |
 | Supervised shell (`tuna-shell-gtk` by default, legacy `tuna-shell-host`) | UI intent, lock surfaces, layer surfaces (panel, overview, banners, dialogs), the shell's own capture UI | PID of the compositor's own shell child (`Authority::publish`, `runtime.rs:4881-4890`); for its Wayland connection, the accepted peer's PID at connect time (`runtime.rs:1169-1171`). Between restarts no process is trusted. | `crates/shell-gtk`, `crates/shell-host` |
-| Compositor's IBus bridge | Typing for other clients (virtual keyboard) | A Wayland connection the compositor inserts itself with the `ime_bridge` flag (`ime.rs:360`, `lib.rs:328-331`) | `crates/compositor/src/ime.rs` |
+| Compositor's IBus bridge | Typing for other clients (virtual keyboard, and on-screen-keyboard text over the private `tuna_osk_input_v1`) | A Wayland connection the compositor inserts itself with the `ime_bridge` flag (`ime.rs:360`, `lib.rs:328-331`) | `crates/compositor/src/ime.rs`, `osk_ime.rs` |
 | GNOME portal backend (`xdg-desktop-portal-gnome`) | Consent broker for ScreenCast, Screenshot and RemoteDesktop | Caller's bus-authenticated PID resolves to a root-owned, non-group/world-writable installed executable, and the caller currently owns `org.freedesktop.impl.portal.desktop.gnome` (`capture_security.rs:176-277`) | `crates/compositor/src/capture_security.rs` |
 | GNOME providers (Nautilus file chooser, global-shortcuts provider) | Opening an ordinary display connection, and `mutter_x11_interop` | Same installed-executable check for the requested service type only (`capture_security.rs:9-40`). Confers no capture or input authority ([service channel](https://github.com/tuna-os/tuna-desktop/blob/main/docs/portal-service-channel.md)). | `crates/compositor/src/mutter.rs:198-293`, `x11_interop.rs` |
 | Applications | Nothing beyond their own surfaces | Ordinary clients. Discovered Flatpak/Snap identity is metadata only ([service channel](https://github.com/tuna-os/tuna-desktop/blob/main/docs/portal-service-channel.md#optional-gnome-sandbox-identities-410)). | `crates/compositor/src/sandbox_identity.rs` |
@@ -181,6 +181,15 @@ their repeats and eventual releases for ordinary session clients and shortcuts
 until genuine key-up; a fresh press can then route normally. Physical pressed
 state and XKB state remain intact, without synthetic modifier releases.
 
+Keys the IBus bridge returns from its input-method grab are bound by the
+same boundary. Each routed key records the lock generation it was routed
+in. A returned key from another generation is dropped and does not go to
+the focus current when it comes back. A lock-screen key never reaches the
+session; this covers a password character, or the Enter release still in
+the bridge when PAM grants. A session key never types into the lock
+screen. See
+[Input-method keys at the lock boundary](https://github.com/tuna-os/tuna-desktop/blob/main/docs/security/ime-lock-boundary.md).
+
 This boundary does not hide password keys from the user's trusted assistive
 technology. The same-UID, unreaped compositor-owned Orca process must own
 `org.gnome.Orca.KeyboardMonitor`; delivery targets only its admitted unique bus
@@ -210,7 +219,8 @@ bounded at 256 sessions and 64 streams per session. Revocation is
 permanent. A 100 ms scan on the D-Bus thread revokes a grant when its
 owner disconnects, the trusted portal name changes hands, the shell no
 longer declares the owner's name or the session locks (`mutter.rs`,
-`Authority::owner_alive`). Capture paths also
+`Authority::owner_alive`); a delivered libei client is then disconnected
+(R-EIS-REVOKE, remote-security lane). Capture paths also
 refuse locked frames. Full detail and the qualification evidence:
 [capture admission and revocation](https://github.com/tuna-os/tuna-desktop/blob/main/docs/capture-security.md),
 [remote desktop](https://github.com/tuna-os/tuna-desktop/blob/main/docs/remote-desktop.md),
@@ -221,6 +231,17 @@ refuse locked frames. Full detail and the qualification evidence:
 
 - `zwp_virtual_keyboard_manager_v1` is visible only to the compositor's IBus
   bridge (`protocols.rs:171-181`).
+- `tuna_osk_input_v1`, the on-screen keyboard's private virtual-text route
+  (#349), is visible and bindable only to the compositor's IBus bridge,
+  with the same filter (`osk_ime.rs`, `authorized`). The compositor hands
+  it text for the focused field only while that connection owns the
+  seat's input method, and takes a declined key back only for the current
+  input-method epoch and never while locked. Evidence:
+  `crates/compositor/tests/protocols.rs`
+  (`ime_bridge_globals_are_visible_only_to_the_supervised_bridge`) and
+  `crates/compositor/src/osk_ime_tests.rs`
+  (`virtual_text_is_private_even_when_an_ordinary_client_guesses_the_global`,
+  `virtual_text_is_refused_inside_a_security_context_whatever_the_bridge_flag`).
 - `zwlr_layer_shell_v1` is visible and bindable only to the supervised
   shell's connection (#1048). The compositor marks a native connection as
   the shell's when it accepts it, if the `SO_PEERPIDFD`-pinned peer process
@@ -251,8 +272,9 @@ refuse locked frames. Full detail and the qualification evidence:
 - `wp_security_context_manager_v1` lets a sandbox engine (Flatpak) open a
   listener whose clients join tagged with the context (#1046). Every
   privileged global's filter (`ClientState::privileged`: virtual keyboard,
-  input method, `mutter_x11_interop`, layer-shell, the foreign toplevel
-  list) refuses such a client whatever its other state, and it sees neither
+  input method, `tuna_osk_input_v1`, `mutter_x11_interop`, layer-shell, the
+  foreign toplevel list) refuses such a client whatever its other state,
+  and it sees neither
   the session lock nor the manager itself, so it cannot nest a context.
   Evidence: `crates/compositor/tests/protocols.rs`
   (`security_context_clients_see_no_privileged_global`). A connection the
@@ -271,8 +293,9 @@ Each interface checks its caller itself. The main policies:
 
 | Interface | Served by | Caller policy |
 |---|---|---|
-| `org.gnome.Mutter.ScreenCast`, `.RemoteDesktop`, `org.gnome.Shell.Screenshot`, `org.tuna.Screenshot` | compositor | Shell (its declared unique bus names) or authenticated installed portal. Denied while locked. |
+| `org.gnome.Mutter.ScreenCast`, `.RemoteDesktop`, `org.gnome.Shell.Screenshot` | compositor | Shell (its declared unique bus names) or authenticated installed portal. Denied while locked. |
 | `org.gnome.Mutter.InputCapture` | compositor | `CreateSession`: authenticated installed portal only (`Authority::admit_portal`), not the shell. Session methods: the unique owner, denied while locked. Lock closes every session at once; owner loss within the 100 ms scan. No input is captured while locked ([input capture](https://github.com/tuna-os/tuna-desktop/blob/main/docs/input-capture.md)). |
+| `org.tuna.Screenshot` (`ScreenshotWindows`, `ScreenshotOutputs`) | compositor | Shell only (its declared unique bus names): it stands in for GNOME Shell's in-process window selector and the stage screenshot its screenshot UI freezes, per monitor. The portal gets GNOME's "Saving to disk is disabled" under `disable-save-to-disk`, else AccessDenied. Pictures go only to `$XDG_RUNTIME_DIR/tuna-screenshot-windows` (windows) or `$XDG_RUNTIME_DIR/tuna-screenshot-outputs` (outputs), each a mode-0700 directory the compositor's user owns, never a symlink (`screenshot.rs`, `admit_shell`, `runtime_subdirectory`, `private_directory`). Denied while locked. Evidence: G-SCREENSHOT-DENY (a plain caller) and G-SCREENSHOT-WINDOWS-DENY (code inside the genuine portal backend owning its name) in `scripts/tuna-gtk-shell-proof`; `screenshot_outputs_over_the_bus_admits_only_the_shell_into_its_directory` for `ScreenshotOutputs`. |
 | `org.gnome.Mutter.ServiceChannel` | compositor | Same-user caller. Typed connections require the installed provider for that type. |
 | `org.gnome.Shell.Introspect` | compositor | Shell (its declared unique bus names) or authenticated installed portal (`capture_security::Authority::admit`). Denied while locked. `TUNA_INTROSPECT_UNRESTRICTED=1` (test/development "unsafe mode") allows metadata only while unlocked (`introspect.rs`). |
 | `/org/gnome/Shell/Introspect` on `org.gnome.Shell` | GTK shell relays to the compositor | The shell holds no window data and decides nothing: it forwards each call to the compositor's `org.tuna.Introspect` with the original caller's unique name. The compositor answers only when the relay is a unique name the supervised shell declared and the original caller passes the `org.gnome.Shell.Introspect` rule above (`Authority::admit_forwarded`; `shell-gtk/src/introspect_forward.rs`). |
@@ -393,7 +416,8 @@ quality:
   [ADR 0011](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0011-lock-auth-and-capture-grant-lifecycle.md) (#1162) and
   awaiting the owner's decision. Their residual risks, including the gaps
   they record, are part of the gate 4 review
-  ([ADR register](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/README.md#decision-register)).
+  ([ADR register](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/README.md#decision-register)); fixes for the G6, G8
+  and G9 gaps are in open [#1169](https://github.com/tuna-os/tuna-desktop/pull/1169).
 
 The `portal-security` and `remote-security` CI lanes run the packaged
 compositor and GTK shell against the installed GNOME portal stack

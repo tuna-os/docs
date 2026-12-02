@@ -1,5 +1,5 @@
 ---
-sidebar_position: 24
+sidebar_position: 23
 title: "keymap"
 mdx:
   format: md
@@ -88,7 +88,7 @@ through its settings key (`org.gnome.shell.keybindings`,
 | Shift+F10 / Menu, quick settings | On a toggle with a menu (or its arrow), the volume slider, or Power Off: open that menu (St `popup-menu`) |
 | Delete / BackSpace, notification focused | Close it: a banner as dismissed, a list message or collapsed group from the list (messageList.js) |
 | Enter / Escape, date menu message list | Enter on a collapsed group expands it (focus moves into it); Escape collapses it back onto the group before the menu closes (calendar.js) |
-| Super+A | App grid: Tab or Down from the search entry focuses the first tile, arrows and Tab walk the tiles across pages, PgUp/PgDn turn pages, Enter launches, Escape leaves |
+| Super+A | App grid: Tab or Down from the search entry focuses the first tile, arrows and Tab walk the tiles across pages, PgUp/PgDn turn pages, Home/End jump to the first/last page, Enter launches, Escape leaves |
 | Tab / Down, overview entry, no search | Into the window previews (the app grid on Super+A), named by window title; arrows and Tab move between them, Enter activates the window, Up from the top row or Shift+Tab from the first returns to the entry, typing returns to it with the text (overviewControls.js focus chain) |
 | Super+1..9 / Super+Ctrl+1..9 | Dash app: switch-or-launch / open a new window |
 | Super+N | Focus the notification banner itself (Enter activates it, Tab reaches its buttons); Escape releases the keyboard and expires the banner (messageTray.js) |
@@ -129,21 +129,21 @@ focused control.
 | Date menu | Notification close button | Delete/BackSpace on the focused message, or Tab to Close + Enter | messageList.js Message bindings (`_closeIfAllowed`) | G-NOTIFICATION-KEYS | Done |
 | Date menu | Collapsed group click (expand), Collapse button | Enter expands with focus inside; Escape collapses back onto the group before the menu closes | messageList.js group `clicked`; calendar.js `_keyController` Escape | G-NOTIFICATION-KEYS | Done |
 | Date menu | Message body click (activate) | — | Message `vfunc_clicked` (Enter) | — | Pointer action itself absent from Tuna's list cards (P-NT row) |
-| Banner | Banner click (default action), action buttons, Close | Super+N focuses the banner itself (Enter activates it); Tab + Enter its buttons; Delete closes; Escape releases and expires it | `focus-active-notification`; messageTray.js Escape `close` binding; messageList.js Delete | G-NOTIFICATION-FOCUS-KEY, G-NOTIFICATION-KEYS, G-ORCA-SPEECH-NOTIFY | Done |
+| Banner | Banner click (default action), expand button, action buttons, Close | Super+N expands the banner and focuses it (Enter activates it); Tab + Enter its buttons, Close first (the expand arrow is not `can_focus`); Delete closes; Escape releases and expires it | `focus-active-notification` (`_expandActiveNotification`); messageTray.js Escape `close` binding; messageList.js Delete | G-NOTIFICATION-FOCUS-KEY, G-NOTIFICATION-KEYS, G-ORCA-SPEECH-NOTIFY | Done |
 | Overview | Search entry, result click | Typing, Enter (top hit), Tab/Down to a row + Enter | searchController.js `_onKeyPress` | G-OV-LAUNCH, G-SEARCH-ACTIVATE | Done |
 | Overview | Window preview click | Super, Tab/Down from the search entry, arrows/Tab + Enter (Up or Shift+Tab back to the entry); or Alt+Tab | windowPreview.js Return `activate`, focus chain overviewControls.js `vfunc_navigate_focus` | G-ORCA-SPEECH-PREVIEWS, G-WINDOW-SWITCHER, G-SWITCHER | Done |
 | Overview | Window preview close button | Alt+Tab to the window, Alt+F4 | none: the close St.Button is not `can_focus` (windowPreview.js) | G-WM-KEYS | Parity |
 | Overview | Drag a preview to another workspace | Super+Shift+PgUp/PgDn | none (drag only, dnd.js) | G-WM-KEYS | Parity |
 | Overview | Workspace thumbnail click | Super+PgUp/PgDn, Ctrl+Alt+arrows | none: thumbnails are not focusable (workspaceThumbnail.js) | G-WS-POPUP, J-WS-NEXT | Parity |
 | Overview | Dash item click / Show Apps | Super+1..9 / Super+Ctrl+1..9, Super+A | Dash Ctrl+Alt+Tab group (dash.js); `toggle-application-view` | G-KEYBINDINGS | Dash focus group: open (Ctrl+Alt+Tab group popup) |
-| App grid | Icon click, page arrows/dots | Super+A, Tab/Down from the search entry, arrows/Tab across pages, PgUp/PgDn turn pages, Enter launches, Escape leaves | arrows/Tab (St focus), PgUp/PgDn/Home/End (appDisplay.js AppDisplay bindings) | G-ORCA-SPEECH-GRID | Done; Home/End (first/last page) not bound |
-| App grid | Icon right-click / long press (context menu) | — | Shift+F10 / Menu (appDisplay.js AppIcon `popup-menu`) | — | Pointer action absent: Tuna has no app-icon context menu yet |
+| App grid | Icon click, page arrows/dots | Super+A, Tab/Down from the search entry, arrows/Tab across pages, PgUp/PgDn turn pages, Enter launches, Escape leaves | arrows/Tab (St focus), PgUp/PgDn/Home/End (appDisplay.js AppDisplay bindings) | G-ORCA-SPEECH-GRID | Done |
+| App grid, dash, search results | Icon right-click / long press (context menu) | Menu / Shift+F10 on a focused icon: Down from the search entry (or Down past the grid's last row for the dash) focuses one; Up/Down walk the rows, Enter, Escape closes the menu alone and returns to the icon | Shift+F10 / Menu (appDisplay.js AppIcon `popup-menu`, appMenu.js) | G-APP-MENU | Done; the dash is not yet reachable from the window picker |
 | App grid | Folder click, rename, remove; drag to reorder, into/out of folders | Enter on the folder icon opens the dialog (Rename focused); Escape unwinds without saving; reorder: none | folder: Enter on the icon; reorder: none (dnd only) | Verified in source | Folder: done; reorder: parity |
 | Background | Right-click / long press background menu | — | none (backgroundMenu.js gestures only) | — | Parity (Tuna has no background menu) |
 | Window menu | Rows (Alt+Space or Super+right-click) | Alt+Space, Up/Down, Enter, Escape | windowMenu.js PopupMenu; St focus Up/Down | G-WM-KEYS, G-WINDOW-MENU-KEYS | Done |
 | Alt+Tab | Click an item | Alt+Tab / arrows / Q / W, F4; release commits | switcherPopup.js, altTab.js `_keyPressHandler` | G-WINDOW-SWITCHER, G-SWITCHER-GROUP | Done |
 | Ctrl+Alt+Tab | Group popup (Windows, Top Bar, Dash, Search, Apps) | Ctrl+Alt+Tab focuses the bar directly. GNOME's ctrlAltTab.js does the same for a quick press in a session whose only group is the bar, but with Ctrl+Alt held it shows CtrlAltTabPopup, a switcher of the focus groups, Tab stepping while held and release focusing the selection | ctrlAltTab.js `CtrlAltTabPopup` | G-PANEL-FOCUS | Open: no held-modifier group popup and no overview groups |
-| Screenshot UI | Mode buttons, selection drag, window pick, Capture, close | S/C/W/V/P, arrows (+Alt/Shift/Ctrl), R, Enter/Space/Ctrl+C, Escape | screenshot.js binding pool | G-SCREENSHOT-UI, G-SCREENSHOT-KEYS, G-SCREENSHOT-CTRL-C | Done |
+| Screenshot UI | Mode buttons, selection drag, window pick, screen pick per monitor, Capture, close | S/C/W/V/P, arrows (+Alt/Shift/Ctrl; plain arrows move between monitors in Screen mode), R, Enter/Space/Ctrl+C, Escape | screenshot.js binding pool | G-SCREENSHOT-UI, G-SCREENSHOT-KEYS, G-SCREENSHOT-CTRL-C, D-SCREENSHOT-KEYS-MULTI | Done |
 | Lock | Curtain click/drag; prompt; Cancel | Any key but Shift/Caps lifts, Enter submits, Escape lowers | unlockDialog.js `_onKeyPress` | G-LOCK-CURTAIN-CLOCK, G-LOCK-FIRST-PRINTABLE | Done; lock-screen panel (`switch-panels`) open, #352 |
 | Dialogs | Polkit, network secrets, end-session, run, consent, display change, audio selection, location, kbd-a11y confirm, folder | Exclusive keyboard, first control focused, Tab/Enter, Escape cancels | ModalDialog keys | G-POLKIT, G-POWER-ESCAPE, G-LOCKDOWN-COMMAND-LINE, G-SCREENSHOT-UI | Done |
 | OSK | Key taps, long press, swipe | Not applicable: the physical keyboard | none: OSK keys are not `can_focus` (keyboard.js) | — | Parity |

@@ -1,5 +1,5 @@
 ---
-sidebar_position: 15
+sidebar_position: 16
 title: "environment"
 ---
 
@@ -32,6 +32,7 @@ environment `tuna-session` or `tuna-compositor` starts from.
 | `TUNA_DRM_DEVICE` | compositor (DRM/KMS) | DRM device node to drive, for example `/dev/dri/card1`, instead of the seat's primary GPU. | `crates/compositor/src/drm.rs:399-405` |
 | `TUNA_IBUS` | compositor | `0` does not start the IBus bridge. By default the bridge starts whenever `ibus-daemon` is on `PATH` and a bridge binary can be found. | `crates/compositor/src/ime.rs:47-62` |
 | `TUNA_IBUS_BRIDGE_BIN` | compositor | Path of the `tuna-ibus-bridge` binary. Without it the compositor looks beside its own executable, then on `PATH`. | `crates/compositor/src/ime.rs:62-69` |
+| `TUNA_IBUS_UNIT` | `tuna-ibus-bridge` | The systemd user unit that owns the session's `ibus-daemon`. The compositor sets it to `org.freedesktop.IBus.session.GNOME.service` in a hardware session; the bridge then starts no daemon of its own, waits for the unit and, if the unit is down once `gnome-session-initialized.target` is up, asks the user manager to start it once. Unset, or naming a unit that is not installed or is masked, the bridge starts `ibus-daemon --panel disable` as its own child. | `crates/shell-host/src/ibus.rs:56-164`, `crates/compositor/src/ime.rs:447-452` |
 | `TUNA_BELL` | compositor | `0` silences the audible bell. The visual bell still follows its setting. | `crates/compositor/src/bell.rs:80-85` |
 | `TUNA_PAM_SERVICE` | compositor | PAM service the lock screen authenticates against, instead of `tuna-lock`. An empty value uses the default. | `crates/compositor/src/pam.rs:23-26`, `crates/compositor/src/pam.rs:254-270` |
 | `TUNA_PAM_FINGERPRINT_SERVICE` | compositor | PAM service the lock screen's fingerprint conversation runs, instead of `tuna-lock-fingerprint`. An empty value uses the default. | `crates/compositor/src/pam.rs:27-30`, `crates/compositor/src/pam.rs:259-270` |
@@ -52,6 +53,7 @@ in `/proc/<pid>/environ` and know what overriding them does.
 | `XDG_SESSION_TYPE` | `tuna-session`, for the compositor | Always `wayland`. A TTY login starts with `tty`. | `crates/compositor/src/bin/tuna-session.rs:69-73` |
 | `WAYLAND_DISPLAY`, `XDG_CURRENT_DESKTOP`, `XDG_SESSION_TYPE`, `DISPLAY` | compositor (DRM/KMS only), for the systemd user manager and D-Bus activation | Imported with `systemctl --user set-environment` and `UpdateActivationEnvironment` so that portals and activated services find the session. `DISPLAY` is imported empty, then set to Xwayland's display once it is ready. A nested session never changes the host's activation environment. | `crates/compositor/src/session_services.rs:52-61`, `crates/compositor/src/session_services.rs:218-240`, `crates/compositor/src/session_services.rs:403-423` |
 | `GDK_DEBUG`, `ADW_DISABLE_PORTAL` | `tuna-shell-gtk`, for itself | The shell turns off GTK's and libadwaita's own portal use. Apps it launches get the values the shell started with. | `crates/shell-gtk/src/portal_opt_out.rs:20-33` |
+| `GSK_RENDERER`, `GDK_BACKEND`, `GDK_DEBUG`, `ADW_DISABLE_PORTAL` | `tuna-x11-frames`, for itself | The X11 frames client draws with Cairo, uses GDK's X11 backend whatever `GDK_BACKEND` the session set, and turns off GTK's and libadwaita's portal use as the shell does. It reads `DISPLAY` and starts no other program. | `crates/x11-frames/src/main.rs:120-130` |
 
 ## Debugging and trace output
 
@@ -60,8 +62,8 @@ session and the journal under GDM (see
 [session operations](https://github.com/tuna-os/tuna-desktop/blob/main/docs/session-operations.md#logs)). None of them logs typed
 text, passwords or window titles.
 
-The compositor, shell, shell-host/IBus bridge, wallpaper loader and SVG helper
-assemble each stderr record (including its newline) before one
+The compositor, shell, shell-host/IBus bridge, wallpaper loader, SVG helper and
+X11 frames client assemble each stderr record (including its newline) before one
 `stderr().lock().write_all`. Each crate has a small `stderr_record` helper;
 a crate-root `eprintln!` macro sends existing diagnostics through it, including
 the bridge's formatted fields that previously became partial-line writes.
@@ -83,7 +85,7 @@ fragmented emission by accepting partial lines.
 | `TUNA_XWAYLAND_DEBUG` | compositor | `1` passes Xwayland's own standard output and error through instead of discarding them. | `crates/compositor/src/xwayland.rs:257-266` |
 | `TUNA_IBUS_DEBUG` | `tuna-shell-gtk` | When set, logs IBus property-menu diagnostics, except while the screen is locked. | `crates/shell-host/src/ibus.rs:51-54`, `crates/shell-gtk/src/ibus_property_menu.rs:560` |
 | `TUNA_PERF_TRACE` | compositor | `1` sends up to 64 timing records per run, from an accepted overview action to the scanout that shows it, straight to the journal under the identifier `tuna-perf-native`. | `crates/compositor/src/performance_trace.rs:1-32`, `crates/compositor/src/performance_trace.rs:88-90` |
-| `TUNA_GRID_TRACE` | `tuna-shell-gtk` | When set, logs app-grid animation and paging samples. Read once at startup. | `crates/shell-gtk/src/grid_animation.rs:411-418`, `crates/shell-gtk/src/overview.rs:1543` |
+| `TUNA_GRID_TRACE` | compositor, `tuna-shell-gtk` | When set, logs app-grid animation/paging samples, real main-thread scheduler counters, grid GDK paint phases and compositor grid-surface commit/callback/repaint/flush boundaries on CLOCK_MONOTONIC. Each short record is written atomically to stderr; compositor records are bounded to 512 bytes. Gates are cached. These are callback/phase observations, not presentation or client-receipt proof. | `crates/shell-gtk/src/grid_animation.rs:412-429`, `crates/compositor/src/grid_trace.rs:1-35` |
 | `TUNA_TRANSIENT_TRACE` | `tuna-shell-gtk` | When set, logs menu and popover transitions and the unlock dialog's curtain progress. | `crates/shell-gtk/src/transient.rs:216-220`, `crates/shell-gtk/src/lock_curtain.rs:361-365` |
 | `TUNA_MEDIA_DIAGNOSTICS` | compositor, `tuna-shell-gtk` | When it names an existing file, logs `tuna-media-diagnostic:` records for media-key routing. The file's contents are not read. | `crates/compositor/src/windows.rs:45-47`, `crates/shell-gtk/src/media_keys.rs:45-48` |
 | `TUNA_FOLDER_CREATE_TRACE`, `TUNA_FOLDER_CREATE_SOURCE_COMMIT`, `TUNA_FOLDER_CREATE_PROOF_CONFIG` | `tuna-shell-gtk` | With the first set to `1` and the second a 40-hex-digit commit, records app-folder creation steps for a proof. The third is a file path recorded alongside them. | `crates/shell-gtk/src/folders.rs:369-385` |
@@ -99,7 +101,8 @@ these emitters (all paths below are under `crates/`):
 | Compositor lock conversation and authentication retirement | `compositor/src/runtime/auth.rs`, `compositor/src/runtime.rs` |
 | `screen reader retired` | `compositor/src/orca.rs` |
 | Shell grid, transient, unlock-dialog, switcher fade | `shell-gtk/src/grid_animation.rs`, `transient.rs`, `lock_curtain.rs`, `switcher.rs` |
-| Shell lock/auth, command results, password-submission **markers** (not passwords) | `shell-gtk/src/lock.rs`, `lock_auth.rs` |
+| Shell lock/auth, command results, password-submission **markers** (not passwords) | `shell-gtk/src/lock.rs`, `auth-prompt/src/lib.rs` |
+| Greeter conversation, user list and session start **markers** (not answers) | `greeter/src/main.rs`, `greeter/src/conversation.rs` |
 | Shell keybindings, media-key setup, policy refusals, screenshot-clipboard marker | `shell-gtk/src/main.rs`, `power.rs`, `run_dialog.rs` |
 | Shell audio-recording, wellbeing, end-session diagnostics | `shell-gtk/src/services.rs`, `wellbeing.rs`, `power.rs` |
 | Shell IBus candidate bounds/clicks and applied properties | `shell-gtk/src/ibus_panel.rs`, `ibus_property_menu.rs` |
@@ -158,13 +161,14 @@ start. They have no effect on an installed session.
 | `TUNA_REQUIRE_LOCKDOWN_SCHEMA` | Fails the lockdown test when GNOME's lockdown schema is missing instead of skipping. | `crates/shell-gtk/tests/lockdown.rs:34-38` |
 | `TUNA_REQUIRE_AUTH_OWNER_RUNTIME` | Fails the auth-owner runtime test when there is no `DISPLAY`. | `crates/compositor/tests/auth_owner_runtime.rs:342-347` |
 | `TUNA_REQUIRE_NATIVE_PRIVACY` | Runs the PipeWire privacy test instead of skipping it. | `crates/shell-gtk/src/privacy.rs:1737-1742` |
+| `TUNA_REQUIRE_REMOTE_ACCESS_INDICATOR` | Runs the top bar's Stop Screen Sharing button and recording icon test instead of skipping it. | `crates/shell-gtk/src/remote_access.rs:300-307` |
 | `TUNA_REQUIRE_AUTH_TRANSPORT_GTK`, `TUNA_REQUIRE_AUTH_PROMPT_GTK`, `TUNA_REQUIRE_COUNTDOWN_OSD`, `TUNA_REQUIRE_LOCK_CURTAIN`, `TUNA_REQUIRE_LOCK_IDLE_FRAMES`, `TUNA_REQUIRE_MEDIA_COMPLETION`, `TUNA_REQUIRE_MENU_MOTION`, `TUNA_REQUIRE_NOTIFY_UI`, `TUNA_REQUIRE_OSD_FADE` | Admission checks for `#[ignore]`d GTK tests that need a private X display and session bus. CI's `gtk-shell` job sets them and runs those tests with `--ignored`. | `crates/shell-gtk/src/lock.rs:1165`, `crates/shell-gtk/src/lock.rs:1233`, `crates/shell-gtk/src/osd.rs:400`, `crates/shell-gtk/src/lock_curtain.rs:989`, `crates/shell-gtk/src/lock.rs:1591`, `crates/shell-gtk/src/media_keys.rs:697`, `crates/shell-gtk/src/transient.rs:907`, `crates/shell-gtk/src/notify.rs:1892`, `crates/shell-gtk/src/osd.rs:542` |
 | `TUNA_PAM_TEST_CHILD`, `TUNA_PRIVATE_PAM_TEST_CHILD`, `TUNA_NIGHT_LIGHT_TZ_CHILD`, `TUNA_AUTH_OWNER_CLIENT` | Set by a test for a copy of itself that it runs as a child process. | `crates/compositor/tests/pam_unlock.rs:18`, `crates/compositor/tests/pam_helper.rs:14`, `crates/compositor/src/night_light.rs:3232`, `crates/compositor/tests/auth_owner_runtime.rs:12` |
 | `TUNA_AUTH_OWNER_ROOT`, `TUNA_AUTH_OWNER_TEST_BIN`, `TUNA_AUTH_OWNER_PROBE_BIN`, `TUNA_AUTH_OWNER_ARTIFACTS` | Fixture paths for `scripts/tuna-auth-owner-ci-proof`. | `crates/compositor/examples/native-auth-owner-probe.rs:18-23`, `crates/compositor/tests/auth_owner_runtime.rs:98`, `crates/compositor/tests/auth_owner_runtime.rs:350`, `crates/compositor/tests/auth_owner_runtime.rs:589` |
 | `TUNA_MEDIA_FIXTURE_ROOT`, `TUNA_MEDIA_BARRIER_HELPER` | Fixture directory and helper script for `scripts/tuna-media-completion-proof`. | `crates/shell-gtk/src/media_keys.rs:537`, `crates/shell-gtk/src/media_keys.rs:662` |
 | `TUNA_NATIVE_NODE`, `TUNA_NATIVE_SERIAL`, `TUNA_NATIVE_COOKIE`, `TUNA_NATIVE_MUTED`, `TUNA_NATIVE_EXPECTED` | Inputs to the PipeWire privacy test's child process. | `crates/shell-gtk/src/privacy.rs:1725-1730` |
 | `TUNA_A11Y_TEST_SCHEMA_DIR`, `TUNA_A11Y_RECEIPT` | Schema fixture and receipt file for `scripts/tuna-gtk-accessibility-proof`. | `crates/shell-gtk/src/accessibility.rs:381`, `crates/shell-gtk/src/accessibility.rs:439` |
-| `TUNA_SCREENSHOT_LIFECYCLE_RECEIPT` | Receipt file the screenshot UI test writes when it passes. | `crates/shell-gtk/src/screenshot_ui.rs:1141-1146` |
+| `TUNA_SCREENSHOT_LIFECYCLE_RECEIPT` | Receipt file the screenshot UI test writes when it passes. | `crates/shell-gtk/src/screenshot_ui.rs:1657-1663` |
 | `TUNA_XIM_PROBE_OWNER_FIXTURE`, `TUNA_XIM_PROBE_PID_FILE` | IBus XIM ownership test fixture. | `crates/compositor/src/ime.rs:391-402` |
 | `GSETTINGS_BACKEND` | Two shell tests check for `memory`. | `crates/shell-gtk/src/accessibility.rs:286`, `crates/shell-gtk/src/lockdown.rs:499` |
 | `DBUS_SESSION_BUS_ADDRESS`, `WAYLAND_DISPLAY`, `WAYLAND_SOCKET` | The admitted GTK tests check that they run on a private session bus and X display, with no Wayland connection. | `crates/shell-gtk/src/notify.rs:1892-1895`, `crates/shell-gtk/src/osd.rs:400-405` |
@@ -192,8 +196,8 @@ uses each one for.
 | `XDG_DATA_DIRS` | Desktop entries and icon themes. | `crates/shell-host/src/apps.rs:101-106`, `crates/shell-host/src/icons.rs:31-40`, `crates/compositor/src/cursor.rs:108` |
 | `XDG_CURRENT_DESKTOP` | `OnlyShowIn`/`NotShowIn` filtering of desktop entries, and the value imported for activated services. | `crates/shell-host/src/apps.rs:138-144`, `crates/compositor/src/session_services.rs:410-413` |
 | `XDG_SESSION_ID` | The logind session the compositor follows for `loginctl lock-session`/`unlock-session` and `LockedHint`, and the polkit agent's subject. Falls back to the session of the process. | `crates/compositor/src/logind_session.rs:10-25`, `crates/shell-gtk/src/polkit.rs:520-526` |
-| `XDG_PICTURES_DIR`, `XDG_VIDEOS_DIR` | Where screenshots and screen recordings are saved. | `crates/compositor/src/screenshot.rs:296-301`, `crates/shell-gtk/src/screencast.rs:106-113` |
-| `LOGNAME`, then `USER` | The user the lock screen authenticates. | `crates/compositor/src/unlock.rs:70-77` |
+| `XDG_PICTURES_DIR`, `XDG_VIDEOS_DIR` | Where screenshots and screen recordings are saved. | `crates/compositor/src/screenshot.rs:369-374`, `crates/shell-gtk/src/screencast.rs:106-113` |
+| `LOGNAME`, then `USER` | The user the lock screen authenticates. | `crates/compositor/src/unlock.rs:67-74` |
 | `PATH` | Finding the shell, `Xwayland`, `ibus-daemon`, `ibus-x11` and the IBus bridge. | `crates/compositor/src/runtime.rs:396-431`, `crates/compositor/src/ime.rs:55-61`, `crates/compositor/src/ime.rs:179` |
 | `DBUS_SESSION_BUS_ADDRESS` | Whether a session bus is there to read lockdown settings from. | `crates/compositor/src/lockdown.rs:445-451` |
 | `XCURSOR_PATH` | Cursor theme search path, as libXcursor reads it. | `crates/compositor/src/cursor.rs:84-108` |
@@ -202,8 +206,9 @@ uses each one for.
 | `CUPS_SERVER`, `CUPS_DATADIR` | Which CUPS server to talk to, and where the test page lives. | `crates/shell-gtk/src/printers.rs:900-907`, `crates/shell-gtk/src/printers.rs:1985-1991` |
 | `GSK_RENDERER` | When set, the shell keeps the GTK renderer you chose. Otherwise it switches to the cairo renderer when OpenGL is a software rasterizer such as llvmpipe. | `crates/shell-gtk/src/renderer.rs:20-30` |
 | `GNOME_SHELL_SLOWDOWN_FACTOR` | A positive number multiplies every animation duration, as in GNOME Shell. Read when the shell starts. | `crates/shell-control-schema/src/motion.rs:16`, `crates/shell-gtk/src/motion.rs:62` |
-| `GDM_MESSAGE_TIME_MULTIPLIER` | A positive number multiplies how long each lock-screen message stays up, as in GDM. | `crates/shell-gtk/src/lock.rs:295-297`, `crates/shell-gtk/src/lock_auth.rs:93-99` |
+| `GDM_MESSAGE_TIME_MULTIPLIER` | A positive number multiplies how long each lock-screen and login-screen message stays up, as in GDM. | `crates/shell-gtk/src/lock.rs:312-314`, `crates/greeter/src/main.rs`, `crates/auth-prompt/src/lib.rs:97-103` |
 | `GLYCIN_DATA_DIR` | Glycin loader configuration directory, hashed by the SVG wallpaper helper so a loader change invalidates its cache. | `crates/wallpaper-svg/src/provenance.rs:60-67` |
+| `NOTIFY_SOCKET` | systemd's notify socket: `tuna-compositor --greeter` sends `READY=1` once the login screen first maps (`Type=notify`). | `crates/compositor/src/session_services.rs` (`notify_ready`) |
 
 ## Scripts and builds
 
@@ -250,7 +255,7 @@ a private `XDG_RUNTIME_DIR`; it unsets `DISPLAY`, `WAYLAND_DISPLAY`,
 | `TUNA_LOCAL_SRC` | `packaging/arch/PKGBUILD:5-7`, `:65-70` | Build the Arch package from this checkout instead of fetching the release tag: `TUNA_LOCAL_SRC="$PWD" makepkg -f --dir packaging/arch`. |
 | `TUNA_PKG`, `TUNA_PKG_SHA256` | `packaging/marlin/Containerfile:18-26` | Build arguments (`--build-arg`), not environment variables: the Arch package file to layer into the Marlin image, and its checksum. |
 | `TUNA_CI_ONLY` | `packaging/marlin/vm-lane/tuna-vm-constraints-build:4` | Must be `1`; stops the CI-only VM pointer-constraint client build from running anywhere else. |
-| `TUNAOS_GDM_DEFAULT_ROOT`, `TUNAOS_GDM_SESSIONS_ROOT`, `TUNAOS_GDM_THEME_ROOT` | `packaging/marlin/vm-lane/tunaos/tuna-gdm-*.sh`, `tuna-hide-other-sessions.sh` | Root directory prefix the VM-lane GDM helpers write under, so tests can run them on a scratch tree. |
+| `TUNAOS_GDM_DEFAULT_ROOT`, `TUNAOS_GDM_SESSIONS_ROOT`, `TUNAOS_TUNA_GREETER_ROOT` | `packaging/marlin/vm-lane/tunaos/tuna-gdm-default-session.sh`, `tuna-hide-other-sessions.sh`, `tuna-greeter.sh` | Root directory prefix the VM-lane GDM helpers write under, so tests can run them on a scratch tree. |
 
 ### Proof scripts
 
@@ -258,7 +263,7 @@ Options a proof script reads from your environment:
 
 | Variable | Read by | Effect |
 |---|---|---|
-| `TUNA_PROOF_BIN_DIR` | `scripts/tuna-gtk-shell-proof`, `scripts/tuna-lock-auth-proof`, `scripts/tuna-visual-capture`, `scripts/lib/tuna-proof-session-launch` | Run prebuilt binaries from this directory instead of building them. |
+| `TUNA_PROOF_BIN_DIR` | `scripts/tuna-gtk-shell-proof`, `scripts/tuna-lock-auth-proof`, `scripts/tuna-greeter-proof`, `scripts/tuna-visual-capture`, `scripts/lib/tuna-proof-session-launch` | Run prebuilt binaries from this directory instead of building them. |
 | `TUNA_PROOF_SHELL_BIN` | `scripts/tuna-gtk-shell-proof`, `scripts/lib/tuna-proof-session-launch` | Shell binary for the proof session. |
 | `TUNA_PROOF_COMPANIONS` | `scripts/tuna-gtk-shell-proof:356` | Directory of the compositor's example clients (default `target/debug/examples`). |
 | `TUNA_PROOF_BINARY_SOURCE_COMMIT` | `scripts/tuna-gtk-shell-proof` | Commit recorded for prebuilt binaries in the proof manifest. |
@@ -266,6 +271,8 @@ Options a proof script reads from your environment:
 | `TUNA_STUB_SERVICES` | `scripts/lib/tuna-service-stubs.py:38`, `:587` | Comma-separated system services to stub: `nm`, `bluez`, `ppd`, `logind`, `polkit`, `gdm`. |
 | `TUNA_POLKIT_TEST_PASSWORD` | `scripts/lib/tuna-polkit-helper-stub.py:8-18` | Password the stub polkit helper accepts (default `tuna-proof`). |
 | `TUNA_REQUIRE_IBUS`, `TUNA_REQUIRE_WAYLAND_INFO`, `TUNA_REQUIRE_GSD_MEDIA_KEYS` | `scripts/tuna-gtk-shell-proof` | `1` fails the matching stage when its tool is missing instead of skipping it. |
+| `TUNA_PROOF_SESSION_GRACE` | `scripts/lib/tuna-proof-session` | Seconds (default 10) a stopped proof has for its own cleanup, and teardown waits after TERM before KILL. |
+| `TUNA_PROOF_INOTIFY_NEED` | `scripts/lib/tuna-proof-preflight` | Free inotify instances (default 32) a proof needs; with fewer it refuses to start. |
 | `TUNA_WALKTHROUGH_REPO_ROOT` | `scripts/tuna-walkthrough:393` | Repository the walkthrough freshness check reads. |
 | `TUNA_TRACE_WORK_DEADLINE` | `scripts/lib/perf_operation_budget.py:44-48` | Deadline handed from a performance script to its helpers. |
 | `XDG_STATE_HOME` | `scripts/tuna-nested` | Parent of the default artifacts directory, `$XDG_STATE_HOME/tuna-nested/<socket>`. |
@@ -273,7 +280,8 @@ Options a proof script reads from your environment:
 The other `TUNA_*` names in `scripts/` are set by a proof for its own child
 processes and are not options: the `TUNA_*_PRIVATE_BUS` and
 `TUNA_A11Y_PRIVATE_SESSION` markers that stop a script re-running itself
-under `dbus-run-session`, the `TUNA_STUB_*_LOG` call logs, the
+under `scripts/lib/tuna-proof-session`, that helper's `TUNA_PROOF_SESSION`
+run marker and `TUNA_PROOF_SESSION_BUS_PID`, the `TUNA_STUB_*_LOG` call logs, the
 `TUNA_TEST_*` controls for `scripts/lib/tuna-test-window.py`,
 `TUNA_FLASH_PROOF_ARTIFACTS` and `TUNA_PROOF_SOURCE_SHA` for proof helper
 scripts, and the ownership marker `TUNA_GRID_COMPARISON_OWNER`.

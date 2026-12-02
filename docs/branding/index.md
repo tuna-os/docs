@@ -67,6 +67,25 @@ Never post account credentials or API keys in issues or pull requests.
 name to its SHA-256 digest. Consumers can reject missing, extra, or modified
 assets before they package an installer.
 
+## Application icon
+
+Every TunaOS installer and the Media Writer use one application icon: the Noto
+Emoji fish (U+1F41F). The files are in `app-icon/`.
+
+| File | Use |
+|---|---|
+| `fish.svg` | Colour icon. Install it as `<app-id>.svg` in `hicolor/scalable/apps`. |
+| `fish-symbolic.svg` | One-colour outline for panels. Install it as `<app-id>-symbolic.svg` in `hicolor/symbolic/apps`. |
+| `png/fish-N.png` | N is 16, 22, 24, 32, 48, 64, 96, 128, 192, 256 or 512. Install each as `<app-id>.png` in `hicolor/NxN/apps`. |
+| `fish.ico`, `fish.icns` | Windows and macOS packages. |
+
+The icon is decoration. The name of the application is its accessible name, so
+do not give the icon its own label. Do not recolor or edit `fish.svg`. Do not
+use a variant mark (`marks/<variant>.svg`) as an application icon.
+`SHA256SUMS` lists the digest of each file, and `tests/test_app_icon.py`
+checks it. `scripts/make_app_icon.py` builds the files from the Noto Emoji
+sources.
+
 ## Maintaining the manifest
 
 When you change an SVG on purpose, regenerate `branding-manifest.json` from

@@ -1,5 +1,5 @@
 ---
-sidebar_position: 7
+sidebar_position: 8
 title: "architecture"
 ---
 
@@ -9,7 +9,7 @@ title: "architecture"
 
 ## Product decision
 
-Build a new desktop session with a familiar GNOME-inspired overview, panel, quick settings, applications, notifications, workspaces, lock screen, and accessibility behavior. It is an independent desktop, not a drop-in GNOME Shell rewrite. It launches existing GTK/libadwaita applications and does not load existing GNOME Shell extensions, implement private Mutter APIs, or claim GNOME upstream status without agreement.
+Build a slop reimplementation of GNOME Shell with a familiar GNOME-inspired overview, panel, quick settings, applications, notifications, workspaces, lock screen, and accessibility behavior. Scope is the shell only (compositor + shell UI): it launches existing GTK/libadwaita applications unchanged and does not reimplement them. It does not load existing GNOME Shell extensions, implement private Mutter APIs, or claim GNOME upstream status without agreement.
 
 The parity target is a named, pinned GNOME release and configuration on the same hardware. GNOME-required window behavior remains part of that target; alternative or scrollable tiling modes and third-party extensions are optional capabilities.
 
@@ -23,6 +23,36 @@ The parity target is a named, pinned GNOME release and configuration on the same
 - **System integration:** reuse system services and portals where appropriate. The portal backend mediates consent; compositor-enforced grants authorize capture and are revocable.
 
 Use Smithay/calloop's event model initially. Pointer/input/frame paths must not synchronously wait for shell, extensions, search, disk, or network work. The shell toolkit choice is GTK4/libadwaita ([ADR 0006](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0006-gtk4-libadwaita-shell.md)); accessibility and visual parity remain acceptance criteria.
+
+## Crate layers
+
+The process boundaries above are also crate boundaries. `scripts/tuna-crate-boundaries` checks them in CI's `check` job against the rules in `.crate-boundaries.toml`, after [#784](https://github.com/tuna-os/tuna-desktop/issues/784) found the backlight reader and DRM discovery depending on the wire-schema crate to name an output. The checker follows each crate's normal and build dependencies transitively, resolving features from that crate alone (a feature another crate turns on does not count against it); development dependencies are not followed. A failure names the crate, the forbidden package, the dependency path that pulls it in and the rule's reason.
+
+| Layer | Crates | May use | Must not reach |
+| --- | --- | --- | --- |
+| Domain record | `tuna-output`, `tuna-background` | serde | any other workspace crate, Wayland, GTK, GLib/GIO, GdkPixbuf/Pango/Cairo, D-Bus, `postcard`/`tuna-shell-control`, PipeWire, KMS/input libraries, X11 |
+| Shared settings model | `tuna-magnifier` | serde_json, rustix; GIO only through its `gio` feature | the same, GLib/GIO excepted with all features |
+| Wire protocol | `tuna-shell-control` | postcard, `tuna-output`; GIO only through its `gio` feature | Wayland, GTK, GdkPixbuf/Pango/Cairo, D-Bus (zbus), PipeWire, KMS, X11, other workspace crates |
+| Protocol state machine | `tuna-auth-prompt` | `tuna-shell-control`; GTK only through its `gtk` feature | Wayland, D-Bus, PipeWire, KMS, X11, other workspace crates |
+| Hardware reader | `tuna-backlight` | libc, `tuna-output` | Wayland, GTK, GLib/GIO, GdkPixbuf/Pango/Cairo, D-Bus, `postcard`/`tuna-shell-control`, PipeWire, X11, other workspace crates |
+| Service client | `tuna-gdm` | GIO's D-Bus | Wayland, GTK, GdkPixbuf/Pango/Cairo, `postcard`/`tuna-shell-control`, PipeWire, KMS, X11, workspace crates |
+| In-process decoder | `tuna-wallpaper` | pure-Rust image decoders, `tuna-background` | Wayland, GTK, GLib/GIO, GdkPixbuf/Pango/Cairo, D-Bus, `postcard`/`tuna-shell-control`, PipeWire, KMS, X11, other workspace crates |
+| Isolated decoder process | `tuna-wallpaper-svg` | GdkPixbuf, librsvg through GLib | Wayland, GTK, D-Bus, `postcard`/`tuna-shell-control`, PipeWire, KMS, X11, workspace crates |
+| Compositor | `tuna-compositor` | Smithay, the Wayland server, zbus, GIO, PipeWire, KMS | GTK, GdkPixbuf/Pango/Cairo, `tuna-shell-host`, `tuna-auth-prompt`, `tuna-osk` and every other process crate |
+| Shell clients | `tuna-shell-host`, `tuna-shell-gtk`, `tuna-greeter` | Wayland client, GTK, GIO, zbus, the wire protocol | Smithay, `wayland-server`, every process crate |
+| Toolkit widget | `tuna-osk` | GTK | Smithay, `wayland-server`, the wire protocol, D-Bus, PipeWire, KMS, workspace crates |
+| X11 frames client | `tuna-x11-frames` | GTK, X11 | Smithay, `wayland-server`, the wire protocol, D-Bus, PipeWire, KMS, workspace crates |
+
+No crate links a process crate (`tuna-compositor`, `tuna-shell-gtk`, `tuna-greeter`, `tuna-x11-frames`, `tuna-wallpaper-svg`); each runs as its own process. Vendored crates under `third-party/` are dependencies, never rule subjects.
+
+Known violations are dated `[[exception]]` entries with a tracking issue; none is recorded.
+
+To change the layering:
+
+- A new workspace crate fails the check until a rule names it: add it to the layer it belongs to, or a new `[[rule]]` with a `reason`.
+- A new forbidden family goes in `[families]` as package-name globs. Use `features = "default"` for a rule that only holds without the crate's opt-in adapter features.
+- Loosening a rule is an architecture change: say why in the pull request and update the table above. A violation that cannot be fixed in the change that finds it becomes an `[[exception]]` with `crate`, `dependency` (the first forbidden package the checker reports), `recorded` date, `issue` link and `reason`. An exception that no longer matches fails the check, so the fix deletes it.
+- Run `scripts/tuna-crate-boundaries` (or `just crate-boundaries`); its self-test is `scripts/tests/test_crate_boundaries.py`.
 
 ## Delivery tiers
 
