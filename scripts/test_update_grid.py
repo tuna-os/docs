@@ -236,6 +236,25 @@ class FindEvidence(unittest.TestCase):
         found = self.find(FakeGitHub(runs, jobs, arts, zips), {"bonito:xfce": 0})
         self.assertEqual(found["bonito:xfce"][0], 300)
 
+    def test_a_run_still_in_progress_is_not_read(self):
+        runs = [dict(run(300), status="in_progress"), run(200)]
+        jobs = {r: [job("bonito:xfce")] for r in (300, 200)}
+        arts = {r: [art(r, "bonito:xfce")] for r in (300, 200)}
+        zips = {a["archive_download_url"]: self.proven for r in arts for a in arts[r]}
+        found = self.find(FakeGitHub(runs, jobs, arts, zips), {"bonito:xfce": 0})
+        self.assertEqual(found["bonito:xfce"][0], 200)
+
+    def test_the_runs_query_does_not_filter_on_status(self):
+        seen = []
+
+        class Recording(FakeGitHub):
+            def get_json(self, path):
+                seen.append(path)
+                return super().get_json(path)
+
+        list(grid.runs_newest_first(Recording([], {}, {}, {}), grid.REPO, 1, "2000-01-01"))
+        self.assertNotIn("status=", seen[0])
+
     def test_never_older_than_the_cell(self):
         gh = FakeGitHub([run(200)], {200: [job("bonito:xfce")]}, {200: [art(200, "bonito:xfce")]}, {})
         self.assertEqual(self.find(gh, {"bonito:xfce": 250}), {})
