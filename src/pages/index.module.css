@@ -755,8 +755,17 @@
   color: var(--tu-dim);
 }
 
+.cardActions {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.cardCta {
+  width: 100%;
+}
+
 .cardLinks {
-  margin: 0.75rem 0 0;
+  margin: 0.65rem 0 0;
   font-size: 0.92rem;
   line-height: 1.55;
 }

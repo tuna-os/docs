@@ -206,6 +206,9 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
             <a className={clsx('button', page.btnPrimary)} href={asset?.url ?? RELEASES_URL}>
               {desktop ? `Get TunaOS Media Writer for ${OS_LABEL[platform.kind]}` : 'Get TunaOS Media Writer'}
             </a>
+            <a className={clsx('button', page.btnGhost)} href={BROWSER_BUILDER_URL}>
+              Build an ISO in your browser
+            </a>
           </div>
           {meta.length > 0 && <p className={styles.meta}>{meta.join(' · ')}</p>}
           {asset?.signed === false && platform?.kind === 'windows' && (
