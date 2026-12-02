@@ -4,58 +4,15 @@ import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
-import VariantCarousel from '@site/src/components/VariantCarousel';
-import ProjectCarousel from '@site/src/components/ProjectCarousel';
-import HomepageFeatures from '@site/src/components/HomepageFeatures';
 import OneExperience from '@site/src/components/OneExperience';
 import Wordmark from '@site/src/components/Wordmark';
 import {AS_OF, ROWS, STAGES, countStates, runUrl} from '@site/src/data/experience';
 import {WOOTC_INSTALLER_SIZE, WOOTC_INSTALLER_URL} from '@site/src/data/wootc';
 import Icon, {type IconName} from '@site/src/components/Icon';
-import WallOfFame from '@site/src/components/WallOfFame';
 import Heading from '@theme/Heading';
 
-import {MAIN_VARIANTS} from '@site/src/data/variants';
 
 import styles from './index.module.css';
-
-const FEATURED_PROJECTS: Array<{
-  name: string;
-  desc: string;
-  to: string;
-  icon: IconName;
-  mark?: string;
-}> = [
-  {name: 'wootc', desc: 'Linux from inside Windows', to: '/wootc', icon: 'window'},
-  {name: 'TunaOS', desc: 'Desktop images', to: '/tunaos', icon: 'fish'},
-  {name: 'Tacklebox', desc: 'ISO and USB builder', to: '/tacklebox', icon: 'wrench'},
-  {
-    name: 'Athens',
-    desc: 'Pantheon · experimental BuildStream image',
-    to: '/athens',
-    icon: 'monitor',
-    mark: '/img/buildstream/athens/athens-logo.svg',
-  },
-  {
-    name: 'Tromsø',
-    desc: 'KDE Plasma · BuildStream image',
-    to: '/tromso',
-    icon: 'layers',
-    mark: '/img/buildstream/tromso/tromso-logo.svg',
-  },
-  {
-    name: 'Brussels',
-    desc: 'Xfce Wayland · BuildStream image',
-    to: '/brussels',
-    icon: 'monitor',
-    mark: '/img/buildstream/brussels/brussels-logo.svg',
-  },
-  {name: 'Tavern', desc: 'Homebrew front end', to: '/tavern', icon: 'package'},
-  {name: 'bluefin-cli', desc: 'Shell setup', to: '/bluefin-cli', icon: 'terminal'},
-  {name: 'COPR Builds', desc: 'RPM builder', to: '/copr', icon: 'box'},
-  {name: 'Corral', desc: 'VM and container manager', to: '/corral', icon: 'cpu'},
-  {name: 'Dakota', desc: 'Bluefin GNOME OS', to: '/dakota', icon: 'shield'},
-];
 
 type SectionHeadProps = {
   title: string;
@@ -105,11 +62,6 @@ function Hero(): ReactNode {
               minutes, keeps itself up to date, and comes with the apps most people
               open every day. One image leads the pack, and it is the download
               we recommend below.
-              <br /><br />
-              Underneath, TunaOS is an experiment: the same desktop, installer and
-              update model on many Linux bases, built mostly by AI agents under human
-              direction. We say what we proved, with a link to each run, and what we
-              did not. <Link to="#one-experience">See the grid</Link>.
             </p>
             <div className={styles.btnGroup}>
               <Link className={clsx('button', styles.btnPrimary)} to="#start">
@@ -118,16 +70,7 @@ function Hero(): ReactNode {
               <Link className={clsx('button', styles.btnGhost)} to="#windows">
                 Coming from Windows?
               </Link>
-              <Link className={clsx('button', styles.btnGhost)} to="/download">
-                All the ways to install
-              </Link>
             </div>
-            <p className={styles.heroContribute}>
-              No time to write code?{' '}
-              <a href="https://hub.tunaos.org/#contribute">Lend your AI CLI</a> through Hive.
-              Tasks rotate between School (OS and builds) and Reef (apps), using your provider&apos;s
-              subscription quota or API billing. <Link to="#contributors">Meet our contributors</Link>.
-            </p>
           </div>
         </div>
       </div>
@@ -442,301 +385,6 @@ function WindowsBand(): ReactNode {
   );
 }
 
-function VariantsBand(): ReactNode {
-  return (
-    <section className={styles.section}>
-      <div className="container">
-        <SectionHead
-          eyebrow="Images"
-          title="The four main images"
-          sub="These are the images we ask people to choose between. The other bases are real and published; they are for people who came looking for them, and they live on the variants page."
-        />
-        <VariantCarousel variants={MAIN_VARIANTS} />
-        <div className={styles.bandFooter}>
-          <Link className={clsx('button', styles.btnGhostSmall)} to="/variants">
-            All variants
-          </Link>{' '}
-          <Link className={clsx('button', styles.btnGhostSmall)} to="/docs/choosing-a-variant">
-            Choosing a variant
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ProjectsBand(): ReactNode {
-  return (
-    <section className={styles.section}>
-      <div className="container">
-        <SectionHead
-          eyebrow="Projects"
-          title="The projects"
-          sub="The installers, builders and desktops the org maintains, including the BuildStream images Athens, Tromsø and Brussels."
-        />
-        <ProjectCarousel projects={FEATURED_PROJECTS} />
-        <div className={styles.bandFooter}>
-          <Link className={clsx('button', styles.btnGhostSmall)} to="/projects">
-            All projects
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function InstallPathsBand(): ReactNode {
-  const paths: Array<{
-    icon: IconName;
-    name: string;
-    desc: string;
-    cta: string;
-    to: string;
-    code?: string;
-  }> = [
-    {
-      icon: 'disc',
-      name: 'Make a USB installer',
-      desc: 'Recommended. TunaOS Media Writer puts TunaOS on a USB stick (16 GB or larger). Start the computer from it and install. This replaces the system on the computer.',
-      cta: 'Get Media Writer',
-      to: '/download#usb',
-    },
-    {
-      icon: 'shield',
-      name: 'Try it from Windows, keep Windows',
-      desc: 'wootc installs TunaOS next to Windows, with no USB stick and no change to your Windows partitions. You choose TunaOS or Windows at each start.',
-      cta: 'Get wootc',
-      to: '/download#windows',
-    },
-    {
-      icon: 'layers',
-      name: 'I already run Linux',
-      desc: 'On Bluefin, Aurora, Fedora Atomic or another bootc system, switch to TunaOS and keep your files. ISO files and the in-browser ISO builder are here too.',
-      cta: 'Switch, or get an ISO',
-      to: '/download#linux',
-      code: 'sudo bootc-migrate --target-image ghcr.io/tuna-os/yellowfin:gnome',
-    },
-  ];
-
-  return (
-    <section className={clsx(styles.section, styles.sectionGlow)}>
-      <div className="container">
-        <SectionHead
-          eyebrow="Install"
-          title="Ways to install"
-          sub="Three ways onto TunaOS. The download page walks you through each one."
-        />
-        <div className={styles.pathGrid}>
-          {paths.map((p, i) => (
-            <Link
-              key={p.name}
-              to={p.to}
-              className={clsx(styles.pathCard, i === 0 && styles.pathCardFeatured)}
-            >
-              <div className={styles.cardTop}>
-                <span className={styles.cardIcon}>
-                  <Icon name={p.icon} size={22} />
-                </span>
-                <span className={styles.cardIndex}>{String(i + 1).padStart(2, '0')}</span>
-              </div>
-              <Heading as="h3" className={styles.cardName}>
-                {p.name}
-              </Heading>
-              <p className={styles.cardBlurb}>{p.desc}</p>
-              {p.code && (
-                <code className={styles.pathCode}>{p.code}</code>
-              )}
-              <span className={styles.cardLink}>
-                {p.cta}
-                <Icon name="arrow-right" size={14} />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function HomepageFeaturesBand(): ReactNode {
-  return (
-    <section className={clsx(styles.section, styles.sectionTint)}>
-      <div className={clsx('container', styles.split)}>
-        <div className={styles.splitHead}>
-          <SectionHead
-            eyebrow="Overview"
-            title="What TunaOS builds"
-            sub="Images, apps, and the tooling in between."
-          />
-        </div>
-        <HomepageFeatures />
-      </div>
-    </section>
-  );
-}
-
-function PipelineBand(): ReactNode {
-  const tools: Array<{
-    icon: IconName;
-    name: string;
-    desc: string;
-    to: string;
-    external?: boolean;
-  }> = [
-    {
-      icon: 'wrench',
-      name: 'Tacklebox',
-      desc: 'Turns bootc OCI images into multi-desktop, deduplicated live ISOs and installable disk images — one shared squashfs store instead of a separate ISO per desktop.',
-      to: '/tacklebox',
-    },
-    {
-      icon: 'cpu',
-      name: 'Corral',
-      desc: "Boots every published image in a real VM (QEMU locally, KubeVirt in CI) and checks it actually reaches a working desktop before promotion — TunaOS's boot gate.",
-      to: '/corral',
-    },
-    {
-      icon: 'package',
-      name: 'tunaos-packages',
-      desc: "TunaOS's package factory — builds, tests, signs, and publishes RPM and DEB repositories with GitHub Actions and Cloudflare R2 (the packages EL10 doesn't ship yet: GNOME 50, the XFCE Wayland stack).",
-      to: 'https://github.com/tuna-os/tunaos-packages',
-      external: true,
-    },
-  ];
-
-  return (
-    <section className={styles.section}>
-      <div className="container">
-        <SectionHead
-          eyebrow="Pipeline"
-          title="Build pipeline"
-          sub="The tools that turn a Containerfile into media: image build, boot test in a VM, ISO and USB authoring, package repositories."
-        />
-        <div className={styles.flow}>
-          {tools.map((t, i) => (
-            <Link
-              key={t.name}
-              to={t.to}
-              {...(t.external ? {target: '_blank', rel: 'noopener noreferrer'} : {})}
-              className={styles.flowStep}
-            >
-              <div className={styles.cardTop}>
-                <span className={styles.cardIcon}>
-                  <Icon name={t.icon} size={22} />
-                </span>
-                <span className={styles.cardIndex}>{String(i + 1).padStart(2, '0')}</span>
-              </div>
-              <Heading as="h3" className={styles.cardName}>
-                {t.name}
-                {t.external && <span className={styles.externalMark}> ↗</span>}
-              </Heading>
-              <p className={styles.cardBlurb}>{t.desc}</p>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function AppsBand(): ReactNode {
-  const apps: Array<{icon: IconName; name: string; desc: string; to: string}> = [
-    {
-      icon: 'grid',
-      name: 'GNOME office suite',
-      desc: 'Letters, Tables and Decks: a GTK4 word processor, spreadsheet and presentation app written in Rust. They read DOCX, XLSX, ODS and PPTX, and export PDF.',
-      to: '/office',
-    },
-    {
-      icon: 'code',
-      name: 'Blueshell and Ghostty',
-      desc: 'Blueshell is a container-native terminal for GNOME built on the Ghostty engine with a Ptyxis-style interface. Upstream Ghostty is republished here unmodified and rebuilt weekly.',
-      to: '/blueshell',
-    },
-    {
-      icon: 'box',
-      name: 'Mariner and Tavern',
-      desc: 'Mariner is a GNOME Files alternative with typeahead, dual-pane and Quick Look. Tavern is a GTK4 front end for Homebrew on Linux.',
-      to: '/tavern',
-    },
-    {
-      icon: 'package',
-      name: 'Flatpaks',
-      desc: 'One remote-add makes every app above installable on any distribution that runs Flatpak. The index is rebuilt on a schedule and served from this site.',
-      to: '/flatpak',
-    },
-  ];
-
-  return (
-    <section className={clsx(styles.section, styles.sectionTint)}>
-      <div className="container">
-        <SectionHead
-          eyebrow="Apps"
-          title="Applications"
-          sub="GTK4 apps built in the org and published as Flatpaks. They install on any distribution that runs Flatpak, not only on TunaOS images."
-        />
-        <div className={styles.appGrid}>
-          {apps.map((a, i) => (
-            <Link
-              key={a.name}
-              to={a.to}
-              className={clsx(styles.appCard, i === 0 && styles.appCardLead)}
-            >
-              <div className={styles.cardTop}>
-                <span className={styles.cardIcon}>
-                  <Icon name={a.icon} size={22} />
-                </span>
-                <span className={styles.cardIndex}>{String(i + 1).padStart(2, '0')}</span>
-              </div>
-              <Heading as="h3" className={styles.cardName}>
-                {a.name}
-              </Heading>
-              <p className={styles.cardBlurb}>{a.desc}</p>
-            </Link>
-          ))}
-        </div>
-        <div className={styles.bandFooter}>
-          <Link className={clsx('button', styles.btnGhostSmall)} to="/projects">
-            All projects
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function DocsBand(): ReactNode {
-  return (
-    <section className={clsx(styles.section, styles.docsSection)}>
-      <div className="container">
-        <div className={styles.docsInner}>
-          <div>
-            <Heading as="h2" className={styles.docsTitle}>
-              Documentation
-            </Heading>
-            <p className={styles.docsText}>
-              Installation, image building, variant reference and troubleshooting. The
-              pages are synced daily from each project&apos;s own repository, so they match
-              what that project currently ships.
-            </p>
-          </div>
-          <div className={styles.docsLinks}>
-            <Link className={clsx('button', styles.btnPrimary)} to="/docs/intro">
-              Read the Docs
-            </Link>
-            <a
-              className={clsx('button', styles.btnGhost)}
-              href="https://github.com/tuna-os/tunaOS"
-            >
-              Contribute on GitHub
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function FinalCta(): ReactNode {
   return (
     <section className={styles.ctaBand}>
@@ -938,16 +586,8 @@ export default function Home(): ReactNode {
         <DesktopBand />
         <WindowsBand />
         <PromiseBand />
-        <InstallPathsBand />
-        <VariantsBand />
         <GridBand />
         <HowWeCheckBand />
-        <HomepageFeaturesBand />
-        <PipelineBand />
-        <ProjectsBand />
-        <AppsBand />
-        <DocsBand />
-        <WallOfFame />
         <FinalCta />
       </main>
     </Layout>
