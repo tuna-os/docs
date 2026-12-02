@@ -69,8 +69,36 @@
   align-items: start;
 }
 
+@media (min-width: 961px) {
+  .heroGrid {
+    grid-template-columns: 1.02fr 0.98fr;
+    align-items: center;
+  }
+}
+
 .heroText {
   min-width: 0;
+}
+
+.heroShot {
+  margin: 0;
+  min-width: 0;
+}
+
+.heroShot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--tu-line);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.heroShotCaption {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--tu-dim);
 }
 
 .eyebrow {

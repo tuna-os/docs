@@ -1,10 +1,11 @@
-import {useEffect} from 'react';
+import {useEffect, useState} from 'react';
 import type {ReactNode} from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import OneExperience from '@site/src/components/OneExperience';
+import ShotImg from '@site/src/components/ShotImg';
 import Wordmark from '@site/src/components/Wordmark';
 import {AS_OF, ROWS, STAGES, countStates, runUrl} from '@site/src/data/experience';
 import {WOOTC_INSTALLER_SIZE, WOOTC_INSTALLER_URL} from '@site/src/data/wootc';
@@ -48,6 +49,13 @@ function Backdrop(): ReactNode {
 }
 
 function Hero(): ReactNode {
+  // The hero shows the desktop, the way Endless OS and Fedora do: a new
+  // visitor should see what they would get before they read about it.
+  // The shot is the GNOME desktop as it ships on Bonito, from the same
+  // CI screenshot release the variant pages use. If it ever fails to
+  // load, the figure hides itself — a broken image in the hero would be
+  // worse than no image.
+  const [shotGone, setShotGone] = useState(false);
   return (
     <header className={styles.hero}>
       <div className={clsx('container', styles.heroInner)}>
@@ -72,6 +80,19 @@ function Hero(): ReactNode {
               </Link>
             </div>
           </div>
+          {!shotGone && (
+            <figure className={styles.heroShot}>
+              <ShotImg
+                path="bonito-gnome-latest.png"
+                alt="The TunaOS desktop: the GNOME desktop as it ships on Bonito, with the app grid open"
+                onError={() => setShotGone(true)}
+              />
+              <figcaption className={styles.heroShotCaption}>
+                The GNOME desktop, as it ships on Bonito — a screenshot from our
+                own test runs, not a mock-up.
+              </figcaption>
+            </figure>
+          )}
         </div>
       </div>
     </header>

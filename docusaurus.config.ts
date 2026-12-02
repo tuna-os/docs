@@ -119,10 +119,8 @@ const config: Config = {
       },
       items: [
         {to: '/download', label: 'Download', position: 'left'},
-        {to: '/flatpak', label: 'Flatpaks', position: 'left'},
+        {to: '/from-windows', label: 'From Windows', position: 'left'},
         {to: '/projects', label: 'Projects', position: 'left'},
-        {to: '/metrics', label: 'Metrics', position: 'left'},
-        {to: '/build-health', label: 'Build health', position: 'left'},
         {
           type: 'docSidebar',
           sidebarId: 'tutorialSidebar',
