@@ -5,7 +5,7 @@ sidebar_position: 3
 # Yellowfin (AlmaLinux Kitten)
 
 :::tip[Visual overview]
-Prefer a visual tour? See the **[Yellowfin overview →](/yellowfin)** start page.
+Prefer a visual tour? See the **[Yellowfin overview →](/variants#yellowfin)** start page.
 :::
 
 **Based on:** [AlmaLinux Kitten 10](https://wiki.almalinux.org/development/almalinux-os-kitten-10.html)

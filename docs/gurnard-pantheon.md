@@ -5,7 +5,7 @@ sidebar_position: 10
 # Pantheon on Gurnard
 
 :::tip[Visual overview]
-Prefer a visual tour of the variant itself? See the **[Gurnard overview →](/gurnard)** start page.
+Prefer a visual tour of the variant itself? See the **[Gurnard overview →](/variants#gurnard)** start page.
 :::
 
 Gurnard pairs Ubuntu 24.04 LTS with **Pantheon**, the desktop environment
@@ -102,5 +102,5 @@ tag them `gurnard` so they're easy to find. Include:
 
 ## See also
 
-- [Gurnard overview](/gurnard) — variant start page, downloads, image tags
+- [Gurnard overview](/variants#gurnard) — variant start page, downloads, image tags
 - [elementary OS docs](https://elementaryos.stackexchange.com/) — Pantheon questions that are not specific to Gurnard

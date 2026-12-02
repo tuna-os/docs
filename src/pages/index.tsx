@@ -195,8 +195,8 @@ const DESKTOPS: DesktopChoice[] = [
     name: 'Tuna',
     blurb: 'Our own desktop. Clean and calm, designed by us — and the one we test the most.',
     image: 'You get: Bonito, our most tested image.',
-    get: {label: 'Get Tuna on Bonito', href: '/bonito'},
-    looks: {href: '/bonito'},
+    get: {label: 'Get Tuna on Bonito', href: '/variants#bonito'},
+    looks: {href: '/variants#bonito'},
   },
   {
     name: 'GNOME',
@@ -213,7 +213,7 @@ const DESKTOPS: DesktopChoice[] = [
     name: 'KDE Plasma',
     blurb: "The most familiar if you're coming from Windows: a start menu, a taskbar, and lots you can tweak.",
     image: 'You get: Bonito for now. A BuildStream KDE is in the works.',
-    get: {label: 'Get KDE on Bonito', href: '/bonito'},
+    get: {label: 'Get KDE on Bonito', href: '/variants#bonito'},
     looks: {href: 'https://kde.org/plasma-desktop/', external: true},
   },
   {
@@ -227,14 +227,14 @@ const DESKTOPS: DesktopChoice[] = [
     name: 'XFCE',
     blurb: 'Light and quick, with a classic menu and panels. A good pick for an older computer.',
     image: 'You get: Bonito for now. A BuildStream XFCE is in the works.',
-    get: {label: 'Get XFCE on Bonito', href: '/bonito'},
+    get: {label: 'Get XFCE on Bonito', href: '/variants#bonito'},
     looks: {href: 'https://www.xfce.org/', external: true},
   },
   {
     name: 'Pantheon',
     blurb: 'Elegant and minimal, a bit like a Mac. Simple on purpose.',
     image: 'You get: Gurnard for now. A BuildStream Pantheon is in the works.',
-    get: {label: 'Get Pantheon on Gurnard', href: '/gurnard'},
+    get: {label: 'Get Pantheon on Gurnard', href: '/variants#gurnard'},
     looks: {href: 'https://elementary.io/', external: true},
   },
   {

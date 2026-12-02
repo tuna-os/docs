@@ -5,7 +5,7 @@ sidebar_position: 9
 # Marlin (Arch Linux)
 
 :::tip[Visual overview]
-Prefer a visual tour? See the **[Marlin overview →](/marlin)** start page.
+Prefer a visual tour? See the **[Marlin overview →](/variants#marlin)** start page.
 :::
 
 **Based on:** [Arch Linux](https://archlinux.org/) (continuous updates, no fixed releases)

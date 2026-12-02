@@ -21,3 +21,34 @@
 # The boot-menu page moved into the first-time install guide.
 /docs/start-from-usb /docs/install-guide/start-from-usb 301
 /docs/start-from-usb/ /docs/install-guide/start-from-usb 301
+
+# The per-image pages were folded into the single catalogue page
+# (/variants); each old URL lands on that image's section there.
+/albacore /variants#albacore 301
+/albacore/ /variants#albacore 301
+/yellowfin /variants#yellowfin 301
+/yellowfin/ /variants#yellowfin 301
+/skipjack /variants#skipjack 301
+/skipjack/ /variants#skipjack 301
+/bonito /variants#bonito 301
+/bonito/ /variants#bonito 301
+/gurnard /variants#gurnard 301
+/gurnard/ /variants#gurnard 301
+/grouper /variants#grouper 301
+/grouper/ /variants#grouper 301
+/hummingbird /variants#hummingbird 301
+/hummingbird/ /variants#hummingbird 301
+/redfin /variants#redfin 301
+/redfin/ /variants#redfin 301
+/marlin /variants#marlin 301
+/marlin/ /variants#marlin 301
+/flounder /variants#flounder 301
+/flounder/ /variants#flounder 301
+/flounder-sid /variants#flounder-sid 301
+/flounder-sid/ /variants#flounder-sid 301
+/bonito-rawhide /variants#bonito-rawhide 301
+/bonito-rawhide/ /variants#bonito-rawhide 301
+/sailfin /variants#sailfin 301
+/sailfin/ /variants#sailfin 301
+/guppy /variants#guppy 301
+/guppy/ /variants#guppy 301

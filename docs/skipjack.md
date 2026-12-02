@@ -5,7 +5,7 @@ sidebar_position: 4
 # Skipjack (CentOS)
 
 :::tip[Visual overview]
-Prefer a visual tour? See the **[Skipjack overview →](/skipjack)** start page.
+Prefer a visual tour? See the **[Skipjack overview →](/variants#skipjack)** start page.
 :::
 
 **Based on:** [CentOS Stream 10](https://www.centos.org/centos-stream/)
