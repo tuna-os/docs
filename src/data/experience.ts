@@ -77,7 +77,7 @@ export const ROWS: Row[] = [
       niri: {
         state: 'failing',
         runs: ['46891287166'],
-        note: 'Stages 1, 2, 3, 5, 6 and 7 pass on USB and CD. Stage 4 (Recovery key) fails on USB and CD. On the current image the installed desktop is blank grey (stages 5 and 6); cause under diagnosis.',
+        note: 'Stages 1, 2, 3, 5, 6 and 7 pass on USB and CD. Stage 4 (Recovery key) fails on USB and CD: "The recovery key could not be made" (installer#516).',
       },
       pantheon: NONE,
     },
@@ -228,7 +228,7 @@ export const ROWS: Row[] = [
       cosmic: {
         state: 'failing',
         runs: ['46891287166'],
-        note: 'All 7 stages pass on USB. Stages 1 to 6 pass on CD. Stage 7 (Switch and roll back) fails on CD.',
+        note: 'Stage 6 shows the wallpaper only, with no COSMIC panel or dock, on USB and CD. Stage 7 (Switch and roll back) fails on CD: bootc status is not JSON.',
       },
       xfce: {state: 'failing', runs: ['46891287166'], note: 'Stage 1 (Live boot) fails on USB and CD.'},
       niri: {
