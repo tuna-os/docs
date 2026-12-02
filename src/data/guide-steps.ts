@@ -16,7 +16,7 @@ export type GuideStep = {
 
 export const GUIDE_STEPS: GuideStep[] = [
   {n: 1, id: 'get-app', title: 'Get the app', short: 'Get the app', icon: 'app', time: 'about 5 minutes', to: `${GUIDE_BASE}/get-media-writer`},
-  {n: 2, id: 'write-usb', title: 'Make the install stick', short: 'Make the stick', icon: 'stick', time: '15 to 40 minutes, mostly waiting', to: `${GUIDE_BASE}/write-usb-stick`},
+  {n: 2, id: 'write-usb', title: 'Make the install stick', short: 'Make the stick', icon: 'stick', time: '20 to 45 minutes, mostly waiting', to: `${GUIDE_BASE}/write-usb-stick`},
   {n: 3, id: 'boot-usb', title: 'Start from the stick', short: 'Start from the stick', icon: 'menu', time: '5 to 10 minutes', to: `${GUIDE_BASE}/start-from-usb`},
   {n: 4, id: 'installer', title: 'Install TunaOS', short: 'Install TunaOS', icon: 'installer', time: '10 to 20 minutes', to: `${GUIDE_BASE}/run-the-installer`},
   {n: 5, id: 'key', title: 'Save your recovery key', short: 'Save the key', icon: 'key', time: 'about 5 minutes', to: `${GUIDE_BASE}/recovery-key`},

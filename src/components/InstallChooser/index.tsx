@@ -238,6 +238,11 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
           <Link to="/docs/installer">Install TunaOS</Link> (about 15 minutes).
         </li>
       </ol>
+      <p className={styles.text}>
+        Following the <Link to="/docs/install-guide">step-by-step guide</Link>? This page is
+        the short form of its first two steps. When the stick is made, continue at{' '}
+        <Link to="/docs/install-guide/start-from-usb">Step 3</Link>.
+      </p>
 
       <ul className={styles.links}>
         {otherArch && platform?.kind === 'linux' && (
