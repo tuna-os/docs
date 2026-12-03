@@ -16,15 +16,15 @@ This guide helps you pick the variant for your hardware, your stability needs an
 
 If you are not sure where to start, follow these recommended paths:
 
-- **Workstation / Daily Driver (Maximum Stability):** Choose **[Albacore](/albacore)** (AlmaLinux 10). It provides a 10-year enterprise support lifecycle, rock-solid stability, and optional `-nvidia` or `-hwe` (Hardware Enablement) kernel editions.
-- **Developer / Fresh Packages on Enterprise Base:** Choose **[Yellowfin](/yellowfin)** (AlmaLinux Kitten 10). It tracks newer packages and kernels ahead of stable Enterprise Linux and keeps enterprise compatibility.
-- **Upstream RHEL Preview:** Choose **[Skipjack](/skipjack)** (CentOS Stream 10). It tracks the upstream CentOS Stream so you can test and preview future releases of Enterprise Linux.
-- **Newest Fedora:** Choose **[Bonito](/bonito)** (Fedora 44). For users who want the latest mainline kernel, Mesa drivers, and desktop toolchains on an immutable base.
-- **elementary OS Desktop:** Choose **[Gurnard](/gurnard)** (Ubuntu 24.04 LTS with Pantheon). It gives you the elementary OS desktop on an LTS base.
-- **Arch Linux:** Choose **[Marlin](/marlin)** (Arch Linux). Newest packages on a composefs-native bootc base with continuous updates.
+- **Workstation / Daily Driver (Maximum Stability):** Choose **[Albacore](/variants#albacore)** (AlmaLinux 10). It provides a 10-year enterprise support lifecycle, rock-solid stability, and optional `-nvidia` or `-hwe` (Hardware Enablement) kernel editions.
+- **Developer / Fresh Packages on Enterprise Base:** Choose **[Yellowfin](/variants#yellowfin)** (AlmaLinux Kitten 10). It tracks newer packages and kernels ahead of stable Enterprise Linux and keeps enterprise compatibility.
+- **Upstream RHEL Preview:** Choose **[Skipjack](/variants#skipjack)** (CentOS Stream 10). It tracks the upstream CentOS Stream so you can test and preview future releases of Enterprise Linux.
+- **Newest Fedora:** Choose **[Bonito](/variants#bonito)** (Fedora 44). For users who want the latest mainline kernel, Mesa drivers, and desktop toolchains on an immutable base.
+- **elementary OS Desktop:** Choose **[Gurnard](/variants#gurnard)** (Ubuntu 24.04 LTS with Pantheon). It gives you the elementary OS desktop on an LTS base.
+- **Arch Linux:** Choose **[Marlin](/variants#marlin)** (Arch Linux). Newest packages on a composefs-native bootc base with continuous updates.
 - **Apple Silicon Macs:** TunaOS is not available yet. See [Apple Silicon Macs](apple-silicon.md).
 
-> **Not sure?** Start with **[Yellowfin](/yellowfin)** (AlmaLinux Kitten 10) with GNOME. The download page recommends it. No installer test has run on a Yellowfin cell yet. Albacore has the same EL10 base, and its GNOME, KDE and Tuna cells pass. If you want the most tested path, choose Albacore or Bonito.
+> **Not sure?** Start with **[Yellowfin](/variants#yellowfin)** (AlmaLinux Kitten 10) with GNOME. The download page recommends it. No installer test has run on a Yellowfin cell yet. Albacore has the same EL10 base, and its GNOME, KDE and Tuna cells pass. If you want the most tested path, choose Albacore or Bonito.
 
 ---
 
@@ -34,20 +34,20 @@ The table below summarizes the key attributes for each TunaOS variant:
 
 | Variant | Base Distribution | Stability / Cadence | Target Audience & Best For | Architectures | Installer test (2026-11-29) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **[Albacore](/albacore)** | AlmaLinux 10 | Enterprise (10-yr lifecycle) | Flagship daily driver, enterprise workstations | `amd64`, `amd64-v2`, `arm64` | GNOME, KDE and Tuna pass |
-| **[Yellowfin](/yellowfin)** | AlmaLinux Kitten 10 | Fresh + Enterprise | Developers, lead developer's daily driver | `amd64`, `amd64-v2`, `arm64` | Not run |
-| **[Skipjack](/skipjack)** | CentOS Stream 10 | Rolling preview | Upstream RHEL testing and contribution | `amd64`, `arm64` | Tuna passes |
-| **[Redfin](/redfin)** | RHEL 10 | Enterprise (Local-build) | Secure enterprise workspaces (requires local build) | `amd64`, `arm64` | Not run |
-| **[Bonito](/bonito)** | Fedora 44 | Bleeding edge | Latest mainline kernel, Mesa, and toolchains | `amd64`, `arm64` | Tuna, KDE, COSMIC and XFCE pass. niri is partial. GNOME is not run |
-| **[Bonito Rawhide](/bonito-rawhide)** | Fedora Rawhide | Rawhide development | Fedora upstream development and testing | `amd64`, `arm64` | Not run |
-| **[Hummingbird](/hummingbird)** | Fedora Hummingbird | Experimental | Hardened container-native base testing | `amd64`, `arm64` | Tuna fails at stage 5 |
-| **[Grouper](/grouper)** | Ubuntu 26.04 | Beta | Ubuntu bootc on composefs, published for testing | `amd64` | Tuna passes |
-| **[Gurnard](/gurnard)** | Ubuntu 24.04 LTS | Stable LTS | elementary OS Pantheon desktop experience | `amd64`, `arm64` | Pantheon passes |
-| **[Marlin](/marlin)** | Arch Linux | Rolling release | Absolute newest packages on Arch rolling | `amd64` | Tuna fails at stage 5 |
-| **[Flounder](/flounder)** | Debian 13 Trixie | Debian stable | Stable Debian base with containerized delivery | `amd64` | Not run |
-| **[Flounder Sid](/flounder-sid)** | Debian Sid | Debian unstable | Rolling Debian development base | `amd64` | Not run |
-| **[Sailfin](/sailfin)** | openSUSE Tumbleweed | openSUSE rolling | Transactional openSUSE rolling package base | `amd64` | Tuna fails at stage 1 |
-| **[Guppy](/guppy)** | Gentoo Linux | Gentoo stable | Source-based Gentoo compiled on bootc layers | `amd64` | Not run |
+| **[Albacore](/variants#albacore)** | AlmaLinux 10 | Enterprise (10-yr lifecycle) | Flagship daily driver, enterprise workstations | `amd64`, `amd64-v2`, `arm64` | GNOME, KDE and Tuna pass |
+| **[Yellowfin](/variants#yellowfin)** | AlmaLinux Kitten 10 | Fresh + Enterprise | Developers, lead developer's daily driver | `amd64`, `amd64-v2`, `arm64` | Not run |
+| **[Skipjack](/variants#skipjack)** | CentOS Stream 10 | Rolling preview | Upstream RHEL testing and contribution | `amd64`, `arm64` | Tuna passes |
+| **[Redfin](/variants#redfin)** | RHEL 10 | Enterprise (Local-build) | Secure enterprise workspaces (requires local build) | `amd64`, `arm64` | Not run |
+| **[Bonito](/variants#bonito)** | Fedora 44 | Bleeding edge | Latest mainline kernel, Mesa, and toolchains | `amd64`, `arm64` | Tuna, KDE, COSMIC and XFCE pass. niri is partial. GNOME is not run |
+| **[Bonito Rawhide](/variants#bonito-rawhide)** | Fedora Rawhide | Rawhide development | Fedora upstream development and testing | `amd64`, `arm64` | Not run |
+| **[Hummingbird](/variants#hummingbird)** | Fedora Hummingbird | Experimental | Hardened container-native base testing | `amd64`, `arm64` | Tuna fails at stage 5 |
+| **[Grouper](/variants#grouper)** | Ubuntu 26.04 | Beta | Ubuntu bootc on composefs, published for testing | `amd64` | Tuna passes |
+| **[Gurnard](/variants#gurnard)** | Ubuntu 24.04 LTS | Stable LTS | elementary OS Pantheon desktop experience | `amd64`, `arm64` | Pantheon passes |
+| **[Marlin](/variants#marlin)** | Arch Linux | Rolling release | Absolute newest packages on Arch rolling | `amd64` | Tuna fails at stage 5 |
+| **[Flounder](/variants#flounder)** | Debian 13 Trixie | Debian stable | Stable Debian base with containerized delivery | `amd64` | Not run |
+| **[Flounder Sid](/variants#flounder-sid)** | Debian Sid | Debian unstable | Rolling Debian development base | `amd64` | Not run |
+| **[Sailfin](/variants#sailfin)** | openSUSE Tumbleweed | openSUSE rolling | Transactional openSUSE rolling package base | `amd64` | Tuna fails at stage 1 |
+| **[Guppy](/variants#guppy)** | Gentoo Linux | Gentoo stable | Source-based Gentoo compiled on bootc layers | `amd64` | Not run |
 
 The last column shows the result of the [seven-stage install test](validation.mdx). "Pass" means that the cell passed all seven stages from USB and CD in a virtual machine. "Not run" means that the image exists and has no installer run. It does not mean that the image is bad.
 
@@ -63,7 +63,7 @@ Each variant offers desktop flavors tailored to different workflows:
 - **COSMIC:** Next-generation Rust-built desktop from System76 (see the [COSMIC Quick Start](/docs/cosmic-quickstart)).
 - **Niri:** Keyboard-driven, scrollable-tiling Wayland compositor (see the [Niri Quick Start](/docs/niri-quickstart)).
 - **XFCE:** A lightweight classic desktop that runs on Wayland via the new `xfwl4` compositor.
-- **Pantheon:** elementary OS's minimal, simple desktop (featured on [Gurnard](/gurnard)).
+- **Pantheon:** elementary OS's minimal, simple desktop (featured on [Gurnard](/variants#gurnard)).
 
 Not every base has every desktop. The grid on the [test status page](validation.mdx) shows which cells exist.
 

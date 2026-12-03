@@ -162,7 +162,7 @@ const config: Config = {
         {
           title: 'Images',
           items: [
-            ...MAIN_VARIANTS.map((v) => ({label: `${v.name} (${v.base})`, to: `/${v.id}`})),
+            ...MAIN_VARIANTS.map((v) => ({label: `${v.name} (${v.base})`, to: `/variants#${v.id}`})),
             {label: 'All variants', to: '/variants'},
             {label: 'Build matrix', to: '/matrix'},
             {label: 'Build health', to: '/build-health'},

@@ -5,7 +5,7 @@ sidebar_position: 6
 # Grouper (Ubuntu)
 
 :::tip[Visual overview]
-Prefer a visual tour? See the **[Grouper overview →](/grouper)** start page.
+Prefer a visual tour? See the **[Grouper overview →](/variants#grouper)** start page.
 :::
 
 **Based on:** [Ubuntu 26.04](https://ubuntu.com/)

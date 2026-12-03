@@ -5,7 +5,7 @@ sidebar_position: 2
 # Albacore (AlmaLinux)
 
 :::tip[Visual overview]
-Prefer a visual tour? See the **[Albacore overview →](/albacore)** start page.
+Prefer a visual tour? See the **[Albacore overview →](/variants#albacore)** start page.
 :::
 
 **Based on:** [AlmaLinux 10.0](https://almalinux.org/blog/2025-05-27-welcoming-almalinux-10/)

@@ -5,7 +5,7 @@ sidebar_position: 5
 # Bonito (Fedora)
 
 :::tip[Visual overview]
-Prefer a visual tour? See the **[Bonito overview →](/bonito)** start page.
+Prefer a visual tour? See the **[Bonito overview →](/variants#bonito)** start page.
 :::
 
 **Based on:** [Fedora 44](https://fedoraproject.org/)

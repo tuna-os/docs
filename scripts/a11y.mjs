@@ -29,7 +29,6 @@ const DEFAULT_PATHS = [
   '/metrics',
   '/projects',
   '/support',
-  '/albacore',
   '/tacklebox',
   '/docs/install-guide',
   '/docs/install-guide/get-media-writer',

@@ -21,7 +21,7 @@ Example image names:
 - `ghcr.io/tuna-os/albacore:gnome-nvidia`
 - `ghcr.io/tuna-os/yellowfin:gnome-nvidia-hwe`
 
-Not every variant publishes an `-nvidia` flavor. Check the page of your variant, such as [Albacore](/albacore), before you switch. See [Variant guide](./choosing-a-variant.md) for the full list.
+Not every variant publishes an `-nvidia` flavor. Check the page of your variant, such as [Albacore](/variants#albacore), before you switch. See [Variant guide](./choosing-a-variant.md) for the full list.
 
 Other variants use open-source drivers. This guide does not cover them.
 

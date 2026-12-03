@@ -6,6 +6,22 @@ import Link from '@docusaurus/Link';
 import {MAIN_VARIANTS, OTHER_VARIANTS, type Variant} from '@site/src/data/variants';
 import {emojiMarkFor} from '@site/src/data/identity';
 import BuildStreamFamily from '@site/src/components/BuildStreamFamily';
+import useIsoNames from '@site/src/hooks/useIsoNames';
+import {ISO_BASE_URL, isoNameForImage} from '@site/src/utils/isoNaming';
+import {defaultPlatform} from '@site/src/components/ImagePicker/selection';
+import {getBuilderPresetUrl, isCutOver} from '@site/src/data/delivery-policy.mjs';
+
+// Flavor tag is the image ref part after the colon
+// (ghcr.io/tuna-os/albacore:gnome -> gnome), matching both the ISO
+// filename scheme and the delivery-policy target identity.
+function flavorTagForImage(image: string): string | null {
+  const tag = image.split(':')[1];
+  return tag || null;
+}
+
+// Bases with a hand-written reference page in docs/. Kept explicit: the docs
+// tree is largely synced from other repositories, so it cannot be derived.
+const VARIANT_DOC_IDS = new Set(['albacore', 'yellowfin', 'skipjack', 'bonito', 'grouper', 'marlin']);
 
 import page from '@site/src/css/page.module.css';
 import styles from './variants.module.css';
@@ -17,7 +33,7 @@ function desktopList(variant: Variant): string {
 
 function MainCard({variant}: {variant: Variant}): ReactNode {
   return (
-    <Link to={`/${variant.id}`} className={clsx(page.card, page.cardLinked)}>
+    <Link to={`#${variant.id}`} className={clsx(page.card, page.cardLinked)}>
       <div className={styles.cardHead}>
         <img className={styles.mark} src={emojiMarkFor(variant.id)} alt="" width={40} height={40} loading="lazy" />
         <Heading as="h3" className={page.cardTitle}>
@@ -36,7 +52,7 @@ function MainCard({variant}: {variant: Variant}): ReactNode {
 
 function OtherRow({variant}: {variant: Variant}): ReactNode {
   return (
-    <Link to={`/${variant.id}`} className={styles.row}>
+    <Link to={`#${variant.id}`} className={styles.row}>
       <span className={styles.rowName}>
         <img className={styles.rowMark} src={emojiMarkFor(variant.id)} alt="" width={22} height={22} loading="lazy" />
         {variant.name}
@@ -48,7 +64,137 @@ function OtherRow({variant}: {variant: Variant}): ReactNode {
   );
 }
 
+function FlavorRows({variant, isoNames}: {variant: Variant; isoNames: Set<string> | null}): ReactNode {
+  return (
+    <>
+      <div className={styles.flavorTable}>
+        {variant.flavors.map((f) => {
+          const isoName = isoNameForImage(variant.id, f.image);
+          const isoUrl = isoName && isoNames?.has(isoName) ? `${ISO_BASE_URL}/${isoName}.iso` : null;
+          const tag = flavorTagForImage(f.image);
+          const platform = defaultPlatform(variant.id);
+          const cutOver = tag ? isCutOver(variant.id, tag, platform) : false;
+          const presetUrl =
+            tag && cutOver ? getBuilderPresetUrl({variant: variant.id, flavor: tag, platform}) : null;
+          return (
+            <div key={f.image} className={styles.flavorRow}>
+              <span className={styles.flavorName}>
+                {f.name}
+                {f.note && <span className={styles.flavorNote}>{f.note}</span>}
+              </span>
+              <code className={styles.flavorImage}>{f.image}</code>
+              {presetUrl ? (
+                <>
+                  <a href={presetUrl} className={clsx('button button--sm button--primary', styles.flavorDownload)}>
+                    🛠️ Build
+                  </a>
+                  {isoUrl && (
+                    <a href={isoUrl} className={clsx('button button--sm button--outline', styles.flavorDownload)}>
+                      ⬇️ ISO
+                    </a>
+                  )}
+                </>
+              ) : (
+                isoUrl && (
+                  <a href={isoUrl} className={clsx('button button--sm button--primary', styles.flavorDownload)}>
+                    ⬇️ ISO
+                  </a>
+                )
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div className={styles.rebaseBox}>
+        <span className={styles.rebaseLabel}>
+          Move an existing bootc system here with <Link to="/docs/bootc-migrate">bootc-migrate</Link>
+        </span>
+        <pre className={styles.rebaseCode}>
+          <code>{`sudo bootc-migrate --target-image ${variant.flavors[0].image}`}</code>
+        </pre>
+      </div>
+    </>
+  );
+}
+
+function StatsRow({variant}: {variant: Variant}): ReactNode {
+  return (
+    <div className={styles.statRow}>
+      {variant.stats.map((s) => (
+        <div key={s.label} className={styles.statChip}>
+          <span className={styles.statValue}>{s.value}</span>
+          <span className={styles.statLabel}>{s.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function DetailActions({variant}: {variant: Variant}): ReactNode {
+  return (
+    <div className={clsx(page.btnRow, page.btnRowLeft, styles.detailActions)}>
+      <Link className={clsx('button', page.btnPrimary)} to="/download">
+        Get {variant.name} with Media Writer
+      </Link>
+      {VARIANT_DOC_IDS.has(variant.id) && (
+        <Link className={clsx('button', page.btnGhost)} to={`/docs/${variant.id}`}>
+          Full docs
+        </Link>
+      )}
+      {variant.id === 'gurnard' && (
+        <Link className={clsx('button', page.btnGhost)} to="/docs/gurnard/pantheon-shortcuts">
+          Pantheon shortcuts
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function VariantDetail({variant, isoNames}: {variant: Variant; isoNames: Set<string> | null}): ReactNode {
+  return (
+    <article className={styles.detail}>
+      <div className={styles.detailHead}>
+        <img className={styles.mark} src={emojiMarkFor(variant.id)} alt="" width={40} height={40} loading="lazy" />
+        <Heading as="h3" id={variant.id} className={styles.detailName}>
+          {variant.name}
+        </Heading>
+        {variant.recommended && <span className={page.chip}>Start here</span>}
+        <a className={styles.detailBase} href={variant.baseUrl} target="_blank" rel="noreferrer">
+          Based on {variant.base}
+        </a>
+      </div>
+      <p className={styles.detailLede}>{variant.lede}</p>
+      <p className={styles.desktops}>{desktopList(variant)}</p>
+      <StatsRow variant={variant} />
+      <FlavorRows variant={variant} isoNames={isoNames} />
+      <DetailActions variant={variant} />
+    </article>
+  );
+}
+
+function VariantDetailCompact({variant, isoNames}: {variant: Variant; isoNames: Set<string> | null}): ReactNode {
+  return (
+    <article className={styles.detail}>
+      <div className={styles.detailHead}>
+        <img className={styles.mark} src={emojiMarkFor(variant.id)} alt="" width={40} height={40} loading="lazy" />
+        <Heading as="h3" id={variant.id} className={styles.detailName}>
+          {variant.name}
+        </Heading>
+        <a className={styles.detailBase} href={variant.baseUrl} target="_blank" rel="noreferrer">
+          Based on {variant.base}
+        </a>
+      </div>
+      <p className={styles.detailLede}>{variant.blurb}</p>
+      <p className={styles.desktops}>{desktopList(variant)}</p>
+      <StatsRow variant={variant} />
+      <FlavorRows variant={variant} isoNames={isoNames} />
+      <DetailActions variant={variant} />
+    </article>
+  );
+}
+
 export default function Variants(): ReactNode {
+  const isoNames = useIsoNames();
   return (
     <Layout
       title="Variants"
@@ -123,6 +269,28 @@ export default function Variants(): ReactNode {
             <div className={page.sectionHead}>
               <Heading as="h2" className={page.sectionTitle}>
                 <span className={page.sectionMark}>03.</span>
+                Each image in detail
+              </Heading>
+              <p className={page.sectionSub}>
+                Everything about each image on this one page: what it is, its
+                flavors, and how to get it. The cards above jump straight to
+                the image you want.
+              </p>
+            </div>
+            {MAIN_VARIANTS.map((v) => (
+              <VariantDetail key={v.id} variant={v} isoNames={isoNames} />
+            ))}
+            {OTHER_VARIANTS.map((v) => (
+              <VariantDetailCompact key={v.id} variant={v} isoNames={isoNames} />
+            ))}
+          </div>
+        </section>
+
+        <section className={clsx(page.section, page.sectionAlt)}>
+          <div className={page.sectionInner}>
+            <div className={page.sectionHead}>
+              <Heading as="h2" className={page.sectionTitle}>
+                <span className={page.sectionMark}>04.</span>
                 BuildStream variants
               </Heading>
               <p className={page.sectionSub}>

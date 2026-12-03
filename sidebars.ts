@@ -71,10 +71,10 @@ const sidebars: SidebarsConfig = {
       // Showcase: the rich, visual landing pages (custom React pages), with the
       // detailed per-variant reference docs nested beneath.
       items: [
-        {type: 'link', label: 'Albacore — AlmaLinux 10', href: '/albacore'},
-        {type: 'link', label: 'Yellowfin — AlmaLinux Kitten', href: '/yellowfin'},
-        {type: 'link', label: 'Skipjack — CentOS Stream 10', href: '/skipjack'},
-        {type: 'link', label: 'Bonito — Fedora 44', href: '/bonito'},
+        {type: 'link', label: 'Albacore — AlmaLinux 10', href: '/variants#albacore'},
+        {type: 'link', label: 'Yellowfin — AlmaLinux Kitten', href: '/variants#yellowfin'},
+        {type: 'link', label: 'Skipjack — CentOS Stream 10', href: '/variants#skipjack'},
+        {type: 'link', label: 'Bonito — Fedora 44', href: '/variants#bonito'},
         {type: 'link', label: 'All variants (Ubuntu, Arch, Debian, …)', href: '/variants'},
         'siblings',
         'ubuntu-core-desktop',
