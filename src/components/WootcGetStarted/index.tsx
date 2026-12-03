@@ -93,6 +93,11 @@ export default function WootcGetStarted(): ReactNode {
             </a>
           </div>
         )}
+        <p className={styles.text}>
+          After your first start, the <Link to="/docs/wootc/user-guide">wootc user guide</Link>{' '}
+          covers living in TunaOS, bringing your files over from Windows, and removing wootc in
+          full.
+        </p>
       </div>
     </section>
   );
