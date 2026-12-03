@@ -71,6 +71,21 @@ const config: Config = {
             editUrl:
               'https://github.com/tuna-os/docs/tree/main/',
           },
+          blog: {
+            routeBasePath: 'blog',
+            showReadingTime: true,
+            blogTitle: 'TunaOS Blog',
+            blogDescription: 'Announcements and engineering updates from the TunaOS project.',
+            blogSidebarTitle: 'Recent posts',
+            blogSidebarCount: 10,
+            editUrl: 'https://github.com/tuna-os/docs/tree/main/',
+            feedOptions: {
+              type: ['rss', 'atom'],
+              title: 'TunaOS Blog',
+              description: 'Announcements and engineering updates from the TunaOS project.',
+              copyright: `Copyright © ${new Date().getFullYear()} TunaOS Project.`,
+            },
+          },
           theme: {
             customCss: './src/css/custom.css',
           },
@@ -127,6 +142,7 @@ const config: Config = {
           position: 'left',
           label: 'Docs',
         },
+        {to: '/blog', label: 'Blog', position: 'left'},
         {
           href: 'https://github.com/tuna-os/tunaOS',
           position: 'right',
@@ -156,6 +172,10 @@ const config: Config = {
             {
               label: 'System Requirements',
               to: 'docs/system-requirements',
+            },
+            {
+              label: 'Blog',
+              to: '/blog',
             },
           ],
         },
