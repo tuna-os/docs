@@ -77,7 +77,7 @@ export const ROWS: Row[] = [
       niri: {
         state: 'failing',
         runs: ['47052226564'],
-        note: 'Stages 1, 2, 3 and 7 pass on USB. Stage 4 (Recovery key) fails on USB and CD. Stages 1, 2, 3, 5, 6 and 7 pass on CD.',
+        note: 'Stages 1, 2, 3 and 7 pass on USB. Stage 4 (Recovery key) fails on USB and CD. Stages 5 (First boot) and 6 (Desktop) fail on USB: the screen is blank after login. Stages 1, 2, 3, 5, 6 and 7 pass on CD.',
       },
       pantheon: NONE,
     },
@@ -225,7 +225,11 @@ export const ROWS: Row[] = [
         runs: ['47052226564'],
         note: 'Stages 1 to 4 pass on USB and CD. Stage 5 (First boot) is not verified on USB and CD. Stage 6 (Desktop) fails on USB and CD.',
       },
-      cosmic: {state: 'proven', runs: ['47052226564']},
+      cosmic: {
+        state: 'failing',
+        runs: ['47052226564'],
+        note: 'Stages 1 to 5 and 7 pass on USB and CD. Stage 6 shows the wallpaper only, with no COSMIC panel or dock, on USB and CD.',
+      },
       xfce: {state: 'failing', runs: ['47052226564'], note: 'Stage 1 (Live boot) fails on USB and CD.'},
       niri: {
         state: 'failing',
