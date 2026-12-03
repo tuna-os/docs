@@ -322,8 +322,8 @@ function getStatusBanner(status) {
 
 // Docusaurus omits IDs on H1 headings. Retarget local links to the removed
 // README title to the page top instead of leaving a fragment with no target.
-async function readmeIndex(content, {repo, branch, label, position, slug, status = 'unknown'}) {
-  let body = fixRelativeLinks(sanitizeHtml(content), repo, '', branch);
+async function readmeIndex(content, {repo, branch, label, position, slug, status = 'unknown', srcDir = ''}) {
+  let body = fixRelativeLinks(sanitizeHtml(content), repo, srcDir, branch);
   const title = body.match(/^# (.*)\n\n?/);
   if (title) {
     // Classification also imports this module in clean lint checkouts. Load

@@ -15,7 +15,8 @@
       "tunaos/index": "README.md",
       "tunaos/CONTRIBUTING": "CONTRIBUTING.md",
       "tunaos/ROADMAP": "ROADMAP.md",
-      "tunaos/SECURITY": "SECURITY.md"
+      "tunaos/SECURITY": "SECURITY.md",
+      "icefish/index": "icefish/README.md"
     }
   },
   "bluefin-cli": {
@@ -784,14 +785,6 @@
     "pages": {
       "tuna-system/index": "README.md",
       "tuna-system/ROADMAP": "ROADMAP.md"
-    }
-  },
-  "icefish": {
-    "revision": "efd5e228a7307fa0c13f24737469bff8bedd7073",
-    "lastSuccessfulFetch": "2026-12-02T01:21:07.599Z",
-    "status": "ok",
-    "pages": {
-      "icefish/index": "README.md"
     }
   }
 }
