@@ -87,7 +87,7 @@ is experimental.
   `cosmic`, `niri`, `xfce` and `base`. CI signs each image.
 - **Do not install the images from 2026-12-01.** They do not boot in a
   virtual machine with a virtio disk. The fix is in
-  [icefish#2](https://github.com/tuna-os/icefish/pull/2). The next build
+  [tunaOS#5358](https://github.com/tuna-os/tunaOS/pull/5358). The next build
   replaces them.
 - **Tests.** The CI installs each image on an empty disk and starts it. Then
   it restarts the machine and checks that your files and accounts stay.

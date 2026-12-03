@@ -37,9 +37,9 @@ CI. The other four desktops are shown below, from the VM test.
 
 | GNOME | KDE Plasma |
 |---|---|
-| ![GNOME](https://raw.githubusercontent.com/tuna-os/icefish/main/docs/screenshots/gnome.png) | ![KDE](https://raw.githubusercontent.com/tuna-os/icefish/main/docs/screenshots/kde.png) |
+| ![GNOME](https://raw.githubusercontent.com/tuna-os/tunaOS/main/icefish/docs/screenshots/gnome.png) | ![KDE](https://raw.githubusercontent.com/tuna-os/tunaOS/main/icefish/docs/screenshots/kde.png) |
 | **COSMIC** | **XFCE (Wayland)** |
-| ![COSMIC](https://raw.githubusercontent.com/tuna-os/icefish/main/docs/screenshots/cosmic.png) | ![XFCE](https://raw.githubusercontent.com/tuna-os/icefish/main/docs/screenshots/xfce.png) |
+| ![COSMIC](https://raw.githubusercontent.com/tuna-os/tunaOS/main/icefish/docs/screenshots/cosmic.png) | ![XFCE](https://raw.githubusercontent.com/tuna-os/tunaOS/main/icefish/docs/screenshots/xfce.png) |
 
 ## How it differs from NixOS
 
@@ -61,7 +61,7 @@ from Containerfiles and shared build scripts. Icefish shares none of that
 pipeline: the system is in `/nix/store`, not FHS `/usr`, and there is no
 package manager in the image. The TunaOS contract (branding,
 `image-info.json`, remora, uupd, Flatpak) is in
-[`modules/icefish-base.nix`](https://github.com/tuna-os/icefish/blob/main/modules/icefish-base.nix), and the pins for remora
+[`modules/icefish-base.nix`](https://github.com/tuna-os/tunaOS/blob/main/icefish/modules/icefish-base.nix), and the pins for remora
 and uupd match tunaOS's.
 
 ## Install
@@ -94,7 +94,7 @@ skopeo copy oci:result:latest containers-storage:localhost/icefish:gnome
 
 ```sh
 cosign verify ghcr.io/tuna-os/icefish:gnome \
-  --certificate-identity-regexp 'https://github.com/tuna-os/icefish/.github/workflows/build.yml@refs/heads/main' \
+  --certificate-identity-regexp 'https://github.com/tuna-os/tunaOS/.github/workflows/build-icefish.yml@refs/heads/main' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 

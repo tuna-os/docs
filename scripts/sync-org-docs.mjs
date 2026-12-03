@@ -58,6 +58,7 @@ const SKIP = new Set([
   'demo-repository', '.github', 'docs',  // boilerplate / this repo
   'first-setup', 'thinkpad-x13s-gnome-build-meta',  // internal
   'tables', 'letters', 'decks',  // archived Python apps, superseded by gtk-office-suite
+  'icefish',  // moved into tunaOS (icefish/); see SUBDIR_READMES
 ]);
 
 // The sync config. Loaded once at startup from scripts/sync-org-docs.config.json, next
@@ -150,6 +151,13 @@ const SKIP_DOCS_DIR = new Set([
 
 // Per-repo subdirectory to sync instead of docs/ (for repos with nested doc structure).
 const DOCS_SUBDIR = {};
+
+// A project that lives in a subdirectory of another repo: its README becomes
+// docs/<slug>/index.md, taken from the clone that repo already gets.
+// Icefish moved into tunaOS (tuna-os/tunaOS#5358).
+const SUBDIR_READMES = {
+  tunaOS: [{dir: 'icefish', slug: 'icefish', label: 'icefish'}],
+};
 
 const ORG = 'tuna-os';
 const DOCS_DIR = 'docs';
@@ -614,6 +622,22 @@ async function main({
           pages[`${slug}/${output.replace(/\.(md|rst)$/, '')}`] = `${docsSubdir}/${file}`;
           console.log(`  ✓ ${docsSubdir}/${file} → ${output}`);
         }
+      }
+
+      // ── Subdirectory READMEs (projects that live inside this repo) ──
+      for (const sub of SUBDIR_READMES[repo] || []) {
+        const subReadme = join(dir, sub.dir, 'README.md');
+        if (!existsSync(subReadme)) continue;
+        const subTarget = join(destination, sub.slug);
+        mkdirSync(subTarget, {recursive: true});
+        const content = await readmeIndex(readFileSync(subReadme, 'utf8'), {
+          repo, branch, label: sub.label, position: 1, slug: sub.slug,
+          status: 'unknown', srcDir: sub.dir,
+        });
+        writeFileSync(join(subTarget, 'index.md'), content);
+        WRITTEN.push(join(subTarget, 'index.md'));
+        pages[`${sub.slug}/index`] = `${sub.dir}/README.md`;
+        console.log(`  ✓ ${sub.dir}/README.md → ${sub.slug}/index.md`);
       }
 
       // ── Reconcile deletions ──

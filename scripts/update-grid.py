@@ -70,7 +70,6 @@ REPO = "tuna-os/tunaOS"
 SIBLING_REPOS = {
     "brussels": "tuna-os/brussels",
     "tromso": "tuna-os/tromso",
-    "icefish": "tuna-os/icefish",
 }
 # "e2e (cell)" in a tunaOS run; "<caller job> / e2e (cell)" when a sibling
 # repository calls the workflow.
