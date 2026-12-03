@@ -117,6 +117,19 @@ function FlavorRows({variant, isoNames}: {variant: Variant; isoNames: Set<string
   );
 }
 
+function StatsRow({variant}: {variant: Variant}): ReactNode {
+  return (
+    <div className={styles.statRow}>
+      {variant.stats.map((s) => (
+        <div key={s.label} className={styles.statChip}>
+          <span className={styles.statValue}>{s.value}</span>
+          <span className={styles.statLabel}>{s.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function DetailActions({variant}: {variant: Variant}): ReactNode {
   return (
     <div className={clsx(page.btnRow, page.btnRowLeft, styles.detailActions)}>
@@ -152,14 +165,7 @@ function VariantDetail({variant, isoNames}: {variant: Variant; isoNames: Set<str
       </div>
       <p className={styles.detailLede}>{variant.lede}</p>
       <p className={styles.desktops}>{desktopList(variant)}</p>
-      <div className={styles.statRow}>
-        {variant.stats.map((s) => (
-          <div key={s.label} className={styles.statChip}>
-            <span className={styles.statValue}>{s.value}</span>
-            <span className={styles.statLabel}>{s.label}</span>
-          </div>
-        ))}
-      </div>
+      <StatsRow variant={variant} />
       <FlavorRows variant={variant} isoNames={isoNames} />
       <DetailActions variant={variant} />
     </article>
@@ -180,6 +186,7 @@ function VariantDetailCompact({variant, isoNames}: {variant: Variant; isoNames: 
       </div>
       <p className={styles.detailLede}>{variant.blurb}</p>
       <p className={styles.desktops}>{desktopList(variant)}</p>
+      <StatsRow variant={variant} />
       <FlavorRows variant={variant} isoNames={isoNames} />
       <DetailActions variant={variant} />
     </article>
