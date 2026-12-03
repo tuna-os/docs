@@ -60,6 +60,10 @@ export type Project = {
   status: ProjectStatus;
   category: ProjectCategory;
   tagline: string;
+  // One plain-English line that says what the project is for, shown under
+  // the name on the /projects card. A newcomer should not need the
+  // tagline's small print to learn what "Letters" or "Lifafa" does.
+  plain?: string;
   lede: string;
   accent: string;
   accent2: string;
@@ -114,6 +118,7 @@ export const PROJECTS: Project[] = [
     name: 'wootc',
     status: 'alpha',
     category: 'install',
+    plain: 'Installs TunaOS next to Windows — no USB stick needed.',
     tagline: 'Install TunaOS next to Windows, without a USB stick. Windows stays.',
     lede:
       'wootc puts a TunaOS desktop in one file next to your Windows files and adds TunaOS to the start-up menu. It does not change your Windows partitions, and Windows starts by default until you choose otherwise. To remove it, uninstall wootc in Windows Settings › Apps. This is an alpha: the uninstaller tries to remove everything, but it can leave files or a start-up entry behind.',
@@ -350,6 +355,7 @@ export const PROJECTS: Project[] = [
     name: 'Mandelbrot',
     status: 'alpha',
     category: 'apps',
+    plain: 'Chat and calls — group chats on the Matrix network.',
     tagline: 'The GNOME-native Matrix client, evolved — calling, sliding sync, and QR login. Forked from Fractal.',
     lede:
       'Mandelbrot is a friendly fork of GNOME Fractal that pushes further into the modern Matrix feature set: native MatrixRTC voice & video calling, simplified sliding sync, QR login, threads, and polls — all in a fast Rust + GTK 4 + Libadwaita app that keeps everything you love about Fractal.',
@@ -470,6 +476,7 @@ export const PROJECTS: Project[] = [
     name: 'Tables',
     status: 'alpha',
     category: 'apps',
+    plain: 'Spreadsheets — numbers, budgets and lists. Opens Excel files.',
     tagline: 'A pure Rust GNOME spreadsheet with a formula engine, charts, and multi-sheet workbooks.',
     lede:
       'Tables is a libadwaita spreadsheet application for GNOME, written in Rust with GTK4 — no WebKit, no Python. Powered by the ironcalc_base formula engine, it reads and writes XLSX, XLS, and ODS via calamine and rust_xlsxwriter. Shares the suite-common scaffold with Letters and Decks.',
@@ -504,6 +511,7 @@ export const PROJECTS: Project[] = [
     name: 'Letters',
     status: 'alpha',
     category: 'apps',
+    plain: 'Word processor — write documents, and open Word files.',
     tagline: 'A pure Rust, minimalist word processor for the GNOME desktop — DOCX, ODT, Markdown, and PDF.',
     lede:
       'Letters is a clean, focused word processor for GNOME, written in Rust with GTK4 — no WebKit, no Python. It reads and writes DOCX natively via rdocx, ODT, and Markdown via pulldown-cmark, with footnotes and CommonMark round-trip fidelity. Shares the suite-common scaffold with Tables and Decks.',
@@ -538,6 +546,7 @@ export const PROJECTS: Project[] = [
     name: 'Decks',
     status: 'alpha',
     category: 'apps',
+    plain: 'Presentations — make slides and show them. Opens PowerPoint files.',
     tagline: 'A pure Rust GNOME presentation app with canvas editing and an object inspector.',
     lede:
       'Decks is a presentation app for GNOME, written in Rust with GTK4 — no WebKit, no Python. Edit slides on a native GTK canvas with an object inspector and presenter pill, and present fullscreen. Reads and writes PPTX and ODP via quick-xml and zip, with master slides and multi-page PDF export.',
@@ -572,6 +581,7 @@ export const PROJECTS: Project[] = [
     name: 'Mariner',
     status: 'alpha',
     category: 'apps',
+    plain: 'Files — browse, copy and organize your files and folders.',
     tagline: 'GNOME Files, plus everything the issue tracker rejected.',
     lede:
       'Mariner is a GTK4 + libadwaita file manager for the GNOME desktop. It drives the same widgets as GNOME Files (Nautilus), so it looks and behaves like home — then adds type-ahead navigation, dual-pane split view, a Quick Look preview, a command palette, full-text search, and a built-in disk analyzer on top.',
@@ -606,6 +616,7 @@ export const PROJECTS: Project[] = [
     name: 'Blueshell',
     status: 'alpha',
     category: 'apps',
+    plain: 'Terminal — a window for typing commands.',
     tagline: 'A container-native terminal for GNOME — the Ghostty engine, the Ptyxis experience.',
     lede:
       'Blueshell is a fork of Ghostty carrying the features of Ptyxis. It pairs Ghostty\'s GPU-accelerated terminal engine with the container-first workflow Ptyxis brought to GNOME: Toolbox, Distrobox and Podman containers straight in the new-tab menu, profiles that snapshot a whole configuration, and a preferences window that drives the Ghostty config live.',
@@ -640,6 +651,7 @@ export const PROJECTS: Project[] = [
     name: 'Ghostty',
     status: 'stable',
     category: 'apps',
+    plain: 'Terminal — the original Ghostty, a window for typing commands.',
     tagline: 'The upstream terminal, republished on the TunaOS remote and rebuilt weekly.',
     lede:
       'Ghostty is a fast, feature-rich terminal by Mitchell Hashimoto — GPU rendering, the Kitty graphics protocol, and a native GTK4 app on Linux. TunaOS carries it on the Flatpak remote as a convenience: the stock upstream terminal with no TunaOS patches, rebuilt every week from ghostty-org/ghostty:main.',
@@ -673,6 +685,7 @@ export const PROJECTS: Project[] = [
     name: 'Compass',
     status: 'alpha',
     category: 'apps',
+    plain: 'Launcher — press a key, type a few letters, open any app.',
     tagline: 'A keyboard-first launcher for Linux, rewritten in Rust from Vicinae.',
     lede:
       'Compass puts applications, commands, clipboard history, snippets, files, a calculator, emoji, windows and extensions behind one search field. It is a hard fork of Vicinae with the engine and interface rewritten in Rust and Iced, it draws on Wayland only, and it ships as a Flatpak on the TunaOS remote.',
@@ -993,14 +1006,16 @@ export const PROJECTS: Project[] = [
     name: 'Lifafa',
     status: 'alpha',
     category: 'apps',
-    tagline: 'The TunaOS email client for GNOME, with native Tuta and Proton Mail accounts.',
+    plain: 'Email — ordinary accounts like Gmail and Outlook, plus Tuta and Proton Mail.',
+    tagline: 'Email for GNOME — ordinary accounts, plus native Tuta and Proton Mail.',
     lede:
-      'A GNOME email client (a fork of Hylki) that treats Tuta and Proton Mail as first-class accounts instead of forcing them through a bridge.',
+      'A GNOME email client (a fork of Hylki). Ordinary email accounts work as you would expect — IMAP, POP3 and JMAP, with Gmail and Outlook sign-in — and Tuta and Proton Mail are first-class accounts too, instead of being forced through a bridge.',
     accent: '#831843',
     accent2: '#f472b6',
     repo: 'https://github.com/tuna-os/lifafa',
     docs: '/docs/lifafa',
     features: [
+      {emoji: '📥', title: 'Regular email too', text: 'Any IMAP, POP3 or JMAP account, plus Gmail and Outlook sign-in through GNOME Online Accounts.'},
       {emoji: '🔐', title: 'Native Tuta and Proton', text: 'Encrypted providers as real accounts, not IMAP workarounds.'},
       {emoji: '📬', title: 'A GNOME citizen', text: 'Built for the GNOME desktop, in the GNOME style.'},
     ],
@@ -1012,6 +1027,7 @@ export const PROJECTS: Project[] = [
     name: 'Tuna Mail',
     status: 'alpha',
     category: 'apps',
+    plain: 'Email on your phone — ordinary accounts, plus Tuta and Proton Mail.',
     tagline: 'The TunaOS email app for Android, with native Tuta and Proton Mail accounts.',
     lede:
       'Lifafa\u2019s phone sibling: a fork of Thunderbird for Android that adds native Tuta and Proton Mail accounts.',
@@ -1031,6 +1047,7 @@ export const PROJECTS: Project[] = [
     name: 'TunaOS System',
     status: 'alpha',
     category: 'apps',
+    plain: 'System care — updates, rollback and disk protection, with clicks.',
     tagline: 'One point-and-click app for your image version, updates, rollback and disk protection.',
     lede:
       'The system app every TunaOS desktop shares: see which image you are running, update it, roll back to the previous one, and check disk protection — no terminal needed.',
@@ -1051,6 +1068,7 @@ export const PROJECTS: Project[] = [
     name: 'Quickcast',
     status: 'alpha',
     category: 'apps',
+    plain: 'Screen recorder — record your screen, with voice and camera.',
     tagline: 'Quick GNOME screen recordings with microphone, webcam overlay and automatic file copying.',
     lede:
       'Hit record and share: a small GNOME recorder (based on Kooha) with your voice and webcam included, and the finished file copied where you want it.',
@@ -1070,6 +1088,7 @@ export const PROJECTS: Project[] = [
     name: 'Flatpark',
     status: 'experimental',
     category: 'apps',
+    plain: 'App store — where TunaOS apps are published.',
     tagline: 'Yet another Flatpak hub — where TunaOS apps are published.',
     lede:
       'A Flatpak hub with a packager\u2019s door: submit an app, follow the packaging playbook, and ship reviewed, signed releases to the TunaOS Flatpak remote.',

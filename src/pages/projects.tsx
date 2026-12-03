@@ -22,6 +22,12 @@ export default function Projects(): ReactNode {
             that build it. Browse by the job you have, not by a name you
             already need to know.
           </p>
+          <p className={page.heroLede}>
+            About the badges on each card: Stable means finished and settled.
+            Beta and Alpha mean newer — the app works, and it is still
+            improving, so expect the odd rough edge. Experimental means early
+            days: try it if you are curious.
+          </p>
         </div>
       </header>
 

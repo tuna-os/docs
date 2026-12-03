@@ -1,6 +1,6 @@
 ---
 sidebar_position: 1
-sidebar_label: "Gurnard"
+sidebar_label: "Gurnard — Ubuntu 24.04"
 ---
 
 # Gurnard

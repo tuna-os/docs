@@ -78,7 +78,17 @@ const sidebars: SidebarsConfig = {
         {type: 'link', label: 'All variants (Ubuntu, Arch, Debian, …)', href: '/variants'},
         'siblings',
         'ubuntu-core-desktop',
-        {type: 'category', label: 'Reference docs', collapsed: true, items: ['albacore', 'yellowfin', 'bonito', 'skipjack', 'grouper', 'gurnard/index', 'gurnard/pantheon-shortcuts', 'marlin', 'gurnard-pantheon', 'niri-quickstart', 'cosmic-quickstart']},
+        {type: 'category', label: 'Reference docs', collapsed: true, items: [
+          {type: 'doc', id: 'albacore', label: 'Albacore — AlmaLinux 10'},
+          {type: 'doc', id: 'yellowfin', label: 'Yellowfin — AlmaLinux Kitten'},
+          {type: 'doc', id: 'bonito', label: 'Bonito — Fedora 44'},
+          {type: 'doc', id: 'skipjack', label: 'Skipjack — CentOS Stream 10'},
+          {type: 'doc', id: 'grouper', label: 'Grouper — Ubuntu 26.04'},
+          'gurnard/index',
+          'gurnard/pantheon-shortcuts',
+          {type: 'doc', id: 'marlin', label: 'Marlin — Arch Linux'},
+          {type: 'doc', id: 'gurnard-pantheon', label: 'Pantheon on Gurnard — Ubuntu 24.04'},
+          'niri-quickstart', 'cosmic-quickstart']},
       ],
     },
     {
@@ -92,9 +102,13 @@ const sidebars: SidebarsConfig = {
       label: 'BuildStream Desktops',
       collapsed: false,
       items: [
-        {type: 'category', label: 'Tromsø', link: {type: 'doc', id: 'tromso/index'}, items: []},
-        {type: 'category', label: 'Brussels', className: 'sidebar-alpha', link: {type: 'doc', id: 'brussels/index'}, items: []},
-        {type: 'category', label: 'Athens', link: {type: 'doc', id: 'athens/index'}, items: []},
+        // Link items, not doc items: these pages set their own
+        // sidebar_label in frontmatter synced from their repos, and
+        // frontmatter wins over a doc item's label — so a doc item can
+        // never show the plain desktop name. A link item can.
+        {type: 'link', label: 'Tromsø — KDE Plasma', href: '/docs/tromso'},
+        {type: 'link', label: 'Brussels — XFCE', href: '/docs/brussels', className: 'sidebar-alpha'},
+        {type: 'link', label: 'Athens — Pantheon', href: '/docs/athens'},
       ],
     },
     {

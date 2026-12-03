@@ -69,6 +69,10 @@ const NOT_NAVIGABLE = new Set([
   'rust-atomicwrites',
   // ccleft: single-README utility stub; graduate to a sidebar entry when its docs grow.
   'ccleft',
+  // athens: reachable, but as a link item — the page's synced frontmatter
+  // sidebar_label overrides any doc item label, so the entry carries its
+  // plain name ("Athens — Pantheon") as a link instead of a doc id.
+  'athens',
 ]);
 
 // Extract every quoted doc id from sidebars.ts. This intentionally does not

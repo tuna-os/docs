@@ -135,8 +135,9 @@ function RecommendedBand(): ReactNode {
           </p>
           <p className={styles.recCaveat}>
             Stated plainly: Dakota is a Project Bluefin image, and it is not part of
-            the installer test grid below — that grid covers the TunaOS bootc images.
-            We recommend it as the flagship, not as a grid-proven install.
+            the installer test grid below. That grid tests our own TunaOS images, so
+            Dakota has no cell in it. Bluefin promotes a new stable build of Dakota
+            every week. We recommend it as the flagship, not as a grid-proven install.
           </p>
           <div className={styles.btnGroup}>
             <a
@@ -148,9 +149,18 @@ function RecommendedBand(): ReactNode {
               About Dakota
             </Link>
           </div>
+          <p className={styles.recText}>
+            <strong>What to do next:</strong> download the ISO, then{' '}
+            <Link to="/docs/install-guide/write-usb-stick">put it on a USB stick</Link>{' '}
+            and <Link to="/docs/install-guide/start-from-usb">start your computer from
+            the stick</Link>. The install guide walks through both steps with pictures.
+          </p>
           <p className={styles.recNote}>
-            Prefer one of the bootc images? <Link to="#one-experience">See what is proven</Link>{' '}
-            before you choose.
+            This download is the ISO file itself. It is the only file you need from
+            this page: Media Writer is a separate route, and it downloads a TunaOS
+            image itself, so it does not use this file. Prefer one of the bootc
+            images? <Link to="#one-experience">See what is proven</Link> before you
+            choose.
           </p>
         </div>
       </div>
@@ -344,6 +354,11 @@ function WindowsBand(): ReactNode {
                 Windows is still there, unchanged, whenever you want it.
               </li>
             </ol>
+            <p className={styles.cardBlurb}>
+              <strong>Your photos and files stay where they are.</strong> TunaOS
+              lives in one file of its own, next to your Windows files. It does not
+              move them, and it does not change them.
+            </p>
             <p className={styles.cardBlurb}>
               Changed your mind later? Uninstall it in Windows Settings, under Apps,
               like any other app.
