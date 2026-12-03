@@ -24,7 +24,7 @@ If you are not sure where to start, follow these recommended paths:
 - **Arch Linux:** Choose **[Marlin](/variants#marlin)** (Arch Linux). Newest packages on a composefs-native bootc base with continuous updates.
 - **Apple Silicon Macs:** TunaOS is not available yet. See [Apple Silicon Macs](apple-silicon.md).
 
-> **Not sure?** The download we recommend is **[Dakota](https://projectbluefin.dev/dakota-live-latest.iso)**, the flagship on the homepage. If you want one of the bootc images on this page, the download page recommends **[Bonito](/variants#bonito)** (Fedora 44) with the Tuna desktop — it is the most tested path. Yellowfin tracks newer packages, but no installer test has run on a Yellowfin cell yet.
+> **Not sure?** The download we recommend is **[Dakota](https://projectbluefin.dev/dakota-live-latest.iso)**, the flagship on the homepage. If you want one of the bootc images on this page, use **[Bonito](/variants#bonito)** (Fedora 44) with the Tuna desktop. It is the most tested path. Yellowfin tracks newer packages, but no installer test has run on a Yellowfin cell yet.
 
 ---
 
