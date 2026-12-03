@@ -81,12 +81,29 @@
   object-fit: contain;
 }
 
+/* The plain-English subtitle: what the app is for, in the words a
+   first-time visitor already knows, directly under the name. */
+.plain {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--tu-ink);
+}
+
 .tagline {
   margin: 0 0 0.5rem;
   font-size: 0.95rem;
   font-weight: 600;
   line-height: 1.5;
   color: var(--tu-ink);
+}
+
+/* When a card has a plain subtitle, the tagline steps down to a
+   supporting line instead of competing with it. */
+.plain + .tagline {
+  font-weight: 500;
+  color: var(--tu-dim);
 }
 
 .actions {

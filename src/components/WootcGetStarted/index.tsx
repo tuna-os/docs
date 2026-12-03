@@ -44,6 +44,11 @@ export default function WootcGetStarted(): ReactNode {
             <ul className={styles.list}>
               <li>A PC with Windows 10 or 11, and an administrator account.</li>
               <li>
+                <strong>Your photos and files stay where they are.</strong> TunaOS goes
+                into one file of its own, next to your Windows files. wootc does not
+                move them, and it does not change them.
+              </li>
+              <li>
                 <strong>BitLocker:</strong> this alpha stops if drive C: is encrypted with
                 BitLocker, which many Windows 11 laptops turn on. To check, search the Start menu
                 for &quot;Manage BitLocker&quot;. If it is on, use the{' '}

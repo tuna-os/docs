@@ -67,6 +67,7 @@ function ProjectCard({project}: {project: Project}): ReactNode {
           </h3>
           <span className={`${styles.badge} ${statusClass}`}>{STATUS_LABELS[status]}</span>
         </div>
+        {project.plain && <p className={styles.plain}>{project.plain}</p>}
         <p className={styles.tagline}>{project.tagline}</p>
         <p className={styles.desc}>{project.lede}</p>
         <div className={styles.actions}>
