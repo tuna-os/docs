@@ -17,8 +17,10 @@ export default function Projects(): ReactNode {
             Projects
           </Heading>
           <p className={page.heroLede}>
-            Desktop OS images, the GTK4 apps published as Flatpaks, and the
-            tools that build, boot-test, install and distribute them.
+            Everything TunaOS makes, grouped by what it is for — the operating
+            system itself, the apps, the tools that install it, and the tools
+            that build it. Browse by the job you have, not by a name you
+            already need to know.
           </p>
         </div>
       </header>

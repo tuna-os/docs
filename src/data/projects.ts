@@ -7,6 +7,29 @@ import {WOOTC_INSTALLER_SIZE, WOOTC_INSTALLER_URL} from '@site/src/data/wootc';
 
 export type ProjectStatus = 'stable' | 'beta' | 'alpha' | 'experimental' | 'internal';
 
+export type ProjectCategory = 'os' | 'apps' | 'install' | 'tools';
+
+export const CATEGORY_ORDER: ProjectCategory[] = ['os', 'apps', 'install', 'tools'];
+
+export const CATEGORY_LABELS: Record<ProjectCategory, {title: string; blurb: string}> = {
+  os: {
+    title: 'The operating system',
+    blurb: 'The images you install, the desktops they carry, and the desktop TunaOS is building itself.',
+  },
+  apps: {
+    title: 'Apps',
+    blurb: 'The programs you use every day — office, files, mail, chat and more — most of them Flatpaks that run on any Linux.',
+  },
+  install: {
+    title: 'Install and migrate',
+    blurb: 'The tools that get TunaOS onto a computer: from Windows, from macOS, from another Linux, or from a USB stick.',
+  },
+  tools: {
+    title: 'Tools and infrastructure',
+    blurb: 'Servers, VM tooling and bootc utilities — the machinery behind the OS, useful in its own right.',
+  },
+};
+
 export type PFeature = {emoji: string; title: string; text: string};
 export type PInstall = {label: string; code: string};
 export type PShot = {src: string; alt: string};
@@ -35,6 +58,7 @@ export type Project = {
   icon: IconName;
   name: string;
   status: ProjectStatus;
+  category: ProjectCategory;
   tagline: string;
   lede: string;
   accent: string;
@@ -89,6 +113,7 @@ export const PROJECTS: Project[] = [
     emoji: '🪟',
     name: 'wootc',
     status: 'alpha',
+    category: 'install',
     tagline: 'Install TunaOS next to Windows, without a USB stick. Windows stays.',
     lede:
       'wootc puts a TunaOS desktop in one file next to your Windows files and adds TunaOS to the start-up menu. It does not change your Windows partitions, and Windows starts by default until you choose otherwise. To remove it, uninstall wootc in Windows Settings › Apps. This is an alpha: the uninstaller tries to remove everything, but it can leave files or a start-up entry behind.',
@@ -124,6 +149,7 @@ export const PROJECTS: Project[] = [
     emoji: '🛠',
     name: 'Tacklebox',
     status: 'stable',
+    category: 'install',
     tagline: 'A high-performance bootc orchestrator for multi-boot, updatable, deduplicated media.',
     lede:
       'Tacklebox provisions multi-tenant, updatable, deduplicated bootable media — USB drives, SD cards, disk images, and ISOs — from bootc OCI images. Born from superiso, it evolves static ISOs into dynamic, writable GPT disks with a unified bootloader.',
@@ -156,6 +182,7 @@ export const PROJECTS: Project[] = [
     emoji: '🧭',
     name: 'bootc-migrate',
     status: 'stable',
+    category: 'install',
     tagline: 'In-place migration from OSTree-backed bootc systems to ComposeFS — no reinstall.',
     lede:
       'bootc-migrate converts an already-installed OSTree-backed bootc system (e.g. Bluefin) into a ComposeFS-backed system (e.g. Dakota) in place — /home, /var, /etc customizations, flatpaks, container storage, and user accounts all survive the trip. An interactive TUI wizard walks through the whole process; the previous OSTree deployment stays bootable as a fallback until you run commit.',
@@ -192,6 +219,7 @@ export const PROJECTS: Project[] = [
     emoji: '🏛️',
     name: 'Athens',
     status: 'experimental',
+    category: 'os',
     tagline: 'Pantheon, built with BuildStream for TunaOS.',
     lede:
       'Athens is a TunaOS BuildStream variant for the Pantheon desktop. Its initial recipe and image-build setup are adapted from JumpyVi’s elementary-build-meta; this is recipe-basis credit, not an original TunaOS implementation. The local OCI target is experimental: no public image or boot/install qualification is available.',
@@ -233,6 +261,7 @@ export const PROJECTS: Project[] = [
     emoji: '🌌',
     name: 'Tromsø',
     status: 'alpha',
+    category: 'os',
     tagline: 'KDE Plasma 6, built with BuildStream for TunaOS.',
     lede:
       'Tromsø is an independent TunaOS KDE Plasma image built from source with BuildStream on freedesktop-sdk and delivered as a bootc OCI image. Its identity and artwork are original TunaOS work; it is not Aurora Linux branding.',
@@ -282,6 +311,7 @@ export const PROJECTS: Project[] = [
     emoji: '🍻',
     name: 'Tavern',
     status: 'stable',
+    category: 'tools',
     tagline: 'A modern, fast, beautiful Homebrew client for Linux — GTK 4 + Libadwaita.',
     lede:
       'Tavern is a premium “App Store” experience for managing your Homebrew formulae and casks, built with Python, GTK 4, and Libadwaita. Browse, search, and install with a native, responsive, dark-mode-ready interface.',
@@ -319,6 +349,7 @@ export const PROJECTS: Project[] = [
     emoji: '🌀',
     name: 'Mandelbrot',
     status: 'alpha',
+    category: 'apps',
     tagline: 'The GNOME-native Matrix client, evolved — calling, sliding sync, and QR login. Forked from Fractal.',
     lede:
       'Mandelbrot is a friendly fork of GNOME Fractal that pushes further into the modern Matrix feature set: native MatrixRTC voice & video calling, simplified sliding sync, QR login, threads, and polls — all in a fast Rust + GTK 4 + Libadwaita app that keeps everything you love about Fractal.',
@@ -357,6 +388,7 @@ export const PROJECTS: Project[] = [
     emoji: '⌨️',
     name: 'bluefin-cli',
     status: 'stable',
+    category: 'tools',
     tagline: 'A modern CLI for shell config and dev-environment customization, with beautiful Charm TUIs.',
     lede:
       'bluefin-cli manages your shell configuration and development-environment tooling from one place — toggle modern shell enhancements, install curated tool bundles, apply Starship themes, and more, all through polished terminal UIs.',
@@ -388,6 +420,7 @@ export const PROJECTS: Project[] = [
     emoji: '🤠',
     name: 'Corral',
     status: 'alpha',
+    category: 'tools',
     tagline: 'One seamless fleet across QEMU, KubeVirt, Incus, libvirt, and remote Corrals.',
     lede:
       'Corral gives your laptop, hypervisors, Kubernetes clusters, and remote Corral servers one inventory. Named contexts switch as quickly as kubectx, while --context and --backend keep scripts explicit. Use the same fleet from the CLI, a fast terminal UI, or a Proxmox-style browser dashboard.',
@@ -436,6 +469,7 @@ export const PROJECTS: Project[] = [
     emoji: '📊',
     name: 'Tables',
     status: 'alpha',
+    category: 'apps',
     tagline: 'A pure Rust GNOME spreadsheet with a formula engine, charts, and multi-sheet workbooks.',
     lede:
       'Tables is a libadwaita spreadsheet application for GNOME, written in Rust with GTK4 — no WebKit, no Python. Powered by the ironcalc_base formula engine, it reads and writes XLSX, XLS, and ODS via calamine and rust_xlsxwriter. Shares the suite-common scaffold with Letters and Decks.',
@@ -469,6 +503,7 @@ export const PROJECTS: Project[] = [
     emoji: '📝',
     name: 'Letters',
     status: 'alpha',
+    category: 'apps',
     tagline: 'A pure Rust, minimalist word processor for the GNOME desktop — DOCX, ODT, Markdown, and PDF.',
     lede:
       'Letters is a clean, focused word processor for GNOME, written in Rust with GTK4 — no WebKit, no Python. It reads and writes DOCX natively via rdocx, ODT, and Markdown via pulldown-cmark, with footnotes and CommonMark round-trip fidelity. Shares the suite-common scaffold with Tables and Decks.',
@@ -502,6 +537,7 @@ export const PROJECTS: Project[] = [
     emoji: '📽️',
     name: 'Decks',
     status: 'alpha',
+    category: 'apps',
     tagline: 'A pure Rust GNOME presentation app with canvas editing and an object inspector.',
     lede:
       'Decks is a presentation app for GNOME, written in Rust with GTK4 — no WebKit, no Python. Edit slides on a native GTK canvas with an object inspector and presenter pill, and present fullscreen. Reads and writes PPTX and ODP via quick-xml and zip, with master slides and multi-page PDF export.',
@@ -535,6 +571,7 @@ export const PROJECTS: Project[] = [
     emoji: '🗺️',
     name: 'Mariner',
     status: 'alpha',
+    category: 'apps',
     tagline: 'GNOME Files, plus everything the issue tracker rejected.',
     lede:
       'Mariner is a GTK4 + libadwaita file manager for the GNOME desktop. It drives the same widgets as GNOME Files (Nautilus), so it looks and behaves like home — then adds type-ahead navigation, dual-pane split view, a Quick Look preview, a command palette, full-text search, and a built-in disk analyzer on top.',
@@ -568,6 +605,7 @@ export const PROJECTS: Project[] = [
     emoji: '🐚',
     name: 'Blueshell',
     status: 'alpha',
+    category: 'apps',
     tagline: 'A container-native terminal for GNOME — the Ghostty engine, the Ptyxis experience.',
     lede:
       'Blueshell is a fork of Ghostty carrying the features of Ptyxis. It pairs Ghostty\'s GPU-accelerated terminal engine with the container-first workflow Ptyxis brought to GNOME: Toolbox, Distrobox and Podman containers straight in the new-tab menu, profiles that snapshot a whole configuration, and a preferences window that drives the Ghostty config live.',
@@ -601,6 +639,7 @@ export const PROJECTS: Project[] = [
     emoji: '👻',
     name: 'Ghostty',
     status: 'stable',
+    category: 'apps',
     tagline: 'The upstream terminal, republished on the TunaOS remote and rebuilt weekly.',
     lede:
       'Ghostty is a fast, feature-rich terminal by Mitchell Hashimoto — GPU rendering, the Kitty graphics protocol, and a native GTK4 app on Linux. TunaOS carries it on the Flatpak remote as a convenience: the stock upstream terminal with no TunaOS patches, rebuilt every week from ghostty-org/ghostty:main.',
@@ -633,6 +672,7 @@ export const PROJECTS: Project[] = [
     emoji: '🧭',
     name: 'Compass',
     status: 'alpha',
+    category: 'apps',
     tagline: 'A keyboard-first launcher for Linux, rewritten in Rust from Vicinae.',
     lede:
       'Compass puts applications, commands, clipboard history, snippets, files, a calculator, emoji, windows and extensions behind one search field. It is a hard fork of Vicinae with the engine and interface rewritten in Rust and Iced, it draws on Wayland only, and it ships as a Flatpak on the TunaOS remote.',
@@ -701,6 +741,7 @@ export const PROJECTS: Project[] = [
     emoji: '🖥️',
     name: 'Brussels',
     status: 'alpha',
+    category: 'os',
     tagline: 'Xfce on Wayland, built with BuildStream for TunaOS.',
     lede:
       'Brussels is an independent TunaOS bootc image with Xfce on Wayland. It shares a freedesktop-sdk base with Tromsø but has its own BuildStream project and build pipeline. The project was named XFCE Linux before. The earlier image name, ghcr.io/tuna-os/xfce-linux, stays an alias of the same image for installed systems.',
@@ -746,6 +787,7 @@ export const PROJECTS: Project[] = [
     emoji: '🎣',
     name: 'Dakota',
     status: 'beta',
+    category: 'os',
     tagline: 'The Final Form. Bluefin Perfected.',
     lede:
       "A freedesktop.org and GNOME OS image, designed from the ground up to be the most modern raptor in the pack. The familiar Bluefin desktop and developer experience in a whole new streamlined package — built from the best OS tech from the CNCF, Apache Foundation, and the UAPI Group.",
@@ -779,6 +821,7 @@ export const PROJECTS: Project[] = [
     emoji: '🐟',
     name: 'TunaOS',
     status: 'stable',
+    category: 'os',
     tagline: 'Cloud-native Enterprise Linux desktop images built with bootc.',
     lede:
       'TunaOS is a curated collection of bootc-based desktop operating systems that bring a modern desktop experience to Enterprise Linux — stable, immutable, and up-to-date. GNOME, KDE, COSMIC, and Niri on AlmaLinux, CentOS Stream, and Fedora.',
@@ -802,6 +845,281 @@ export const PROJECTS: Project[] = [
     ],
     install: [
       {label: 'Move an existing bootc system (bootc-migrate)', code: 'sudo bootc-migrate --target-image ghcr.io/tuna-os/albacore:gnome'},
+    ],
+  },
+  {
+    id: 'media-writer',
+    icon: 'disc',
+    emoji: '💾',
+    name: 'TunaOS Media Writer',
+    status: 'alpha',
+    category: 'install',
+    tagline: 'Move this computer to TunaOS, or write a USB installer.',
+    lede:
+      'Media Writer is the front door of TunaOS. On Windows, macOS or Linux it downloads TunaOS and writes it to a USB stick — and on the right kind of Linux computer it can move that computer to TunaOS directly.',
+    accent: '#0f4c81',
+    accent2: '#38bdf8',
+    repo: 'https://github.com/tuna-os/media-writer',
+    docs: '/docs/media-writer',
+    features: [
+      {emoji: '💾', title: 'Write a USB installer', text: 'Download TunaOS and put it on a USB stick, with the desktop you picked.'},
+      {emoji: '🔁', title: 'Move this computer', text: 'On the right kind of Linux computer, Media Writer can move the computer you are running it on to TunaOS.'},
+      {emoji: '🪟', title: 'Windows, macOS and Linux', text: 'The same app on all three, so the stick can be made on any computer you have.'},
+    ],
+  },
+  {
+    id: 'installer',
+    icon: 'zap',
+    emoji: '⚙️',
+    name: 'TunaOS Installer',
+    status: 'alpha',
+    category: 'install',
+    tagline: 'Per-desktop native installers for bootc images.',
+    lede:
+      'The installer that runs from the USB stick. Each desktop — GNOME, KDE, COSMIC, niri, XFCE — gets its own native installer, all on the fisherman backend and its Varlink daemon.',
+    accent: '#7c2d12',
+    accent2: '#f97316',
+    repo: 'https://github.com/tuna-os/installer',
+    docs: '/docs/installer',
+    features: [
+      {emoji: '🖥️', title: 'Native to each desktop', text: 'A GNOME installer that feels like GNOME, a KDE installer that feels like KDE — not one generic wizard.'},
+      {emoji: '🐟', title: 'One backend', text: 'Every front end drives the same fisherman backend over Varlink, so the install itself behaves the same everywhere.'},
+      {emoji: '🧪', title: 'Tested in CI', text: 'The seven-stage installer test runs on every image, so a broken install fails the build, not your weekend.'},
+    ],
+  },
+  {
+    id: 'iso-builder',
+    icon: 'box',
+    emoji: '📦',
+    name: 'ISO Builder',
+    status: 'alpha',
+    category: 'install',
+    tagline: 'Build a live ISO from any bootable container image, entirely in your browser.',
+    lede:
+      'No downloads, no command line: give the ISO Builder a bootable container image and it builds a live ISO right in the browser tab, using tacklebox compiled to WebAssembly.',
+    accent: '#14532d',
+    accent2: '#4ade80',
+    repo: 'https://github.com/tuna-os/iso-builder',
+    docs: '/docs/iso-builder',
+    features: [
+      {emoji: '🌐', title: 'Entirely in your browser', text: 'The whole build runs client-side as WebAssembly. Nothing is uploaded to a server.'},
+      {emoji: '📦', title: 'Any bootable container image', text: 'Point it at a bootc image and get a live ISO you can write to a stick.'},
+      {emoji: '🧰', title: 'Powered by tacklebox', text: 'The same ISO machinery the project uses in CI, compiled for the web.'},
+    ],
+  },
+  {
+    id: 'bootsahi',
+    icon: 'package',
+    emoji: '🍎',
+    name: 'Bootsahi',
+    status: 'experimental',
+    category: 'install',
+    tagline: 'A macOS installer for bootc images.',
+    lede:
+      'Bootsahi brings the bootc install story to the Mac: a macOS installer for bootc-based Linux images, sibling to wootc on Windows.',
+    accent: '#3f3f46',
+    accent2: '#a1a1aa',
+    repo: 'https://github.com/tuna-os/bootsahi',
+    docs: '/docs/bootsahi',
+    features: [
+      {emoji: '🍎', title: 'Runs on macOS', text: 'Start the install from the Mac you already have.'},
+      {emoji: '🥾', title: 'bootc images', text: 'Installs the same bootc images as every other TunaOS route.'},
+      {emoji: '🪟', title: 'The wootc counterpart', text: 'wootc covers Windows; Bootsahi covers macOS.'},
+    ],
+  },
+  {
+    id: 'ohio',
+    icon: 'layers',
+    emoji: '🌾',
+    name: 'Ohio',
+    status: 'experimental',
+    category: 'os',
+    tagline: 'The BuildStream project that builds Bluefin.',
+    lede:
+      'Ohio is the BuildStream recipe behind Bluefin — a sibling of Dakota, Tromsø, Brussels and Athens, building the GNOME flagship image from source.',
+    accent: '#713f12',
+    accent2: '#eab308',
+    repo: 'https://github.com/tuna-os/ohio',
+    features: [
+      {emoji: '🧱', title: 'BuildStream', text: 'Hermetic, reproducible builds — same inputs, same image, every time.'},
+      {emoji: '🐟', title: 'Builds Bluefin', text: 'The image recipe for the Bluefin GNOME desktop.'},
+      {emoji: '👨‍👩‍👧‍👦', title: 'One family', text: 'Shares its structure with Dakota, Tromsø, Brussels and Athens, so fixes land across all of them.'},
+    ],
+  },
+  {
+    id: 'icefish',
+    icon: 'fish',
+    emoji: '🧊',
+    name: 'Icefish',
+    status: 'experimental',
+    category: 'os',
+    tagline: 'TunaOS on NixOS: sealed bootc images on the composefs backend.',
+    lede:
+      'An experiment: TunaOS images built on NixOS, sealed with bootc on the composefs backend. A look at where image-based desktops can go next.',
+    accent: '#164e63',
+    accent2: '#22d3ee',
+    repo: 'https://github.com/tuna-os/icefish',
+    docs: '/docs/icefish',
+    features: [
+      {emoji: '❄️', title: 'NixOS base', text: 'The declarative NixOS system underneath a TunaOS image.'},
+      {emoji: '🔒', title: 'Sealed images', text: 'bootc images on the composefs backend, verified at boot.'},
+      {emoji: '🧪', title: 'Experimental', text: 'A research track, not a download we recommend yet.'},
+    ],
+  },
+  {
+    id: 'tuna-desktop',
+    icon: 'monitor',
+    emoji: '🌊',
+    name: 'Tuna Desktop',
+    status: 'experimental',
+    category: 'os',
+    tagline: 'A Wayland desktop in Rust and GTK 4 that follows GNOME 51.',
+    lede:
+      'TunaOS building its own desktop: a Smithay compositor and GTK 4 shell that follows GNOME 51. The shell runs out of process, so a shell crash does not take your apps with it, and tiling scrolls natively.',
+    accent: '#1e3a8a',
+    accent2: '#60a5fa',
+    repo: 'https://github.com/tuna-os/tuna-desktop',
+    docs: '/docs/tuna-desktop',
+    features: [
+      {emoji: '🦀', title: 'Rust and GTK 4', text: 'A Smithay-based Wayland compositor with a GTK 4 shell.'},
+      {emoji: '🛡️', title: 'Shell out of process', text: 'If the shell crashes, your apps keep running.'},
+      {emoji: '🗔', title: 'Scrollable tiling', text: 'Native scrollable tiling, following the GNOME 51 design language.'},
+    ],
+  },
+  {
+    id: 'lifafa',
+    icon: 'message-circle',
+    emoji: '✉️',
+    name: 'Lifafa',
+    status: 'alpha',
+    category: 'apps',
+    tagline: 'The TunaOS email client for GNOME, with native Tuta and Proton Mail accounts.',
+    lede:
+      'A GNOME email client (a fork of Hylki) that treats Tuta and Proton Mail as first-class accounts instead of forcing them through a bridge.',
+    accent: '#831843',
+    accent2: '#f472b6',
+    repo: 'https://github.com/tuna-os/lifafa',
+    docs: '/docs/lifafa',
+    features: [
+      {emoji: '🔐', title: 'Native Tuta and Proton', text: 'Encrypted providers as real accounts, not IMAP workarounds.'},
+      {emoji: '📬', title: 'A GNOME citizen', text: 'Built for the GNOME desktop, in the GNOME style.'},
+    ],
+  },
+  {
+    id: 'tuna-mail',
+    icon: 'message-circle',
+    emoji: '📬',
+    name: 'Tuna Mail',
+    status: 'alpha',
+    category: 'apps',
+    tagline: 'The TunaOS email app for Android, with native Tuta and Proton Mail accounts.',
+    lede:
+      'Lifafa\u2019s phone sibling: a fork of Thunderbird for Android that adds native Tuta and Proton Mail accounts.',
+    accent: '#4a044e',
+    accent2: '#e879f9',
+    repo: 'https://github.com/tuna-os/tuna-mail',
+    docs: '/docs/tuna-mail',
+    features: [
+      {emoji: '🔐', title: 'Native Tuta and Proton', text: 'The same first-class encrypted accounts as Lifafa, on your phone.'},
+      {emoji: '🐦', title: 'Thunderbird underneath', text: 'A fork of Thunderbird for Android, with its proven mail engine.'},
+    ],
+  },
+  {
+    id: 'tuna-system',
+    icon: 'shield',
+    emoji: '🛡️',
+    name: 'TunaOS System',
+    status: 'alpha',
+    category: 'apps',
+    tagline: 'One point-and-click app for your image version, updates, rollback and disk protection.',
+    lede:
+      'The system app every TunaOS desktop shares: see which image you are running, update it, roll back to the previous one, and check disk protection — no terminal needed.',
+    accent: '#134e4a',
+    accent2: '#2dd4bf',
+    repo: 'https://github.com/tuna-os/tuna-system',
+    docs: '/docs/tuna-system',
+    features: [
+      {emoji: '🔄', title: 'Updates and rollback', text: 'Move to the newest image, or back to the previous one, with clicks.'},
+      {emoji: '🖥️', title: 'The same on every desktop', text: 'GNOME, KDE, COSMIC, XFCE — one app, one way of doing things.'},
+      {emoji: '🔒', title: 'Disk protection status', text: 'See at a glance whether your disk protection is on and healthy.'},
+    ],
+  },
+  {
+    id: 'quickcast',
+    icon: 'activity',
+    emoji: '🎥',
+    name: 'Quickcast',
+    status: 'alpha',
+    category: 'apps',
+    tagline: 'Quick GNOME screen recordings with microphone, webcam overlay and automatic file copying.',
+    lede:
+      'Hit record and share: a small GNOME recorder (based on Kooha) with your voice and webcam included, and the finished file copied where you want it.',
+    accent: '#7f1d1d',
+    accent2: '#f87171',
+    repo: 'https://github.com/tuna-os/quickcast',
+    docs: '/docs/quickcast',
+    features: [
+      {emoji: '🎙️', title: 'Mic and webcam', text: 'Narrate over your recording with a webcam overlay.'},
+      {emoji: '📂', title: 'Automatic copying', text: 'Finished recordings are copied to your chosen folder automatically.'},
+    ],
+  },
+  {
+    id: 'flatpark',
+    icon: 'grid',
+    emoji: '🏪',
+    name: 'Flatpark',
+    status: 'experimental',
+    category: 'apps',
+    tagline: 'Yet another Flatpak hub — where TunaOS apps are published.',
+    lede:
+      'A Flatpak hub with a packager\u2019s door: submit an app, follow the packaging playbook, and ship reviewed, signed releases to the TunaOS Flatpak remote.',
+    accent: '#422006',
+    accent2: '#fbbf24',
+    repo: 'https://github.com/tuna-os/flatpark',
+    docs: '/docs/flatpark',
+    features: [
+      {emoji: '📤', title: 'Submit an app', text: 'A documented path from package to published Flatpak.'},
+      {emoji: '📖', title: 'Packaging playbook', text: 'The end-to-end process, written down for packagers and reviewers.'},
+      {emoji: '✍️', title: 'Reviewed and signed', text: 'Releases are reviewed and the repository is signed.'},
+    ],
+  },
+  {
+    id: 'spindle',
+    icon: 'users',
+    emoji: '🕸️',
+    name: 'Spindle',
+    status: 'alpha',
+    category: 'tools',
+    tagline: 'One-binary Matrix homeserver in Rust — chat, OIDC login and MatrixRTC calls, no PostgreSQL.',
+    lede:
+      'A Matrix homeserver you can actually run yourself: one Rust binary, built-in OIDC login and MatrixRTC calls, with rooms stored as a linear log — no database server to babysit.',
+    accent: '#312e81',
+    accent2: '#818cf8',
+    repo: 'https://github.com/tuna-os/spindle',
+    docs: '/docs/spindle',
+    features: [
+      {emoji: '📦', title: 'One binary', text: 'No PostgreSQL, no moving parts: download it and run it.'},
+      {emoji: '🔑', title: 'Built-in OIDC login', text: 'Sign-in is part of the server, not another service to deploy.'},
+      {emoji: '📞', title: 'MatrixRTC calls', text: 'Voice and video calls built in.'},
+    ],
+  },
+  {
+    id: 'remora',
+    icon: 'layers',
+    emoji: '🐠',
+    name: 'Remora',
+    status: 'alpha',
+    category: 'tools',
+    tagline: 'User-friendly local layering for bootc systems.',
+    lede:
+      'Remora rides along on your base image and makes local package layering friendly: add what you need on top of a bootc system without forking the whole image.',
+    accent: '#365314',
+    accent2: '#a3e635',
+    repo: 'https://github.com/tuna-os/remora',
+    docs: '/docs/remora',
+    features: [
+      {emoji: '🐠', title: 'Rides along', text: 'Layers sit on your base image instead of replacing it.'},
+      {emoji: '📦', title: 'Layering without the sharp edges', text: 'The bootc layering workflow, made approachable.'},
     ],
   },
 ];
