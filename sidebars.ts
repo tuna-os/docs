@@ -88,6 +88,7 @@ const sidebars: SidebarsConfig = {
           'gurnard/pantheon-shortcuts',
           {type: 'doc', id: 'marlin', label: 'Marlin — Arch Linux'},
           {type: 'doc', id: 'gurnard-pantheon', label: 'Pantheon on Gurnard — Ubuntu 24.04'},
+          {type: 'doc', id: 'icefish/index', label: 'Icefish — NixOS'},
           'niri-quickstart', 'cosmic-quickstart']},
       ],
     },
@@ -116,6 +117,7 @@ const sidebars: SidebarsConfig = {
       label: 'Tools',
       collapsed: false,
       items: [
+        {type: 'category', label: 'Media Writer', link: {type: 'doc', id: 'media-writer/index'}, items: []},
         {type: 'category', label: 'wootc', link: {type: 'doc', id: 'wootc/index'}, items: ['wootc/getting-started', 'wootc/user-guide', 'wootc/philosophy', 'wootc/status']},
         {type: 'category', label: 'Tacklebox', link: {type: 'doc', id: 'tacklebox/index'}, items: ['tacklebox/USER-GUIDE']},
         {type: 'category', label: 'ISO Builder', link: {type: 'doc', id: 'iso-builder/index'}, items: [{type: 'category', label: 'Native App', link: {type: 'doc', id: 'iso-builder/native/index'}, items: ['iso-builder/native/user-guide']}]},
@@ -182,6 +184,7 @@ const sidebars: SidebarsConfig = {
         {type: 'category', label: 'Quickcast', link: {type: 'doc', id: 'quickcast/index'}, items: []},
         {type: 'category', label: 'tuna-desktop', link: {type: 'doc', id: 'tuna-desktop/index'}, items: []},
         {type: 'category', label: 'Tuna Mail', link: {type: 'doc', id: 'tuna-mail/index'}, items: []},
+        {type: 'category', label: 'TunaOS System', link: {type: 'doc', id: 'tuna-system/index'}, items: []},
       ],
     },
     {
@@ -230,7 +233,7 @@ const sidebars: SidebarsConfig = {
           'bootc-installer-asahi/CONTRIBUTING', 'bootc-installer-asahi/ROADMAP']},
         {type: 'category', label: 'Apps', items: [
           'tavern/ROADMAP', 'tavern/CONTRIBUTING', 'compass/CONTRIBUTING',
-          'gnome-hive-monitor/CONTRIBUTING', 'gnome-hive-monitor/ROADMAP']},
+          'gnome-hive-monitor/CONTRIBUTING', 'gnome-hive-monitor/ROADMAP', 'tuna-system/ROADMAP']},
         {type: 'category', label: 'Libraries', items: [
           {type: 'doc', id: 'proton-unofficial-sdk/index', label: 'proton-unofficial-sdk'},
           {type: 'doc', id: 'tuta-unofficial-sdk/index', label: 'tuta-unofficial-sdk'}]},
