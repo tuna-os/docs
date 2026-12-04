@@ -172,6 +172,127 @@ function RecommendedBand(): ReactNode {
 }
 
 /**
+ * The switcher reassurance bands, borrowed from the Apple/Microsoft
+ * pattern (benchmark notes, 2026-12-04): before asking a newcomer to
+ * decide anything, answer the two fears every switcher brings — "do my
+ * things come with me?" and "will it even run on my computer?". Every
+ * claim here restates a fact already published on this site: the
+ * keep-Windows file behaviour from the Windows band below, Lifafa's
+ * account support from src/data/projects.ts, the apps in every image
+ * from docs/faq.md, and the guide's own opening checks from
+ * docs/install-guide/index.mdx. Nothing new is claimed.
+ */
+function YourStuffBand(): ReactNode {
+  const cards: Array<{icon: IconName; name: string; desc: string}> = [
+    {
+      icon: 'folder',
+      name: 'Your files and photos',
+      desc: 'Keep Windows, and they stay exactly where they are: TunaOS lives in one file of its own, next to them, and does not move or change them. Replace Windows, and you copy them to another drive or the cloud first — the backup is step one, before anything is erased.',
+    },
+    {
+      icon: 'message-circle',
+      name: 'Your email',
+      desc: 'The mail app, Lifafa, works with the account you already have: Gmail, Outlook, or any ordinary IMAP, POP3 or JMAP account. Encrypted services like Tuta and Proton Mail work as real accounts too, not through a workaround.',
+    },
+    {
+      icon: 'grid',
+      name: 'Your everyday apps',
+      desc: 'Every TunaOS image includes Firefox for the web, and Letters, Tables and Decks for documents, spreadsheets and slides. Bazaar, the app store, covers the rest, and Flatpak is set up and ready from the first start.',
+    },
+  ];
+  return (
+    <section className={clsx(styles.section, styles.sectionTint)}>
+      <div className="container">
+        <SectionHead
+          id="your-stuff"
+          eyebrow="Your stuff"
+          title="Your files, photos and email come with you"
+          sub="Switching should not mean starting over. The things you open every day have a home here from the first start."
+        />
+        <div className={styles.stepGrid}>
+          {cards.map((c) => (
+            <div key={c.name} className={styles.stepCard}>
+              <div className={styles.cardTop}>
+                <span className={styles.cardIcon}>
+                  <Icon name={c.icon} size={22} />
+                </span>
+              </div>
+              <Heading as="h3" className={styles.cardName}>
+                {c.name}
+              </Heading>
+              <p className={styles.cardBlurb}>{c.desc}</p>
+            </div>
+          ))}
+        </div>
+        <div className={styles.bandFooter}>
+          <Link className={clsx('button', styles.btnGhost)} to="/projects">
+            See the apps
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FitsBand(): ReactNode {
+  const checks: Array<{icon: IconName; name: string; desc: string}> = [
+    {
+      icon: 'monitor',
+      name: 'A computer from the last ten years',
+      desc: 'TunaOS needs UEFI, the start-up system almost every computer from the last ten years already uses. It does not run on a computer with only the old BIOS.',
+    },
+    {
+      icon: 'hard-drive',
+      name: 'Room on the drive',
+      desc: 'At least 20 GB free on the drive. 50 GB or more is better, so your files and apps have room to grow.',
+    },
+    {
+      icon: 'disc',
+      name: 'A USB stick, for one path only',
+      desc: 'The USB path needs a stick of 16 GB or more, and TunaOS replaces what is on it. The keep-Windows path below needs no stick at all.',
+    },
+  ];
+  return (
+    <section className={styles.section}>
+      <div className="container">
+        <SectionHead
+          id="will-it-run"
+          eyebrow="Before you start"
+          title="Will it run on your computer?"
+          sub="Three checks — the same ones the install guide starts with. Most computers pass all three, and you can try TunaOS from the USB stick before you install: nothing on the drive changes until you press the final Install button."
+        />
+        <div className={styles.stepGrid}>
+          {checks.map((c) => (
+            <div key={c.name} className={styles.stepCard}>
+              <div className={styles.cardTop}>
+                <span className={styles.cardIcon}>
+                  <Icon name={c.icon} size={22} />
+                </span>
+              </div>
+              <Heading as="h3" className={styles.cardName}>
+                {c.name}
+              </Heading>
+              <p className={styles.cardBlurb}>{c.desc}</p>
+            </div>
+          ))}
+        </div>
+        <p className={styles.winNote}>
+          Not yet, stated plainly: TunaOS does not run on Apple Silicon Macs, and
+          it does not support laptops with a Snapdragon X Elite chip. The guide
+          starts with the full checklist, so you can check before you download
+          anything.
+        </p>
+        <div className={styles.bandFooter}>
+          <Link className={clsx('button', styles.btnPrimary)} to="/docs/install-guide">
+            Check the full list in the guide
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
  * The Windows journey, decision-first. A Windows visitor's real first
  * question is "do I keep Windows or replace it?", and the site used to
  * answer it three different ways: this band pushed wootc (keep), the
@@ -444,6 +565,64 @@ function WindowsBand(): ReactNode {
   );
 }
 
+/**
+ * A short FAQ at the end of the funnel, the way the Apple and Microsoft
+ * pages close (benchmark notes, 2026-12-04). Every answer restates a
+ * fact already published on this site or in docs/faq.md; the full FAQ
+ * stays the authority and this band links to it.
+ */
+function FaqBand(): ReactNode {
+  const faqs: Array<{q: string; a: string}> = [
+    {
+      q: 'Is TunaOS free?',
+      a: 'Yes. TunaOS is open source, under the Apache 2.0 licence, and the downloads cost nothing.',
+    },
+    {
+      q: 'How long does the install take?',
+      a: 'Most installs take 45 to 90 minutes, and most of that is waiting. The guide gives a time for each step.',
+    },
+    {
+      q: 'Can I keep Windows?',
+      a: 'Yes. One path installs TunaOS next to Windows, with no USB stick, and Windows stays on the menu at each start. The other path replaces Windows. The Windows section above walks through both.',
+    },
+    {
+      q: 'What if I change my mind?',
+      a: 'On the keep-Windows path, uninstall TunaOS in Windows Settings, under Apps, like any other app. And after any update, you can roll back to the system you had before it.',
+    },
+    {
+      q: 'Will my computer run it?',
+      a: 'Probably, if it is from the last ten years: the three checks above are the whole test. Apple Silicon Macs and Snapdragon X Elite laptops are not supported yet.',
+    },
+  ];
+  return (
+    <section className={styles.section}>
+      <div className="container">
+        <SectionHead
+          id="faq"
+          eyebrow="Questions"
+          title="Questions people ask first"
+          sub="Short answers, in plain words. The full FAQ covers the rest, including the technical questions."
+        />
+        <div className={styles.faqGrid}>
+          {faqs.map((f) => (
+            <div key={f.q} className={styles.faqItem}>
+              <Heading as="h3" className={styles.faqQ}>
+                {f.q}
+              </Heading>
+              <p className={styles.cardBlurb}>{f.a}</p>
+            </div>
+          ))}
+        </div>
+        <div className={styles.bandFooter}>
+          <Link className={clsx('button', styles.btnGhost)} to="/docs/faq">
+            Read the full FAQ
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function FinalCta(): ReactNode {
   return (
     <section className={styles.ctaBand}>
@@ -642,11 +821,14 @@ export default function Home(): ReactNode {
       <Backdrop />
       <main>
         <RecommendedBand />
-        <DesktopBand />
+        <YourStuffBand />
+        <FitsBand />
         <WindowsBand />
+        <DesktopBand />
         <PromiseBand />
         <GridBand />
         <HowWeCheckBand />
+        <FaqBand />
         <FinalCta />
       </main>
     </Layout>
