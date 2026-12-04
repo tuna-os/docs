@@ -1349,3 +1349,30 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Homepage FAQ band (2026-12-04): two-column question list, one column
+   on narrow screens like the other card grids. */
+.faqGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 2rem;
+  margin-bottom: 2rem;
+}
+
+.faqItem {
+  padding: 1.25rem;
+  border-radius: 10px;
+  background: var(--tu-panel);
+  color: var(--tu-ink);
+}
+
+.faqQ {
+  font-size: 1.05rem;
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .faqGrid {
+    grid-template-columns: 1fr;
+  }
+}
