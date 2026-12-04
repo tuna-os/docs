@@ -1314,6 +1314,12 @@
   margin-bottom: 0.6rem;
 }
 
+/* A link inside step text must read as a link without colour alone:
+   the axe link-in-text-block check requires a non-colour cue. */
+.pathSteps a {
+  text-decoration: underline;
+}
+
 .pathSteps li:last-child {
   margin-bottom: 0;
 }
