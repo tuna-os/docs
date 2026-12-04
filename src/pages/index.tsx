@@ -67,7 +67,7 @@ function Hero(): ReactNode {
             </Heading>
             <p className={styles.heroLede}>
               TunaOS is a complete desktop for an ordinary computer. Most installs
-              take 30 to 60 minutes. It keeps itself up to date, and it comes with
+              take 45 to 90 minutes. It keeps itself up to date, and it comes with
               the apps most people open every day. One image leads the pack, and
               it is the download we recommend below.
             </p>
@@ -411,7 +411,7 @@ function WindowsBand(): ReactNode {
               <li>
                 <strong>Install, guided.</strong> Seven short steps with pictures,
                 written for people who have never installed a system. The whole path
-                takes 30 to 60 minutes, most of it waiting.
+                takes 45 to 90 minutes, most of it waiting.
               </li>
             </ol>
             <p className={styles.cardBlurb}>
@@ -637,7 +637,7 @@ export default function Home(): ReactNode {
   return (
     <Layout
       title={`${siteConfig.title} — a complete, friendly Linux desktop`}
-      description="A complete Linux desktop that installs in 30 to 60 minutes and keeps itself up to date: one recommended download, a Windows installer that needs no USB stick, and the test evidence to check both.">
+      description="A complete Linux desktop that installs in 45 to 90 minutes and keeps itself up to date: one recommended download, a Windows installer that needs no USB stick, and the test evidence to check both.">
       <Hero />
       <Backdrop />
       <main>
