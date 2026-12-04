@@ -37,7 +37,9 @@ CTA in the hero and has its own landing page.
    Arch, Debian, openSUSE, Gentoo, RHEL, and rolling releases) are real, but
    they are for people who came looking for them: they live on `/variants`
    and in the build matrix, not in the nav bar, the footer, or the docs
-   sidebar. Their pages still exist and their URLs still work. BuildStream
+   sidebar. Each image has its own section on `/variants`. The old image
+   URLs (for example `/marlin`) go to that section through
+   `static/_redirects`. BuildStream
    products (Athens, Tromsø, and Brussels) also appear on `/variants`
    and `/matrix` in their own family table, outside distro × desktop cell counts.
 4. **Name things plainly.** No pitch copy, no "blazing fast", no exclamation
@@ -60,7 +62,7 @@ CTA in the hero and has its own landing page.
    Do not change the logos of upstream desktops. Do not use official city
    emblems as TunaOS marks.
 6. **Every list on the site derives from `src/data/`.** The nav, the footer,
-   the matrix, the picker and the landing pages read the same arrays.
+   the matrix, the picker and the `/variants` catalogue read the same arrays.
    A hand-maintained second copy is how images went missing from menus before.
 7. **Build state is read, never written.** What has shipped — which ISOs
    exist, how big they are, when they were built — comes from the ISO index
