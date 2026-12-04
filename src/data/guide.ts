@@ -3,7 +3,7 @@
 // Every picture is one of three kinds:
 //   installer  a real screenshot from a CI run of the native installer (a
 //              virtual machine). The run id and the file name are kept here.
-//   app        a real screenshot of TunaOS Escape Hatch from a CI smoke run.
+//   app        a real screenshot of Escape Hatch from a CI smoke run.
 //              The drives and the system names in it are test data.
 //   drawing    an illustration drawn for this guide (SVG). Never a real
 //              screenshot of a BIOS, a boot menu or a dialog of another vendor.
@@ -236,7 +236,7 @@ const TUNA: Row[] = [
 ];
 
 const APPS: Row[] = [
-  ['app-linux-start', '7-start.png', 'The first page of TunaOS Escape Hatch on Linux: What would you like to do, with Move this computer to TunaOS and Write a USB installer.'],
+  ['app-linux-start', '7-start.png', 'The first page of Escape Hatch on Linux: What would you like to do, with Move this computer to TunaOS and Write a USB installer.'],
   ['app-linux-choose', '1-choose.png', 'Choose your desktop: cards for GNOME, KDE Plasma, COSMIC, Niri and XFCE, a System list, and Continue.'],
   ['app-linux-destination', '2-destination.png', 'Choose a USB stick: the stick with its label and a summary of what is on it, and a row to save the installer as a file.'],
   ['app-linux-confirm', '2-confirm-erase.png', 'The last question before the erase. It names the stick, its size and what is on it. Buttons Cancel and Erase.'],
@@ -247,16 +247,16 @@ const APPS: Row[] = [
   ['app-linux-error', '5-error.png', 'An error page: Could not download TunaOS, with the buttons Try again and Show details. This one comes from a test that cuts the network.'],
   ['app-linux-error-storage', '5-error-storage.png', 'Not enough space: This needs about 26 GB free; you have 14 GB. Buttons Try again and Show details.'],
   ['app-linux-error-mismatch', '5-error-image-mismatch.png', 'This system is being updated: the published installer does not fit this system yet. Buttons Choose a different system, Try again and Show details.'],
-  ['app-windows-start', 'startup.png', 'The first page of TunaOS Escape Hatch on Windows: What would you like to do, with Move this PC to TunaOS and Write a USB installer.'],
-  ['app-windows-choose', '1-choose.png', 'TunaOS Escape Hatch on Windows, step 1 of 4, Choose your desktop: GNOME, KDE Plasma, COSMIC, Niri and XFCE, a System base list and the button Continue. Box 1 marks GNOME, box 2 the System base list, box 3 Continue.'],
-  ['app-windows-destination', '2-destination.png', 'TunaOS Escape Hatch on Windows, step 2 of 4, Choose your USB stick: SanDisk Ultra 15.4 GB and Kingston DataTraveler 3.0 30.9 GB. Box 1 marks the first stick. Box 2 marks the button Write to USB stick.'],
+  ['app-windows-start', 'startup.png', 'The first page of Escape Hatch on Windows: What would you like to do, with Move this PC to TunaOS and Write a USB installer.'],
+  ['app-windows-choose', '1-choose.png', 'Escape Hatch on Windows, step 1 of 4, Choose your desktop: GNOME, KDE Plasma, COSMIC, Niri and XFCE, a System base list and the button Continue. Box 1 marks GNOME, box 2 the System base list, box 3 Continue.'],
+  ['app-windows-destination', '2-destination.png', 'Escape Hatch on Windows, step 2 of 4, Choose your USB stick: SanDisk Ultra 15.4 GB and Kingston DataTraveler 3.0 30.9 GB. Box 1 marks the first stick. Box 2 marks the button Write to USB stick.'],
   ['app-windows-confirm', '2b-erase-confirm.png', 'A question, Erase SanDisk Ultra (15.4 GB)? Everything on it will be deleted. A red button Erase and write and a blue button Cancel. Box 1 marks Erase and write.'],
   ['app-windows-building', '3-progress-building.png', 'Step 3 of 4 on Windows: Making your USB stick. The word Building and a bar at 13 percent.'],
   ['app-windows-writing', '3-progress-writing.png', 'Step 3 of 4 on Windows: the word Writing, a bar at 38 percent, and the text Do not unplug the USB stick.'],
   ['app-windows-done', '4-done.png', 'Step 4 of 4 on Windows: a green tick, All done, and Your USB stick is ready. Restart your computer and boot from it.'],
   ['app-windows-error', '4-error.png', 'An error on Windows: There is not enough free space on this computer, 25 GB needed, 3 GB available. Buttons Show details, Close and Try again.'],
-  ['app-macos-choose', '01-choose.png', 'TunaOS Escape Hatch on macOS, step 1, Choose your TunaOS: GNOME, KDE Plasma and Niri, a Base system list, and the button Continue. Box 1 marks GNOME, box 2 the Base system list, box 3 Continue.'],
-  ['app-macos-destination', '02-destination.png', 'TunaOS Escape Hatch on macOS, step 2, Choose a USB stick: SanDisk Ultra 32.01 GB and Kingston DataTraveler 15.94 GB. The line above the list says GNOME, AlmaLinux Kitten 10, Intel or AMD PC. Box 1 marks the stick. Box 2 marks Write to USB stick.'],
+  ['app-macos-choose', '01-choose.png', 'Escape Hatch on macOS, step 1, Choose your TunaOS: GNOME, KDE Plasma and Niri, a Base system list, and the button Continue. Box 1 marks GNOME, box 2 the Base system list, box 3 Continue.'],
+  ['app-macos-destination', '02-destination.png', 'Escape Hatch on macOS, step 2, Choose a USB stick: SanDisk Ultra 32.01 GB and Kingston DataTraveler 15.94 GB. The line above the list says GNOME, AlmaLinux Kitten 10, Intel or AMD PC. Box 1 marks the stick. Box 2 marks Write to USB stick.'],
   ['app-macos-confirm', '03-erase-confirmation.png', 'A question, Erase SanDisk Ultra (32.01 GB)? Everything on it will be deleted. Buttons Erase and Write, and Cancel. Box 1 marks Erase and Write.'],
   ['app-macos-building', '04-progress.png', 'Step 3 on macOS, Creating your USB stick: the word Building, a bar at 45 percent, and the text Keep the USB stick plugged in and your Mac awake.'],
   ['app-macos-writing', '05-progress-writing.png', 'Step 3 on macOS: the word Writing, a bar at 88 percent, 2.68 GB of 3.22 GB.'],

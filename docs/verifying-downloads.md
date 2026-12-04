@@ -14,7 +14,7 @@ TunaOS gives you several ways to check what you downloaded. This guide covers th
 ## 1. Verify an ISO
 
 TunaOS has no prebuilt ISOs, so the download server has no ISO checksum files.
-TunaOS Escape Hatch or the [ISO builder](https://iso.tunaos.org) makes the ISO
+Escape Hatch or the [ISO builder](https://iso.tunaos.org) makes the ISO
 from a container image on GitHub Container Registry (GHCR). To check what went
 into your ISO, verify the signature of that container image. See
 [section 2](#2-verify-container-image-signatures-with-cosign).

@@ -160,7 +160,7 @@ function RecommendedBand(): ReactNode {
           </p>
           <p className={styles.recNote}>
             This download is the ISO file itself. It is the only file you need from
-            this page: TunaOS Escape Hatch is a separate route, and it downloads a TunaOS
+            this page: Escape Hatch is a separate route, and it downloads a TunaOS
             image itself, so it does not use this file. Prefer one of the bootc
             images? <Link to="#one-experience">See what is proven</Link> before you
             choose.

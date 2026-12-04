@@ -61,7 +61,7 @@ It is the flavor with the most installer evidence: it passes on Bonito, Albacore
 
 Three ways. The [download page](https://tunaos.org/download) shows all three:
 
-1. **Make a USB installer** — TunaOS Escape Hatch writes TunaOS to a USB stick (16 GB or more). The [first-time install guide](install-guide/index.mdx) shows each step with pictures, from the download to the first start. This replaces the system on the computer.
+1. **Make a USB installer** — Escape Hatch writes TunaOS to a USB stick (16 GB or more). The [first-time install guide](install-guide/index.mdx) shows each step with pictures, from the download to the first start. This replaces the system on the computer.
 2. **Try it from Windows and keep Windows** — [wootc](https://tunaos.org/wootc) installs TunaOS next to Windows, with no USB stick.
 3. **Move from an existing bootc system** — use [bootc-migrate](/docs/bootc-migrate), a smarter `bootc switch`: `sudo bootc-migrate --target-image ghcr.io/tuna-os/yellowfin:gnome`, then reboot. It takes the same target, checks it first, carries `/home`, `/var` and `/etc` across, and keeps your old deployment bootable until you `commit`.
 

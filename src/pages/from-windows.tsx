@@ -32,7 +32,7 @@ function ReplacePath(): ReactNode {
       title: 'Get Escape Hatch and make the stick',
       body: (
         <>
-          <Link to="/docs/install-guide/get-media-writer">Download TunaOS Escape Hatch</Link>{' '}
+          <Link to="/docs/install-guide/get-media-writer">Download Escape Hatch</Link>{' '}
           and <Link to="/docs/install-guide/write-usb-stick">write the installer to a USB
           stick</Link> of 16 GB or more. The stick is erased too.
         </>
