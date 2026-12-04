@@ -160,7 +160,7 @@ function RecommendedBand(): ReactNode {
           </p>
           <p className={styles.recNote}>
             This download is the ISO file itself. It is the only file you need from
-            this page: Media Writer is a separate route, and it downloads a TunaOS
+            this page: TunaOS Escape Hatch is a separate route, and it downloads a TunaOS
             image itself, so it does not use this file. Prefer one of the bootc
             images? <Link to="#one-experience">See what is proven</Link> before you
             choose.
@@ -521,7 +521,7 @@ function WindowsBand(): ReactNode {
                 open a few copies to check they work.
               </li>
               <li>
-                <strong>Make the stick.</strong> Our Media Writer app puts TunaOS on
+                <strong>Make the stick.</strong> Our Escape Hatch app puts TunaOS on
                 a USB stick of 16 GB or more.
               </li>
               <li>

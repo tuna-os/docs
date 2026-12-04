@@ -61,13 +61,13 @@ It is the flavor with the most installer evidence: it passes on Bonito, Albacore
 
 Three ways. The [download page](https://tunaos.org/download) shows all three:
 
-1. **Make a USB installer** — TunaOS Media Writer writes TunaOS to a USB stick (16 GB or more). The [first-time install guide](install-guide/index.mdx) shows each step with pictures, from the download to the first start. This replaces the system on the computer.
+1. **Make a USB installer** — TunaOS Escape Hatch writes TunaOS to a USB stick (16 GB or more). The [first-time install guide](install-guide/index.mdx) shows each step with pictures, from the download to the first start. This replaces the system on the computer.
 2. **Try it from Windows and keep Windows** — [wootc](https://tunaos.org/wootc) installs TunaOS next to Windows, with no USB stick.
 3. **Move from an existing bootc system** — use [bootc-migrate](/docs/bootc-migrate), a smarter `bootc switch`: `sudo bootc-migrate --target-image ghcr.io/tuna-os/yellowfin:gnome`, then reboot. It takes the same target, checks it first, carries `/home`, `/var` and `/etc` across, and keeps your old deployment bootable until you `commit`.
 
 **Where do I download the ISOs?**
 
-TunaOS has no prebuilt ISOs. The ISO is built for you from the current image: use TunaOS Media Writer from [tunaos.org/download](https://tunaos.org/download), or [build it in your browser](https://iso.tunaos.org). CI also builds a hybrid medium for the new installer. It is one file that boots as a CD and as a USB stick. CI does not publish it by default. See [Install TunaOS](installer.mdx).
+TunaOS has no prebuilt ISOs. The ISO is built for you from the current image: use Escape Hatch from [tunaos.org/download](https://tunaos.org/download), or [build it in your browser](https://iso.tunaos.org). CI also builds a hybrid medium for the new installer. It is one file that boots as a CD and as a USB stick. CI does not publish it by default. See [Install TunaOS](installer.mdx).
 
 **Can I keep Windows?**
 

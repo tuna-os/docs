@@ -24,7 +24,7 @@ const ETCHER_URL = 'https://etcher.balena.io/';
 // image: Bonito's Tuna desktop is the grid cell with the most installer
 // runs and no caveat (src/data/experience.ts). The site's headline
 // recommendation is Dakota, but Dakota is a direct ISO download, not a
-// Media Writer or rebase choice, so it does not appear here.
+// Escape Hatch or rebase choice, so it does not appear here.
 const RECOMMENDED_ISO = {
   name: 'Bonito (Fedora 44) with the Tuna desktop',
 };
@@ -167,7 +167,7 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
           Make a USB installer
         </h2>
         <p className={styles.optionLede}>
-          Replace the system on a computer with TunaOS. TunaOS Media Writer downloads TunaOS
+          Replace the system on a computer with TunaOS. TunaOS Escape Hatch (formerly Media Writer) downloads TunaOS
           and puts it on a USB stick for you.
         </p>
       </div>
@@ -178,7 +178,7 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
       <EraseWarning windows={platform?.kind === 'windows'} />
 
       {platform?.kind === 'mobile' ? (
-        <p className={styles.text}>Open this page on the computer to get TunaOS Media Writer.</p>
+        <p className={styles.text}>Open this page on the computer to get TunaOS Escape Hatch.</p>
       ) : (
         <>
           {platform?.kind === 'linux' && (
@@ -204,7 +204,7 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
           )}
           <div className={clsx(page.btnRow, page.btnRowLeft, styles.actions)}>
             <a className={clsx('button', page.btnPrimary)} href={asset?.url ?? RELEASES_URL}>
-              {desktop ? `Get TunaOS Media Writer for ${OS_LABEL[platform.kind]}` : 'Get TunaOS Media Writer'}
+              {desktop ? `Get TunaOS Escape Hatch for ${OS_LABEL[platform.kind]}` : 'Get TunaOS Escape Hatch'}
             </a>
             <a className={clsx('button', page.btnGhost)} href={BROWSER_BUILDER_URL}>
               Build an ISO in your browser
@@ -231,7 +231,7 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
 
       <ol className={styles.steps}>
         <li>
-          In Media Writer, choose <strong>{RECOMMENDED_ISO.name}</strong> (recommended if you are
+          In Escape Hatch, choose <strong>{RECOMMENDED_ISO.name}</strong> (recommended if you are
           not sure) and your USB stick.
         </li>
         <li>
@@ -256,7 +256,7 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
           </li>
         )}
         <li>
-          <a href={RELEASES_URL}>Media Writer for other systems</a>
+          <a href={RELEASES_URL}>Escape Hatch for other systems</a>
         </li>
         {platform?.kind !== 'mobile' && (
           <li>
@@ -338,7 +338,7 @@ function X13sDownload(): ReactNode {
       </h3>
       <p className={styles.text}>
         Bonito GNOME for the Lenovo ThinkPad X13s Gen 1 (Snapdragon 8cx Gen 3). Build the ISO in
-        your browser, or choose Bonito GNOME X13s (ARM64) in TunaOS Media Writer.{' '}
+        your browser, or choose Bonito GNOME X13s (ARM64) in TunaOS Escape Hatch.{' '}
         <strong>Nobody has started it on an X13s yet.</strong> Turn off Secure Boot first. It is not
         for laptops with Snapdragon X Elite.
       </p>

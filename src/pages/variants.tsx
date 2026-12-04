@@ -134,7 +134,7 @@ function DetailActions({variant}: {variant: Variant}): ReactNode {
   return (
     <div className={clsx(page.btnRow, page.btnRowLeft, styles.detailActions)}>
       <Link className={clsx('button', page.btnPrimary)} to="/download">
-        Get {variant.name} with Media Writer
+        Get {variant.name} with Escape Hatch
       </Link>
       {VARIANT_DOC_IDS.has(variant.id) && (
         <Link className={clsx('button', page.btnGhost)} to={`/docs/${variant.id}`}>
@@ -303,7 +303,7 @@ export default function Variants(): ReactNode {
             </div>
             <div className={clsx(page.btnRow, page.btnRowLeft)}>
               <Link className={clsx('button', page.btnPrimary)} to="/download">
-                Get Media Writer
+                Get Escape Hatch
               </Link>
               <Link className={clsx('button', page.btnGhost)} to="/matrix">
                 Build matrix
