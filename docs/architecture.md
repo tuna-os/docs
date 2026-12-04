@@ -60,7 +60,7 @@ paths together.
 | bonito-rawhide | Fedora Rawhide | dnf (fedora) |
 | wahoo | Fedora ELN | dnf (eln) |
 | hummingbird | Fedora Hummingbird | dnf (hummingbird) |
-| gurnard | Ubuntu 24.04 | apt |
+| gurnard (retired 2026-12-04) | Ubuntu 24.04 | apt |
 | stingray | Ubuntu current interim release | apt |
 | grouper | Ubuntu 26.04 | apt |
 | flounder | Debian 13 Trixie | apt |

@@ -175,25 +175,6 @@ export const ROWS: Row[] = [
     },
   },
   {
-    id: 'gurnard',
-    name: 'Gurnard',
-    base: 'Ubuntu 24.04',
-    to: '/docs/gurnard-pantheon',
-    cells: {
-      tuna: {
-        state: 'failing',
-        runs: ['47052226564'],
-        note: 'Stage 1 passes on USB. Stage 2 (Pages) fails on USB. Stages 1 and 2 pass on CD. Stage 3 (Install) fails on CD.',
-      },
-      gnome: NONE,
-      kde: NONE,
-      cosmic: NONE,
-      xfce: NONE,
-      niri: NONE,
-      pantheon: {state: 'proven', runs: ['47052226564']},
-    },
-  },
-  {
     id: 'marlin',
     name: 'Marlin',
     base: 'Arch Linux',
