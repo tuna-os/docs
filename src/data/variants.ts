@@ -42,6 +42,10 @@ export type Variant = {
   blurb: string;
   // Longer hero paragraph.
   lede: string;
+  // One plain line on the catalogue: who this image suits, and who it does not.
+  bestFor?: string;
+  // One sentence that explains a branch name inside the base (Rawhide, Sid).
+  gloss?: string;
   // Accent colours for the hero gradient + buttons.
   accent: string;
   accent2: string;
@@ -101,6 +105,8 @@ const HWE: Feature = {
 const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   {
     id: 'albacore',
+    bestFor:
+      'Best for: the computer you depend on every day, and people who want a system that changes slowly. Not for: people who want the newest apps and kernels first.',
     editions: ['nvidia', 'hwe'],
     emoji: '🐟',
     name: 'Albacore',
@@ -135,6 +141,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   },
   {
     id: 'yellowfin',
+    bestFor:
+      'Best for: developers who want newer packages on a near-enterprise base. Not for: people who want the slowest-changing, most proven base.',
     editions: ['nvidia', 'hwe'],
     emoji: '🐠',
     name: 'Yellowfin',
@@ -169,6 +177,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   },
   {
     id: 'skipjack',
+    bestFor:
+      'Best for: testing what comes to Enterprise Linux next, and contributing upstream. Not for: a computer you depend on — it is a beta preview.',
     editions: ['nvidia', 'hwe'],
     emoji: '🍣',
     name: 'Skipjack',
@@ -205,6 +215,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   },
   {
     id: 'bonito',
+    bestFor:
+      'Best for: people who want the latest kernel, GNOME and toolchains, and support for new hardware. Not for: people who want a base that changes slowly.',
     editions: ['nvidia', 'hwe'],
     emoji: '🎣',
     name: 'Bonito',
@@ -242,6 +254,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   },
   {
     id: 'gurnard',
+    bestFor:
+      'Best for: people who want the Pantheon desktop on a familiar Ubuntu base. Not for: people who want a proven image — it is experimental.',
     editions: [],
     emoji: '🐟',
     name: 'Gurnard',
@@ -269,6 +283,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   },
   {
     id: 'grouper',
+    bestFor:
+      'Best for: people who want Ubuntu as an atomic image and like testing new ideas. Not for: people who want the finished, proven Ubuntu image.',
     editions: [],
     emoji: '🐟',
     name: 'Grouper',
@@ -299,6 +315,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   },
   {
     id: 'hummingbird',
+    bestFor:
+      'Best for: testing the hardened, container-native Fedora Hummingbird base. Not for: a desktop install — it has no desktop yet.',
     editions: [],
     emoji: '🐦',
     name: 'Hummingbird',
@@ -325,6 +343,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   },
   {
     id: 'redfin',
+    bestFor:
+      'Best for: enterprise users who can build locally and need RHEL 10. Not for: a direct download — RHEL terms mean there is no public image.',
     editions: ['nvidia', 'hwe'],
     localBuildOnly: true,
     emoji: '🔒',
@@ -352,6 +372,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   },
   {
     id: 'marlin',
+    bestFor:
+      'Best for: people who want Arch\'s rolling packages in an atomic image. Not for: people who want a base that changes slowly.',
     editions: ['cachyos'],
     emoji: '🚀',
     name: 'Marlin',
@@ -378,6 +400,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   },
   {
     id: 'flounder',
+    bestFor:
+      'Best for: people who want Debian stable in an atomic image. Not for: people who want the newest packages.',
     editions: [],
     emoji: '🐡',
     name: 'Flounder',
@@ -404,6 +428,10 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   },
   {
     id: 'flounder-sid',
+    bestFor:
+      'Best for: people who want Debian\'s newest packages in an atomic image. Not for: a computer you depend on — the packages are not tested yet.',
+    gloss:
+      'Sid is the name of Debian\'s unstable branch. New packages land in Sid first, before they are tested for a stable release.',
     editions: [],
     emoji: '☢️',
     name: 'Flounder Sid',
@@ -430,6 +458,10 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   },
   {
     id: 'bonito-rawhide',
+    bestFor:
+      'Best for: Fedora development, and testing the newest packages. Not for: a computer you depend on — Rawhide changes every day.',
+    gloss:
+      'Rawhide is the name of Fedora\'s development branch. It holds the newest packages, before they settle into a Fedora release.',
     editions: ['nvidia', 'hwe'],
     emoji: '🐉',
     name: 'Bonito Rawhide',
@@ -455,6 +487,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   },
   {
     id: 'sailfin',
+    bestFor:
+      'Best for: people who want openSUSE Tumbleweed in an atomic image. Not for: people who want a base that changes slowly.',
     editions: [],
     emoji: '🦎',
     name: 'Sailfin',
@@ -480,6 +514,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   },
   {
     id: 'guppy',
+    bestFor:
+      'Best for: Gentoo users who want source-based packages on immutable layers. Not for: people who want a desktop other than GNOME or KDE Plasma.',
     editions: [],
     emoji: '🐧',
     name: 'Guppy',

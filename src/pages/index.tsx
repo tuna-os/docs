@@ -66,10 +66,10 @@ function Hero(): ReactNode {
               Linux person.
             </Heading>
             <p className={styles.heroLede}>
-              TunaOS is a complete desktop for an ordinary computer. It installs in
-              minutes, keeps itself up to date, and comes with the apps most people
-              open every day. One image leads the pack, and it is the download
-              we recommend below.
+              TunaOS is a complete desktop for an ordinary computer. Most installs
+              take 45 to 90 minutes. It keeps itself up to date, and it comes with
+              the apps most people open every day. One image leads the pack, and
+              it is the download we recommend below.
             </p>
             <div className={styles.btnGroup}>
               <Link className={clsx('button', styles.btnPrimary)} to="#start">
@@ -149,6 +149,9 @@ function RecommendedBand(): ReactNode {
               About Dakota
             </Link>
           </div>
+          <p className={styles.recText}>
+            An ISO is a complete copy of the installer in a single file.
+          </p>
           <p className={styles.recText}>
             <strong>What to do next:</strong> download the ISO, then{' '}
             <Link to="/docs/install-guide/write-usb-stick">put it on a USB stick</Link>{' '}
@@ -338,7 +341,15 @@ function WindowsBand(): ReactNode {
               <li>
                 <strong>Check BitLocker first.</strong> Search the Start menu for
                 &quot;Manage BitLocker&quot;. If it is on for drive C:, this path stops
-                here — use the USB path instead.
+                here. You can{' '}
+                <a
+                  href="https://support.microsoft.com/en-us/windows/find-your-bitlocker-recovery-key-6b71ad27-0b89-ea08-f143-056f5ab347d6"
+                  target="_blank"
+                  rel="noopener noreferrer">
+                  find your BitLocker recovery key
+                </a>{' '}
+                on Microsoft&apos;s site and turn BitLocker off, or use the USB path
+                below instead.
               </li>
               <li>
                 <strong>Download and open the installer.</strong> It is not signed yet,
@@ -399,8 +410,8 @@ function WindowsBand(): ReactNode {
               </li>
               <li>
                 <strong>Install, guided.</strong> Seven short steps with pictures,
-                written for people who have never installed a system. About an hour
-                and a half, most of it waiting.
+                written for people who have never installed a system. The whole path
+                takes 45 to 90 minutes, most of it waiting.
               </li>
             </ol>
             <p className={styles.cardBlurb}>
@@ -418,9 +429,10 @@ function WindowsBand(): ReactNode {
           </div>
         </div>
         <p className={styles.winNote}>
-          Stated plainly: the keep-Windows app (wootc) is an alpha. The project has
-          tested it in virtual machines, not yet on real hardware. The USB path is
-          the tested one. Whichever path you take, the backup comes first.
+          Stated plainly: the keep-Windows app (wootc) is an unsigned alpha. The
+          project has tested it in virtual machines, not yet on real hardware. If
+          you are new to this, the USB path is the safer choice until the app is
+          signed. Whichever path you take, the backup comes first.
         </p>
         <div className={styles.bandFooter}>
           <Link className={clsx('button', styles.btnGhost)} to="/from-windows">
@@ -529,7 +541,7 @@ function GridBand(): ReactNode {
           id="one-experience"
           eyebrow="The experiment"
           title="One experience, many bases"
-          sub={`We test the same install on each base and desktop. ${counts.proven} cells are proven so far. Most are not. The grid shows which.`}
+          sub={`We test the same install on each base and desktop. ${counts.proven} cells are proven so far. Most are not. The grid shows which. New here? You do not need the grid: take the recommended download above, or Bonito with the Tuna desktop, the most proven install in the grid.`}
         />
         <OneExperience compact />
       </div>
@@ -625,7 +637,7 @@ export default function Home(): ReactNode {
   return (
     <Layout
       title={`${siteConfig.title} — a complete, friendly Linux desktop`}
-      description="A complete Linux desktop that installs in minutes and keeps itself up to date: one recommended download, a Windows installer that needs no USB stick, and the test evidence to check both.">
+      description="A complete Linux desktop that installs in 45 to 90 minutes and keeps itself up to date: one recommended download, a Windows installer that needs no USB stick, and the test evidence to check both.">
       <Hero />
       <Backdrop />
       <main>

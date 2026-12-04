@@ -210,6 +210,9 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
               Build an ISO in your browser
             </a>
           </div>
+          <p className={styles.meta}>
+            An ISO is a complete copy of the installer in a single file.
+          </p>
           {meta.length > 0 && <p className={styles.meta}>{meta.join(' · ')}</p>}
           {asset?.signed === false && platform?.kind === 'windows' && (
             <p className={styles.meta}>

@@ -51,8 +51,19 @@ export default function WootcGetStarted(): ReactNode {
               <li>
                 <strong>BitLocker:</strong> this alpha stops if drive C: is encrypted with
                 BitLocker, which many Windows 11 laptops turn on. To check, search the Start menu
-                for &quot;Manage BitLocker&quot;. If it is on, use the{' '}
+                for &quot;Manage BitLocker&quot;. If it is on, you can{' '}
+                <a
+                  href="https://support.microsoft.com/en-us/windows/find-your-bitlocker-recovery-key-6b71ad27-0b89-ea08-f143-056f5ab347d6"
+                  target="_blank"
+                  rel="noopener noreferrer">
+                  find your BitLocker recovery key
+                </a>{' '}
+                on Microsoft&apos;s site and turn BitLocker off, or use the{' '}
                 <Link to="/download">USB installer</Link> instead.
+              </li>
+              <li>
+                <strong>Unsigned alpha:</strong> wootc is not signed yet. If you are new to
+                this, the USB path is the safer choice until it is signed.
               </li>
               <li>Back up your files. wootc is an alpha.</li>
             </ul>
