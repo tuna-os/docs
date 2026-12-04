@@ -69,10 +69,10 @@ function ReplacePath(): ReactNode {
             Replace Windows — the USB path
           </Heading>
           <p className={page.sectionSub}>
-            The tested path, covered end to end by the install guide. Plan for about
-            an hour and a half; you are busy for about 30 minutes of it, and the rest
-            is waiting. This is also the path to take if BitLocker blocks the other
-            one.
+            The tested path, covered end to end by the install guide. Plan for 30 to
+            60 minutes in total. You are busy for about 15 minutes of it, and the
+            rest is waiting. This is also the path to take if BitLocker blocks the
+            other one.
           </p>
         </div>
         <ol className={styles.steps}>

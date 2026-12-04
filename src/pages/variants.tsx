@@ -164,6 +164,8 @@ function VariantDetail({variant, isoNames}: {variant: Variant; isoNames: Set<str
         </a>
       </div>
       <p className={styles.detailLede}>{variant.lede}</p>
+      {variant.bestFor && <p className={styles.bestFor}>{variant.bestFor}</p>}
+      {variant.gloss && <p className={styles.bestFor}>{variant.gloss}</p>}
       <p className={styles.desktops}>{desktopList(variant)}</p>
       <StatsRow variant={variant} />
       <FlavorRows variant={variant} isoNames={isoNames} />
@@ -185,10 +187,73 @@ function VariantDetailCompact({variant, isoNames}: {variant: Variant; isoNames: 
         </a>
       </div>
       <p className={styles.detailLede}>{variant.blurb}</p>
+      {variant.bestFor && <p className={styles.bestFor}>{variant.bestFor}</p>}
+      {variant.gloss && <p className={styles.bestFor}>{variant.gloss}</p>}
       <p className={styles.desktops}>{desktopList(variant)}</p>
       <StatsRow variant={variant} />
       <FlavorRows variant={variant} isoNames={isoNames} />
       <DetailActions variant={variant} />
+    </article>
+  );
+}
+
+// Dakota is not a Variant in src/data/variants.ts: it is a Project Bluefin
+// image, with no tuna-os flavors and no cell in the installer test grid.
+// The catalogue still needs an entry, because the homepage recommends it —
+// so it gets a hand-written card and detail here, with the same plain
+// caveat the homepage carries.
+function DakotaCard(): ReactNode {
+  return (
+    <Link to="#dakota" className={clsx(page.card, page.cardLinked)}>
+      <div className={styles.cardHead}>
+        <Heading as="h3" className={page.cardTitle}>
+          Dakota
+        </Heading>
+        <span className={page.chip}>Recommended</span>
+      </div>
+      <span className={styles.base}>GNOME · Project Bluefin</span>
+      <p className={page.cardText}>
+        The download we recommend. The flagship Bluefin desktop, built from source.
+      </p>
+      <div className={page.cardFoot}>
+        <span className={styles.desktops}>GNOME</span>
+      </div>
+    </Link>
+  );
+}
+
+function DakotaDetail(): ReactNode {
+  return (
+    <article className={styles.detail}>
+      <div className={styles.detailHead}>
+        <Heading as="h3" id="dakota" className={styles.detailName}>
+          Dakota
+        </Heading>
+        <span className={page.chip}>Recommended</span>
+        <a className={styles.detailBase} href="https://projectbluefin.dev" target="_blank" rel="noreferrer">
+          A Project Bluefin image
+        </a>
+      </div>
+      <p className={styles.detailLede}>
+        Dakota is the flagship: the Bluefin desktop rebuilt from source, with the latest
+        GNOME and the same system libraries Flatpak apps are built against. Its stable
+        stream is promoted weekly, Secure Boot is supported, and every build is
+        reproducible — same inputs, same image, every time.
+      </p>
+      <p className={styles.bestFor}>
+        Stated plainly: Dakota is a Project Bluefin image, and it is not part of the
+        installer test grid. That grid tests our own TunaOS images, so Dakota has no cell
+        in it. We recommend it as the flagship, not as a grid-proven install.
+      </p>
+      <p className={styles.desktops}>GNOME</p>
+      <div className={clsx(page.btnRow, page.btnRowLeft, styles.detailActions)}>
+        <a className={clsx('button', page.btnPrimary)} href="https://projectbluefin.dev/dakota-live-latest.iso">
+          Download the Dakota ISO
+        </a>
+        <Link className={clsx('button', page.btnGhost)} to="/dakota">
+          About Dakota
+        </Link>
+      </div>
     </article>
   );
 }
@@ -227,6 +292,9 @@ export default function Variants(): ReactNode {
                 same way. They differ in where their software comes from, and how
                 new that software is.
               </p>
+            </div>
+            <div className={styles.dakotaCardWrap}>
+              <DakotaCard />
             </div>
             <div className={clsx(page.grid, page.gridTight)}>
               {MAIN_VARIANTS.map((v) => (
@@ -277,6 +345,7 @@ export default function Variants(): ReactNode {
                 the image you want.
               </p>
             </div>
+            <DakotaDetail />
             {MAIN_VARIANTS.map((v) => (
               <VariantDetail key={v.id} variant={v} isoNames={isoNames} />
             ))}

@@ -45,9 +45,24 @@ export function Checklist({title, children}: {title: string; children: ReactNode
   );
 }
 
-// The big button at the end of a step.
+// The big button at the end of a step. One action: it marks the step done
+// and moves on. A step with no next page keeps the plain toggle, so the
+// reader can still undo the tick there; the guide index can clear all ticks.
 export function StepDone({id, next}: {id: string; next?: {to: string; label: string}}): ReactNode {
   const ticked = useStore(checks)[id] === true;
+  if (next) {
+    const dest = next.label.replace(/^Next: /, '');
+    return (
+      <div className={styles.stepDone}>
+        <Link
+          className="button button--primary button--lg"
+          to={next.to}
+          onClick={() => toggle(id, true)}>
+          {ticked ? `Done — continue: ${dest}` : `Mark done and continue: ${dest}`}
+        </Link>
+      </div>
+    );
+  }
   return (
     <div className={styles.stepDone}>
       <button
@@ -57,11 +72,6 @@ export function StepDone({id, next}: {id: string; next?: {to: string; label: str
         onClick={() => toggle(id, !ticked)}>
         {ticked ? 'Done. Tap to undo' : 'I finished this step'}
       </button>
-      {next && (
-        <Link className={`button button--secondary button--lg`} to={next.to}>
-          {next.label}
-        </Link>
-      )}
     </div>
   );
 }
