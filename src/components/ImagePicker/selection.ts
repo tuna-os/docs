@@ -7,6 +7,7 @@ import {
   getBuilderPresetUrl,
   isCutOver,
   toDocsPlatform,
+  toUpstreamPlatform,
 } from '@site/src/data/delivery-policy.mjs';
 
 // Pure release-selection policy for the image picker: option catalogs, the
@@ -261,9 +262,13 @@ export function getIsoUrl(sel: Selection, isoNames: Set<string> | null): string 
 // be handed straight to the in-browser builder (see /iso-builder).
 export const BUILDER_URL = 'https://iso.tunaos.org';
 
-export function getBuilderUrl(imageName: string): string {
+// The builder ignores picker ids, so an optional picker platform is converted
+// to its upstream form (linux/arm64, ...) before it goes into the URL.
+export function getBuilderUrl(imageName: string, platform?: Platform): string {
   const short = imageName.replace(/^ghcr\.io\//, '');
-  return `${BUILDER_URL}/?image=${encodeURIComponent(short)}`;
+  const upstream = platform ? toUpstreamPlatform(platform) : null;
+  const base = `${BUILDER_URL}/?image=${encodeURIComponent(short)}`;
+  return upstream ? `${base}&platform=${encodeURIComponent(upstream)}` : base;
 }
 
 export const PLATFORM_OPTIONS: Option<Platform>[] = [
