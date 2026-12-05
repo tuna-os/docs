@@ -123,7 +123,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {label: 'Cadence', value: 'Enterprise-stable'},
       {label: 'Arch', value: 'x86_64 · aarch64'},
     ],
-    desktops: ALL_DESKTOPS.filter((d) => !['xfce', 'pantheon'].includes(d.tag)), // EL10 xfce pending tuna-os/tunaos-packages#65; pantheon is Gurnard-only
+    desktops: ALL_DESKTOPS.filter((d) => !['xfce', 'pantheon'].includes(d.tag)), // EL10 xfce pending tuna-os/tunaos-packages#65; EL10 pantheon pending tuna-os/tunaOS#5434
 
     features: [BOOTC, HOMEBREW, FLATHUB, HWE, NVIDIA, {
       emoji: '🛡️',
@@ -159,7 +159,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {label: 'Cadence', value: 'Fresh + stable'},
       {label: 'Microarch', value: 'x86_64_v2 builds'},
     ],
-    desktops: ALL_DESKTOPS.filter((d) => !['xfce', 'pantheon'].includes(d.tag)), // EL10 xfce pending tuna-os/tunaos-packages#65; pantheon is Gurnard-only
+    desktops: ALL_DESKTOPS.filter((d) => !['xfce', 'pantheon'].includes(d.tag)), // EL10 xfce pending tuna-os/tunaos-packages#65; EL10 pantheon pending tuna-os/tunaOS#5434
 
     features: [BOOTC, HOMEBREW, FLATHUB, HWE, NVIDIA, {
       emoji: '🐱',
@@ -195,7 +195,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {label: 'Cadence', value: 'Rolling preview'},
       {label: 'Role', value: 'Next-RHEL testing'},
     ],
-    desktops: ALL_DESKTOPS.filter((d) => !['xfce', 'pantheon'].includes(d.tag)), // EL10 xfce pending tuna-os/tunaos-packages#65; pantheon is Gurnard-only
+    desktops: ALL_DESKTOPS.filter((d) => !['xfce', 'pantheon'].includes(d.tag)), // EL10 xfce pending tuna-os/tunaos-packages#65; EL10 pantheon pending tuna-os/tunaOS#5434
 
     features: [BOOTC, HOMEBREW, FLATHUB, HWE, {
       emoji: '🔭',
@@ -261,12 +261,12 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     name: 'Gurnard',
     base: 'Ubuntu 24.04',
     baseUrl: 'https://ubuntu.com',
-    blurb: 'Ubuntu 24.04 LTS with the Pantheon desktop.',
+    blurb: 'Retired on 2026-12-04. Pantheon is on Marlin now; the old tags still work.',
     lede: 'Gurnard pairs the Ubuntu 24.04 LTS base with elementary OS\'s Pantheon desktop — a familiar, elegant Ubuntu with an atomic bootc core.',
     accent: '#7b62ff',
     accent2: '#a08cff',
     stats: [
-      {label: 'Status', value: 'Experimental'},
+      {label: 'Status', value: 'Retired'},
       {label: 'Base', value: 'Ubuntu 24.04 LTS'},
       {label: 'Arch', value: 'x86_64 + arm64'},
     ],
@@ -388,7 +388,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {label: 'Cadence', value: 'Rolling-release'},
       {label: 'Arch', value: 'x86_64'},
     ],
-    desktops: ALL_DESKTOPS.filter((d) => d.tag !== 'pantheon'),
+    desktops: ALL_DESKTOPS,
     features: [BOOTC, HOMEBREW, FLATHUB, NVIDIA],
     flavors: [
       {name: 'GNOME', image: 'ghcr.io/tuna-os/marlin:gnome'},
@@ -396,6 +396,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {name: 'COSMIC', image: 'ghcr.io/tuna-os/marlin:cosmic'},
       {name: 'Niri', image: 'ghcr.io/tuna-os/marlin:niri'},
       {name: 'XFCE', image: 'ghcr.io/tuna-os/marlin:xfce'},
+      {name: 'Pantheon', image: 'ghcr.io/tuna-os/marlin:pantheon'},
     ],
   },
   {
