@@ -92,11 +92,11 @@ test('isCutOver matches the exact target via picker or upstream platform', () =>
 test('builder-preset URL carries the full delivery target', () => {
   assert.equal(
     getBuilderPresetUrl({variant: VARIANT, flavor: FLAVOR, platform: PICKER_PLATFORM}),
-    `${BUILDER_URL}/?image=${encodeURIComponent(`tuna-os/${VARIANT}:${FLAVOR}`)}&platform=${PICKER_PLATFORM}`,
+    `${BUILDER_URL}/?image=${encodeURIComponent(`tuna-os/${VARIANT}:${FLAVOR}`)}&platform=${encodeURIComponent('linux/amd64/v2')}`,
   );
   assert.equal(
     getBuilderPresetUrl({variant: VARIANT, flavor: FLAVOR, platform: PICKER_PLATFORM}),
-    'https://iso.tunaos.org/?image=tuna-os%2Falbacore%3Agnome-hwe&platform=x86_64-v2',
+    'https://iso.tunaos.org/?image=tuna-os%2Falbacore%3Agnome-hwe&platform=linux%2Famd64%2Fv2',
   );
 });
 
@@ -107,7 +107,7 @@ test('empty policy keeps prebuilt behavior; missing ISO is unsupported, never mi
   );
   assert.equal(prebuilt.kind, 'prebuilt');
   assert.equal(prebuilt.url, ISO_URL, 'primary stays the retained R2 download');
-  assert.ok(prebuilt.builderUrl.includes(`platform=${PICKER_PLATFORM}`), 'generic builder fallback exposed');
+  assert.ok(prebuilt.builderUrl.includes('platform=linux%2Famd64%2Fv2'), 'generic builder fallback exposed');
 
   const unsupported = getDeliveryRoute(
     {variant: VARIANT, flavor: FLAVOR, platform: PICKER_PLATFORM, isoUrl: null},
@@ -116,7 +116,7 @@ test('empty policy keeps prebuilt behavior; missing ISO is unsupported, never mi
   assert.equal(unsupported.kind, 'unsupported');
   assert.equal(unsupported.reason, 'no-prebuilt');
   assert.ok(!('url' in unsupported), 'no download URL offered at all');
-  assert.ok(unsupported.builderUrl.includes(`platform=${PICKER_PLATFORM}`), 'fallback keeps the requested platform');
+  assert.ok(unsupported.builderUrl.includes('platform=linux%2Famd64%2Fv2'), 'fallback keeps the requested platform');
 });
 
 test('cut-over entry routes browser-first with the retained R2 ISO secondary', () => {
