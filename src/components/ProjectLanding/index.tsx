@@ -247,9 +247,9 @@ function Install({project}: {project: Project}): ReactNode {
 // seventeen others; six, chosen by what the reader is already looking at, is a
 // next step rather than a directory (the full list is one click away).
 const KINDS: Record<string, string[]> = {
-  apps: ['tables', 'letters', 'decks', 'mariner', 'blueshell', 'ghostty', 'tavern', 'mandelbrot'],
+  apps: ['tables', 'letters', 'decks', 'mariner', 'blueshell', 'tavern', 'mandelbrot'],
   images: ['tunaos', 'tromso', 'brussels', 'dakota', 'wootc'],
-  tools: ['tacklebox', 'bootc-migrate', 'bluefin-cli', 'corral', 'wootc'],
+  tools: ['tacklebox', 'bluefin-cli', 'corral', 'wootc'],
 };
 
 function MoreProjects({project}: {project: Project}): ReactNode {
