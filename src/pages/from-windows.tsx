@@ -43,7 +43,7 @@ function ReplacePath(): ReactNode {
       body: (
         <>
           <Link to="/docs/install-guide/start-from-usb">Start the computer from the
-          stick</Link>. TunaOS runs from the stick first — look around as long as you
+          stick</Link>. TunaOS runs from the stick first. Look around as long as you
           like. Nothing on the drive changes until the final Install button.
         </>
       ),
@@ -66,7 +66,7 @@ function ReplacePath(): ReactNode {
       <div className={clsx('container', page.sectionInner)}>
         <div className={page.sectionHead}>
           <Heading as="h2" className={page.sectionTitle}>
-            Replace Windows — the USB path
+            Replace Windows: the USB path
           </Heading>
           <p className={page.sectionSub}>
             The tested path, covered end to end by the install guide. Plan for 45 to
@@ -111,17 +111,17 @@ export default function FromWindows(): ReactNode {
           </Heading>
           <p className={page.heroLede}>
             Start with one question: do you want to keep Windows on this computer, or
-            replace it? Keep it, and a small Windows app installs TunaOS next to it —
+            replace it? Keep it, and a small Windows app installs TunaOS next to it, with
             no USB stick. Replace it, and a USB stick and a picture-by-picture guide
             do the job. Both paths are on this page, and both start the same way:
             copy your important files somewhere safe first.
           </p>
           <div className={clsx(page.btnRow, page.btnRowLeft)}>
             <a className={clsx('button', page.btnPrimary)} href={WOOTC_INSTALLER_URL}>
-              Keep Windows — download the installer ({WOOTC_INSTALLER_SIZE})
+              Keep Windows: download the installer ({WOOTC_INSTALLER_SIZE})
             </a>
             <a className={clsx('button', page.btnGhost)} href="#replace">
-              Replace Windows — see the USB path
+              Replace Windows: see the USB path
             </a>
           </div>
         </div>
@@ -137,7 +137,7 @@ export default function FromWindows(): ReactNode {
               </Heading>
               <p className={page.sectionSub}>
                 <Link to="/docs/install-guide/try-in-a-vm">Try TunaOS in a window</Link>{' '}
-                on your Windows PC first — nothing is installed and nothing is erased.
+                on your Windows PC first. Nothing is installed and nothing is erased.
                 Stuck on either path? The{' '}
                 <Link to="/docs/install-guide/troubleshooting">troubleshooting page</Link>{' '}
                 covers the common stops, and the{' '}

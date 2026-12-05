@@ -128,6 +128,34 @@ these rules on every page:
   the guide pages. It must report no violation.
 - **App icon.** The fish emoji (Noto Emoji) is the TunaOS app icon.
 
+## Words and voice
+
+The site is written for a person who has never used Linux. These rules
+hold for all authored copy: pages, cards, data files, docs.
+Straightforward beats clever. If a line sounds like it belongs in an
+ad, rewrite it to the plain fact, even if it uses no banned word.
+
+- **The counter-test.** A sentence earns its place with a concrete,
+  checkable fact: a name, a number, a step, a limit. If a line could
+  describe any OS, rewrite it or cut it.
+- **No em dashes in prose.** Where an em dash does a pause or an
+  aside, restructure: a full stop and a new sentence, or plain words.
+  A colon is fine where it introduces a list or follows a label.
+- **Short sentences.** Prefer two short sentences over one long
+  comma-chained one. Colons are for lists and labels, not rhythm.
+- **Words we do not use.** delve, seamless, robust, leverage, unlock
+  (as a metaphor), empower, streamline, cutting-edge, state-of-the-art,
+  supercharge, harness, landscape, realm, journey (as a metaphor),
+  rock-solid, bleeding-edge, next-gen, polished, elegant, powerful,
+  "out of the box", "designed to", "not just X — it is Y", "more than
+  just", "ideal for". Say the plain thing instead.
+- **No insider jargon unexplained.** bootc, ISO, partition, kernel,
+  repository, distro, dual-boot, live USB, flashing: at the first use
+  on a page, replace the term with plain words, or add a one-clause
+  explanation. The variant pages gloss Rawhide and Sid this way.
+- **Adjectives are not evidence.** One adjective with a fact beats
+  three without one. Do not stack them in threes.
+
 ## Evidence rules
 
 - A stage or a claim counts only with a run id and with pictures that you
