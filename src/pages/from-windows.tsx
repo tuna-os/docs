@@ -3,19 +3,19 @@ import clsx from 'clsx';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
-import WootcGetStarted from '@site/src/components/WootcGetStarted';
-import {WOOTC_INSTALLER_SIZE, WOOTC_INSTALLER_URL} from '@site/src/data/wootc';
+import KeepWindowsGetStarted from '@site/src/components/KeepWindowsGetStarted';
+import {WINDOWS_INSTALLER_SIZE, WINDOWS_INSTALLER_URL} from '@site/src/data/media-writer';
 import page from '@site/src/css/page.module.css';
 import styles from './from-windows.module.css';
 
-// The Windows journey on one page. The homepage asks the one question —
-// keep Windows or replace it? — and this page holds both answers end to
-// end, so a Windows visitor never has to assemble the path from the
-// download page, the wootc page and the install guide themselves.
-// The keep path reuses WootcGetStarted verbatim (the same words as
-// /wootc, one source). The replace path is the checklist form of the
-// install guide; the guide itself, with pictures, stays the authority
-// and every step links into it.
+// The Windows journey on one page. The homepage asks the one question:
+// keep Windows or replace it? This page holds both answers end to end,
+// so a Windows visitor never has to assemble the path from the
+// download page and the install guide themselves.
+// The keep path is KeepWindowsGetStarted (Escape Hatch and its
+// "Move this PC" mode, one source). The replace path is the checklist
+// form of the install guide; the guide itself, with pictures, stays
+// the authority and every step links into it.
 function ReplacePath(): ReactNode {
   const steps: Array<{title: string; body: ReactNode}> = [
     {
@@ -102,7 +102,7 @@ export default function FromWindows(): ReactNode {
   return (
     <Layout
       title="From Windows to TunaOS"
-      description="Move a Windows PC to TunaOS: keep Windows and install alongside it with wootc, or replace it from a USB stick with the step-by-step guide. Both paths on one page.">
+      description="Move a Windows PC to TunaOS: keep Windows and install alongside it with Escape Hatch, or replace it from a USB stick with the step-by-step guide. Both paths on one page.">
       <header className={page.hero}>
         <div className={page.heroInner}>
           <span className={page.eyebrow}>From Windows</span>
@@ -117,8 +117,8 @@ export default function FromWindows(): ReactNode {
             copy your important files somewhere safe first.
           </p>
           <div className={clsx(page.btnRow, page.btnRowLeft)}>
-            <a className={clsx('button', page.btnPrimary)} href={WOOTC_INSTALLER_URL}>
-              Keep Windows — download the installer ({WOOTC_INSTALLER_SIZE})
+            <a className={clsx('button', page.btnPrimary)} href={WINDOWS_INSTALLER_URL}>
+              Keep Windows: download the installer ({WINDOWS_INSTALLER_SIZE})
             </a>
             <a className={clsx('button', page.btnGhost)} href="#replace">
               Replace Windows — see the USB path
@@ -127,7 +127,7 @@ export default function FromWindows(): ReactNode {
         </div>
       </header>
       <main>
-        <WootcGetStarted />
+        <KeepWindowsGetStarted />
         <ReplacePath />
         <section className={page.section}>
           <div className={clsx('container', page.sectionInner)}>

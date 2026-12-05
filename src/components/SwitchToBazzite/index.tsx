@@ -8,13 +8,13 @@ import styles from './styles.module.css';
 
 /*
  * Unlisted preview. Universal Blue has not approved the use of the Bazzite
- * mark and name yet (wootc app/branding/bazzite/blessing.json: pending).
+ * mark and name yet (media-writer windows/app/branding/bazzite/blessing.json: pending).
  * See README.md in this directory before you link this page from anywhere.
  */
 
 /*
  * Test status. Change to 'proven' when Bazzite has a green branded E2E cell
- * in wootc docs/status.md, and put that run's link in the 'proven' text.
+ * in media-writer windows/docs/status.md, and put that run's link in the 'proven' text.
  */
 const BAZZITE_STATUS: 'testing' | 'proven' = 'testing';
 
@@ -35,11 +35,17 @@ const STATUS_COPY = {
   },
 } as const;
 
+// The Bazzite build was only ever published from the old installer
+// repo, which is archived now; the build has not been republished
+// since the engine moved into media-writer. These three URLs are the
+// only place its files and test video live. Flagged for James in the
+// removal PR: retire this preview or republish the build under
+// Escape Hatch.
 const RELEASES = 'https://github.com/tuna-os/wootc/releases/latest';
 const DOWNLOAD = `${RELEASES}/download/Bazzite-Installer.exe`;
 const VIDEO = 'https://tuna-os.github.io/wootc/e2e/bazzite/';
 const BAZZITE_SITE = 'https://bazzite.gg';
-const SOURCE = 'https://github.com/tuna-os/wootc';
+const SOURCE = 'https://github.com/tuna-os/media-writer';
 
 const STEPS: {title: string; body: ReactNode}[] = [
   {
@@ -152,7 +158,7 @@ const FAQ: {q: string; a: ReactNode}[] = [
     a: (
       <>
         No. The TunaOS project made it with{' '}
-        <a href={SOURCE}>wootc</a>, its open-source installer engine. The
+        <a href={SOURCE}>Escape Hatch</a>, its open-source installer engine. The
         Bazzite name and logo belong to Universal Blue. We have not received
         their approval yet. For official Bazzite downloads, go to{' '}
         <a href={BAZZITE_SITE}>bazzite.gg</a>.
@@ -447,8 +453,8 @@ export default function SwitchToBazzite(): ReactNode {
             <h2 id="bz-links">Links</h2>
             <ul className={styles.links}>
               <li>
-                <a href={DOWNLOAD}>Download Bazzite-Installer.exe</a> — from
-                the latest wootc release
+                <a href={DOWNLOAD}>Download Bazzite-Installer.exe</a>, from
+                the archived wootc releases
               </li>
               <li>
                 <a href={BAZZITE_SITE}>bazzite.gg</a> — the Bazzite project
@@ -458,8 +464,8 @@ export default function SwitchToBazzite(): ReactNode {
                 video of an automated run
               </li>
               <li>
-                <Link to="/docs/wootc/user-guide">wootc user guide</Link> — the
-                engine behind this installer, in full detail
+                <Link to="/docs/media-writer">Escape Hatch documentation</Link>, the
+                engine behind this installer
               </li>
               <li>
                 <a href={SOURCE}>Source code on GitHub</a>
@@ -474,7 +480,7 @@ export default function SwitchToBazzite(): ReactNode {
               Bazzite and the Bazzite logo belong to Universal Blue. This page
               uses them as a preview, pending their approval. Made by the{' '}
               <Link to="/">TunaOS</Link> project with{' '}
-              <a href={SOURCE}>wootc</a>.
+              <a href={SOURCE}>Escape Hatch</a>.
             </p>
           </div>
         </footer>

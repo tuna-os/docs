@@ -8,7 +8,7 @@ import OneExperience from '@site/src/components/OneExperience';
 import ShotImg from '@site/src/components/ShotImg';
 import Wordmark from '@site/src/components/Wordmark';
 import {AS_OF, ROWS, STAGES, countStates, runUrl} from '@site/src/data/experience';
-import {WOOTC_INSTALLER_SIZE, WOOTC_INSTALLER_URL} from '@site/src/data/wootc';
+import {WINDOWS_INSTALLER_SIZE, WINDOWS_INSTALLER_URL} from '@site/src/data/media-writer';
 import Icon, {type IconName} from '@site/src/components/Icon';
 import Heading from '@theme/Heading';
 
@@ -295,7 +295,7 @@ function FitsBand(): ReactNode {
 /**
  * The Windows journey, decision-first. A Windows visitor's real first
  * question is "do I keep Windows or replace it?", and the site used to
- * answer it three different ways: this band pushed wootc (keep), the
+ * answer it three different ways: this band pushed the keep path, the
  * install guide assumed replace, and the page that explains the choice
  * sat at position 12 in the guide's sidebar. So the band now asks the
  * question and gives each answer its own numbered path: one action per
@@ -496,11 +496,11 @@ function WindowsBand(): ReactNode {
               like any other app.
             </p>
             <div className={styles.bandFooter}>
-              <a className={clsx('button', styles.btnPrimary)} href={WOOTC_INSTALLER_URL}>
-                Download for Windows ({WOOTC_INSTALLER_SIZE})
+              <a className={clsx('button', styles.btnPrimary)} href={WINDOWS_INSTALLER_URL}>
+                Download for Windows ({WINDOWS_INSTALLER_SIZE})
               </a>{' '}
-              <Link className={clsx('button', styles.btnGhostSmall)} to="/wootc">
-                How wootc works
+              <Link className={clsx('button', styles.btnGhostSmall)} to="/from-windows">
+                How keeping Windows works
               </Link>
             </div>
           </div>
@@ -550,7 +550,7 @@ function WindowsBand(): ReactNode {
           </div>
         </div>
         <p className={styles.winNote}>
-          Stated plainly: the keep-Windows app (wootc) is an unsigned alpha. The
+          Stated plainly: the keep-Windows app (Escape Hatch) is an unsigned alpha. The
           project has tested it in virtual machines, not yet on real hardware. If
           you are new to this, the USB path is the safer choice until the app is
           signed. Whichever path you take, the backup comes first.
