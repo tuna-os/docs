@@ -2,14 +2,21 @@ import {useEffect, useState, type ReactNode} from 'react';
 import clsx from 'clsx';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
-import {detectPlatform, type Platform} from '@site/src/data/media-writer';
-import {WOOTC_INSTALLER_SIZE, WOOTC_INSTALLER_URL} from '@site/src/data/wootc';
+import {
+  detectPlatform,
+  WINDOWS_INSTALLER_NAME,
+  WINDOWS_INSTALLER_SIZE,
+  WINDOWS_INSTALLER_URL,
+  type Platform,
+} from '@site/src/data/media-writer';
 import page from '@site/src/css/page.module.css';
 import styles from './styles.module.css';
 
-// The steps a person sees after "Download for Windows" on /wootc: the
-// download itself, then the Windows dialogs the site cannot show.
-export default function WootcGetStarted(): ReactNode {
+// The steps a person sees on the keep-Windows path of /from-windows: the
+// download itself, then the Windows dialogs the site cannot show. The
+// app is Escape Hatch; its "Move this PC" mode installs TunaOS next to
+// Windows, in one file of its own.
+export default function KeepWindowsGetStarted(): ReactNode {
   const [platform, setPlatform] = useState<Platform | null>(null);
   useEffect(() => {
     setPlatform(
@@ -31,7 +38,7 @@ export default function WootcGetStarted(): ReactNode {
 
         {notWindows && (
           <p className={styles.notice}>
-            <strong>wootc is for Windows PCs.</strong> This computer does not run Windows. To
+            <strong>This path is for Windows PCs.</strong> This computer does not run Windows. To
             install TunaOS on it, <Link to="/download">make a USB installer</Link>.
           </p>
         )}
@@ -45,7 +52,7 @@ export default function WootcGetStarted(): ReactNode {
               <li>A PC with Windows 10 or 11, and an administrator account.</li>
               <li>
                 <strong>Your photos and files stay where they are.</strong> TunaOS goes
-                into one file of its own, next to your Windows files. wootc does not
+                into one file of its own, next to your Windows files. Escape Hatch does not
                 move them, and it does not change them.
               </li>
               <li>
@@ -62,10 +69,10 @@ export default function WootcGetStarted(): ReactNode {
                 <Link to="/download">USB installer</Link> instead.
               </li>
               <li>
-                <strong>Unsigned alpha:</strong> wootc is not signed yet. If you are new to
+                <strong>Unsigned alpha:</strong> Escape Hatch is not signed yet. If you are new to
                 this, the USB path is the safer choice until it is signed.
               </li>
-              <li>Back up your files. wootc is an alpha.</li>
+              <li>Back up your files. Escape Hatch is an alpha.</li>
             </ul>
           </div>
           <div>
@@ -74,8 +81,8 @@ export default function WootcGetStarted(): ReactNode {
             </Heading>
             <ol className={styles.list}>
               <li>
-                <a href={WOOTC_INSTALLER_URL}>Download TunaOS-Installer.exe</a> (
-                {WOOTC_INSTALLER_SIZE}) and open it.
+                <a href={WINDOWS_INSTALLER_URL}>Download {WINDOWS_INSTALLER_NAME}</a> (
+                {WINDOWS_INSTALLER_SIZE}) and open it.
               </li>
               <li>
                 The installer is not code-signed yet. If Windows shows &quot;Windows protected your
@@ -85,7 +92,10 @@ export default function WootcGetStarted(): ReactNode {
                 Select <strong>Yes</strong> when Windows asks to allow changes: the installer needs
                 administrator rights.
               </li>
-              <li>Choose an image, type a password, and restart when the installer asks.</li>
+              <li>
+                Choose <strong>Move this PC</strong>, choose an image, type a password, and restart
+                when the app asks.
+              </li>
               <li>At each start, choose TunaOS or Windows.</li>
             </ol>
           </div>
@@ -94,25 +104,24 @@ export default function WootcGetStarted(): ReactNode {
               Remove it
             </Heading>
             <p className={styles.text}>
-              In Windows, open <strong>Settings › Apps</strong>, select <strong>TunaOS
-              Installer</strong> (or <strong>wootc</strong>), then <strong>Uninstall</strong>. The
-              uninstaller tries to remove everything. In this alpha it can leave files or a
-              start-up entry behind, and it tells you when it does.
+              In Windows, open <strong>Settings › Apps</strong>, select <strong>Escape
+              Hatch</strong> (older builds list it as <strong>TunaOS Media Writer</strong>), then{' '}
+              <strong>Uninstall</strong>. The uninstaller tries to remove everything. In this alpha
+              it can leave files or a start-up entry behind, and it tells you when it does.
             </p>
           </div>
         </div>
 
         {!notWindows && (
           <div className={clsx(page.btnRow, page.btnRowLeft)}>
-            <a className={clsx('button', page.btnPrimary)} href={WOOTC_INSTALLER_URL}>
-              Download for Windows ({WOOTC_INSTALLER_SIZE})
+            <a className={clsx('button', page.btnPrimary)} href={WINDOWS_INSTALLER_URL}>
+              Download for Windows ({WINDOWS_INSTALLER_SIZE})
             </a>
           </div>
         )}
         <p className={styles.text}>
-          After your first start, the <Link to="/docs/wootc/user-guide">wootc user guide</Link>{' '}
-          covers living in TunaOS, bringing your files over from Windows, and removing wootc in
-          full.
+          After your first start, the{' '}
+          <Link to="/docs/media-writer">Escape Hatch documentation</Link> covers the app in full.
         </p>
       </div>
     </section>
