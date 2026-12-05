@@ -75,7 +75,7 @@ jobs:
               [ -n "$f" ] || continue
               case "$f" in
                 docs/* | blog/* | scripts/* | worker/* | src/* | package.json | package-lock.json | \
-                vitest.config.mts | justfile | .github/scripts/* | .ste-budget | .markdownlint-budget | \
+                vitest.config.mts | sidebars.ts | justfile | .github/scripts/* | .ste-budget | .markdownlint-budget | \
                 .github/workflows/lint.yml) lint=true ;;
                 */*) ;;
                 *.md) lint=true ;;
@@ -226,6 +226,9 @@ jobs:
 
       - name: Check documented install commands
         run: npm run check-install-commands
+
+      - name: Check synced doc trees are reachable from the sidebar
+        run: npm run check-sidebar-coverage
 
 
   ste:
