@@ -68,28 +68,28 @@ export type Variant = {
 };
 
 export const ALL_DESKTOPS: Desktop[] = [
-  {emoji: '🖥️', name: 'GNOME', tag: 'gnome', blurb: 'The polished default — latest GNOME, backported to Enterprise Linux.'},
-  {emoji: '🌊', name: 'KDE Plasma', tag: 'kde', blurb: 'Endlessly customizable, feature-rich Plasma desktop.'},
-  {emoji: '🚀', name: 'COSMIC', tag: 'cosmic', blurb: "System76's Rust-built next-gen desktop."},
-  {emoji: '⚡', name: 'Niri', tag: 'niri', blurb: 'A scrollable-tiling Wayland compositor for keyboard-driven flow.'},
-  {emoji: '🐭', name: 'XFCE', tag: 'xfce', blurb: 'The classic lightweight desktop — ported to Wayland with the new xfwl4 compositor.'},
-  {emoji: '🏛️', name: 'Pantheon', tag: 'pantheon', blurb: 'elementary OS\'s elegant, minimal desktop — GNOME apps, own shell.'},
+  {emoji: '🖥️', name: 'GNOME', tag: 'gnome', blurb: 'The default. Latest GNOME, backported to Enterprise Linux.'},
+  {emoji: '🌊', name: 'KDE Plasma', tag: 'kde', blurb: 'The Plasma desktop, with settings for almost everything.'},
+  {emoji: '🚀', name: 'COSMIC', tag: 'cosmic', blurb: "System76's desktop, written in Rust."},
+  {emoji: '⚡', name: 'Niri', tag: 'niri', blurb: 'A scrollable-tiling Wayland compositor, driven from the keyboard.'},
+  {emoji: '🐭', name: 'XFCE', tag: 'xfce', blurb: 'The classic lightweight desktop, now on Wayland with the new xfwl4 compositor.'},
+  {emoji: '🏛️', name: 'Pantheon', tag: 'pantheon', blurb: 'elementary OS\'s minimal desktop. GNOME apps, own shell.'},
 ];
 
 const HOMEBREW: Feature = {
   emoji: '🍺',
   title: 'Homebrew baked in',
-  text: 'Thousands of CLI tools and fonts a `brew install` away — no layering, no rebuilds.',
+  text: 'Thousands of CLI tools and fonts a `brew install` away, with no system rebuild to add one.',
 };
 const FLATHUB: Feature = {
   emoji: '📦',
   title: 'Flathub by default',
-  text: 'Full Flathub access out of the box. Install any Flatpak on the net, instantly.',
+  text: 'Full Flathub access from the first start. Any Flatpak you find, you can install.',
 };
 const BOOTC: Feature = {
   emoji: '🔄',
-  title: 'Atomic & rollback-safe',
-  text: 'Built on bootc: image-based updates that apply in one transaction and roll back just as cleanly.',
+  title: 'Whole-image updates',
+  text: 'Built on bootc: an update replaces the whole system image in one step, and the old image stays so you can roll back.',
 };
 const NVIDIA: Feature = {
   emoji: '🎮',
@@ -99,7 +99,7 @@ const NVIDIA: Feature = {
 const HWE: Feature = {
   emoji: '🔧',
   title: 'Hardware Enablement',
-  text: 'An -hwe kernel stack for newer laptops and desktops, layered on the same userspace.',
+  text: 'An -hwe build with a newer kernel for newer laptops and desktops, on the same system as the standard build.',
 };
 
 const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
@@ -112,9 +112,9 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     name: 'Albacore',
     base: 'AlmaLinux 10',
     baseUrl: 'https://almalinux.org',
-    blurb: '10-year support cycle. The rock-solid daily driver for work.',
+    blurb: '10-year support cycle. The one to install on the machine you depend on.',
     lede:
-      'Albacore is a cloud-native desktop on AlmaLinux 10 with a full decade of support behind it. The variant you install on the machine you depend on every day.',
+      'Albacore is TunaOS on AlmaLinux 10, with a full decade of support behind it. The variant you install on the machine you depend on every day.',
     accent: '#0b6e4f',
     accent2: '#0ea5e9',
     stats: [
@@ -128,7 +128,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     features: [BOOTC, HOMEBREW, FLATHUB, HWE, NVIDIA, {
       emoji: '🛡️',
       title: 'Enterprise stability',
-      text: 'AlmaLinux 10 is a 1:1 RHEL-compatible base with a 10-year lifecycle — boring in the best way.',
+      text: 'AlmaLinux 10 is a 1:1 RHEL-compatible base with a 10-year lifecycle, boring in the best way.',
     }],
     flavors: [
       {name: 'GNOME', image: 'ghcr.io/tuna-os/albacore:gnome', note: 'Live ISO published'},
@@ -148,9 +148,9 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     name: 'Yellowfin',
     base: 'AlmaLinux Kitten 10',
     baseUrl: 'https://wiki.almalinux.org/development/almalinux-os-kitten-10.html',
-    blurb: 'Newer packages on a near-enterprise base. The developer pick.',
+    blurb: 'Newer packages on a near-enterprise base. The lead developer\'s daily driver.',
     lede:
-      "Yellowfin tracks AlmaLinux Kitten — the upstream-tracking branch of AlmaLinux. Newer packages and features land here first, on a base that's still almost enterprise-stable. The lead developer's daily driver.",
+      "Yellowfin tracks AlmaLinux Kitten, the upstream-tracking branch of AlmaLinux. Newer packages and features land here first, on a base that's still almost enterprise-stable. The lead developer's daily driver.",
     accent: '#d97706',
     accent2: '#f59e0b',
     stats: [
@@ -164,7 +164,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     features: [BOOTC, HOMEBREW, FLATHUB, HWE, NVIDIA, {
       emoji: '🐱',
       title: 'Kitten freshness',
-      text: 'Newer GNOME, kernels, and toolchains before they reach stable EL — without leaving the EL ecosystem.',
+      text: 'Newer GNOME, kernels, and toolchains before they reach stable EL, without leaving the EL ecosystem.',
     }],
     flavors: [
       {name: 'GNOME', image: 'ghcr.io/tuna-os/yellowfin:gnome', note: 'Live ISO published'},
@@ -178,15 +178,15 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   {
     id: 'skipjack',
     bestFor:
-      'Best for: testing what comes to Enterprise Linux next, and contributing upstream. Not for: a computer you depend on — it is a beta preview.',
+      'Best for: testing what comes to Enterprise Linux next, and contributing upstream. Not for: a computer you depend on. It is a beta preview.',
     editions: ['nvidia', 'hwe'],
     emoji: '🍣',
     name: 'Skipjack',
     base: 'CentOS Stream 10',
     baseUrl: 'https://www.centos.org/centos-stream/',
-    blurb: 'Upstream-tracking — a preview of where Enterprise Linux is headed.',
+    blurb: 'Upstream-tracking. A preview of where Enterprise Linux is headed.',
     lede:
-      'Skipjack rides CentOS Stream 10, the rolling preview of the next RHEL. It’s where you see what’s coming to Enterprise Linux next — ideal for testing and contributing upstream.',
+      'Skipjack rides CentOS Stream 10, the rolling preview of the next RHEL. It shows what is coming to Enterprise Linux next, which makes it the base for testing and contributing upstream.',
     accent: '#7c3aed',
     accent2: '#a855f7',
     stats: [
@@ -200,7 +200,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     features: [BOOTC, HOMEBREW, FLATHUB, HWE, {
       emoji: '🔭',
       title: 'See what’s next',
-      text: 'CentOS Stream is the upstream of RHEL — Skipjack previews the Enterprise Linux of tomorrow.',
+      text: 'CentOS Stream is where RHEL comes from. Skipjack shows you those changes before they reach a RHEL release.',
     }, {
       emoji: '🤝',
       title: 'Upstream-friendly',
@@ -222,9 +222,9 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     name: 'Bonito',
     base: 'Fedora 44',
     baseUrl: 'https://fedoraproject.org',
-    blurb: 'Bleeding-edge packages and the very latest kernel.',
+    blurb: 'The latest Fedora packages and kernel.',
     lede:
-      'Bonito is built on Fedora 44 — the freshest kernels, GNOME, and toolchains in the line-up. For the largest desktop Linux ecosystem and the people who want the latest of everything.',
+      'Bonito is built on Fedora 44, with the newest kernel, GNOME, and toolchains in the line-up.',
     accent: '#2563eb',
     accent2: '#38bdf8',
     stats: [
@@ -236,12 +236,12 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     desktops: ALL_DESKTOPS.filter((d) => !['gnome50', 'pantheon'].includes(d.tag)),
     features: [BOOTC, HOMEBREW, FLATHUB, NVIDIA, {
       emoji: '🚀',
-      title: 'Freshest of everything',
-      text: 'Fedora ships the latest kernel, GNOME, and Mesa — Bonito brings that to an immutable bootc desktop.',
+      title: 'Newest kernel and GNOME',
+      text: 'Fedora ships the latest kernel, GNOME, and Mesa. Bonito puts them on a bootc base, where the whole system is one image.',
     }, {
       emoji: '🌍',
       title: 'Largest ecosystem',
-      text: 'Fedora is the most widely used desktop Linux base — broad hardware and software coverage out of the box.',
+      text: 'Fedora is the most widely used desktop Linux base, so most hardware and software is covered.',
     }],
     flavors: [
       {name: 'GNOME', image: 'ghcr.io/tuna-os/bonito:gnome'},
@@ -255,14 +255,14 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   {
     id: 'gurnard',
     bestFor:
-      'Best for: people who want the Pantheon desktop on a familiar Ubuntu base. Not for: people who want a proven image — it is experimental.',
+      'Best for: people who want the Pantheon desktop on a familiar Ubuntu base. Not for: people who want a proven image. It is experimental.',
     editions: [],
     emoji: '🐟',
     name: 'Gurnard',
     base: 'Ubuntu 24.04',
     baseUrl: 'https://ubuntu.com',
     blurb: 'Ubuntu 24.04 LTS with the Pantheon desktop.',
-    lede: 'Gurnard pairs the Ubuntu 24.04 LTS base with elementary OS\'s Pantheon desktop — a familiar, elegant Ubuntu with an atomic bootc core.',
+    lede: 'Gurnard pairs the Ubuntu 24.04 LTS base with elementary OS\'s Pantheon desktop. It is a familiar Ubuntu, with TunaOS\'s bootc image updates.',
     accent: '#7b62ff',
     accent2: '#a08cff',
     stats: [
@@ -274,7 +274,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     features: [BOOTC, HOMEBREW, FLATHUB, {
       emoji: '🏛️',
       title: 'Pantheon desktop',
-      text: 'The elegant, minimal elementary OS desktop on the most familiar LTS base in Linux.',
+      text: 'elementary OS\'s minimal desktop, on the Ubuntu 24.04 long-term-support base.',
     }],
     flavors: [
       {name: 'Base', image: 'ghcr.io/tuna-os/gurnard:base'},
@@ -284,15 +284,15 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   {
     id: 'grouper',
     bestFor:
-      'Best for: people who want Ubuntu as an atomic image and like testing new ideas. Not for: people who want the finished, proven Ubuntu image.',
+      'Best for: people who want Ubuntu as a bootc image and like testing new ideas. Not for: people who want the finished, proven Ubuntu image.',
     editions: [],
     emoji: '🐟',
     name: 'Grouper',
     base: 'Ubuntu 26.04',
     baseUrl: 'https://ubuntu.com',
-    blurb: 'The Ubuntu you know, rebuilt as an immutable bootc image.',
+    blurb: 'The Ubuntu you know, rebuilt on the bootc image model.',
     lede:
-      'Grouper brings the bootc model to the most familiar base in Linux: Ubuntu. Atomic image updates, composefs, and the same desktops as every other TunaOS variant — experimental today, parity-bound tomorrow.',
+      'Grouper brings the bootc model to Ubuntu, the most familiar base in Linux: whole-image updates, a composefs root, and the same desktops as every other TunaOS variant. It is experimental today.',
     accent: '#e95420',
     accent2: '#f5a623',
     stats: [
@@ -304,7 +304,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     features: [BOOTC, HOMEBREW, FLATHUB, {
       emoji: '🧪',
       title: 'Experimental by design',
-      text: 'The proving ground for the Ubuntu bootc story — composefs root, apt-built desktops, and the newest ideas land here first.',
+      text: 'The proving ground for Ubuntu on bootc: new work, like the composefs root and the apt-built desktops, lands here first.',
     }],
     flavors: [
       {name: 'GNOME', image: 'ghcr.io/tuna-os/grouper:gnome'},
@@ -316,14 +316,14 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   {
     id: 'hummingbird',
     bestFor:
-      'Best for: testing the hardened, container-native Fedora Hummingbird base. Not for: a desktop install — it has no desktop yet.',
+      'Best for: testing the container-native Fedora Hummingbird base. Not for: a desktop install. It has no desktop yet.',
     editions: [],
     emoji: '🐦',
     name: 'Hummingbird',
     base: 'Fedora Hummingbird',
     baseUrl: 'https://fedoraproject.org',
-    blurb: 'Container-native Fedora Hummingbird, hardened for secure boot.',
-    lede: 'Hummingbird is Fedora Hummingbird — a container-native, hardened bootc distribution with the CKI ARK kernel, rebuilt on the TunaOS base-image pipeline.',
+    blurb: 'Fedora Hummingbird, the container-native bootc base, as a TunaOS image.',
+    lede: 'Hummingbird is Fedora Hummingbird, a container-native bootc distribution with the CKI ARK kernel, rebuilt on the TunaOS base-image pipeline.',
     accent: '#2563eb',
     accent2: '#7dd3fc',
     stats: [
@@ -335,7 +335,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     features: [BOOTC, HOMEBREW, FLATHUB, {
       emoji: '🧪',
       title: 'Experimental base',
-      text: 'A proving ground for the container-native Fedora Hummingbird base — desktop flavors are still being validated (see the hummingbird desktop gap notes).',
+      text: 'A proving ground for the container-native Fedora Hummingbird base. Desktop flavors are still in progress.',
     }],
     flavors: [
       {name: 'Base', image: 'ghcr.io/tuna-os/hummingbird:base'},
@@ -344,14 +344,14 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   {
     id: 'redfin',
     bestFor:
-      'Best for: enterprise users who can build locally and need RHEL 10. Not for: a direct download — RHEL terms mean there is no public image.',
+      'Best for: enterprise users who can build locally and need RHEL 10. Not for: a direct download. RHEL terms mean there is no public image.',
     editions: ['nvidia', 'hwe'],
     localBuildOnly: true,
     emoji: '🔒',
     name: 'Redfin',
     base: 'RHEL 10',
     baseUrl: 'https://redhat.com',
-    blurb: 'Secure enterprise workspace. Local-build only.',
+    blurb: 'RHEL 10, built locally. There is no public image.',
     lede: 'Redfin is based on Red Hat Enterprise Linux 10, requiring a local build due to subscription constraints.',
     accent: '#cc0000',
     accent2: '#ef3333',
@@ -373,13 +373,13 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   {
     id: 'marlin',
     bestFor:
-      'Best for: people who want Arch\'s rolling packages in an atomic image. Not for: people who want a base that changes slowly.',
+      'Best for: people who want Arch\'s rolling packages in a bootc image. Not for: people who want a base that changes slowly.',
     editions: ['cachyos'],
     emoji: '🚀',
     name: 'Marlin',
     base: 'Arch Linux',
     baseUrl: 'https://archlinux.org',
-    blurb: 'Rolling release base with absolute latest packages.',
+    blurb: 'Arch Linux rolling packages in a bootc image.',
     lede: 'Marlin tracks Arch Linux rolling packages on top of the composefs-native bootc runtime.',
     accent: '#1793d1',
     accent2: '#33aaff',
@@ -401,7 +401,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   {
     id: 'flounder',
     bestFor:
-      'Best for: people who want Debian stable in an atomic image. Not for: people who want the newest packages.',
+      'Best for: people who want Debian stable in a bootc image. Not for: people who want the newest packages.',
     editions: [],
     emoji: '🐡',
     name: 'Flounder',
@@ -429,7 +429,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   {
     id: 'flounder-sid',
     bestFor:
-      'Best for: people who want Debian\'s newest packages in an atomic image. Not for: a computer you depend on — the packages are not tested yet.',
+      'Best for: people who want Debian\'s newest packages in a bootc image. Not for: a computer you depend on. The packages are not tested yet.',
     gloss:
       'Sid is the name of Debian\'s unstable branch. New packages land in Sid first, before they are tested for a stable release.',
     editions: [],
@@ -438,7 +438,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     base: 'Debian Sid',
     baseUrl: 'https://debian.org',
     blurb: 'Rolling Debian development base.',
-    lede: 'Flounder Sid tracks Debian unstable (Sid) packages for bleeding-edge deb-based systems.',
+    lede: 'Flounder Sid tracks Debian unstable (Sid), for people who want Debian\'s newest packages on a bootc base.',
     accent: '#003554',
     accent2: '#005082',
     stats: [
@@ -459,7 +459,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   {
     id: 'bonito-rawhide',
     bestFor:
-      'Best for: Fedora development, and testing the newest packages. Not for: a computer you depend on — Rawhide changes every day.',
+      'Best for: Fedora development, and testing the newest packages. Not for: a computer you depend on. Rawhide changes every day.',
     gloss:
       'Rawhide is the name of Fedora\'s development branch. It holds the newest packages, before they settle into a Fedora release.',
     editions: ['nvidia', 'hwe'],
@@ -488,14 +488,14 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   {
     id: 'sailfin',
     bestFor:
-      'Best for: people who want openSUSE Tumbleweed in an atomic image. Not for: people who want a base that changes slowly.',
+      'Best for: people who want openSUSE Tumbleweed in a bootc image. Not for: people who want a base that changes slowly.',
     editions: [],
     emoji: '🦎',
     name: 'Sailfin',
     base: 'openSUSE Tumbleweed',
     baseUrl: 'https://opensuse.org',
     blurb: 'openSUSE Tumbleweed rolling package base.',
-    lede: 'Sailfin is openSUSE Tumbleweed, providing a transactional-style rolling package base.',
+    lede: 'Sailfin puts openSUSE Tumbleweed, the rolling release, on the bootc image model.',
     accent: '#73ba1f',
     accent2: '#93d93f',
     stats: [

@@ -9,7 +9,7 @@ export default function Projects(): ReactNode {
   return (
     <Layout
       title="Projects"
-      description="All projects in the TunaOS ecosystem — OS images, desktop apps, installers, ISO builders, and tooling.">
+      description="All projects in the TunaOS ecosystem: OS images, desktop apps, installers, ISO builders, and tooling.">
       <header className={page.hero}>
         <div className={page.heroInner}>
           <span className={page.eyebrow}>tuna-os</span>
@@ -17,14 +17,14 @@ export default function Projects(): ReactNode {
             Projects
           </Heading>
           <p className={page.heroLede}>
-            Everything TunaOS makes, grouped by what it is for — the operating
+            Everything TunaOS makes, grouped by what it is for. The operating
             system itself, the apps, the tools that install it, and the tools
             that build it. Browse by the job you have, not by a name you
             already need to know.
           </p>
           <p className={page.heroLede}>
             About the badges on each card: Stable means finished and settled.
-            Beta and Alpha mean newer — the app works, and it is still
+            Beta and Alpha mean newer. The app works, and it is still
             improving, so expect the odd rough edge. Experimental means early
             days: try it if you are curious.
           </p>
