@@ -10,7 +10,7 @@
 // retire-path.md. Update this file when a newer run changes a cell, and move
 // AS_OF with it. Do not write a state here that no run backs.
 
-export const AS_OF = '2026-12-03';
+export const AS_OF = '2026-12-05';
 
 export const RUN_URL = 'https://github.com/tuna-os/tunaOS/actions/runs/';
 
@@ -65,19 +65,31 @@ export const ROWS: Row[] = [
     base: 'Fedora 44',
     to: '/docs/bonito',
     cells: {
-      tuna: {state: 'proven', runs: ['47052226564']},
-      gnome: {state: 'proven', runs: ['47052226564']},
-      kde: {state: 'proven', runs: ['47052226564']},
-      cosmic: {state: 'proven', runs: ['47052226564']},
+      tuna: {state: 'proven', runs: ['47360654841']},
+      gnome: {
+        state: 'partial',
+        runs: ['47360654841'],
+        note: 'Stages 1 to 6 pass on USB and CD. Stage 7 did not run on USB and CD.',
+      },
+      kde: {
+        state: 'partial',
+        runs: ['47360654841'],
+        note: 'Stages 1 to 6 pass on USB and CD. Stage 7 did not run on USB and CD.',
+      },
+      cosmic: {
+        state: 'partial',
+        runs: ['47360654841'],
+        note: 'Stages 1 to 6 pass on USB and CD. Stage 7 did not run on USB and CD.',
+      },
       xfce: {
-        state: 'failing',
-        runs: ['47052226564'],
-        note: 'Stages 1 to 4 pass on USB and CD. Stage 5 (First boot) is not verified on USB and CD. Stage 6 (Desktop) fails on USB and CD.',
+        state: 'partial',
+        runs: ['47360654841'],
+        note: 'Stages 1 to 6 pass on USB and CD. Stage 7 did not run on USB and CD.',
       },
       niri: {
         state: 'failing',
-        runs: ['47052226564'],
-        note: 'Stages 1, 2, 3 and 7 pass on USB. Stage 4 (Recovery key) fails on USB and CD. Stages 5 (First boot) and 6 (Desktop) fail on USB: the screen is blank after login. Stages 1, 2, 3, 5, 6 and 7 pass on CD.',
+        runs: ['47360654841'],
+        note: 'Stages 1, 2, 3, 5 and 6 pass on USB and CD. Stage 4 (Recovery key) fails on USB and CD.',
       },
       pantheon: NONE,
     },
@@ -88,15 +100,15 @@ export const ROWS: Row[] = [
     base: 'AlmaLinux 10',
     to: '/docs/albacore',
     cells: {
-      tuna: {state: 'proven', runs: ['47052226564']},
-      gnome: {state: 'proven', runs: ['47052226564']},
-      kde: {state: 'proven', runs: ['47052226564']},
-      cosmic: {state: 'proven', runs: ['47052226564']},
-      xfce: {state: 'proven', runs: ['47052226564']},
+      tuna: {state: 'proven', runs: ['47360654841']},
+      gnome: {state: 'proven', runs: ['47360654841']},
+      kde: {state: 'proven', runs: ['47360654841']},
+      cosmic: {state: 'proven', runs: ['47360654841']},
+      xfce: {state: 'proven', runs: ['47360654841']},
       niri: {
         state: 'failing',
-        runs: ['47052226564'],
-        note: 'Stages 1 to 3 pass on USB and CD. Stage 4 (Recovery key) fails on USB and CD.',
+        runs: ['47360654841'],
+        note: 'Stages 1, 2, 3, 5, 6 and 7 pass on USB and CD. Stage 4 (Recovery key) fails on USB and CD.',
       },
       pantheon: NONE,
     },
@@ -107,15 +119,15 @@ export const ROWS: Row[] = [
     base: 'AlmaLinux Kitten 10',
     to: '/docs/yellowfin',
     cells: {
-      tuna: {state: 'proven', runs: ['47052226564']},
-      gnome: {state: 'proven', runs: ['47052226564']},
-      kde: {state: 'proven', runs: ['47052226564']},
-      cosmic: {state: 'proven', runs: ['47052226564']},
-      xfce: {state: 'proven', runs: ['47052226564']},
+      tuna: {state: 'proven', runs: ['47360654841']},
+      gnome: {state: 'proven', runs: ['47360654841']},
+      kde: {state: 'proven', runs: ['47360654841']},
+      cosmic: {state: 'proven', runs: ['47360654841']},
+      xfce: {state: 'proven', runs: ['47360654841']},
       niri: {
         state: 'failing',
-        runs: ['47052226564'],
-        note: 'Stages 1, 2, 3, 5, 6 and 7 pass on USB and CD. Stage 4 (Recovery key) fails on USB and CD.',
+        runs: ['47360654841'],
+        note: 'Stages 1, 2, 3, 5, 6 and 7 pass on USB. Stage 4 (Recovery key) fails on USB and CD. Stages 1, 2, 3 and 7 pass on CD.',
       },
       pantheon: NONE,
     },
@@ -126,31 +138,15 @@ export const ROWS: Row[] = [
     base: 'CentOS Stream 10',
     to: '/docs/skipjack',
     cells: {
-      tuna: {
-        state: 'failing',
-        runs: ['47052226564'],
-        note: 'Stages 1 and 2 pass on USB and CD. Stage 3 (Install) fails on USB and CD.',
-      },
-      gnome: {
-        state: 'failing',
-        runs: ['47052226564'],
-        note: 'Stages 1 and 2 pass on USB and CD. Stage 3 (Install) fails on USB and CD.',
-      },
-      kde: {
-        state: 'failing',
-        runs: ['47052226564'],
-        note: 'Stages 1 and 2 pass on USB and CD. Stage 3 (Install) fails on USB and CD.',
-      },
-      cosmic: {
-        state: 'failing',
-        runs: ['47052226564'],
-        note: 'Stages 1 and 2 pass on USB and CD. Stage 3 (Install) fails on USB and CD.',
-      },
+      tuna: {state: 'proven', runs: ['47360654841']},
+      gnome: {state: 'proven', runs: ['47360654841']},
+      kde: {state: 'proven', runs: ['47360654841']},
+      cosmic: {state: 'proven', runs: ['47360654841']},
       xfce: NONE,
       niri: {
         state: 'failing',
-        runs: ['47052226564'],
-        note: 'Stages 1 and 2 pass on USB and CD. Stage 3 (Install) fails on USB and CD.',
+        runs: ['47360654841'],
+        note: 'Stages 1, 2, 3, 5, 6 and 7 pass on USB. Stage 4 (Recovery key) fails on USB and CD. Stages 1, 2, 3 and 7 pass on CD.',
       },
       pantheon: NONE,
     },
@@ -161,15 +157,11 @@ export const ROWS: Row[] = [
     base: 'Ubuntu 26.04',
     to: '/docs/grouper',
     cells: {
-      tuna: {state: 'proven', runs: ['47052226564']},
-      gnome: {
-        state: 'failing',
-        runs: ['47052226564'],
-        note: 'Stages 1 and 2 pass on USB and CD. Stage 3 (Install) fails on USB and CD.',
-      },
-      kde: {state: 'proven', runs: ['47052226564']},
-      cosmic: {state: 'proven', runs: ['47052226564']},
-      xfce: {state: 'proven', runs: ['47052226564']},
+      tuna: {state: 'proven', runs: ['47360654841']},
+      gnome: {state: 'proven', runs: ['47360654841']},
+      kde: {state: 'proven', runs: ['47360654841']},
+      cosmic: {state: 'proven', runs: ['47360654841']},
+      xfce: {state: 'proven', runs: ['47360654841']},
       niri: NONE,
       pantheon: NONE,
     },
@@ -180,17 +172,13 @@ export const ROWS: Row[] = [
     base: 'Ubuntu 24.04',
     to: '/docs/gurnard-pantheon',
     cells: {
-      tuna: {
-        state: 'failing',
-        runs: ['47052226564'],
-        note: 'Stage 1 passes on USB. Stage 2 (Pages) fails on USB. Stages 1 and 2 pass on CD. Stage 3 (Install) fails on CD.',
-      },
+      tuna: {state: 'proven', runs: ['47360654841']},
       gnome: NONE,
       kde: NONE,
       cosmic: NONE,
       xfce: NONE,
       niri: NONE,
-      pantheon: {state: 'proven', runs: ['47052226564']},
+      pantheon: {state: 'proven', runs: ['47360654841']},
     },
   },
   {
@@ -199,14 +187,18 @@ export const ROWS: Row[] = [
     base: 'Arch Linux',
     to: '/docs/marlin',
     cells: {
-      tuna: {state: 'proven', runs: ['47052226564']},
-      gnome: {state: 'proven', runs: ['47052226564']},
-      kde: {state: 'proven', runs: ['47052226564']},
-      cosmic: {state: 'proven', runs: ['47052226564']},
-      xfce: {state: 'proven', runs: ['47052226564']},
+      tuna: {state: 'proven', runs: ['47360654841']},
+      gnome: {
+        state: 'partial',
+        runs: ['47360654841'],
+        note: 'Stages 1 to 6 pass on USB and CD. Stage 7 did not run on USB and CD.',
+      },
+      kde: {state: 'proven', runs: ['47360654841']},
+      cosmic: {state: 'proven', runs: ['47360654841']},
+      xfce: {state: 'proven', runs: ['47360654841']},
       niri: {
         state: 'failing',
-        runs: ['47052226564'],
+        runs: ['47360654841'],
         note: 'Stages 1, 2, 3, 5, 6 and 7 pass on USB and CD. Stage 4 (Recovery key) fails on USB and CD.',
       },
       pantheon: NONE,
@@ -218,22 +210,26 @@ export const ROWS: Row[] = [
     base: 'openSUSE Tumbleweed',
     to: '/variants',
     cells: {
-      tuna: {state: 'proven', runs: ['47052226564']},
-      gnome: {state: 'proven', runs: ['47052226564']},
+      tuna: {state: 'proven', runs: ['47360654841']},
+      gnome: {
+        state: 'failing',
+        runs: ['47360654841'],
+        note: 'Stages 1 to 6 pass on USB and CD. Stage 7 (Switch and roll back) fails on USB and CD.',
+      },
       kde: {
         state: 'failing',
-        runs: ['47052226564'],
+        runs: ['47360654841'],
         note: 'Stages 1 to 4 pass on USB and CD. Stage 5 (First boot) is not verified on USB and CD. Stage 6 (Desktop) fails on USB and CD.',
       },
       cosmic: {
         state: 'failing',
-        runs: ['47052226564'],
-        note: 'Stages 1 to 5 and 7 pass on USB and CD. Stage 6 shows the wallpaper only, with no COSMIC panel or dock, on USB and CD.',
+        runs: ['47360654841'],
+        note: 'Stages 1 to 6 pass on USB and CD. Stage 7 (Switch and roll back) fails on USB and CD.',
       },
-      xfce: {state: 'failing', runs: ['47052226564'], note: 'Stage 1 (Live boot) fails on USB and CD.'},
+      xfce: {state: 'proven', runs: ['47360654841']},
       niri: {
         state: 'failing',
-        runs: ['47052226564'],
+        runs: ['47360654841'],
         note: 'Stages 1, 2, 3, 5 and 6 pass on USB and CD. Stage 4 (Recovery key) fails on USB and CD.',
       },
       pantheon: NONE,
@@ -245,15 +241,11 @@ export const ROWS: Row[] = [
     base: 'Debian 13',
     to: '/variants',
     cells: {
-      tuna: {state: 'proven', runs: ['47052226564']},
+      tuna: {state: 'proven', runs: ['47360654841']},
       gnome: UNRUN,
-      kde: {state: 'proven', runs: ['47052226564']},
+      kde: {state: 'proven', runs: ['47360654841']},
       cosmic: NONE,
-      xfce: {
-        state: 'failing',
-        runs: ['47052226564'],
-        note: 'Stages 1 to 4 pass on USB and CD. Stage 5 (First boot) is not verified on USB and CD. Stage 6 (Desktop) fails on USB and CD.',
-      },
+      xfce: {state: 'proven', runs: ['47360654841']},
       niri: NONE,
       pantheon: NONE,
     },
@@ -264,10 +256,10 @@ export const ROWS: Row[] = [
     base: 'Fedora Hummingbird',
     to: '/variants',
     cells: {
-      tuna: {state: 'proven', runs: ['47052226564']},
-      gnome: {state: 'proven', runs: ['47052226564']},
+      tuna: {state: 'proven', runs: ['47360654841']},
+      gnome: {state: 'proven', runs: ['47360654841']},
       kde: NONE,
-      cosmic: {state: 'proven', runs: ['47052226564']},
+      cosmic: {state: 'proven', runs: ['47360654841']},
       xfce: NONE,
       niri: NONE,
       pantheon: NONE,
@@ -280,9 +272,9 @@ export const ROWS: Row[] = [
     to: '/docs/siblings',
     cells: {
       xfce: {
-        state: 'partial',
-        runs: ['47052226564'],
-        note: 'Stages 1 to 6 pass on USB and CD. Stage 7 did not run on USB and CD.',
+        state: 'failing',
+        runs: ['47360654841'],
+        note: 'Stage 1 (Live boot) fails on USB. Stages 1 to 6 pass on CD. Stage 7 (Switch and roll back) fails on CD.',
       },
     },
   },
@@ -292,7 +284,7 @@ export const ROWS: Row[] = [
     base: 'freedesktop-sdk',
     to: '/docs/siblings',
     cells: {
-      kde: {state: 'failing', runs: ['47052226564'], note: 'Stage 1 (Live boot) fails on USB and CD.'},
+      kde: {state: 'failing', runs: ['47360654841'], note: 'Stage 1 (Live boot) fails on USB and CD.'},
     },
   },
   {
