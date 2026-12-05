@@ -2,6 +2,7 @@ import type {ReactNode} from 'react';
 import clsx from 'clsx';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
+import Link from '@docusaurus/Link';
 import InstallChooser from '@site/src/components/InstallChooser';
 import page from '@site/src/css/page.module.css';
 import styles from './download.module.css';
@@ -21,7 +22,9 @@ export default function Download(): ReactNode {
           </Heading>
           <p className={page.heroLede}>
             There are three ways. Most people make a USB installer. To keep Windows, try it
-            from Windows. Already on Linux? Open the third option.
+            from Windows. Already on Linux? Open the third option. Coming from Windows?{' '}
+            <Link to="/from-windows">One page walks through the whole move</Link> — keep
+            Windows or replace it, step by step.
           </p>
         </div>
       </header>

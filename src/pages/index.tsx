@@ -62,8 +62,8 @@ function Hero(): ReactNode {
         <div className={styles.heroGrid}>
           <div className={styles.heroText}>
             <Heading as="h1" className={styles.heroTitle}>
-              <span className={styles.grad}>Linux</span> that does not make you become a
-              Linux person.
+              <span className={styles.grad}>Linux</span> that doesn&apos;t have to
+              become your lifestyle.
             </Heading>
             <p className={styles.heroLede}>
               TunaOS is a complete desktop for an ordinary computer. Most installs
@@ -177,7 +177,7 @@ function RecommendedBand(): ReactNode {
  * decide anything, answer the two fears every switcher brings — "do my
  * things come with me?" and "will it even run on my computer?". Every
  * claim here restates a fact already published on this site: the
- * keep-Windows file behaviour from the Windows band below, Lifafa's
+ * keep-Windows file behaviour from the Windows band above, Lifafa's
  * account support from src/data/projects.ts, the apps in every image
  * from docs/faq.md, and the guide's own opening checks from
  * docs/install-guide/index.mdx. Nothing new is claimed.
@@ -201,7 +201,7 @@ function YourStuffBand(): ReactNode {
     },
   ];
   return (
-    <section className={clsx(styles.section, styles.sectionTint)}>
+    <section className={styles.section}>
       <div className="container">
         <SectionHead
           id="your-stuff"
@@ -234,6 +234,9 @@ function YourStuffBand(): ReactNode {
   );
 }
 
+// Tint note: the Windows band keeps its tint in its new slot under the
+// recommended download, so this band takes the tint YourStuffBand had and
+// YourStuffBand goes plain — the tints still take turns down the page.
 function FitsBand(): ReactNode {
   const checks: Array<{icon: IconName; name: string; desc: string}> = [
     {
@@ -249,11 +252,11 @@ function FitsBand(): ReactNode {
     {
       icon: 'disc',
       name: 'A USB stick, for one path only',
-      desc: 'The USB path needs a stick of 16 GB or more, and TunaOS replaces what is on it. The keep-Windows path below needs no stick at all.',
+      desc: 'The USB path needs a stick of 16 GB or more, and TunaOS replaces what is on it. The keep-Windows path needs no stick at all.',
     },
   ];
   return (
-    <section className={styles.section}>
+    <section className={clsx(styles.section, styles.sectionTint)}>
       <div className="container">
         <SectionHead
           id="will-it-run"
@@ -327,7 +330,7 @@ type DesktopChoice = {
 const DESKTOPS: DesktopChoice[] = [
   {
     name: 'Tuna',
-    blurb: 'Our own desktop. Clean and calm, designed by us — and the one we test the most.',
+    blurb: 'Our own desktop, and the one we test the most.',
     image: 'You get: Bonito, our most tested image.',
     get: {label: 'Get Tuna on Bonito', href: '/variants#bonito'},
     looks: {href: '/variants#bonito'},
@@ -352,7 +355,7 @@ const DESKTOPS: DesktopChoice[] = [
   },
   {
     name: 'COSMIC',
-    blurb: 'New and modern. Windows snap into tidy tiles on their own, if you like things organized.',
+    blurb: 'Windows snap into tidy tiles on their own, if you like things organized.',
     image: 'You get: Razorfin, a community project we recommend.',
     get: {label: 'Get COSMIC (Razorfin)', href: 'https://razorfin.org', external: true},
     looks: {href: 'https://system76.com/cosmic/', external: true},
@@ -366,7 +369,7 @@ const DESKTOPS: DesktopChoice[] = [
   },
   {
     name: 'Pantheon',
-    blurb: 'Elegant and minimal, a bit like a Mac. Simple on purpose.',
+    blurb: 'A bit like a Mac, and minimal on purpose: a dock, a top bar, and few settings.',
     image: 'You get: Gurnard for now. A BuildStream Pantheon is in the works.',
     get: {label: 'Get Pantheon on Gurnard', href: '/variants#gurnard'},
     looks: {href: 'https://elementary.io/', external: true},
@@ -437,6 +440,12 @@ function DesktopBand(): ReactNode {
   );
 }
 
+// The migrate-from-Windows route is a headline route, not a mid-page
+// band (James, 2026-12-04): this band sits directly under the recommended
+// download, and its closing button is the large primary into
+// /from-windows. The pitch is the move itself — Escape Hatch's Move this
+// computer mode — with the keep-or-replace question still first, the
+// BitLocker check still first on the keep path, and the undo stated.
 function WindowsBand(): ReactNode {
   return (
     <section className={clsx(styles.section, styles.sectionTint)}>
@@ -444,8 +453,8 @@ function WindowsBand(): ReactNode {
         <SectionHead
           id="windows"
           eyebrow="From Windows"
-          title="Coming from Windows? Start with one question"
-          sub="Do you want to keep Windows on this computer, or replace it? That one answer picks your path. Both paths start the same way: copy your important files somewhere safe first."
+          title="Coming from Windows? Move this computer to TunaOS"
+          sub="This is the move route. Escape Hatch, the app that moves a computer to TunaOS, does the moving in its Move this computer mode. One question picks your path: keep Windows on this computer, or replace it? Keep Windows, and your files stay where they are. Replace it, and you copy your files somewhere safe first. On the keep path, you can take TunaOS off again in Windows Settings, like any other app."
         />
         <div className={styles.winPathGrid}>
           <div className={styles.stepCard}>
@@ -556,8 +565,8 @@ function WindowsBand(): ReactNode {
           signed. Whichever path you take, the backup comes first.
         </p>
         <div className={styles.bandFooter}>
-          <Link className={clsx('button', styles.btnGhost)} to="/from-windows">
-            Both paths in full, on one page
+          <Link className={clsx('button', styles.btnPrimary)} to="/from-windows">
+            Move from Windows: both paths in full
           </Link>
         </div>
       </div>
@@ -659,13 +668,13 @@ function PromiseBand(): ReactNode {
     {
       icon: 'disc',
       name: 'The same installer',
-      desc: 'One daemon, fishermand, does the disk work for every desktop. Each desktop has its own native screens on top. One medium file boots as a CD and as a USB stick.',
+      desc: 'One program, fishermand, does the disk work for every desktop. Each desktop has its own screens on top. One medium file boots as a CD and as a USB stick.',
       limit: 'CI builds this medium and tests it. The ISO you download today may still use the older installer.',
     },
     {
       icon: 'layers',
       name: 'The same updates',
-      desc: 'Every image is a bootc image. An update is a whole new image. The old one stays, and you can roll back.',
+      desc: 'Every image is a bootc image: the whole system is one image. An update swaps in a new image. The old one stays, and you can roll back.',
       limit: 'Stage 7 of the test switches and rolls back. Brussels has only one image, so it cannot run this stage.',
     },
     {
@@ -821,9 +830,9 @@ export default function Home(): ReactNode {
       <Backdrop />
       <main>
         <RecommendedBand />
+        <WindowsBand />
         <YourStuffBand />
         <FitsBand />
-        <WindowsBand />
         <DesktopBand />
         <PromiseBand />
         <GridBand />

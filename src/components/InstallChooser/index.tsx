@@ -138,7 +138,7 @@ function EraseWarning({windows}: {windows: boolean}): ReactNode {
     <p className={styles.warn}>
       <strong>Installing erases the computer&apos;s drive.</strong>{' '}
       {windows ? 'Want to keep Windows? ' : 'Want to keep Windows on a PC? '}
-      <a href="#windows">Use wootc</a>.
+      <a href="#windows">Use the keep-Windows option</a>.
     </p>
   );
 }
@@ -297,7 +297,8 @@ function WindowsCard({platform}: {platform: Platform | null}): ReactNode {
       </dl>
       {other ? (
         <p className={styles.onlyFor}>
-          Windows PCs only. Open this page on the Windows PC to download it.
+          Windows PCs only. Open this page on the Windows PC to download it. Reading
+          ahead? <Link to="/from-windows">Both Windows paths are on one page</Link>.
         </p>
       ) : (
         <>
@@ -305,6 +306,9 @@ function WindowsCard({platform}: {platform: Platform | null}): ReactNode {
             <a className={clsx('button', page.btnGhost)} href={WOOTC_INSTALLER_URL}>
               Download TunaOS Installer for Windows
             </a>
+            <Link className={clsx('button', page.btnGhost)} to="/from-windows">
+              Move from Windows: both paths in full
+            </Link>
           </div>
           <p className={styles.meta}>TunaOS-Installer.exe · {WOOTC_INSTALLER_SIZE}</p>
           <ol className={styles.steps}>
