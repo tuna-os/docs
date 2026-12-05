@@ -23,8 +23,8 @@ export default function Download(): ReactNode {
           <p className={page.heroLede}>
             There are three ways. Most people make a USB installer. To keep Windows, try it
             from Windows. Already on Linux? Open the third option. Coming from Windows?{' '}
-            <Link to="/from-windows">One page walks through the whole move</Link> — keep
-            Windows or replace it, step by step.
+            <Link to="/from-windows">One page walks through the whole move</Link>. It
+            covers keeping Windows and replacing it, step by step.
           </p>
         </div>
       </header>

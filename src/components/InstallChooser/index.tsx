@@ -307,7 +307,7 @@ function WindowsCard({platform}: {platform: Platform | null}): ReactNode {
               Download TunaOS Installer for Windows
             </a>
             <Link className={clsx('button', page.btnGhost)} to="/from-windows">
-              Move from Windows: both paths in full
+              See the full move from Windows
             </Link>
           </div>
           <p className={styles.meta}>TunaOS-Installer.exe · {WOOTC_INSTALLER_SIZE}</p>

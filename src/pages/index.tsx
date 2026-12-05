@@ -234,9 +234,9 @@ function YourStuffBand(): ReactNode {
   );
 }
 
-// Tint note: the Windows band keeps its tint in its new slot under the
-// recommended download, so this band takes the tint YourStuffBand had and
-// YourStuffBand goes plain — the tints still take turns down the page.
+// Tint note. The Windows band keeps its tint in its new slot under the
+// recommended download. This band takes the tint YourStuffBand had.
+// YourStuffBand goes plain. The tints still take turns down the page.
 function FitsBand(): ReactNode {
   const checks: Array<{icon: IconName; name: string; desc: string}> = [
     {
@@ -441,11 +441,11 @@ function DesktopBand(): ReactNode {
 }
 
 // The migrate-from-Windows route is a headline route, not a mid-page
-// band (James, 2026-12-04): this band sits directly under the recommended
-// download, and its closing button is the large primary into
-// /from-windows. The pitch is the move itself — Escape Hatch's Move this
-// computer mode — with the keep-or-replace question still first, the
-// BitLocker check still first on the keep path, and the undo stated.
+// band (James, 2026-12-04). This band sits directly under the recommended
+// download. Its closing button is the large primary into /from-windows.
+// The pitch is the move itself. Escape Hatch does the moving in its Move
+// this computer mode. The keep-or-replace question stays first. The
+// BitLocker check stays first on the keep path. The undo is stated.
 function WindowsBand(): ReactNode {
   return (
     <section className={clsx(styles.section, styles.sectionTint)}>
@@ -454,7 +454,7 @@ function WindowsBand(): ReactNode {
           id="windows"
           eyebrow="From Windows"
           title="Coming from Windows? Move this computer to TunaOS"
-          sub="This is the move route. Escape Hatch, the app that moves a computer to TunaOS, does the moving in its Move this computer mode. One question picks your path: keep Windows on this computer, or replace it? Keep Windows, and your files stay where they are. Replace it, and you copy your files somewhere safe first. On the keep path, you can take TunaOS off again in Windows Settings, like any other app."
+          sub="This is the move route. Escape Hatch does the moving in its Move this computer mode. One question picks your path. Do you keep Windows on this computer, or replace it? Keep Windows, and your files stay where they are. Replace it, and you copy your files somewhere safe first. On the keep path, you can take TunaOS off again in Windows Settings, like any other app."
         />
         <div className={styles.winPathGrid}>
           <div className={styles.stepCard}>
@@ -465,7 +465,7 @@ function WindowsBand(): ReactNode {
               <span className={styles.pathTag}>Keep Windows</span>
             </div>
             <Heading as="h3" className={styles.cardName}>
-              Install next to Windows — no USB stick
+              Install next to Windows, with no USB stick
             </Heading>
             <ol className={styles.pathSteps}>
               <li>
@@ -521,7 +521,7 @@ function WindowsBand(): ReactNode {
               <span className={styles.pathTag}>Replace Windows</span>
             </div>
             <Heading as="h3" className={styles.cardName}>
-              Install from a USB stick — Windows goes away
+              Install from a USB stick and erase Windows
             </Heading>
             <ol className={styles.pathSteps}>
               <li>
@@ -566,7 +566,7 @@ function WindowsBand(): ReactNode {
         </p>
         <div className={styles.bandFooter}>
           <Link className={clsx('button', styles.btnPrimary)} to="/from-windows">
-            Move from Windows: both paths in full
+            See the full move from Windows
           </Link>
         </div>
       </div>
