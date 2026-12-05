@@ -9,8 +9,9 @@ import Icon, {type IconName} from '@site/src/components/Icon';
 import styles from '@site/src/css/page.module.css';
 
 const INSTALL_ALL = [
-  'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo',
-  'flatpak install tuna-os org.tunaos.letters org.tunaos.tables org.tunaos.decks',
+  'flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo',
+  'flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo',
+  'flatpak install flatpark org.tunaos.letters org.tunaos.tables org.tunaos.decks',
 ].join('\n');
 
 const APPS: {

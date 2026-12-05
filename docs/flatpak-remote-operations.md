@@ -3,13 +3,18 @@ title: Flatpak remote operations
 description: Publish, validate, and troubleshoot the TunaOS Flatpak remote.
 ---
 
+> **TunaOS does not use this remote.** TunaOS publishes its apps on
+> [FlatPark](https://flatpark.org). TunaOS images, ISOs and docs do not add
+> the `tuna-os` remote or install from it. It is still served for systems
+> that added it earlier. Do not point new images, scripts or install
+> instructions at it. Install instructions are in the [app guide](./flatpak/guide.md).
+
 The `tunaos-org` Cloudflare Worker serves the TunaOS Flatpak remote from
 `static/flatpak/` in **tuna-os/docs**. The remote descriptor is
 [tuna-os.flatpakrepo](https://tunaos.org/flatpak/tuna-os.flatpakrepo) and the index is
 [index/static](https://tunaos.org/flatpak/index/static). App images live in GHCR.
 
-For client setup, see the [app guide](./flatpak/guide.md). This page covers
-publication and recovery. Run the local commands from a docs checkout unless
+This page covers publication and recovery of the old remote. Run the local commands from a docs checkout unless
 a command says otherwise. You need Node.js 24, npm, Python 3, and `just` for
 site checks; registry audits also need network access to GHCR.
 

@@ -38,18 +38,19 @@ Full feature documentation:
 
 ## Installation
 
+Mandelbrot is not on [FlatPark](https://flatpark.org) yet. TunaOS has
+submitted it. TunaOS does not use its old `tuna-os` Flatpak remote. Until the
+FlatPark listing lands, build the Flatpak from source:
+
 ```sh
-flatpak remote-add --user --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo
-flatpak install --user tuna-os org.tunaos.mandelbrot
+git clone https://github.com/tuna-os/mandelbrot
+cd mandelbrot
+flatpak-builder --user --install build org.tunaos.mandelbrot.json
 ```
 
 Mandelbrot runs on the GNOME 50 runtime, so you also need the
 [Flathub remote](https://flathub.org/setup) (or another source for
 `org.gnome.Platform//50`).
-
-Added the `tuna-os` remote before it moved to tunaos.org? `--if-not-exists` keeps
-your old one and the install will say nothing matches. Fix it with
-`flatpak remote-modify --user tuna-os --url=oci+https://tunaos.org/flatpak`.
 
 ## Reporting issues
 
