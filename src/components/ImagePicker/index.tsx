@@ -292,7 +292,7 @@ function ResultCard({sel, onReset}: {sel: Selection; onReset: () => void}) {
             {`No prebuilt ISO for this combination. Build one below, or install a standard ISO and run \`bootc-migrate --target-image ${imageName}\` afterward.`}
           </div>
         )}
-        <a href={getBuilderUrl(imageName)} className="button button--outline button--md">
+        <a href={getBuilderUrl(imageName, platform)} className="button button--outline button--md">
           Build this ISO in the browser
         </a>
         <Link to={docsUrl} className="button button--outline button--md">
