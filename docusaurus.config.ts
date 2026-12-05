@@ -197,10 +197,6 @@ const config: Config = {
               href: 'https://matrix.to/#/%23tunaos:reilly.asia',
             },
             {
-              label: 'Bazzite Discord',
-              href: 'https://discord.gg/WEu6BdFEtp',
-            },
-            {
               label: 'AlmaLinux Atomic SIG',
               href: 'https://chat.almalinux.org/almalinux/channels/sigatomic',
             },
