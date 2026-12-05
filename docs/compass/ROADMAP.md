@@ -3,7 +3,7 @@ sidebar_position: 3
 title: "Roadmap"
 ---
 
-**Last updated**: 2026-11-16 | **Maintainer**: tuna-os maintainers
+**Last updated**: 2026-12-01 | **Maintainer**: tuna-os maintainers
 
 ## Mission
 
@@ -14,23 +14,24 @@ ecosystems.
 
 ## Current Status
 
-The current release is **v0.28.4**. The Rust engine has replaced the C++ one
+The latest release is on the [releases page](https://github.com/tuna-os/compass/releases). The Rust engine has replaced the C++ one
 ([ADR-0021](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/adr/0021-remove-the-cpp-engine.md)), the
 [parity ledger](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/PARITY.md) tracks what remains against upstream
 Vicinae, and Compass is published as a Flatpak in the TunaOS remote and as a
 Homebrew bottle in `ublue-os/experimental-tap`. Since v0.28.4 the launcher exposes an accessibility tree on AT-SPI
 ([#118](https://github.com/tuna-os/compass/issues/118)). An Orca check runs in
 `tier2.yaml`; it reports only and does not yet gate a merge.
-The remaining work is primarily first-run polish, performance enforcement, and
-maintainability rather than feature-parity work.
+All 2026 Q4 goals are now done. The remaining work is the open
+technical-debt item on browser tab search ([#17](https://github.com/tuna-os/compass/issues/17)) and the
+2027 Q1 priority reassessment, rather than feature-parity work.
 
 ### Priorities
 
 | Priority | Item | Tracking | Status |
 |---|---|---|---|
 | P0 | Expose an accessibility tree to assistive technologies | [#118](https://github.com/tuna-os/compass/issues/118) | ✅ Done in v0.28.4 (#341, #348, #351) |
-| P1 | Make installation and first-run setup low-friction | [#154](https://github.com/tuna-os/compass/issues/154) | 🟡 In progress |
-| P1 | Turn measured performance into enforceable gates | [#127](https://github.com/tuna-os/compass/issues/127) | 🟡 In progress |
+| P1 | Make installation and first-run setup low-friction | [#154](https://github.com/tuna-os/compass/issues/154) | ✅ Done ([#167](https://github.com/tuna-os/compass/pull/167), [#350](https://github.com/tuna-os/compass/pull/350); see [ISSUE-STATUS](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/ISSUE-STATUS.md)) |
+| P1 | Turn measured performance into enforceable gates | [#127](https://github.com/tuna-os/compass/issues/127) | ✅ Done ([#339](https://github.com/tuna-os/compass/pull/339), [#349](https://github.com/tuna-os/compass/pull/349), [#169](https://github.com/tuna-os/compass/pull/169), [#334](https://github.com/tuna-os/compass/pull/334); see [ISSUE-STATUS](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/ISSUE-STATUS.md)) |
 
 ## Quarterly Goals
 
@@ -41,9 +42,9 @@ maintainability rather than feature-parity work.
 | Goal | Owner | Tracking | Status |
 |---|---|---|---|
 | Deliver an accessible launcher surface | tuna-os maintainers | [#118](https://github.com/tuna-os/compass/issues/118) | ✅ Done in v0.28.4 |
-| Complete the installation and first-run flow | tuna-os maintainers | [#154](https://github.com/tuna-os/compass/issues/154) | 🟡 In progress |
-| Enforce startup, input-latency, and memory budgets in CI | tuna-os maintainers | [#127](https://github.com/tuna-os/compass/issues/127) | 🟡 In progress |
-| Split state and lifecycle responsibilities out of the UI application object | tuna-os maintainers | [#258](https://github.com/tuna-os/compass/issues/258) | ⬜ Not started |
+| Complete the installation and first-run flow | tuna-os maintainers | [#154](https://github.com/tuna-os/compass/issues/154) | ✅ Done ([#167](https://github.com/tuna-os/compass/pull/167), [#350](https://github.com/tuna-os/compass/pull/350); see [ISSUE-STATUS](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/ISSUE-STATUS.md)) |
+| Enforce startup, input-latency, and memory budgets in CI | tuna-os maintainers | [#127](https://github.com/tuna-os/compass/issues/127) | ✅ Done ([#339](https://github.com/tuna-os/compass/pull/339), [#349](https://github.com/tuna-os/compass/pull/349), [#169](https://github.com/tuna-os/compass/pull/169), [#334](https://github.com/tuna-os/compass/pull/334); see [ISSUE-STATUS](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/ISSUE-STATUS.md)) |
+| Split state and lifecycle responsibilities out of the UI application object | tuna-os maintainers | [#258](https://github.com/tuna-os/compass/issues/258) | ✅ Done ([#353](https://github.com/tuna-os/compass/pull/353); see [ISSUE-STATUS](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/ISSUE-STATUS.md)) |
 
 ### 2027 Q1
 
@@ -55,7 +56,6 @@ in the [parity ledger](https://github.com/tuna-os/compass/blob/main/docs/rust-en
 
 | Item | Issue | Priority | Effort |
 |---|---|---|---|
-| `compass-ui/src/app.rs` combines lifecycle, state, rendering, and persistence | [#258](https://github.com/tuna-os/compass/issues/258) | P1 | L |
 | Browser tab search remains outside the Rust-port scope | [#17](https://github.com/tuna-os/compass/issues/17) | P2 | M |
 
 ## How to Contribute

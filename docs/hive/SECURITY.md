@@ -4,22 +4,22 @@ title: "Security"
 ---
 
 The Hive maintainers take the security of this project seriously. Thank you for
-helping keep Hive and its users safe by disclosing vulnerabilities responsibly.
+your help to keep Hive and its users safe. Please tell us about vulnerabilities in a responsible way.
 
 ## Reporting a Vulnerability
 
-**Please do not report security vulnerabilities through public GitHub issues,
-pull requests, or discussions.** Public reports expose users to the very
-weakness being reported before a fix is available.
+**Do not report security vulnerabilities in public issues,
+pull requests, or discussions.** A public report shows the weakness to
+attackers before a fix is available.
 
-Instead, use **private vulnerability reporting**:
+Instead, use **private vulnerability reports**:
 
 1. Go to the repository's **Security** tab.
-2. Click **Report a vulnerability** (GitHub's private security advisory flow).
+2. Click **Report a vulnerability** (the private advisory process of GitHub).
 3. Provide a description of the issue and how to reproduce it.
 
-If private reporting is unavailable to you for any reason, contact a repository
-maintainer directly rather than opening a public issue.
+If you cannot use private reports, contact a maintainer of the repository
+directly. Do not open a public issue.
 
 Please include, as much as you can:
 
@@ -42,14 +42,17 @@ Please include, as much as you can:
 ## Scope
 
 Reports about the code in this repository are in scope. When in doubt, report it
-privately and let us triage — we would rather hear about a non-issue than miss a
+privately and let us triage. We prefer to hear about a non-issue than miss a
 real one.
 
 ## Who Responds
 
-Reports are handled by the Hive Maintainer Committee — see
-[`src/docs/security-response.md`](https://github.com/tuna-os/hive/blob/v4/src/docs/security-response.md) for who
-that is today, how a report is triaged and resolved end to end, how
-membership is decided, and what to do if you don't get a response.
+The maintainer committee of Hive handles reports. See
+[`src/docs/security-response.md`](https://github.com/tuna-os/hive/blob/v4/src/docs/security-response.md) for these topics:
 
-Thank you for contributing to the security of Hive.
+- Who is on the committee today.
+- How the committee triages and resolves a report.
+- How the committee chooses its members.
+- What to do if you get no response.
+
+Thank you for your help with the security of Hive.

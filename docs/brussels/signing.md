@@ -1,5 +1,5 @@
 ---
-sidebar_position: 11
+sidebar_position: 12
 title: "signing"
 ---
 
@@ -30,7 +30,7 @@ cosign verify ghcr.io/tuna-os/brussels:stable \
 ```
 
 The same commands work for `ghcr.io/tuna-os/xfce-linux` (the alias) and for
-`ghcr.io/tuna-os/brussels-winblues`.
+`ghcr.io/tuna-os/brussels-retro`.
 
 Give the full identity. Do not use a pattern that accepts each ref. A
 workflow on any branch of this repository gets a certificate. Only the ref

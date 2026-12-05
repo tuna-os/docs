@@ -82,9 +82,11 @@ Emoji fish (U+1F41F). The files are in `app-icon/`.
 The icon is decoration. The name of the application is its accessible name, so
 do not give the icon its own label. Do not recolor or edit `fish.svg`. Do not
 use a variant mark (`marks/<variant>.svg`) as an application icon.
+
 `SHA256SUMS` lists the digest of each file, and `tests/test_app_icon.py`
-checks it. `scripts/make_app_icon.py` builds the files from the Noto Emoji
-sources.
+checks it. That test also applies the SVG rules of `marks/` and `wordmarks/`
+to each SVG in `app-icon/`. `scripts/make_app_icon.py` builds the files from
+the Noto Emoji sources.
 
 ## Maintaining the manifest
 

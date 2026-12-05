@@ -65,7 +65,7 @@ updates. A system that still tracks it must run `bootc switch` one time.
 | Product name | Brussels | os-release `NAME`, OCI labels, installer text, documents |
 | GitHub repository | `tuna-os/brussels` | GitHub redirects the earlier URL |
 | Image | `ghcr.io/tuna-os/brussels` | `ghcr.io/tuna-os/xfce-linux` is an alias |
-| Variant image | `ghcr.io/tuna-os/brussels-winblues` | no earlier name, so no alias |
+| Variant image | `ghcr.io/tuna-os/brussels-retro` | no earlier name, so no alias |
 | os-release `ID` | `brussels` | `ID_LIKE=fedora` did not change. See the note below. |
 | BuildStream project `name:` | `xfce-linux` | kept |
 | Element paths `elements/xfce-linux/`, `oci/xfce-linux.bst` | same | kept |

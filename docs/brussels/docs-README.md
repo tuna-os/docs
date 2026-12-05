@@ -25,8 +25,8 @@ top-level docs instead:
   release tag.
 - **[`session-and-locking.md`](https://github.com/tuna-os/brussels/blob/main/docs/session-and-locking.md)** — how a session
   starts from GDM, and how the screen locks.
-- **[`winblues.md`](https://github.com/tuna-os/brussels/blob/main/docs/winblues.md)** — the `brussels-winblues` variant
-  (the Chicago95 theme on the same image), and how CI builds it.
+- **[`retro.md`](https://github.com/tuna-os/brussels/blob/main/docs/retro.md)** — the `brussels-retro` variant
+  (a classic theme on the same image), and how CI builds it.
 - **[`auto-qa-tuning.md`](https://github.com/tuna-os/brussels/blob/main/docs/auto-qa-tuning.md)** — the policy for the timeouts
   of the install test jobs. No workflow uses this policy at this time.
 - **[ci-and-iso-pipeline.md](https://github.com/tuna-os/brussels/blob/main/docs/ci-and-iso-pipeline.md)** — the full CI to

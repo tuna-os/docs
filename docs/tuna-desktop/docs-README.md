@@ -93,6 +93,9 @@ and plans under `.spektacular/` are historical records, not current state
   changing a D-Bus interface or portal backend.
 - [extensions.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extensions.md) — the current Rhai script host and the
   planned extension architecture.
+- [extension-ports.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extension-ports.md) — where each of Dakota's GNOME
+  Shell extensions lives in Tuna (built-in, Tuna extension or elsewhere)
+  and how its settings carry over.
 - [ci-runners.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/ci-runners.md) — the self-hosted CI runners and fork
   isolation.
 - [ci-fast-iteration.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/ci-fast-iteration.md) — trying guest-side changes
@@ -263,6 +266,8 @@ format. Architecture decisions are recorded there, not in other documents.
   portal identity under one UID. Proposed.
 - [0011](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0011-lock-auth-and-capture-grant-lifecycle.md) — lock/auth and
   capture grant lifecycle. Proposed.
+- [0012](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0012-out-of-process-panel-applet-contract.md) — out-of-process
+  panel applet contract. Proposed.
 
 ## Releases
 

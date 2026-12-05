@@ -9,9 +9,10 @@ status: unknown
 
 Shared workflows for GitHub Actions that the BuildStream desktop-image repos
 of tuna-os call. The callers now are `tuna-os/tromso`,
-`tuna-os/brussels` (formerly `tuna-os/xfce-linux`) and `tuna-os/athens`
-(`lint-bst.yml` only). Any other repo that builds a desktop image with
-BuildStream can use them too, in or out of the `tuna-os` org.
+`tuna-os/brussels` (formerly `tuna-os/xfce-linux`), `tuna-os/ohio` and
+`tuna-os/athens` (`lint-bst.yml` only). The [Consumers](#consumers) table
+gives the caller workflow of each. Any other repo that builds a desktop image
+with BuildStream can use them too, in or out of the `tuna-os` org.
 
 ## Contribute compute — no code needed
 
@@ -76,7 +77,7 @@ A measurement on tuna-os/brussels found 2.6× (487 distinct elements, 1281
 element builds in one run). On tuna-os/tromso, the factor was 3.4×. In each
 run, 4–5 chunks built LLVM, and each LLVM build took about 2 hours.
 
-Three inputs address this, and none of them disturbs the chunk caches that
+These inputs address this, and none of them disturbs the chunk caches that
 are already on GHCR:
 
 | Input | Default | What it does |
@@ -104,6 +105,45 @@ of a similar size.
 dependency chunk. A job-level timeout cancels the job and discards the whole
 chunk. A large chunk CAS can take an hour to push. If the chunks of a repo
 stop at 6 hours in the "Push Chunk CAS" step, decrease this value.
+
+`chunk_timeout_minutes` (default `360`) sets the job timeout of each chunk.
+When a chunk reaches it, GitHub stops the job and the chunk does not push its
+CAS. Thus set it to at least `chunk_budget_minutes` + 60. If you set a lower
+value, the `planning` job fails. In tromso and brussels, the restore, archive
+and push took up to 56 minutes more than the build budget. To make chunks
+shorter, decrease `chunk_budget_minutes` and this value together.
+
+### Stop the run after a chunk fails
+
+`fail_fast` (default `false`) sets `fail-fast` on the chunk matrix. When one
+chunk fails, GitHub cancels the other chunks. When a chunk fails, the caller
+skips `build_final`. Thus the other chunks only fill the cache
+for the next run.
+
+A cancelled chunk still pushes its CAS to the `:latest` tag, because that step
+uses `if: always()`. It does not push the exact `:<cache_key>` tag. A chunk
+that stops at its budget under `soft_chunk_budget` does not fail, so it does
+not cancel the other chunks.
+
+Set `fail_fast: true` when the same build error occurs again in each run.
+Keep it `false` when failures are transient (for example, registry errors)
+and the other chunks must run to the end to fill a cold cache.
+
+### Cancel a run that a newer manual run replaces
+
+Each caller sets `concurrency` in its own workflow. This repository
+cannot control the queue of its caller. With the configuration
+that follows, a new `workflow_dispatch` run on a ref cancels the active run
+on the same ref. Scheduled runs and push runs do not cancel the active run.
+
+```yaml
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}
+```
+
+A manual run also cancels an active scheduled run on the same ref. The
+cancelled chunks still push their CAS, as the previous section tells.
 
 Cache restores extract the compressed blob as it streams from the registry.
 They do not keep a compressed copy beside the expanded CAS.
@@ -177,6 +217,24 @@ divide the build of one `bst` element across runners. A job waits forever in
 the queue if the caller repository has no runner with its label. Thus set a
 label only if you know that it resolves there.
 
+### Build plan report
+
+The plan job writes a report to the run summary and to the
+`plan-report-<image>` artifact. The report gives the number of dependency
+waves in the uncached elements. It also gives the predicted builds per element
+for two plans:
+
+- The round-robin plan. The chunk jobs use this plan.
+- A plan in which each element has one owner. Elements that two or more
+  chunks need go to core. This plan is a report only. The chunk jobs do not
+  use it.
+
+The single-owner plan has no duplicate builds. But when many elements need
+the same uncached base, most elements go to the serial core job. Waves with a
+cache for each element remove this problem
+([#142](https://github.com/tuna-os/bst-ci/issues/142)). The report does not
+change chunk names or cache tags.
+
 ## Verification without a build
 
 The tests and lint checks here do not need BuildStream, podman, or a real
@@ -193,8 +251,9 @@ chunked build:
 - GitHub does not validate the contract between repos for you. Thus, before
   you change the `inputs:`/`outputs:` contract of `workflow_call`, do these
   steps:
-  1. Search both consumers for `with:` keys and `needs.multirunner.outputs.*`
-     references.
+  1. Search each `multirunner-build.yml` consumer in the
+     [Consumers](#consumers) table for `with:` keys and
+     `needs.multirunner.outputs.*` references.
   2. Make sure that this repo still matches what the consumers expect.
 - `scripts/lint_bst.py` is a static lint for `.bst` element files (see below).
 
@@ -385,6 +444,7 @@ rollback procedure in [`runbooks/rollback.md`](https://github.com/tuna-os/bst-ci
 | --- | --- | --- |
 | [tuna-os/tromso](https://github.com/tuna-os/tromso) | `multirunner-build.yml` | `.github/workflows/build-tromso-multirunner.yml` |
 | [tuna-os/brussels](https://github.com/tuna-os/brussels) (formerly `xfce-linux`) | `multirunner-build.yml` | `.github/workflows/build-multirunner.yml` |
+| [tuna-os/ohio](https://github.com/tuna-os/ohio) | `multirunner-build.yml` | `.github/workflows/build-ohio.yml` |
 | [tuna-os/athens](https://github.com/tuna-os/athens) | `lint-bst.yml` | `.github/workflows/test.yml` |
 
 Each consumer pins a commit SHA of this repository in its `uses:` line.
