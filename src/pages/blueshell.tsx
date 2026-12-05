@@ -13,7 +13,7 @@ import {getProject} from '@site/src/data/projects';
 import pageStyles from '@site/src/css/page.module.css';
 import styles from './blueshell.module.css';
 
-const RELATED = ['ghostty', 'tavern', 'compass', 'corral'];
+const RELATED = ['mariner', 'tavern', 'compass', 'corral'];
 
 function InstallItem({label, code}: {label: string; code: string}): ReactNode {
   const [copied, setCopied] = useState(false);

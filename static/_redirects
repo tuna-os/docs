@@ -52,3 +52,15 @@
 /sailfin/ /variants#sailfin 301
 /guppy /variants#guppy 301
 /guppy/ /variants#guppy 301
+
+# Project entries removed from /projects: bootc-migrate and Bootsahi are
+# part of Escape Hatch now, the per-desktop installer entry duplicated the
+# Escape Hatch front door, and Ghostty is an upstream Flatpak, not a project.
+/bootc-migrate /media-writer 301
+/bootc-migrate/ /media-writer 301
+/bootsahi /media-writer 301
+/bootsahi/ /media-writer 301
+/installer /media-writer 301
+/installer/ /media-writer 301
+/ghostty /blueshell 301
+/ghostty/ /blueshell 301

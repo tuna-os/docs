@@ -147,6 +147,10 @@ export const PROJECTS: Project[] = [
       {title: '3. Use both', text: 'Choose TunaOS or Windows at each start. In TunaOS, your Windows drive shows in the file manager.'},
       {title: '4. Decide later', text: 'Move TunaOS to its own partition when you are sure, keep both, or uninstall it.'},
     ],
+    screenshots: [
+      {src: '/img/screenshots/wootc-launchpad.png', alt: 'wootc launchpad: choose a variant and install TunaOS next to Windows'},
+      {src: '/img/screenshots/wootc-progress.png', alt: 'wootc installing TunaOS, with the step list and a progress bar'},
+    ],
   },
   {
     id: 'tacklebox',
@@ -179,43 +183,6 @@ export const PROJECTS: Project[] = [
       {label: 'Build a multi-boot image', code: 'sudo tacklebox build recipe.json --xz'},
       {label: 'Provision a physical USB', code: 'sudo tacklebox build recipe.json /dev/sda'},
       {label: 'Refresh an existing drive', code: 'sudo tacklebox update recipe.json /dev/sda'},
-    ],
-  },
-  {
-    id: 'bootc-migrate',
-    icon: 'anchor',
-    emoji: '🧭',
-    name: 'bootc-migrate',
-    status: 'stable',
-    category: 'install',
-    tagline: 'In-place migration from OSTree-backed bootc systems to ComposeFS — no reinstall.',
-    lede:
-      'bootc-migrate converts an already-installed OSTree-backed bootc system (e.g. Bluefin) into a ComposeFS-backed system (e.g. Dakota) in place — /home, /var, /etc customizations, flatpaks, container storage, and user accounts all survive the trip. An interactive TUI wizard walks through the whole process; the previous OSTree deployment stays bootable as a fallback until you run commit.',
-    accent: '#1e3a5f',
-    accent2: '#38bdf8',
-    repo: 'https://github.com/tuna-os/bootc-migrate',
-    docs: '/docs/bootc-migrate',
-    stats: [
-      {label: 'Reversible', value: 'until commit'},
-      {label: 'Interfaces', value: 'CLI · TUI wizard'},
-      {label: 'Ships as', value: 'binary · container'},
-    ],
-    features: [
-      {emoji: '🧙', title: 'Interactive TUI wizard', text: 'Target image selection, a plain-English review of what will happen, and a live phase-by-phase progress view with scrollable logs — `bootc-migrate tui`.'},
-      {emoji: '↩️', title: 'Reversible until commit', text: 'The previous OSTree deployment stays in the boot menu the whole time. `commit` is the one-way step that removes it and reclaims disk space.'},
-      {emoji: '🔔', title: 'Self-clearing login reminder', text: 'A login banner nudges you to run `commit` (or `undo`) so a migration never sits forgotten in the dual-boot "limbo" state.'},
-      {emoji: '🔄', title: 'undo for partial migrations', text: 'Cleans up composefs boot artifacts and staged deployments while preserving the object store, so a failed run is cheap to retry.'},
-      {emoji: '📦', title: 'Binary or container image', text: 'Prebuilt per-arch binaries and a ghcr.io OCI image — pull it directly or COPY --from= it into another Containerfile.'},
-      {emoji: '🧪', title: 'CI-validated', text: 'Four E2E scenarios (btrfs, XFS+ext4-loopback, LUKS+XFS, LVM-on-LUKS with a dedicated /var) run on every push.'},
-    ],
-    install: [
-      {label: 'Run the wizard', code: 'sudo bootc-migrate tui'},
-      {label: 'Download the binary', code: 'curl -fsSL -o bmc.tar.gz \\\n  https://github.com/tuna-os/bootc-migrate/releases/latest/download/bootc-migrate-x86_64-unknown-linux-gnu.tar.gz\ntar xzf bmc.tar.gz\nsudo install -m755 bootc-migrate /usr/local/bin/bootc-migrate'},
-    ],
-    screenshots: [
-      {src: '/img/screenshots/dakota-migrate-welcome.png', alt: 'TUI wizard welcome screen'},
-      {src: '/img/screenshots/dakota-migrate-review.png', alt: 'TUI wizard review screen showing the command that will run'},
-      {src: '/img/screenshots/dakota-migrate-running.png', alt: 'TUI wizard live migration progress with phase tracking and logs'},
     ],
   },
   {
@@ -503,6 +470,9 @@ export const PROJECTS: Project[] = [
       {label: 'Flatpak (TunaOS remote)', code: 'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo\nflatpak install tuna-os org.tunaos.tables'},
       {label: 'Build from source', code: 'git clone https://github.com/tuna-os/gtk-office-suite.git\ncd gtk-office-suite\ncargo run -p tables'},
     ],
+    screenshots: [
+      {src: '/img/screenshots/tables-grid.png', alt: 'Tables editing a spreadsheet, with the formula bar showing a SUM over the selected cells'},
+    ],
   },
   {
     id: 'letters',
@@ -537,6 +507,9 @@ export const PROJECTS: Project[] = [
     install: [
       {label: 'TunaOS Flatpak remote', code: 'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo\nflatpak install tuna-os org.tunaos.letters'},
       {label: 'Build from source', code: 'git clone https://github.com/tuna-os/gtk-office-suite.git\ncd gtk-office-suite\ncargo run -p letters'},
+    ],
+    screenshots: [
+      {src: '/img/screenshots/letters-document.png', alt: 'Letters editing a document with headings and a bulleted list'},
     ],
   },
   {
@@ -573,6 +546,9 @@ export const PROJECTS: Project[] = [
       {label: 'Flatpak (TunaOS remote)', code: 'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo\nflatpak install tuna-os org.tunaos.decks'},
       {label: 'Build from source', code: 'git clone https://github.com/tuna-os/gtk-office-suite.git\ncd gtk-office-suite\ncargo run -p decks'},
     ],
+    screenshots: [
+      {src: '/img/screenshots/decks-editor.png', alt: 'Decks presentation editor with the slide list, canvas and speaker notes'},
+    ],
   },
   {
     id: 'mariner',
@@ -608,6 +584,9 @@ export const PROJECTS: Project[] = [
       {label: 'Arch Linux (AUR)', code: 'paru -S mariner-git      # or: yay -S mariner-git'},
       {label: 'Build from source', code: 'git clone https://github.com/tuna-os/mariner.git\ncd mariner\nnpm install\nnpm start'},
     ],
+    screenshots: [
+      {src: '/img/screenshots/mariner-main-window.png', alt: 'Mariner file manager showing the Home folder'},
+    ],
   },
   {
     id: 'blueshell',
@@ -642,40 +621,6 @@ export const PROJECTS: Project[] = [
       {label: 'Flatpak (TunaOS remote)', code: 'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo\nflatpak install tuna-os org.tunaos.blueshell'},
       {label: 'Build the Flatpak yourself', code: 'flatpak-builder --install --user build-dir flatpak/org.tunaos.blueshell.yml'},
       {label: 'Build from source', code: 'sudo dnf install blueprint-compiler gtk4-layer-shell-devel libadwaita-devel\nzig build -Dapp-runtime=gtk -Doptimize=ReleaseFast'},
-    ],
-  },
-  {
-    id: 'ghostty',
-    icon: 'zap',
-    emoji: '👻',
-    name: 'Ghostty',
-    status: 'stable',
-    category: 'apps',
-    plain: 'Terminal — the original Ghostty, a window for typing commands.',
-    tagline: 'The upstream terminal, republished on the TunaOS remote and rebuilt weekly.',
-    lede:
-      'Ghostty is a fast, feature-rich terminal by Mitchell Hashimoto — GPU rendering, the Kitty graphics protocol, and a native GTK4 app on Linux. TunaOS carries it on the Flatpak remote as a convenience: the stock upstream terminal with no TunaOS patches, rebuilt every week from ghostty-org/ghostty:main.',
-    accent: '#5b21b6',
-    accent2: '#a78bfa',
-    repo: 'https://github.com/ghostty-org/ghostty',
-    docs: '/docs/ghostty',
-    flathub: 'com.mitchellh.ghostty',
-    stats: [
-      {label: 'Upstream', value: 'ghostty-org/ghostty'},
-      {label: 'TunaOS patches', value: 'None'},
-      {label: 'Rebuilt', value: 'Weekly'},
-    ],
-    features: [
-      {emoji: '🖥️', title: 'GPU acceleration', text: 'The renderer draws on the GPU, with ligatures and fast scrollback.'},
-      {emoji: '🖼️', title: 'Kitty graphics protocol', text: 'Inline images in the terminal.'},
-      {emoji: '🪟', title: 'Splits and tabs', text: 'A native GTK4 and libadwaita app, on Wayland and X11.'},
-      {emoji: '⌘', title: 'Command palette', text: 'A fuzzy search over every Ghostty command.'},
-      {emoji: '📄', title: 'One config file', text: 'Every option lives in ~/.config/ghostty/config.'},
-      {emoji: '🔄', title: 'Tracks upstream', text: 'CI resolves the head of ghostty-org/ghostty:main weekly and builds with that commit\'s own manifest.'},
-    ],
-    install: [
-      {label: 'Flatpak (TunaOS remote)', code: 'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo\nflatpak install tuna-os com.mitchellh.ghostty'},
-      {label: 'Other sources', code: '# distro packages and the macOS app:\n# https://ghostty.org/download'},
     ],
   },
   {
@@ -859,6 +804,9 @@ export const PROJECTS: Project[] = [
     install: [
       {label: 'Move an existing bootc system (bootc-migrate)', code: 'sudo bootc-migrate --target-image ghcr.io/tuna-os/albacore:gnome'},
     ],
+    screenshots: [
+      {src: '/img/screenshots/tunaos-desktop.png', alt: 'The TunaOS GNOME desktop, with its dock and wallpaper'},
+    ],
   },
   {
     id: 'media-writer',
@@ -879,65 +827,9 @@ export const PROJECTS: Project[] = [
       {emoji: '🔁', title: 'Move this computer', text: 'On the right kind of Linux computer, Escape Hatch can move the computer you are running it on to TunaOS.'},
       {emoji: '🪟', title: 'Windows, macOS and Linux', text: 'The same app on all three, so the stick can be made on any computer you have.'},
     ],
-  },
-  {
-    id: 'installer',
-    icon: 'zap',
-    emoji: '⚙️',
-    name: 'TunaOS Installer',
-    status: 'alpha',
-    category: 'install',
-    tagline: 'Per-desktop native installers for bootc images.',
-    lede:
-      'The installer that runs from the USB stick. Each desktop — GNOME, KDE, COSMIC, niri, XFCE — gets its own native installer, all on the fisherman backend and its Varlink daemon.',
-    accent: '#7c2d12',
-    accent2: '#f97316',
-    repo: 'https://github.com/tuna-os/installer',
-    docs: '/docs/installer',
-    features: [
-      {emoji: '🖥️', title: 'Native to each desktop', text: 'A GNOME installer that feels like GNOME, a KDE installer that feels like KDE — not one generic wizard.'},
-      {emoji: '🐟', title: 'One backend', text: 'Every front end drives the same fisherman backend over Varlink, so the install itself behaves the same everywhere.'},
-      {emoji: '🧪', title: 'Tested in CI', text: 'The seven-stage installer test runs on every image, so a broken install fails the build, not your weekend.'},
-    ],
-  },
-  {
-    id: 'iso-builder',
-    icon: 'box',
-    emoji: '📦',
-    name: 'ISO Builder',
-    status: 'alpha',
-    category: 'install',
-    tagline: 'Build a live ISO from any bootable container image, entirely in your browser.',
-    lede:
-      'No downloads, no command line: give the ISO Builder a bootable container image and it builds a live ISO right in the browser tab, using tacklebox compiled to WebAssembly.',
-    accent: '#14532d',
-    accent2: '#4ade80',
-    repo: 'https://github.com/tuna-os/iso-builder',
-    docs: '/docs/iso-builder',
-    features: [
-      {emoji: '🌐', title: 'Entirely in your browser', text: 'The whole build runs client-side as WebAssembly. Nothing is uploaded to a server.'},
-      {emoji: '📦', title: 'Any bootable container image', text: 'Point it at a bootc image and get a live ISO you can write to a stick.'},
-      {emoji: '🧰', title: 'Powered by tacklebox', text: 'The same ISO machinery the project uses in CI, compiled for the web.'},
-    ],
-  },
-  {
-    id: 'bootsahi',
-    icon: 'package',
-    emoji: '🍎',
-    name: 'Bootsahi',
-    status: 'experimental',
-    category: 'install',
-    tagline: 'A macOS installer for bootc images.',
-    lede:
-      'Bootsahi brings the bootc install story to the Mac: a macOS installer for bootc-based Linux images, sibling to wootc on Windows.',
-    accent: '#3f3f46',
-    accent2: '#a1a1aa',
-    repo: 'https://github.com/tuna-os/bootsahi',
-    docs: '/docs/bootsahi',
-    features: [
-      {emoji: '🍎', title: 'Runs on macOS', text: 'Start the install from the Mac you already have.'},
-      {emoji: '🥾', title: 'bootc images', text: 'Installs the same bootc images as every other TunaOS route.'},
-      {emoji: '🪟', title: 'The wootc counterpart', text: 'wootc covers Windows; Bootsahi covers macOS.'},
+    screenshots: [
+      {src: '/img/screenshots/media-writer-choose.png', alt: 'Escape Hatch: choose the desktop the installer will carry'},
+      {src: '/img/screenshots/media-writer-migrate.png', alt: 'Escape Hatch reviewing a move of this computer to Dakota, before it starts'},
     ],
   },
   {
@@ -957,6 +849,9 @@ export const PROJECTS: Project[] = [
       {emoji: '🧱', title: 'BuildStream', text: 'Hermetic, reproducible builds — same inputs, same image, every time.'},
       {emoji: '🐟', title: 'Builds Bluefin', text: 'The image recipe for the Bluefin GNOME desktop.'},
       {emoji: '👨‍👩‍👧‍👦', title: 'One family', text: 'Shares its structure with Dakota, Tromsø, Brussels and Athens, so fixes land across all of them.'},
+    ],
+    screenshots: [
+      {src: '/img/screenshots/ohio-desktop.png', alt: 'The Ohio-built image booted to its desktop, running fastfetch in a terminal'},
     ],
   },
   {
@@ -978,6 +873,9 @@ export const PROJECTS: Project[] = [
       {emoji: '🔒', title: 'Sealed images', text: 'bootc images on the composefs backend, verified at boot.'},
       {emoji: '🧪', title: 'Experimental', text: 'A research track, not a download we recommend yet.'},
     ],
+    screenshots: [
+      {src: '/img/screenshots/icefish-gnome.png', alt: 'Icefish first-run welcome on the GNOME desktop'},
+    ],
   },
   {
     id: 'tuna-desktop',
@@ -997,6 +895,9 @@ export const PROJECTS: Project[] = [
       {emoji: '🦀', title: 'Rust and GTK 4', text: 'A Smithay-based Wayland compositor with a GTK 4 shell.'},
       {emoji: '🛡️', title: 'Shell out of process', text: 'If the shell crashes, your apps keep running.'},
       {emoji: '🗔', title: 'Scrollable tiling', text: 'Native scrollable tiling, following the GNOME 51 design language.'},
+    ],
+    screenshots: [
+      {src: '/img/screenshots/tuna-desktop-overview.png', alt: 'Tuna Desktop overview: search and the dock over the desktop'},
     ],
   },
   {
@@ -1060,6 +961,9 @@ export const PROJECTS: Project[] = [
       {emoji: '🖥️', title: 'The same on every desktop', text: 'GNOME, KDE, COSMIC, XFCE — one app, one way of doing things.'},
       {emoji: '🔒', title: 'Disk protection status', text: 'See at a glance whether your disk protection is on and healthy.'},
     ],
+    screenshots: [
+      {src: '/img/screenshots/tuna-system-overview.png', alt: 'TunaOS System overview showing the running image and an available update'},
+    ],
   },
   {
     id: 'quickcast',
@@ -1079,6 +983,9 @@ export const PROJECTS: Project[] = [
     features: [
       {emoji: '🎙️', title: 'Mic and webcam', text: 'Narrate over your recording with a webcam overlay.'},
       {emoji: '📂', title: 'Automatic copying', text: 'Finished recordings are copied to your chosen folder automatically.'},
+    ],
+    screenshots: [
+      {src: '/img/screenshots/quickcast-preview.png', alt: 'Quickcast in three states: ready to record, recording with a timer, and the countdown'},
     ],
   },
   {
