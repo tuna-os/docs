@@ -147,6 +147,10 @@ export const PROJECTS: Project[] = [
       {title: '3. Use both', text: 'Choose TunaOS or Windows at each start. In TunaOS, your Windows drive shows in the file manager.'},
       {title: '4. Decide later', text: 'Move TunaOS to its own partition when you are sure, keep both, or uninstall it.'},
     ],
+    screenshots: [
+      {src: '/img/screenshots/wootc-launchpad.png', alt: 'wootc launchpad: choose a variant and install TunaOS next to Windows'},
+      {src: '/img/screenshots/wootc-progress.png', alt: 'wootc installing TunaOS, with the step list and a progress bar'},
+    ],
   },
   {
     id: 'tacklebox',
@@ -503,6 +507,9 @@ export const PROJECTS: Project[] = [
       {label: 'Flatpak (TunaOS remote)', code: 'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo\nflatpak install tuna-os org.tunaos.tables'},
       {label: 'Build from source', code: 'git clone https://github.com/tuna-os/gtk-office-suite.git\ncd gtk-office-suite\ncargo run -p tables'},
     ],
+    screenshots: [
+      {src: '/img/screenshots/tables-grid.png', alt: 'Tables editing a spreadsheet, with the formula bar showing a SUM over the selected cells'},
+    ],
   },
   {
     id: 'letters',
@@ -537,6 +544,9 @@ export const PROJECTS: Project[] = [
     install: [
       {label: 'TunaOS Flatpak remote', code: 'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo\nflatpak install tuna-os org.tunaos.letters'},
       {label: 'Build from source', code: 'git clone https://github.com/tuna-os/gtk-office-suite.git\ncd gtk-office-suite\ncargo run -p letters'},
+    ],
+    screenshots: [
+      {src: '/img/screenshots/letters-document.png', alt: 'Letters editing a document with headings and a bulleted list'},
     ],
   },
   {
@@ -573,6 +583,9 @@ export const PROJECTS: Project[] = [
       {label: 'Flatpak (TunaOS remote)', code: 'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo\nflatpak install tuna-os org.tunaos.decks'},
       {label: 'Build from source', code: 'git clone https://github.com/tuna-os/gtk-office-suite.git\ncd gtk-office-suite\ncargo run -p decks'},
     ],
+    screenshots: [
+      {src: '/img/screenshots/decks-editor.png', alt: 'Decks presentation editor with the slide list, canvas and speaker notes'},
+    ],
   },
   {
     id: 'mariner',
@@ -607,6 +620,9 @@ export const PROJECTS: Project[] = [
       {label: 'Flatpak (TunaOS remote)', code: 'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo\nflatpak install tuna-os org.tunaos.mariner'},
       {label: 'Arch Linux (AUR)', code: 'paru -S mariner-git      # or: yay -S mariner-git'},
       {label: 'Build from source', code: 'git clone https://github.com/tuna-os/mariner.git\ncd mariner\nnpm install\nnpm start'},
+    ],
+    screenshots: [
+      {src: '/img/screenshots/mariner-main-window.png', alt: 'Mariner file manager showing the Home folder'},
     ],
   },
   {
@@ -859,6 +875,9 @@ export const PROJECTS: Project[] = [
     install: [
       {label: 'Move an existing bootc system (bootc-migrate)', code: 'sudo bootc-migrate --target-image ghcr.io/tuna-os/albacore:gnome'},
     ],
+    screenshots: [
+      {src: '/img/screenshots/tunaos-desktop.png', alt: 'The TunaOS GNOME desktop, with its dock and wallpaper'},
+    ],
   },
   {
     id: 'media-writer',
@@ -878,6 +897,10 @@ export const PROJECTS: Project[] = [
       {emoji: '💾', title: 'Write a USB installer', text: 'Download TunaOS and put it on a USB stick, with the desktop you picked.'},
       {emoji: '🔁', title: 'Move this computer', text: 'On the right kind of Linux computer, Escape Hatch can move the computer you are running it on to TunaOS.'},
       {emoji: '🪟', title: 'Windows, macOS and Linux', text: 'The same app on all three, so the stick can be made on any computer you have.'},
+    ],
+    screenshots: [
+      {src: '/img/screenshots/media-writer-choose.png', alt: 'Escape Hatch: choose the desktop the installer will carry'},
+      {src: '/img/screenshots/media-writer-migrate.png', alt: 'Escape Hatch reviewing a move of this computer to Dakota, before it starts'},
     ],
   },
   {
@@ -958,6 +981,9 @@ export const PROJECTS: Project[] = [
       {emoji: '🐟', title: 'Builds Bluefin', text: 'The image recipe for the Bluefin GNOME desktop.'},
       {emoji: '👨‍👩‍👧‍👦', title: 'One family', text: 'Shares its structure with Dakota, Tromsø, Brussels and Athens, so fixes land across all of them.'},
     ],
+    screenshots: [
+      {src: '/img/screenshots/ohio-desktop.png', alt: 'The Ohio-built image booted to its desktop, running fastfetch in a terminal'},
+    ],
   },
   {
     id: 'icefish',
@@ -978,6 +1004,9 @@ export const PROJECTS: Project[] = [
       {emoji: '🔒', title: 'Sealed images', text: 'bootc images on the composefs backend, verified at boot.'},
       {emoji: '🧪', title: 'Experimental', text: 'A research track, not a download we recommend yet.'},
     ],
+    screenshots: [
+      {src: '/img/screenshots/icefish-gnome.png', alt: 'Icefish first-run welcome on the GNOME desktop'},
+    ],
   },
   {
     id: 'tuna-desktop',
@@ -997,6 +1026,9 @@ export const PROJECTS: Project[] = [
       {emoji: '🦀', title: 'Rust and GTK 4', text: 'A Smithay-based Wayland compositor with a GTK 4 shell.'},
       {emoji: '🛡️', title: 'Shell out of process', text: 'If the shell crashes, your apps keep running.'},
       {emoji: '🗔', title: 'Scrollable tiling', text: 'Native scrollable tiling, following the GNOME 51 design language.'},
+    ],
+    screenshots: [
+      {src: '/img/screenshots/tuna-desktop-overview.png', alt: 'Tuna Desktop overview: search and the dock over the desktop'},
     ],
   },
   {
@@ -1060,6 +1092,9 @@ export const PROJECTS: Project[] = [
       {emoji: '🖥️', title: 'The same on every desktop', text: 'GNOME, KDE, COSMIC, XFCE — one app, one way of doing things.'},
       {emoji: '🔒', title: 'Disk protection status', text: 'See at a glance whether your disk protection is on and healthy.'},
     ],
+    screenshots: [
+      {src: '/img/screenshots/tuna-system-overview.png', alt: 'TunaOS System overview showing the running image and an available update'},
+    ],
   },
   {
     id: 'quickcast',
@@ -1079,6 +1114,9 @@ export const PROJECTS: Project[] = [
     features: [
       {emoji: '🎙️', title: 'Mic and webcam', text: 'Narrate over your recording with a webcam overlay.'},
       {emoji: '📂', title: 'Automatic copying', text: 'Finished recordings are copied to your chosen folder automatically.'},
+    ],
+    screenshots: [
+      {src: '/img/screenshots/quickcast-preview.png', alt: 'Quickcast in three states: ready to record, recording with a timer, and the countdown'},
     ],
   },
   {
