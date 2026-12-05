@@ -278,8 +278,8 @@ Every request carries `version: 1` and an `op`:
 | --- | --- | --- |
 | `login` | `email`, `password`, optional `totp`, optional `pending_session` (see [Two-factor sign-in](#two-factor-sign-in)) | Resumable `session` |
 | `cancel_sign_in` | `pending_session` | Empty object; closes the pending session on the server (see [Two-factor sign-in](#two-factor-sign-in)) |
-| `sync` | `session`, optional `folder`, `limit`, `offset` | Folder tree, labels, headers (each with its label ids and `message_id`), and the selected folder's full id snapshot when `offset` is zero |
-| `message` | `session`, compound `id` | Decrypted body, original headers, recipients and attachments; its header carries `message_id` too |
+| `sync` | `session`, optional `folder`, `limit`, `offset` | Folder tree, labels, headers (each with its label ids, `message_id` and the [sender checks](#sender-checks)), and the selected folder's full id snapshot when `offset` is zero |
+| `message` | `session`, compound `id` | Decrypted body, original headers, recipients and attachments; its header carries `message_id` and the [sender checks](#sender-checks) too |
 | `get_mime` | `session`, compound `id` | `mime_base64`: the mail rebuilt as RFC 5322 MIME, standard base64 (see [Raw MIME](#raw-mime)) |
 | `search` | `session`, optional `folder`, optional `keyword`, `subject`, `sender`, `recipient`, `after_ms`, `before_ms`, `is_unread` (at least one), `limit` (1 to 100), optional `cursor` | `messages` (`sync` header rows plus their `folder`), `next_cursor` (null when complete) and `scanned` (see [Search](#search)) |
 | `mark_read` | `session`, `ids`, `is_read` | Per-id outcomes |
@@ -480,7 +480,8 @@ its Message-ID is the one Tuta keeps for it, and none is made up. Other
 original headers (Received, DKIM signatures) are not reproduced, so the
 result is a faithful `.eml` of the content, not the bytes the server got.
 The output is deterministic; golden files in
-`crates/tuta-unofficial-sdk/testdata/mime` pin it. Bcc is not included.
+`crates/tuta-unofficial-sdk/testdata/mime` pin it. Bcc is not included, and
+neither are the [sender checks](#sender-checks): take those from the header.
 
 ### Import
 
@@ -678,6 +679,33 @@ the account holds no such mail (outside mail never received here, or
 deleted) or the write failed, and the send has gone out either way. For mail
 the account sent to itself both copies share a Message-ID, and the server
 links the sent copy.
+
+### Sender checks
+
+A header's `sender` is what the mail claims. Three more fields say how far
+Tuta could confirm it, and a caller should show them: without them a mail
+that failed its checks reads like any other.
+
+- `auth_status`: the server's check of mail from outside Tuta (SPF, DKIM,
+  DMARC), as Tuta's `MailAuthenticationStatus`: 0 authenticated, 1 hard
+  fail, 2 soft fail, 3 invalid From, 4 missing From. Anything but 0 is a
+  sender the server could not confirm. `message` always has it. A `sync` or
+  `search` row has it only for mail that keeps it on the mail itself, and
+  null otherwise: Tuta keeps it with the body, which a listing does not
+  load.
+- `encryption_auth_status`: the SDK's check of who encrypted an end-to-end
+  mail, as Tuta's `EncryptionAuthStatus`: 0 RSA (no authentication), 1
+  TutaCrypt with the sender's key confirmed, 2 TutaCrypt with a key that is
+  not the sender's, 3 password-protected (no authentication), 4 the
+  account's own sent mail, 5 RSA although the account has TutaCrypt keys.
+  Null when Tuta recorded none. Like every key here, the sender's is the one
+  the public-key service serves, not one the user verified (see
+  [Delivery](#delivery)).
+- `envelope_sender`: the address that handed the mail over (SMTP's envelope
+  sender) when it differs from `sender`, else null.
+
+The numbers are passed on as Tuta sets them, so a value Tuta adds later
+arrives unchanged: treat one this list does not name as not confirmed.
 
 ## Android and the JVM
 

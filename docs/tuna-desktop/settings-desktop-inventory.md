@@ -1,5 +1,5 @@
 ---
-sidebar_position: 45
+sidebar_position: 46
 title: "settings desktop inventory"
 ---
 
@@ -232,7 +232,7 @@ Stale rows corrected in this review (they were `Ignored` while main consumed the
 | per-window | Honored (GTK shell) | Each focused window, and the overview, restores the source last active in it; a window seen first starts on the first source; off forgets (keyboard.js `_setPerWindowInputSource`; G-INPUT-PER-WINDOW, #346) | implemented — gnome-shell 51 `js/ui/status/keyboard.js:284`; proof:G-INPUT-PER-WINDOW, cargo:per_window_restores_each_windows_source_and_starts_new_ones_first, cargo:requests_fold_per_window_until_taken [GNOME Settings: keyboard] |
 | show-all-sources | Ignored | Read only by GNOME Settings' input-source chooser (schema: "available for choosing in System Settings"); gnome-shell and mutter 51 never read it, so the desktop has nothing to do | app-owned — gnome-desktop 51 `libgnome-desktop/gnome-xkb-info.c:769` (GNOME Settings input chooser) |
 | sources | Honored | Live compositor XKB keymap; IBus sources use bridge | implemented — gnome-shell 51 `js/ui/status/keyboard.js:280`; proof:G-A11Y-KEYMAP, proof:G-INPUT-PER-WINDOW, proof:G-INPUT-SOURCE-MRU [GNOME Settings: keyboard] |
-| xkb-model | Ignored | gnome-shell 51 passes it into the keymap (`KeyboardManager.setKeyboardModel`); Tuna's `InputSettings` wire carries no model field, so the compositor compiles xkbcommon's default model. Needs `InputSettings.xkb_model` (#346) | unimplemented — gnome-shell 51 `js/ui/status/keyboard.js:283`; #365 |
+| xkb-model | Honored | The shell sends it in `InputSettings.xkb_model` (wire 0.65) and the compositor compiles the keymap with it, as gnome-shell 51 does through `KeyboardManager.setKeyboardModel`; a model the installed xkb rules refuse falls back to xkbcommon's default so the layouts survive (#346) | implemented — gnome-shell 51 `js/ui/status/keyboard.js:283`; cargo:semantic_map_changes_reset_but_repeat_and_aids_preferences_do_not |
 | xkb-options | Honored | Live compositor XKB keymap; IBus sources use bridge | implemented — gnome-shell 51 `js/ui/status/keyboard.js:282`; proof:G-A11Y-KEYMAP, proof:G-A11Y-SHORTCUTS, proof:G-NUMLOCK, cargo:keymap_reload_keeps_num_lock_and_the_active_layout, cargo:configured_symbols_determine_aid_roles [GNOME Settings: keyboard] |
 
 ## org.gnome.desktop.interface

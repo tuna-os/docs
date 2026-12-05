@@ -50,8 +50,11 @@ to the path of a ggml Whisper model file, then start the app again.
 The API listens on `127.0.0.1:7357` by default. Check that it responds:
 
 ```sh
-curl -s http://127.0.0.1:7357/status
+curl -s -H "Authorization: Bearer $(cat .dualcut-cache/api-token)" http://127.0.0.1:7357/status
 ```
+
+Run it in the project folder: the app and `serve` write a new random token to
+`.dualcut-cache/api-token` on each start.
 
 **"agent API not available: binding 127.0.0.1:7357" in the terminal.** Another
 process uses the port. Choose a different port with `DUALCUT_API_PORT`, or set
@@ -66,6 +69,10 @@ For `serve`, pass the port as the second argument:
 
 **Connection refused.** The app or `serve` is not running, or it uses another
 port. Check the port you set, then run the `curl` command above again.
+
+**401 Unauthorized.** The request has no `Authorization: Bearer <token>` header,
+or the token is old. Read the token again from `.dualcut-cache/api-token` in the
+project folder; the app writes a new one every time it starts.
 
 **403 Forbidden.** The request has an `Origin` header, or its `Host` is not
 `localhost` or an IP address. Browser pages cannot use the API. Use `curl` or
@@ -86,7 +93,7 @@ JSON syntax first, then the fields listed in the schema. Ids must be unique,
 and scenes must have `duration > 0`.
 
 ```sh
-curl -s http://127.0.0.1:7357/project
+curl -s -H "Authorization: Bearer $(cat .dualcut-cache/api-token)" http://127.0.0.1:7357/project
 ```
 
 A `500` from `GET /project` means the file cannot be read or parsed.

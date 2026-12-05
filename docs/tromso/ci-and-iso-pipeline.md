@@ -52,9 +52,15 @@ targets, and chunk counts. Step 4 uses the `build-final.yml` workflow of this
 repository. Both architectures use this one copy of the steps (#314).
 
 The `sign_final` jobs of `build-tromso-multirunner.yml` sign the pushed
-digest. They use cosign without a key. The Fulcio certificate thus keeps the
-identity of `build-tromso-multirunner.yml`. The verification instructions in
-README.md use that identity. `build-final.yml` has no `id-token` permission.
+digest. The first signature uses cosign without a key. The Fulcio certificate
+thus keeps the identity of `build-tromso-multirunner.yml`. The verification
+instructions in README.md use that identity. `build-final.yml` has no
+`id-token` permission.
+
+The second signature uses the private key that matches `cosign.pub`. The jobs
+get it from the `COSIGN_PRIVATE_KEY` secret of the `release` environment
+(#618). When that secret is not set, the step skips this signature. #478 tracks
+a container policy that checks the key signature on installed machines.
 
 Free GitHub runners can't hold the whole KDE build, so it's split:
 
@@ -100,8 +106,13 @@ rule.
 - The default stage is `core`. It contains the shared spine: the bootstrap,
   LLVM, Rust, Qt, and the KDE Frameworks that `kio` needs.
 - A chunk stage has a name from the planner, for example `chunk0-cmake`. The
-  log of the `planning` job of a nightly run shows the names. A chunk archive
-  is 12 GB to 24 GB, because each one is a full snapshot.
+  log of the `planning` job of a nightly run shows the names.
+- Since [#596](https://github.com/tuna-os/tromso/pull/596), CI writes each chunk archive as a delta
+  (`delta_chunk_archives` in `build-tromso-multirunner.yml`). A delta holds
+  only the objects that the chunk built, not the objects of `core`. Thus,
+  put `core` first when you add a chunk stage, for example
+  `just bootstrap-cache core chunk0-cmake`. A chunk archive from before that
+  change is a full snapshot, and it is much larger.
 - The archives do not contain sources. BuildStream fetches the sources of the
   elements that it must build.
 - The cache keys match only with the pinned `bst2` image and without a run of
@@ -163,9 +174,12 @@ Two rules protect the change:
 
 Two steps remain. First, get the certificate. Second, keep the junction pins
 near the pins of the other repositories. Cache keys are a function of the ref,
-the patch queue, the options and the overrides. This repository pins
-freedesktop-sdk 26.08.4, the same ref as Dakota (moved from 25.08.17 in
-tuna-os/tromso#527).
+the patch queue, the options and the overrides.
+
+This repository pins freedesktop-sdk 26.08.6, the latest release (25.08.17 to 26.08.4 in
+tuna-os/tromso#527, then 26.08.6). Dakota pins 26.08.4. Tromsø shares no keys
+with Dakota at either ref, because it vendors the GNOME SDK elements
+(tuna-os/bst-ci#142).
 
 Delete the chunk machinery from the caller only after a remote build passes.
 

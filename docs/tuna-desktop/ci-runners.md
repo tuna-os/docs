@@ -735,10 +735,122 @@ and a shared volume would break "nothing persists between jobs". sccache has
 no per-entry integrity check that would make a shared writable cache safe
 across branches.
 
+## Node disk pressure (nvme0n1 `/var`)
+
+karnataka has two NVMe disks, and runner jobs depend on the one they do not
+write to.
+
+| Disk | Mount | Holds |
+| --- | --- | --- |
+| nvme0n1 (912G ext4) | `/var` (ostree) | k3s containerd images (`/var/lib/rancher/k3s/agent/containerd`), corral VM disks under `/var/lib/rancher/k3s/storage` (punjab-root about 451G, messages), `/var/tmp`, home directories, the journal |
+| nvme1n1, LV `vg1/tuna_ci_scratch` (916G ext4) | `/var/lib/tuna-ci-scratch` | runner scratch pool slots, new local-path volumes, the lemonade model cache, `archived-pvcs/` |
+
+`/var/lib/kubelet/pods/*` also shows punjab's 451G, because the kubelet bind-mounts
+the same PVC there. It is not a second copy, and `du` over `/var/lib` counts it
+twice.
+
+### Symptom
+
+Every `tuna-ci-*` job stays queued for hours. The node carries
+`node.kubernetes.io/disk-pressure:NoSchedule`. The ARC controller
+(`arc-systems/arc-gha-rs-controller-*`) sits Pending and
+`tuna-ci-storage/tuna-ci-scratch-provisioner-*` loops through Evicted. A
+smaller version of the same failure is a job that ends with "The self-hosted
+runner lost communication with the server" while other jobs fail at the same
+minute: the kubelet evicted every runner at once.
+
+```
+ssh karnataka 'sudo k3s kubectl get node karnataka -o jsonpath="{.spec.taints}"; df -h /var /var/lib/tuna-ci-scratch'
+ssh karnataka 'sudo k3s kubectl get events -n tuna-ci --sort-by=.lastTimestamp | grep -i evict'
+```
+
+### Thresholds
+
+`/etc/rancher/k3s/config.yaml` sets `eviction-hard` at 8% for nodefs and
+imagefs (about 73G of `/var`), lowered from the 15% default on 2026-11-25. k3s also writes
+`evictionMinimumReclaim` of 10% into its generated kubelet defaults. With that
+default the kubelet keeps evicting until 18% (about 164G) is free once
+pressure trips, which `/var` does not reach in normal use: every runner is
+evicted and the taint stays. Since 2026-12-01 the config sets
+`eviction-minimum-reclaim=nodefs.available=1%,imagefs.available=1%`. Check the
+live values with:
+
+```
+ssh karnataka 'sudo k3s kubectl get --raw /api/v1/nodes/karnataka/proxy/configz' | jq '.kubeletconfig | {evictionHard, evictionMinimumReclaim}'
+```
+
+Do not lower the 8% line. Free space instead.
+
+### What fills `/var`
+
+Measured on 2026-12-01:
+
+- Runner pods themselves use about 1G of rootfs each. Their work directory
+  and both container stores are `tuna-ci-scratch` volumes on nvme1n1.
+- Runner images in containerd grow with every new image tag (about 27G).
+  `sudo k3s crictl rmi --prune` reclaims unused ones.
+- Corral VM disks are the bulk. Check that a PVC is still referenced by a VM
+  (`kubectl get vm -n corral-vms -o yaml`) before touching it.
+- Ad-hoc E2E work in `/var/tmp` can grow by about 25G every half hour. The
+  wootc Windows E2E in the `shoot` podman container reached 81G. Find large
+  writers with
+  `sudo find /var/tmp -xdev -type f -mmin -10 -size +1G`.
+- `journalctl --vacuum-size` frees nothing here. The journal holds about
+  1000 active per-UID 8M files from user-namespaced containers, and vacuum
+  only removes archived files.
+
+### Freeing space safely
+
+1. Prune unused containerd images, and remove exited podman containers and
+   dangling images by name. A blanket `podman system prune -a` also drops
+   locally built images that cannot be pulled again.
+2. Move cold data to nvme1n1 and leave a symlink or bind mount at the old
+   path. On 2026-12-01 the unreferenced `macos-beeper*` PVC directories moved
+   to `/var/lib/tuna-ci-scratch/archived-pvcs/` this way. That directory's
+   `README` explains how to restore them.
+3. After the taint clears, delete Failed pods in `tuna-ci-storage`, `kubevirt`
+   and `arc-systems` so their controllers recreate them. A burst of
+   `ErrImagePull: pull QPS exceeded` right after recovery is the kubelet's
+   pull rate limit and clears with backoff.
+
+### Moving VM disks or containerd between disks
+
+Moving punjab's disk or containerd needs the VMs stopped and k3s down. Plan
+that window with the owner first, for these reasons:
+
+- **The VMs cannot be stopped through KubeVirt.** The ValidatingAdmissionPolicy
+  `corral-never-shutdown` rejects any `runStrategy` other than `Always` for VMs
+  labelled `corral.dev/never-shutdown`, which includes punjab and messages. A
+  guest powered off from inside comes straight back.
+- **punjab hosts agent sessions,** including the Claude contributor quadlets
+  and interactive sessions that drive this maintenance. Powering punjab off,
+  or stopping k3s on karnataka, kills those sessions mid-task. On 2026-12-01
+  an attempt to stop punjab from inside the guest rebooted it under three
+  running sessions. Run such a move from a machine other than punjab, for
+  example spindle or bihar.
+- **There is no `k3s-killall.sh` on karnataka.** `KillMode=process` leaves
+  pods running after `systemctl stop k3s`, so their shims and mounts must be
+  stopped by hand.
+- **Bind mounts need guards.** Give `k3s.service` a drop-in with
+  `RequiresMountsFor=` and `AssertPathIsMountPoint=` for each one. Without it,
+  k3s starts on an empty directory on `/var` if a mount is missing.
+- **Copies must keep metadata.** Copy containerd with
+  `rsync -aHAXS --numeric-ids` (it relies on overlay xattrs and hard links).
+  Compare `ls -lZn` before and after, and `cmp` a VM disk image before its
+  first boot from the new location.
+
+Drain runners first (see [Drain](#drain-maintenance-on-karnataka)) and
+restore the scale sets afterwards. On 2026-12-01 they were capped at 24.04 1–4,
+26.04 0–4 and `tuna-iso-gpu` 0–3, set live with `kubectl patch`, which differs
+from the values files' 1–6 and 0–2. The next
+`.github/runners/deploy --sets-only` resets them to the values files.
+
 ## Troubleshooting
 
 | Symptom | Look at |
 | --- | --- |
+| Every `tuna-ci-*` job queued for hours, ARC controller Pending | node `disk-pressure` taint: see [Node disk pressure](#node-disk-pressure-nvme0n1-var) |
+| Many jobs end at once with "runner lost communication" | runner pods evicted for `ephemeral-storage`: see [Node disk pressure](#node-disk-pressure-nvme0n1-var) |
 | Jobs stay queued on a `tuna-ci-*` label | `kubectl -n arc-systems logs -l app.kubernetes.io/component=runner-scale-set-listener`; `kubectl -n tuna-ci get ephemeralrunners`; `kubectl -n tuna-ci describe resourcequota` |
 | Pod rejected | `kubectl -n tuna-ci get events` (admission policy message names the rule) |
 | `refused this job` in "Set up job" | the job-started hook: fork, foreign repository or disallowed event |

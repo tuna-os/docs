@@ -3,7 +3,7 @@ sidebar_position: 3
 title: "Roadmap"
 ---
 
-**Last updated**: 2026-11-25 | **Maintainer**: tuna-os maintainers
+**Last updated**: 2026-12-03 | **Maintainer**: tuna-os maintainers
 
 ## Mission
 
@@ -26,7 +26,7 @@ behavior still require manual testing.
 |---|---|---|---|
 | P0 | Restore a reliable Flatpak export and publishing path | [#17](https://github.com/tuna-os/quickcast/issues/17) | ✅ Done |
 | P0 | Pin reusable workflow dependencies to immutable revisions | [#27](https://github.com/tuna-os/quickcast/issues/27) | ✅ Done |
-| P1 | Add direct tests for the recording lifecycle | [#23](https://github.com/tuna-os/quickcast/issues/23) | ⬜ Not started |
+| P1 | Add direct tests for the recording lifecycle | [#23](https://github.com/tuna-os/quickcast/issues/23) | ✅ Done ([#103](https://github.com/tuna-os/quickcast/pull/103)) |
 
 ## Quarterly Goals
 
@@ -38,7 +38,7 @@ behavior still require manual testing.
 |---|---|---|---|
 | Keep Flatpak export and central-index publication green | tuna-os maintainers | [#17](https://github.com/tuna-os/quickcast/issues/17) | ✅ Done |
 | Remove mutable workflow references from the release path | tuna-os maintainers | [#27](https://github.com/tuna-os/quickcast/issues/27) | ✅ Done |
-| Test recording lifecycle behavior independently of the UI | tuna-os maintainers | [#23](https://github.com/tuna-os/quickcast/issues/23) | ⬜ Not started |
+| Test recording lifecycle behavior independently of the UI | tuna-os maintainers | [#23](https://github.com/tuna-os/quickcast/issues/23) | ✅ Done ([#103](https://github.com/tuna-os/quickcast/pull/103)) |
 | Publish developer setup and contribution guidance | tuna-os maintainers | [#66](https://github.com/tuna-os/quickcast/issues/66) | ✅ Done |
 
 ### 2027 Q1

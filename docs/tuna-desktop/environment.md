@@ -229,7 +229,7 @@ The script's header documents its options; they all start with `TRY_TUNA_`:
 | `TUNA_PROOF_SLOTS` | `1` | Nested (private Xvfb) proofs that may run at once; above 1 is opt-in, as timing-sensitive proof stages flake under the load. |
 | `TUNA_PROOF_SLOT_BASE` | `/tmp/tuna-local-proof.slot` | Prefix of the nested proofs' slot lock files. |
 | `TUNA_PROOF_LOCK` | `/tmp/tuna-local-proof.lock` | Prefix of the one slot file (`.0`) that serializes proofs of machine-wide state (vkms, seatd, uinput, sudo). |
-| `TUNA_PROOF_TIMEOUT` | the proof's CI job `timeout-minutes`, at least 45 | Minutes before `just proof` stops a proof and everything it started. |
+| `TUNA_PROOF_TIMEOUT` | the largest `timeout-minutes` of the CI jobs that run the proof, at least 45 | Minutes before `just proof` stops a proof and everything it started. |
 | `TUNA_BUILD_TIMEOUT` | `60` | Minutes before `just build`, `test` or `clippy` stops cargo's process group. |
 | `TUNA_SLOT_WAIT` | `120` | Minutes a recipe waits for a build or proof slot before giving up (exit 75). |
 | `TUNA_MIN_FREE_GB` | `40` | Below this many GiB free on the repository's filesystem, `tuna-disk-guard` removes idle worktree targets and stale scratch. Build recipes run this guard first. |

@@ -9,8 +9,8 @@ private data as a product.
 
 This page is for both **users** and **contributors**:
 
-- If you want to use Thunderbird for Android, see [Download](#download).
-- If you want to contribute, jump to [Contributing](#contributing).
+- If you want to use Thunderbird for Android, see [Download](#-download).
+- If you want to contribute, jump to [Contributing](#-contributing).
 
 ## 📥 Download
 

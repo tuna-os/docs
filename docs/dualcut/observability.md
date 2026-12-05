@@ -38,15 +38,21 @@ Should an operational backend be designated in the future, the following archite
 
 ### Systemd Journal & Flatpak Logs
 
-When running as a Flatpak, session logs flow through standard output/stderr to systemd journal:
+When you start Dualcut from a terminal, its output goes to that terminal.
+When you start it from GNOME Shell, GNOME Shell sends its standard output and
+standard error to the user journal. The journal identifier is the desktop file
+ID, `org.tunaos.dualcut.desktop`:
 
 ```bash
 # Stream live logs for Dualcut
-journalctl --user -f -u org.tunaos.dualcut
+journalctl --user -f -t org.tunaos.dualcut.desktop
 
-# Retrieve recent error events (last hour)
-journalctl --user-unit=org.tunaos.dualcut --since "1 hour ago" -p err
+# Show error lines from the last hour
+journalctl --user -t org.tunaos.dualcut.desktop --since "1 hour ago" | grep -i error
 ```
+
+The journal records all of this output at priority `info`. A `-p err` filter
+shows no lines.
 
 ### GStreamer & GLib Debug Logging
 
@@ -66,7 +72,8 @@ Common `GST_DEBUG` levels: 0=none, 1=error, 2=warning, 3=fixme, 4=info, 5=debug,
 
 While the API server runs (default port 7357):
 
-- Access logs and errors print to standard error
+- At start, the server writes one line to standard output: `agent API on http://127.0.0.1:<port> (project: <path>; token in <path>)` from the app, or `dualcut engine API on …` from `serve`. The server does not log requests. An error goes back to the client in the `error` field of the response.
+- If the app cannot use the port, it writes `agent API not available: …` to standard error.
 - Health check endpoint: `GET /status` verifies server responsiveness
 - Project API: `GET /project` validates document structure
 
@@ -74,11 +81,15 @@ While the API server runs (default port 7357):
 
 | Component | Health Signal | Verification |
 |-----------|---------------|---------------|
-| **Flatpak Launch** | GTK window initialization | `flatpak run org.tunaos.dualcut --version` |
+| **Flatpak Install** | Installed app | `flatpak info org.tunaos.dualcut` |
+| **Flatpak Launch** | GTK window initialization | `flatpak run org.tunaos.dualcut` opens a window with a new project. **About Dualcut** in the main menu shows the version. |
 | **GStreamer Pipeline** | GES element availability | `gst-inspect-1.0 ges` |
-| **Rendering** | Encoder plugins (H.264, VP8) | `gst-inspect-1.0 -k h264` `gst-inspect-1.0 -k vp8` |
-| **HTTP API** | Local server response | `curl http://localhost:7357/status` (while serving) |
-| **Project Validation** | JSON schema compliance | `python3 -c "import json; json.load(open('project.json'))"` |
+| **Rendering** | Encoder plugins (H.264, AAC, VP8) | `gst-inspect-1.0 x264enc` `gst-inspect-1.0 avenc_aac` `gst-inspect-1.0 vp8enc` |
+| **HTTP API** | Local server response | `curl -H "Authorization: Bearer $(cat .dualcut-cache/api-token)" http://localhost:7357/status` (while serving, from the project folder) |
+| **Project Validation** | JSON syntax only. The app and `serve` validate the full document when they load it. | `python3 -c "import json; json.load(open('project.json'))"` |
+
+The `gst-inspect-1.0` commands examine the GStreamer on the host. Source builds
+use it. The Flatpak uses the plugins of its GNOME runtime.
 
 ## Operations Troubleshooting
 

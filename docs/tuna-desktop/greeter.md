@@ -1,5 +1,5 @@
 ---
-sidebar_position: 20
+sidebar_position: 21
 title: "greeter"
 ---
 
@@ -118,6 +118,25 @@ TimeoutStopSec=5
 `Type=notify`: in greeter mode the compositor sends `READY=1` to
 `NOTIFY_SOCKET` once, when the greeter's layer first maps (`G-GREETER-READY`),
 so the settings daemon plugins start after the login screen is up.
+
+### GNOME Initial Setup (#1430)
+
+GDM starts GNOME Initial Setup on a system with no account, as its own
+gnome-session session run by the `gnome-initial-setup` user, which polkit
+lets create accounts. gnome-initial-setup 51 installs
+`/usr/lib/systemd/user/gnome-session@gnome-initial-setup.target.d/gnome-initial-setup.conf`
+requiring `org.gnome.Shell@initial-setup.service` and `gnome-initial-setup.service`.
+An image without GNOME Shell replaces that drop-in by name in `/etc` with
+`share/initial-setup/gnome-initial-setup.conf` (installed inactive as
+`/usr/share/tuna-desktop/initial-setup/gnome-initial-setup.conf`), which
+requires `tuna-initial-setup.service` instead: `tuna-compositor
+--initial-setup`, the login screen's restrictions (no lock, overview, Super,
+hot corner or shell gestures) and no supervised client. gnome-session starts
+gnome-initial-setup itself as an ordinary window. Running the full shell
+there would hand that privileged user a launcher and a terminal, which
+GNOME Shell's `initial-setup` mode denies. `scripts/tuna-initial-setup-proof`
+(G-INITIAL-SETUP) proves the nested session. GNOME's mode keeps a panel
+with the accessibility menu; Tuna's has none yet.
 
 Other greeters: no other greeter in the wild uses GDM's greeter API (LightDM
 and greetd greeters speak their own daemons); GDM's only other client of
