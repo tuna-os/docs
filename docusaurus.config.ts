@@ -163,7 +163,7 @@ const config: Config = {
             },
             {
               label: 'Try from Windows',
-              to: '/wootc',
+              to: '/from-windows',
             },
             {
               label: 'Documentation',

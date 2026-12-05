@@ -14,15 +14,15 @@ next, and each of those actions is reachable from the front page in one click.
 
 | # | Who | What they want | Primary CTA | Where it goes |
 | - | --- | --- | --- | --- |
-| 1 | **On Windows, curious about Linux.** Has one machine and cannot repartition it. | To try Linux without risking the machine | **Try from Windows** | `/wootc` |
+| 1 | **On Windows, curious about Linux.** Has one machine and cannot repartition it. | To try Linux without risking the machine | **Try from Windows** | `/from-windows` |
 | 2 | **Wants a desktop Linux to install.** Comparing distributions, or wants a long-support desktop. | A bootable ISO for their hardware | **Download** | `/download` |
 | 3 | **Already runs bootc** (Universal Blue, Bluefin, Fedora Atomic). | A one-line move to a TunaOS image | **Rebase** (`bootc-migrate --target-image …`) | `/download`, docs |
 | 4 | **On some other distribution, wants the apps.** Does not care about the OS. | The office suite, terminal, file manager | **Flatpaks** | `/flatpak` |
 | 5 | **Builder or contributor.** | The tooling and where the code is | **Build an ISO** / **Docs** / GitHub | `/iso-builder`, `/docs`, GitHub |
 
-Persona 1 is the one the site used to serve worst: wootc is the most
-distinctive thing the org ships and had no page at all. It is now the first
-CTA in the hero and has its own landing page.
+Persona 1 is the one the site used to serve worst. The keep-Windows app,
+Escape Hatch, is the most distinctive thing the org ships and had no page
+at all. It now has its own page, /from-windows, and the footer links to it.
 
 ## Rules that follow
 

@@ -83,3 +83,13 @@ export function parseMediaWriter(doc: unknown): MediaWriterRelease | null {
 export function formatSize(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / 1e6))} MB`;
 }
+
+// The Windows installer for the keep-Windows path (Escape Hatch's
+// "Move this PC" mode). The MSI keeps one fixed asset name on the
+// latest media-writer release, so the URL is stable; the size is the
+// current release's asset size, formatted the way formatSize formats
+// the downloads.json sizes.
+export const WINDOWS_INSTALLER_NAME = 'TunaOS-Media-Writer-Windows-x64.msi';
+export const WINDOWS_INSTALLER_URL =
+  'https://github.com/tuna-os/media-writer/releases/latest/download/TunaOS-Media-Writer-Windows-x64.msi';
+export const WINDOWS_INSTALLER_SIZE = '94 MB';

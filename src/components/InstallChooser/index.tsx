@@ -4,13 +4,15 @@ import Link from '@docusaurus/Link';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {
   OS_LABEL,
+  WINDOWS_INSTALLER_NAME,
+  WINDOWS_INSTALLER_SIZE,
+  WINDOWS_INSTALLER_URL,
   detectPlatform,
   formatSize,
   parseMediaWriter,
   type MediaWriterRelease,
   type Platform,
 } from '@site/src/data/media-writer';
-import {WOOTC_INSTALLER_SIZE, WOOTC_INSTALLER_URL} from '@site/src/data/wootc';
 import {X13S_BUILDER_URL, X13S_GUIDE_URL, X13S_REPORT_URL} from '@site/src/data/x13s';
 import FactoryHealth from '@site/src/components/FactoryHealth';
 import page from '@site/src/css/page.module.css';
@@ -138,7 +140,7 @@ function EraseWarning({windows}: {windows: boolean}): ReactNode {
     <p className={styles.warn}>
       <strong>Installing erases the computer&apos;s drive.</strong>{' '}
       {windows ? 'Want to keep Windows? ' : 'Want to keep Windows on a PC? '}
-      <a href="#windows">Use wootc</a>.
+      <a href="#windows">Use Escape Hatch</a>.
     </p>
   );
 }
@@ -284,7 +286,7 @@ function WindowsCard({platform}: {platform: Platform | null}): ReactNode {
           Try it from Windows, keep Windows
         </h2>
         <p className={styles.optionLede}>
-          wootc installs TunaOS next to Windows, with no USB stick. Windows stays on the
+          Escape Hatch installs TunaOS next to Windows, with no USB stick. Windows stays on the
           computer, and you choose at each start.
         </p>
       </div>
@@ -302,14 +304,14 @@ function WindowsCard({platform}: {platform: Platform | null}): ReactNode {
       ) : (
         <>
           <div className={clsx(page.btnRow, page.btnRowLeft, styles.actions)}>
-            <a className={clsx('button', page.btnGhost)} href={WOOTC_INSTALLER_URL}>
-              Download TunaOS Installer for Windows
+            <a className={clsx('button', page.btnGhost)} href={WINDOWS_INSTALLER_URL}>
+              Download Escape Hatch for Windows
             </a>
           </div>
-          <p className={styles.meta}>TunaOS-Installer.exe · {WOOTC_INSTALLER_SIZE}</p>
+          <p className={styles.meta}>{WINDOWS_INSTALLER_NAME} · {WINDOWS_INSTALLER_SIZE}</p>
           <ol className={styles.steps}>
             <li>
-              Open <strong>TunaOS-Installer.exe</strong>. It is not code-signed yet: if Windows
+              Open <strong>{WINDOWS_INSTALLER_NAME}</strong>. It is not code-signed yet: if Windows
               shows &quot;Windows protected your PC&quot;, select <strong>More info</strong>, then{' '}
               <strong>Run anyway</strong>.
             </li>
@@ -317,13 +319,16 @@ function WindowsCard({platform}: {platform: Platform | null}): ReactNode {
               Select <strong>Yes</strong> when Windows asks to allow changes. The installer needs
               administrator rights.
             </li>
-            <li>Choose an image, type a password, and restart when the installer asks.</li>
+            <li>
+              Choose <strong>Move this PC</strong>, choose an image, type a password, and restart
+              when the app asks.
+            </li>
           </ol>
         </>
       )}
       <ul className={styles.links}>
         <li>
-          <Link to="/wootc">How wootc works, and how to remove it</Link>
+          <Link to="/from-windows">How keeping Windows works, and how to remove it</Link>
         </li>
       </ul>
     </section>
