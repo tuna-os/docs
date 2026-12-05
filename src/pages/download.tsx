@@ -12,7 +12,7 @@ export default function Download(): ReactNode {
   return (
     <Layout
       title="Download and install"
-      description="Install TunaOS: make a USB installer with TunaOS Media Writer, try it from Windows and keep Windows, or switch from another Linux system.">
+      description="Install TunaOS: make a USB installer with Escape Hatch, try it from Windows and keep Windows, or switch from another Linux system.">
       <header className={page.hero}>
         <div className={page.heroInner}>
           <span className={page.eyebrow}>Download</span>

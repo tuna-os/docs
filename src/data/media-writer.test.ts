@@ -17,7 +17,7 @@ const UA = {
 };
 
 describe('detectPlatform', () => {
-  it('maps desktop user agents to their Media Writer asset', () => {
+  it('maps desktop user agents to their Escape Hatch asset', () => {
     expect(detectPlatform({userAgent: UA.windows})).toEqual({kind: 'windows', asset: 'windows-x64'});
     expect(detectPlatform({userAgent: UA.macos, platform: 'MacIntel'})).toEqual({kind: 'macos', asset: 'macos'});
     expect(detectPlatform({userAgent: UA.linux})).toEqual({kind: 'linux', asset: 'linux-x86_64'});
