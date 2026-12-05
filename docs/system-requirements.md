@@ -126,7 +126,7 @@ black screen. Most other desktops started in our hosted tests without a GPU.
 - **Legacy BIOS** (or "CSM"): not supported
 
 ### Security Features
-- **Secure Boot**: Supported — see [Secure Boot & UEFI Guide](secure-boot.md)
+- **Secure Boot**: Supported. See the [Secure Boot & UEFI Guide](secure-boot.md).
 - **TPM**: Optional but recommended. The installer encrypts the disk by
   default. A TPM 2.0 chip unlocks it at each start. Without one, you type a
   passphrase at each start. The recovery key works in both cases.
@@ -151,7 +151,7 @@ black screen. Most other desktops started in our hosted tests without a GPU.
 - **Minimum VM specs**: 4 GB RAM, 25 GB disk
 - **Recommended VM specs**: 8 GB RAM, 50 GB disk
 
-The recommended first step is to test TunaOS in a VM — see
+The recommended first step is to test TunaOS in a VM. See
 [Test TunaOS in a VM](./tunaos/evaluating-in-a-vm.md) for a QEMU/KVM
 walkthrough.
 

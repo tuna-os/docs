@@ -238,7 +238,7 @@ function DakotaDetail(): ReactNode {
         Dakota is the flagship: the Bluefin desktop rebuilt from source, with the latest
         GNOME and the same system libraries Flatpak apps are built against. Its stable
         stream is promoted weekly, Secure Boot is supported, and every build is
-        reproducible — same inputs, same image, every time.
+        reproducible. Same inputs, same image, every time.
       </p>
       <p className={styles.bestFor}>
         Stated plainly: Dakota is a Project Bluefin image, and it is not part of the
@@ -273,7 +273,7 @@ export default function Variants(): ReactNode {
           <p className={page.heroLede}>
             Most people do not need to pick from this page at all: the download we
             recommend is Dakota, and it is the first thing on the homepage. This
-            page is the full catalogue — every base, every desktop — for people
+            page is the full catalogue, every base and every desktop, for people
             who want to choose for themselves.
           </p>
         </div>

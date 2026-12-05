@@ -17,7 +17,7 @@ we proved and what we did not.
 
 ## Donate AI CLI time
 
-**[Lend your AI CLI through Hive](https://hub.tunaos.org/#contribute)** — no code needed.
+**[Lend your AI CLI through Hive](https://hub.tunaos.org/#contribute)**: no code needed.
 
 Hive coordinates AI coding agents across TunaOS's two official hives: **School** for OS and builds, and **Reef** for apps. The setup on the hub starts one ClankeR relay and runs one task at a time. It alternates eligible hives after each task. If one is empty or unavailable, the other continues. `hive.tunaos.org` is School's alias, not a third hive.
 
@@ -27,7 +27,7 @@ You use a local, signed-in AI CLI and a container. Your provider's subscription 
 
 | Platform | Purpose | Link |
 |---|---|---|
-| **Matrix** | Primary chat — ask questions, share setups | [#tunaos:reilly.asia](https://matrix.to/#/%23tunaos:reilly.asia) |
+| **Matrix** | Primary chat. Ask questions, share setups | [#tunaos:reilly.asia](https://matrix.to/#/%23tunaos:reilly.asia) |
 | **GitHub Discussions** | Ideas, Q&A, feature requests | [Start a discussion](https://github.com/tuna-os/tunaOS/discussions) |
 | **GitHub Issues** | Bug reports, feature tracking | [Open an issue](https://github.com/tuna-os/tunaOS/issues) |
 | **Bazzite Discord** | Larger bootc/atomic desktop community (Universal Blue) | [Join Discord](https://discord.gg/WEu6BdFEtp) |
@@ -47,11 +47,11 @@ All contributors must follow our [Code of Conduct](https://github.com/tuna-os/tu
 
 ## Adoption
 
-If your organization uses TunaOS, we'd love to know!
+If your organization uses TunaOS, let us know.
 
-- Add your org to **[ADOPTERS.md](https://github.com/tuna-os/tunaOS/blob/main/ADOPTERS.md)** — open a PR
+- Add your org to **[ADOPTERS.md](https://github.com/tuna-os/tunaOS/blob/main/ADOPTERS.md)**: open a PR
 - Share your setup in [GitHub Discussions](https://github.com/tuna-os/tunaOS/discussions)
-- Write a case study or blog post (we'll help promote it!)
+- Write a case study or blog post (we will help promote it)
 
 ## Project Resources
 
@@ -66,12 +66,12 @@ If your organization uses TunaOS, we'd love to know!
 
 These projects and communities inspire TunaOS and provide its base:
 
-- [Project Bluefin](https://projectbluefin.io) — upstream bootc desktop
-- [Universal Blue](https://universal-blue.org/) — bootc image ecosystem
-- [AlmaLinux OS](https://almalinux.org) — Enterprise Linux foundation
-- [Fedora Project](https://fedoraproject.org) — upstream for Bonito and kernel work
-- [CentOS](https://centos.org) — upstream for Skipjack variant
-- [Bootc](https://github.com/bootc-dev/bootc) — container-native OS technology
+- [Project Bluefin](https://projectbluefin.io): upstream bootc desktop
+- [Universal Blue](https://universal-blue.org/): bootc image ecosystem
+- [AlmaLinux OS](https://almalinux.org): Enterprise Linux foundation
+- [Fedora Project](https://fedoraproject.org): upstream for Bonito and kernel work
+- [CentOS](https://centos.org): upstream for Skipjack variant
+- [Bootc](https://github.com/bootc-dev/bootc): container-native OS technology
 
 ---
 
