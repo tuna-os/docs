@@ -53,7 +53,7 @@ just build         # run this whenever a change can affect the generated site
 | Job | Enforces |
 | --- | --- |
 | `changes` | Nothing by itself — it reads the diff and decides which jobs below run. A job that its `if:` skips reports success |
-| `js-syntax` | Yes — `node --check` on every script, runs `scripts/__tests__/*.test.mjs`, `scripts/checks/*.mjs` and the Vitest data tests (`npm run test:unit`), plus `check-install-commands` |
+| `js-syntax` | Yes — `node --check` on every script, runs `scripts/__tests__/*.test.mjs`, `scripts/checks/*.mjs` and the Vitest data tests (`npm run test:unit`), plus `check-install-commands` and `check-sidebar-coverage` |
 | `python-tests` | Yes — the Flatpak Python unit tests under `.github/scripts/tests/` (`just test-python`) |
 | `ste` | Yes — Simplified Technical English, against the number in `.ste-budget`. The linter itself lives in [tuna-os/.github](https://github.com/tuna-os/.github/tree/main/.github/actions/ste-lint); this repo keeps only the budget. Run it locally with `just ste`. |
 | `markdown-lint` | Against `.markdownlint-budget`, with `markdownlint-cli` pinned in the workflow. Synced `docs/<slug>/` trees (`scripts/synced-trees.mjs`) are not counted, as for STE. `just lint` prints the same findings but does not compare them to the budget |
