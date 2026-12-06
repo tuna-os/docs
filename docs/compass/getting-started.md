@@ -9,12 +9,12 @@ more.
 
 ## Install
 
-Compass is published in the TunaOS Flatpak remote. Its runtime comes from Flathub, so add both:
+Compass is published on [FlatPark](https://flatpark.org/apps/org.tunaos.compass). Its runtime comes from Flathub, so add both:
 
 ```sh
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo
-flatpak install tuna-os org.tunaos.compass
+flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo
+flatpak install flatpark org.tunaos.compass
 ```
 
 The AppImage, the Arch package (`compass-git`), the Nix flake and building from source are

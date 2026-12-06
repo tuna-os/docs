@@ -83,7 +83,7 @@ The **Prose** workflow (`.github/workflows/ste.yml`) checks Markdown against Sim
 - `.ste-budget` sets the count. The count must be equal to the budget.
 - If your PR removes findings, the check fails and gives the new count. Write that number in `.ste-budget` in the same PR.
 - The budget only goes down. Do not raise `.ste-budget` to make a PR pass. A PR that raises it needs the `ratchet-raise` label from a maintainer.
-- The failure message suggests `just ste`. This repository has no `ste` recipe. Use the job log instead. It gives the file, line, and rule for each finding.
+- The failure message suggests `just ste`. This repository has no `ste` recipe. Use the job log instead. It gives the file, line, and rule for each problem.
 
 ## Code of conduct
 

@@ -52,19 +52,20 @@ ownership and freshness are tracked in
 - [x] Pre-merge validation of every formula and cask: syntax, URL ownership,
   pinned digest (`scripts/validate-tap.sh`, #26, #31).
 - [x] Tavern's authoritative version: its GitHub Releases are current again
-  (v0.1.65 is the latest stable GitHub Release), so the cask
-  follows Releases and the question is closed.
+  (v0.1.65 was the latest stable GitHub Release at the 2026-11-02
+  reconciliation), so the cask follows Releases and the question is closed.
 - [x] bluefin-cli's publisher works: GoReleaser pushed `Formula/bluefin-cli.rb`
   for v0.11.17, v0.11.18 and v0.11.19 (f251030, 4fa98da, c9c234f), so
   `HOMEBREW_TAP_TOKEN` is set in bluefin-cli
   ([bluefin-cli#295](https://github.com/tuna-os/bluefin-cli/issues/295)).
   No CI job installs the formula yet.
-- [ ] Provision the tap write credential (`contents:write` on this repository)
-  as `TAP_GITHUB_TOKEN` in Tavern. Credential creation still requires the owner
-  ([Tavern#299](https://github.com/tuna-os/Tavern/issues/299)).
-- [ ] Once that credential exists, authorize Tavern's `Update Homebrew Tap`
-  for the current published release, then confirm the cask and
-  install/parity evidence.
+- [x] Tavern can write to this repository: `github-actions[bot]` pushed the
+  v0.1.66 cask bump (3760176, 2026-12-01), version and checksums only, with
+  no pull request and no workflow here that touches the cask
+  ([Tavern#299](https://github.com/tuna-os/Tavern/issues/299) tracked the
+  credential).
+- [ ] Confirm the cask and install/parity evidence for the release that
+  Tavern's pipeline published (v0.1.66).
 - [ ] Let corral-vm's publisher open its own pull request. corral publishes
   through its `release-brew.yml` (see AGENTS.md), not GoReleaser. For v0.7.0
   it pushed the bump branch, but its `COMMITTER_TOKEN` got HTTP 403 when it

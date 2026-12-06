@@ -100,6 +100,6 @@ node ../tuna-os-dotgithub/.github/actions/ste-lint/ste-lint.mjs --max 0
 
 ## Guidelines for Changes
 
-1. **Keep the interface contracts**: Before you change `inputs:` or `outputs:` in `.github/workflows/multirunner-build.yml`, make sure that the consumer repositories (`tuna-os/tromso` and `tuna-os/brussels`) still work with them. For `.github/workflows/lint-bst.yml`, also check `tuna-os/athens`.
+1. **Keep the interface contracts**: Before you change `inputs:` or `outputs:` in `.github/workflows/multirunner-build.yml`, make sure that the consumer repositories still work with them. The Consumers table in `README.md` lists them. For `.github/workflows/lint-bst.yml`, also check `tuna-os/athens`.
 2. **DCO Sign-off**: All commits must include a `Signed-off-by:` line (`git commit -s`).
 3. **No Direct Merges**: Open a Pull Request for review.

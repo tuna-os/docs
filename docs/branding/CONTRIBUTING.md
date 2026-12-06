@@ -4,7 +4,9 @@ title: "Contributing"
 ---
 
 `branding` holds the TunaOS marks: lettermark wordmarks in `wordmarks/` and
-Noto emoji marks in `marks/`. It also
+Noto emoji marks in `marks/`. It also holds the installer application icon in
+`app-icon/`, which `scripts/make_app_icon.py` builds in this repository (see
+"Application icon" in `README.md`). It also
 holds the machine-readable asset manifest (`branding-manifest.json`) that
 downstream consumers — installers, docs, ISO welcome screens — pin against
 and verify.

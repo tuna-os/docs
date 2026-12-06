@@ -52,9 +52,15 @@ targets, and chunk counts. Step 4 uses the `build-final.yml` workflow of this
 repository. Both architectures use this one copy of the steps (#314).
 
 The `sign_final` jobs of `build-tromso-multirunner.yml` sign the pushed
-digest. They use cosign without a key. The Fulcio certificate thus keeps the
-identity of `build-tromso-multirunner.yml`. The verification instructions in
-README.md use that identity. `build-final.yml` has no `id-token` permission.
+digest. The first signature uses cosign without a key. The Fulcio certificate
+thus keeps the identity of `build-tromso-multirunner.yml`. The verification
+instructions in README.md use that identity. `build-final.yml` has no
+`id-token` permission.
+
+The second signature uses the private key that matches `cosign.pub`. The jobs
+get it from the `COSIGN_PRIVATE_KEY` secret of the `release` environment
+(#618). When that secret is not set, the step skips this signature. #478 tracks
+a container policy that checks the key signature on installed machines.
 
 Free GitHub runners can't hold the whole KDE build, so it's split:
 
@@ -76,6 +82,9 @@ Free GitHub runners can't hold the whole KDE build, so it's split:
    architectures must use a suffix, for example `latest-aarch64`. The
    aarch64 path is manual only. It does not use remote execution. It does
    not run the x86_64 checks for kwin capabilities and overlay whiteouts.
+   `just verify-image` runs the same image checks on a local build:
+   `bootc container lint`, `scripts/check-image-invariants.sh`,
+   `scripts/check-image-qt-fonts.sh` and `scripts/check-layer-tar-eof.py`.
 
 BuildStream settings CI uses live in the checked-in `buildstream-ci.conf`.
 
@@ -100,8 +109,13 @@ rule.
 - The default stage is `core`. It contains the shared spine: the bootstrap,
   LLVM, Rust, Qt, and the KDE Frameworks that `kio` needs.
 - A chunk stage has a name from the planner, for example `chunk0-cmake`. The
-  log of the `planning` job of a nightly run shows the names. A chunk archive
-  is 12 GB to 24 GB, because each one is a full snapshot.
+  log of the `planning` job of a nightly run shows the names.
+- Since [#596](https://github.com/tuna-os/tromso/pull/596), CI writes each chunk archive as a delta
+  (`delta_chunk_archives` in `build-tromso-multirunner.yml`). A delta holds
+  only the objects that the chunk built, not the objects of `core`. Thus,
+  put `core` first when you add a chunk stage, for example
+  `just bootstrap-cache core chunk0-cmake`. A chunk archive from before that
+  change is a full snapshot, and it is much larger.
 - The archives do not contain sources. BuildStream fetches the sources of the
   elements that it must build.
 - The cache keys match only with the pinned `bst2` image and without a run of
@@ -163,9 +177,12 @@ Two rules protect the change:
 
 Two steps remain. First, get the certificate. Second, keep the junction pins
 near the pins of the other repositories. Cache keys are a function of the ref,
-the patch queue, the options and the overrides. This repository pins
-freedesktop-sdk 26.08.4, the same ref as Dakota (moved from 25.08.17 in
-tuna-os/tromso#527).
+the patch queue, the options and the overrides.
+
+This repository pins freedesktop-sdk 26.08.6, the latest release (25.08.17 to 26.08.4 in
+tuna-os/tromso#527, then 26.08.6). Dakota pins 26.08.4. Tromsø shares no keys
+with Dakota at either ref, because it vendors the GNOME SDK elements
+(tuna-os/bst-ci#142).
 
 Delete the chunk machinery from the caller only after a remote build passes.
 
@@ -256,6 +273,7 @@ or PR comments.
 
 | Date | Symptom | Root cause | Fix |
 |---|---|---|---|
+| 2026-11-25 | A manual run on a branch named `stable` gets the Secure Boot key and pushes `:stable` | `build-final.yml` trusted `refs/heads/stable` like `main`. The branch does not exist, no ruleset covers the name, and the steps before the signing step run the code of that branch | The Secure Boot steps run only for `refs/heads/main`, and the channel owner pushes only from `main`; `test_a_branch_named_stable_gets_no_key_and_no_bare_channel_tag` |
 | 2026-11-25 | A cache restore in `build_core` or a chunk job stops with `stream error: stream ID 1; PROTOCOL_ERROR` and `tar: Unexpected EOF in archive` (brussels nightly runs since 2026-11-02) | GHCR cuts the download of a large blob, and `oras blob fetch` cannot continue it | tuna-os/bst-ci#130: the restore continues with HTTP `Range` and checks the SHA-256 of the stream; the workflow pin moves to that commit |
 | 2026-11-24 | The publishing job checked out `coreos/chunkah` at its moving default branch into the build context | The checkout was unused and `actions.lock` does not pin the `repository:` input | Removed the step; `test_no_checkout_of_an_outside_repository_at_a_moving_ref` rejects unpinned outside checkouts |
 | 2026-11-24 | A manual run of `build-iso.yml` on a different branch signs the ISO and replaces `tromso-live-latest.iso` | The `publish` job had no condition on the ref, and `skip_upload` is `false` by default | The `publish` job runs only for `refs/heads/main`. Its self-check uses the README pattern; `test_iso_is_signed_and_published_only_from_main` |

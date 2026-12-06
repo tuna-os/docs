@@ -1,5 +1,5 @@
 ---
-sidebar_position: 25
+sidebar_position: 26
 title: "marlin tuna nightly"
 ---
 
@@ -8,6 +8,44 @@ published TunaOS Marlin Tuna Desktop flavor. The nightly resolves the newest
 `ghcr.io/tuna-os/marlin:tuna` once and pins every later step to that digest;
 a manual dispatch qualifies exactly the `digest` input. It installs a CI
 fixture layer on that image and does not rebuild or replace Tuna Desktop.
+
+## Harness version
+
+The nightly tests the image with the harness of the release that the image
+ships. It reads the `tuna-desktop` package version from the image, finds the
+matching release tag (`1.0.0beta.3` becomes `v1.0.0-beta.3`) and checks out
+that tag into `release-harness/`. The fixture layer, the VM lane, the soak
+and the receipt helpers all come from that checkout. The workflow file
+itself comes from the branch that runs it. If the tag does not exist, the
+resolve step fails.
+
+Some release tags cannot qualify the published image, because a fix to the
+published fixture merged after the tag. For such a package,
+`packaging/marlin/vm-lane/published-harness` names a commit on `main` to use
+instead of the tag. The `v1.0.0-beta.3` fixture does not install the
+lifecycle helpers that #1092 added, so `brightness-contract` fails (run
+47248781502). That package uses 458287cd, the last commit before #1170,
+whose harness passed on it in run 43843399982.
+
+The harness on `main` asserts features that are merged after the last
+release. An image that ships the last release cannot pass those assertions
+until the next release is packaged. From 2026-11-17 to 2026-12-03 the
+nightly failed on every run for this reason, although the image did not
+change its Tuna Desktop package (`1.0.0beta.3-1`):
+
+- #1170 (merged 2026-11-16) added `V-SLEEP-DELAY-INHIBITOR`. The runs
+  from 2026-11-17 failed with "no compositor sleep delay inhibitor on the
+  unlocked desktop".
+- #915 (merged 2026-11-28) made `accel_custom_available` mandatory in
+  `V-POINTER-LIVE`. The runs from 2026-11-28 failed with "guest does not
+  report custom acceleration availability". The lifecycle stops at the
+  first failure, so the tour checks after it were also reported as failed.
+
+The `ci.yml` `marlin-vm` lanes run the harness on `main` against an image
+built from source, so new assertions still get a VM gate before release.
+The workflow interface (`--published`, `--tour`, `--soak` and the receipt
+helpers `strict_published_repeat` and `qualification_receipt`) must stay
+compatible with every release tag that a published image can ship.
 The fixture requires every shipped package version to remain present
 unchanged. It therefore installs its packages against the package databases
 the image shipped with (`tuna-vm-published-pacman`), never a fresh
@@ -102,7 +140,9 @@ After the qualification boots, a sixth pristine boot runs the bounded
 frame pacing over time. The job allows 150 minutes for both.
 
 The artifact records the digest under test, fixture image identity, shipped
-package version and hashes, harness commit, run ID, frames, tour clip,
+package version and hashes, harness commit (the workflow commit),
+release harness tag and commit (`release_harness_tag`,
+`release_harness_commit`), run ID, frames, tour clip,
 serial journal and redacted introspection. Passwords, process arguments
 and input key values are excluded from probe artifacts.
 

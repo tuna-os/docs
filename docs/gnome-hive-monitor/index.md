@@ -120,12 +120,14 @@ accepts for server-to-server reads:
 - A browser session cookie works, but an extension has no way to complete a
   GitHub device-flow login to get one.
 
-`X-Hive-Internal` is **read-only**. The hive rejects mutations made with it
-(`owner access required`), so this extension can never change your fleet's
-configuration — by design. It reads status; the only thing it writes is a
-GitHub issue, with your GitHub token.
+The extension uses the token only to read status. The only thing it writes is
+a GitHub issue, with your GitHub token.
 
-Treat the hive token as a secret: it grants read access to your fleet's status.
+The token **can do more than read status**. A hive gives the owner role to a
+request that has this token and no user session. A person who has the token
+can pause agents and change the configuration of the hive.
+
+Protect the hive token as you protect the root password of the hive.
 
 ## Requirements
 

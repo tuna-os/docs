@@ -13,9 +13,14 @@ sealed [bootc](https://bootc.dev) image on bootc's
 [nixos-bootc](https://github.com/yeetypete/nixos-bootc).
 
 > [!WARNING]
-> **Experimental.** The composefs backend has no automatic rollback (boot
-> counting) yet, and there is no installer ISO. Use Icefish in a VM or on a
-> machine you can reinstall. Tracking: [tuna-os/tunaOS#5246](https://github.com/tuna-os/tunaOS/issues/5246).
+> **Experimental.** The composefs backend has no automatic rollback (no boot
+> counter) yet, and there is no installer ISO. Use Icefish in a VM or on a
+> machine you can reinstall. The issue for this work is [tuna-os/tunaOS#5246](https://github.com/tuna-os/tunaOS/issues/5246).
+
+Icefish was the repository tuna-os/icefish. It is now this directory of
+tunaOS, with its history. The flake is [`flake.nix`](https://github.com/tuna-os/tunaOS/blob/main/flake.nix) at the
+root of this repository, and the workflow is
+[`build-icefish.yml`](https://github.com/tuna-os/tunaOS/blob/main/.github/workflows/build-icefish.yml).
 
 | Image | Desktop |
 |---|---|
@@ -26,14 +31,15 @@ sealed [bootc](https://bootc.dev) image on bootc's
 | `ghcr.io/tuna-os/icefish:niri` | niri (greetd + regreet) |
 | `ghcr.io/tuna-os/icefish:xfce` | XFCE, Wayland session (LightDM) |
 
-Images are x86_64 only. Each tag is pushed and signed only after CI has
-installed that exact image on a blank disk in a VM, booted it, reached the
-desktop session, and cold-booted it again to check that `/home`, `/etc`,
-users and the machine ID persist.
+Images are x86_64 only. Before CI pushes and signs a tag, it installs that
+exact image on a blank disk in a VM and boots it. Then it gets to the desktop
+session and boots the disk again from cold. `/home`, `/etc`, the users and
+the machine ID must persist.
 
-**niri:** the session starts in the VM test, but niri does not draw without a
-GPU render node (it skips software renderers), so its desktop is unproven in
-CI. The other four desktops are shown below, from the VM test.
+**niri:** the session starts in the VM test. But niri does not draw without
+a GPU render node, because it skips software renderers. CI pushes niri only
+after a job on a runner with a render node sees niri draw. The other four
+desktops are below, from the VM test.
 
 | GNOME | KDE Plasma |
 |---|---|
@@ -50,39 +56,61 @@ CI. The other four desktops are shown below, from the VM test.
   as on the other tunaOS bases: `/etc` is per deployment and bootc carries
   your changes to the next image. `/home`, `/root`, `/opt`, `/srv` and `/mnt`
   live in `/var`.
-- Apps come from Flatpak (Flathub is configured), containers (podman,
+- Apps come from Flatpak (the image adds Flathub), containers (podman,
   distrobox) and Homebrew (`programs.nix-ld` provides the FHS loader).
-- To change the system, change this flake and build your own image.
+- To change the system, change the flake and build your own image.
 
 ## How it differs from the other TunaOS bases
 
-Other bases are built in [tuna-os/tunaOS](https://github.com/tuna-os/tunaOS)
-from Containerfiles and shared build scripts. Icefish shares none of that
-pipeline: the system is in `/nix/store`, not FHS `/usr`, and there is no
-package manager in the image. The TunaOS contract (branding,
-`image-info.json`, remora, uupd, Flatpak) is in
+This repository builds the other bases from Containerfiles and shared build
+scripts. Icefish shares none of that pipeline: the system is in `/nix/store`,
+not FHS `/usr`, and there is no package manager in the image. The TunaOS
+contract (the brand, `image-info.json`, remora, uupd, Flatpak) is in
 [`modules/icefish-base.nix`](https://github.com/tuna-os/tunaOS/blob/main/icefish/modules/icefish-base.nix), and the pins for remora
 and uupd match tunaOS's.
 
 ## Install
 
-From a Linux machine with podman, onto a disk you want to **erase**:
+From a Linux machine with rootful podman, onto a disk you want to **erase**.
+The image has no `/usr/bin`: bootc and its tools are in the NixOS system
+closure that the image's `Cmd` names, so the command looks that up first.
 
 ```sh
+IMG=ghcr.io/tuna-os/icefish:gnome
+sudo podman pull "$IMG"
+SYS=$(sudo podman image inspect "$IMG" --format '{{index .Config.Cmd 0}}' | xargs dirname)
 sudo podman run --rm --privileged --pid=host \
+  -e HOME=/root \
+  -e PATH="$SYS/sw/bin:$SYS/sw/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin" \
   -v /dev:/dev -v /var/lib/containers:/var/lib/containers \
+  -v /etc/containers:/etc/containers:ro \
   --security-opt label=type:unconfined_t \
-  ghcr.io/tuna-os/icefish:gnome \
-  bootc install to-disk --composefs-backend --filesystem ext4 \
-    --bootloader systemd --wipe /dev/sdX
+  "$IMG" "$SYS/sw/bin/bootc" install to-disk --composefs-backend \
+    --filesystem ext4 --bootloader systemd --wipe /dev/sdX
 ```
 
-GNOME runs GNOME Initial Setup on first boot to create your account. The
-other desktops have no first-boot setup yet: declare a user in your own flake,
-or pass `--root-ssh-authorized-keys` to `bootc install` and add one with
-`useradd`.
+Why each part is there:
+
+- `HOME`: the image ships no `/etc/passwd`, so the container cannot look it up.
+- `PATH`: bootc runs `cp` and other tools by name. The image's own profile
+  comes first. The host directories follow because bootc re-executes parts
+  of the install in the host's mount namespace, where `/nix/store` does not
+  exist.
+- `$SYS/sw/bin/bootc` by absolute path: the same re-exec needs it.
+- To install to a file instead of a disk, add `-v /var/tmp:/var/tmp` and use
+  `--generic-image --via-loopback /var/tmp/icefish.img` in place of
+  `--wipe /dev/sdX`.
+
+On first boot, before the login screen starts, every image asks on the
+console (tty1) for a user name and password. That account is an
+administrator (group `wheel`). The login screen then starts. The prompt does
+not appear when the image already has a user (UID 1000 or higher), for
+example one you declare in your own flake.
 
 ## Build
+
+Run these commands from the root of the tunaOS repository, where
+`flake.nix` is.
 
 ```sh
 nix build .#gnome-image                              # OCI layout in ./result
@@ -98,7 +126,28 @@ cosign verify ghcr.io/tuna-os/icefish:gnome \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
+Images signed before the move have the identity
+`https://github.com/tuna-os/icefish/.github/workflows/build.yml@refs/heads/main`.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| [`../flake.nix`](https://github.com/tuna-os/tunaOS/blob/main/flake.nix) | The flake. It reads the flavors and the installer pins from [`tunaos.toml`](https://github.com/tuna-os/tunaOS/blob/main/tunaos.toml). |
+| `modules/` | The NixOS modules: the TunaOS contract and one module for each desktop. |
+| `pkgs/` | remora, uupd, fishermand, gnome-setup and the installer medium payload. |
+| `tests/` | The two VM tests of each flavor. |
+| `patches/` | The patch to nixos-bootc. |
+| `ci/` | The niri GPU job of the workflow. |
+
+The flavors are `base` and the `desktops` of the `[[sibling_images]]` record
+with `id = "icefish"` in `tunaos.toml`, in lowercase. To add a desktop, add
+its module in `modules/desktops/` and its entry in `known` in `flake.nix`,
+then add the desktop to that record.
+
 ## License
 
-MIT. Built on [nixos-bootc](https://github.com/yeetypete/nixos-bootc) (MIT).
-`vendor/verify-desktop-experience.sh` is from tuna-os/tunaOS.
+The files in this directory are under the MIT license ([`LICENSE`](https://github.com/tuna-os/tunaOS/blob/main/icefish/LICENSE)).
+Built on [nixos-bootc](https://github.com/yeetypete/nixos-bootc) (MIT).
+`vendor/verify-desktop-experience.sh` is a copy of
+[`build_scripts/checks/verify-desktop-experience.sh`](https://github.com/tuna-os/tunaOS/blob/main/build_scripts/checks/verify-desktop-experience.sh).

@@ -490,3 +490,29 @@ To publish Tuna Desktop beta.3, dispatch `publish-build-chain-rpms.yml`
 with `cells=hummingbird-x86_64` and `tiers=local-00`. That leg builds
 only `src/hummingbird/tuna-desktop`. Its buildroot uses the new utah pin,
 and its gate compares against the new baseline.
+
+## 13. Published to GHCR with ORAS, the utah-packages shape (2026-12-02)
+
+The owner directed on 2026-12-02: "we publish to ghcr oras not r2". The owner
+also said "utah-packages is successful, so we should follow its lead". The
+hummingbird-x86_64 cell therefore moves to the ORAS lane of
+`publish-build-chain-rpms.yml`. The image is
+`ghcr.io/tuna-os/tunaos-packages:hummingbird-x86_64`, pinned by digest, and
+tunaOS bind-mounts it as it does utah-packages.
+
+| Rule | Where |
+|---|---|
+| The image has two layers. `layers[0]` holds only `repository/repodata`. `layers[1]` holds the whole tree. This is the layer contract of utah-packages. | `oras_distribution.py prepare --metadata-layer` |
+| The repository holds one current build of each package, without debuginfo or debugsource. Each wave replaces the builds that it supersedes. | `select-current-rpms.py` |
+| The first image comes from a one-time seed. The seed is the R2 tree as served, plus one finished build, signed with cosign. It runs only when the cell has no tag. | `distribution=oras-bootstrap`, `bootstrap-oras-rpm-seed.sh` |
+| After the seed, each publish starts from a verified seed digest. A publish never falls back to R2. | `distribution=oras`, `publish-oras-rpm.sh` |
+
+Measured on 2026-11-14 on `hummingbird/20251124-x86_64`: 14,321 RPMs and 32 GB.
+The newest build of each (name, arch) without debug packages is 6,284 RPMs
+and 6.8 GB. That fits one layer under the 9 GB policy, so the tree layer is
+not split. The 32 GB tree did not fit: a `podman build` of it filled the
+runner disk (run 43641087208).
+
+The build stays in the build chain, on the 16-vCPU runs-on pool. One hosted
+leg built only 79 of the 209 packages in `layer-00` in 4.5 hours (run
+46895998535).
