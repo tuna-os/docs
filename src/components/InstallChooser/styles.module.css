@@ -110,7 +110,8 @@
 .links a,
 .steps a,
 .notice a,
-.meta a {
+.meta a,
+.onlyFor a {
   color: var(--tu-accent-soft);
   /* The link colour alone is too close to the text colour (WCAG 1.4.1). */
   text-decoration: underline;
