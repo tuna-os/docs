@@ -156,6 +156,25 @@ ad, rewrite it to the plain fact, even if it uses no banned word.
 - **Adjectives are not evidence.** One adjective with a fact beats
   three without one. Do not stack them in threes.
 
+## Design
+
+The same test as the copy: every flourish must be motivated. If an
+element does not communicate state or guide attention, cut it.
+
+- **No eyebrows.** Do not stamp a small label above a heading to say
+  what the heading already says. The heading carries the section.
+  Monospace is for code, image references and data marks, not for
+  decorative labels.
+- **No emoji in the interface.** Not in headings, buttons, cards or
+  bullets. Use the shared `Icon` set when a mark adds clarity.
+- **Badges only for real state.** A badge, pill or dot exists only for
+  a state that is non-default and matters to the reader: alpha,
+  unproven, a failed run. If a state is normal and perpetual, do not
+  badge it. Never animate a badge that is not an in-flight process.
+- **No unmotivated motion or gradients.** Flat colour over gradients.
+  No ambient animation, no blur backdrops, no decorative background
+  blobs. Animation is for a process or a state change.
+
 ## Evidence rules
 
 - A stage or a claim counts only with a run id and with pictures that you
