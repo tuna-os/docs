@@ -41,7 +41,9 @@ function CardVisual({project}: {project: Project}): ReactNode {
       {project.mark ? (
         <img src={project.mark} alt="" loading="lazy" className={styles.visualMark} />
       ) : (
-        <span className={styles.visualEmoji}>{project.emoji}</span>
+        <span className={styles.visualIcon}>
+          <Icon name={project.icon} size={64} strokeWidth={1.25} />
+        </span>
       )}
     </div>
   );

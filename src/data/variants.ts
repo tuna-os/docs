@@ -230,7 +230,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     stats: [
       {label: 'Status', value: 'Beta'},
       {label: 'Base', value: 'Fedora 44'},
-      {label: 'Cadence', value: 'Bleeding edge'},
+      {label: 'Cadence', value: 'Newest packages'},
       {label: 'Kernel', value: 'Latest mainline'},
     ],
     desktops: ALL_DESKTOPS.filter((d) => !['gnome50', 'pantheon'].includes(d.tag)),

@@ -86,18 +86,18 @@ function FlavorRows({variant, isoNames}: {variant: Variant; isoNames: Set<string
               {presetUrl ? (
                 <>
                   <a href={presetUrl} className={clsx('button button--sm button--primary', styles.flavorDownload)}>
-                    🛠️ Build
+                    Build
                   </a>
                   {isoUrl && (
                     <a href={isoUrl} className={clsx('button button--sm button--outline', styles.flavorDownload)}>
-                      ⬇️ ISO
+                      ISO
                     </a>
                   )}
                 </>
               ) : (
                 isoUrl && (
                   <a href={isoUrl} className={clsx('button button--sm button--primary', styles.flavorDownload)}>
-                    ⬇️ ISO
+                    ISO
                   </a>
                 )
               )}
@@ -266,7 +266,6 @@ export default function Variants(): ReactNode {
       description="The four main TunaOS images, other distro bases, and the separately built BuildStream image family.">
       <header className={page.hero}>
         <div className={page.heroInner}>
-          <span className={page.eyebrow}>Images</span>
           <Heading as="h1" className={page.heroTitle}>
             Which TunaOS image is for you?
           </Heading>

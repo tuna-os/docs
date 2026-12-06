@@ -127,7 +127,6 @@ export default function FromWindows(): ReactNode {
       description="Move a Windows PC to TunaOS: keep Windows and install alongside it with Escape Hatch, or replace it with Escape Hatch in its Move this computer mode. Both paths on one page, with the USB stick guide as the tested route.">
       <header className={page.hero}>
         <div className={page.heroInner}>
-          <span className={page.eyebrow}>From Windows</span>
           <Heading as="h1" className={page.heroTitle}>
             From Windows to TunaOS
           </Heading>

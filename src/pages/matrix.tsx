@@ -51,7 +51,6 @@ export default function Matrix(): ReactNode {
       description="The TunaOS distro × desktop image grid with live ISO state, plus a separate catalog of independently built BuildStream images.">
       <header className={page.hero}>
         <div className={clsx(page.heroInner, page.heroWide)}>
-          <span className={page.eyebrow}>Build matrix</span>
           <Heading as="h1" className={page.heroTitle}>
             Every base, every desktop, as it stands right now
           </Heading>

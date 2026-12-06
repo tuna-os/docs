@@ -219,7 +219,6 @@
 .notice {
   padding: 1rem 1.25rem;
   border-radius: 6px;
-  border-left: 2px solid var(--tu-accent);
   background: var(--tu-panel);
   font-size: 0.95rem;
   line-height: 1.6;
@@ -231,7 +230,6 @@
 }
 
 .noticeWarn {
-  border-left-color: #f0b45d;
   background: rgba(240, 180, 93, 0.1);
 }
 

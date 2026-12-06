@@ -62,7 +62,6 @@ export default function BlueshellPage(): ReactNode {
         <section className={pageStyles.section}>
           <div className={clsx('container', styles.heroGrid)}>
             <div>
-              <p className={pageStyles.eyebrow}>Container-native terminal</p>
               <Heading as="h1" className={pageStyles.heroTitle}>
                 {project.name} <span className={pageStyles.chip}>Alpha</span>
               </Heading>
@@ -103,7 +102,7 @@ export default function BlueshellPage(): ReactNode {
               {project.features.map((f) => (
                 <div key={f.title} className={pageStyles.card}>
                   <Heading as="h3" className={pageStyles.cardTitle}>
-                    {f.emoji} {f.title}
+                    {f.title}
                   </Heading>
                   <p className={pageStyles.cardText}>{f.text}</p>
                 </div>

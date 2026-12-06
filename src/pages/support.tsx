@@ -108,7 +108,6 @@ export default function Support(): ReactNode {
     >
       <header className={styles.hero}>
         <div className={styles.heroInner}>
-          <span className={styles.eyebrow}>Support upstream</span>
           <Heading as="h1" className={styles.heroTitle}>
             Support the upstream projects
           </Heading>

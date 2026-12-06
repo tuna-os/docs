@@ -113,7 +113,6 @@ export default function Office(): ReactNode {
 
       <header className={styles.hero}>
         <div className={styles.heroInner}>
-          <span className={styles.eyebrow}>GNOME office suite</span>
           <Heading as="h1" className={styles.heroTitle}>
             Letters, Tables and Decks
           </Heading>

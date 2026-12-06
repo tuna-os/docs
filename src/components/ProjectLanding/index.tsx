@@ -132,7 +132,7 @@ function Highlights({project}: {project: Project}): ReactNode {
           ))}
         </div>
         <div className={styles.alphaNote}>
-          <span>⚠️</span> Alpha. Take appropriate precautions.
+          Alpha. Take appropriate precautions.
         </div>
       </div>
     </section>

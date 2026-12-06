@@ -100,13 +100,13 @@ export const DESKTOP_OPTIONS: Option<Desktop>[] = [
   {
     value: 'gnome',
     label: 'GNOME',
-    description: 'The polished default. GNOME 50 backported to Enterprise Linux.',
+    description: 'GNOME 50 backported to Enterprise Linux.',
     badge: 'Default',
   },
   {
     value: 'gnome50',
     label: 'GNOME 50',
-    description: 'Next-generation GNOME — if you want to live on the bleeding edge of the desktop.',
+    description: 'The newest GNOME. Newer than the default, and still being tested.',
   },
   {
     value: 'kde',
@@ -126,7 +126,7 @@ export const DESKTOP_OPTIONS: Option<Desktop>[] = [
   {
     value: 'pantheon',
     label: 'Pantheon',
-    description: 'The elegant, minimal elementary OS desktop.',
+    description: 'The minimal elementary OS desktop.',
   },
 ];
 

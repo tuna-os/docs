@@ -94,7 +94,7 @@ const IMAGES = [
     tag: 'Passed a test install',
     ref: 'ghcr.io/ublue-os/bazzite:stable',
     description:
-      'The next generation of Linux gaming. Steam and game-ready drivers out of the box.',
+      'A Linux image built for gaming. Steam and game-ready drivers are included.',
     fit: 'For a desktop or laptop that you also use for other work.',
   },
   {

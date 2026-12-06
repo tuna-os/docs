@@ -95,7 +95,6 @@ export default function Flatpak(): ReactNode {
       description="Flatpaks on FlatPark: the GNOME office suite, a terminal, a launcher, and a Homebrew front end, installable on any distribution.">
       <header className={styles.hero}>
         <div className={styles.heroInner}>
-          <span className={styles.eyebrow}>Flatpaks</span>
           <Heading as="h1" className={styles.heroTitle}>
             Flatpaks
           </Heading>
