@@ -1,5 +1,4 @@
 import type {IconName} from '@site/src/components/Icon';
-import {WOOTC_INSTALLER_SIZE, WOOTC_INSTALLER_URL} from '@site/src/data/wootc';
 
 // Shared metadata for per-project landing pages (src/pages/<project>.tsx),
 // rendered by src/components/ProjectLanding. Copy is sourced from each
@@ -111,47 +110,6 @@ export const STATUS_LABELS: Record<ProjectStatus, string> = {
 };
 
 export const PROJECTS: Project[] = [
-  {
-    id: 'wootc',
-    icon: 'window',
-    emoji: '🪟',
-    name: 'wootc',
-    status: 'alpha',
-    category: 'install',
-    plain: 'Installs TunaOS next to Windows: no USB stick needed.',
-    tagline: 'Install TunaOS next to Windows, without a USB stick. Windows stays.',
-    lede:
-      'wootc puts a TunaOS desktop in one file next to your Windows files and adds TunaOS to the start-up menu. It does not change your Windows partitions, and Windows starts by default until you choose otherwise. To remove it, uninstall wootc in Windows Settings › Apps. This is an alpha: the uninstaller tries to remove everything, but it can leave files or a start-up entry behind.',
-    accent: '#5dabf0',
-    accent2: '#7bbdf5',
-    repo: 'https://github.com/tuna-os/wootc',
-    docs: '/docs/wootc',
-    cta: {label: 'Download for Windows', to: WOOTC_INSTALLER_URL},
-    ctaNote: `TunaOS-Installer.exe · ${WOOTC_INSTALLER_SIZE} · for Windows 10 and 11 PCs only`,
-    stats: [
-      {label: 'Runs on', value: 'Windows 10 · 11'},
-      {label: 'Installs to', value: 'one file on C:'},
-      {label: 'Remove it in', value: 'Settings › Apps'},
-    ],
-    features: [
-      {emoji: '', title: 'A password is the whole form', text: 'Your user name and computer name come from your PC, the size comes from your free space, and the TunaOS drive is encrypted by default. Everything else is on screen, and you can change it under Advanced.'},
-      {emoji: '', title: 'Your setup carries over', text: 'Files, Wi-Fi networks, wallpaper, accent colour, keyboard layout, taskbar pins, browser profiles, Steam libraries and WSL packages. Passwords, keys and tokens stay on Windows: you sign in again where it matters.'},
-      {emoji: '', title: 'Secure Boot stays on', text: 'wootc starts TunaOS with start-up files signed by Microsoft and Fedora, so you do not turn Secure Boot off and nothing else on the computer changes.'},
-      {emoji: '', title: 'Many images', text: 'GNOME, KDE Plasma, Niri and XFCE on Enterprise Linux, Fedora, Arch and Debian bases, or a custom image.'},
-      {emoji: '', title: 'Try it before you restart', text: 'Open the result in a window inside Windows first.'},
-      {emoji: '', title: 'A way back', text: "Uninstall wootc in Windows Settings › Apps. It removes the start-up entry and the installer, restores the settings it changed, and only removes a partition that wootc itself made. This is an alpha: if the clean-up is not complete, it says so."},
-    ],
-    highlights: [
-      {title: '1. Prepare', text: 'The app makes the file for TunaOS on drive C: and tells the computer to start the TunaOS installer once.'},
-      {title: '2. Install', text: 'One restart: a small installer writes TunaOS into that file, and can encrypt it.'},
-      {title: '3. Use both', text: 'Choose TunaOS or Windows at each start. In TunaOS, your Windows drive shows in the file manager.'},
-      {title: '4. Decide later', text: 'Move TunaOS to its own partition when you are sure, keep both, or uninstall it.'},
-    ],
-    screenshots: [
-      {src: '/img/screenshots/wootc-launchpad.png', alt: 'wootc launchpad: choose a variant and install TunaOS next to Windows'},
-      {src: '/img/screenshots/wootc-progress.png', alt: 'wootc installing TunaOS, with the step list and a progress bar'},
-    ],
-  },
   {
     id: 'tacklebox',
     icon: 'wrench',

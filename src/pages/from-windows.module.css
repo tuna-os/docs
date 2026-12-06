@@ -39,3 +39,11 @@
   margin: 0;
   line-height: 1.65;
 }
+
+/* The step bodies carry the path's links (to the guide steps). In the
+   dark theme the link blue is too close to the body text color for the
+   links to be told apart by color alone, so give them an underline. */
+.stepBody a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

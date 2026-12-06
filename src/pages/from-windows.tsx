@@ -3,8 +3,8 @@ import clsx from 'clsx';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
-import WootcGetStarted from '@site/src/components/WootcGetStarted';
-import {WOOTC_INSTALLER_SIZE, WOOTC_INSTALLER_URL} from '@site/src/data/wootc';
+import KeepWindowsGetStarted from '@site/src/components/KeepWindowsGetStarted';
+import {WINDOWS_INSTALLER_SIZE, WINDOWS_INSTALLER_URL} from '@site/src/data/media-writer';
 import page from '@site/src/css/page.module.css';
 import styles from './from-windows.module.css';
 
@@ -12,9 +12,9 @@ import styles from './from-windows.module.css';
 // keep Windows or replace it? This page holds both answers end to end,
 // so a Windows visitor never has to assemble the path from the download
 // page and the install guide themselves.
-// The keep path reuses WootcGetStarted verbatim (the same words as
-// /wootc, one source). The replace path is Escape Hatch and its Move
-// this computer mode: one app, no USB stick. The USB stick route stays
+// The keep path is KeepWindowsGetStarted (Escape Hatch and its
+// "Move this PC" mode, one source). The replace path is Escape Hatch and
+// its Move this computer mode: one app, no USB stick. The USB stick route stays
 // at the foot of the replace section as the tested alternative, and the
 // install guide, with pictures, stays its authority.
 function ReplacePath(): ReactNode {
@@ -124,7 +124,7 @@ export default function FromWindows(): ReactNode {
   return (
     <Layout
       title="From Windows to TunaOS"
-      description="Move a Windows PC to TunaOS: keep Windows and install alongside it with wootc, or replace it with Escape Hatch in its Move this computer mode. Both paths on one page, with the USB stick guide as the tested route.">
+      description="Move a Windows PC to TunaOS: keep Windows and install alongside it with Escape Hatch, or replace it with Escape Hatch in its Move this computer mode. Both paths on one page, with the USB stick guide as the tested route.">
       <header className={page.hero}>
         <div className={page.heroInner}>
           <span className={page.eyebrow}>From Windows</span>
@@ -143,14 +143,14 @@ export default function FromWindows(): ReactNode {
             <a className={clsx('button', page.btnPrimary)} href="#replace">
               Replace Windows: move this computer
             </a>
-            <a className={clsx('button', page.btnGhost)} href={WOOTC_INSTALLER_URL}>
-              Keep Windows: download the installer ({WOOTC_INSTALLER_SIZE})
+            <a className={clsx('button', page.btnGhost)} href={WINDOWS_INSTALLER_URL}>
+              Keep Windows: download the installer ({WINDOWS_INSTALLER_SIZE})
             </a>
           </div>
         </div>
       </header>
       <main>
-        <WootcGetStarted />
+        <KeepWindowsGetStarted />
         <ReplacePath />
         <section className={page.section}>
           <div className={clsx('container', page.sectionInner)}>

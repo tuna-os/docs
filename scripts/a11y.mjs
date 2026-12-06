@@ -21,7 +21,7 @@ const DEFAULT_PATHS = [
   '/',
   '/download',
   '/iso-builder',
-  '/wootc',
+  '/from-windows',
   '/flatpak',
   '/office',
   '/variants',

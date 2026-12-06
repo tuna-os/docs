@@ -22,6 +22,18 @@
 /docs/start-from-usb /docs/install-guide/start-from-usb 301
 /docs/start-from-usb/ /docs/install-guide/start-from-usb 301
 
+# wootc was folded into Escape Hatch (tuna-os/media-writer) and its repo
+# is archived. The landing page's content lives on /from-windows now, and
+# its docs tree is replaced by the Escape Hatch docs.
+/wootc /from-windows 301
+/wootc/ /from-windows 301
+/docs/wootc /docs/media-writer 301
+/docs/wootc/ /docs/media-writer 301
+# One splat rule covers every removed docs page. The per-page list it
+# replaces pushed the file past the Workers limit of 100 dynamic rules:
+# every rule after the first splat rule in this file counts as dynamic.
+/docs/wootc/* /docs/media-writer 301
+
 # The per-image pages were folded into the single catalogue page
 # (/variants); each old URL lands on that image's section there.
 /albacore /variants#albacore 301
