@@ -130,7 +130,6 @@ export default function Office(): ReactNode {
           <div className={clsx(styles.sectionInner, styles.sectionNarrow)}>
             <div className={styles.sectionHead}>
               <Heading as="h2" className={styles.sectionTitle}>
-                <span className={styles.sectionMark}>01.</span>
                 Install the whole suite
               </Heading>
               <p className={styles.sectionSub}>
@@ -153,7 +152,6 @@ export default function Office(): ReactNode {
           <div className={styles.sectionInner}>
             <div className={styles.sectionHead}>
               <Heading as="h2" className={styles.sectionTitle}>
-                <span className={styles.sectionMark}>02.</span>
                 The three apps
               </Heading>
             </div>

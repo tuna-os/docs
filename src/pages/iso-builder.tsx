@@ -60,7 +60,6 @@ export default function IsoBuilderPage(): ReactNode {
           <div className={styles.sectionInner}>
             <div className={styles.sectionHead}>
               <Heading as="h2" className={styles.sectionTitle}>
-                <span className={styles.sectionMark}>01.</span>
                 Which image
               </Heading>
               <p className={styles.sectionSub}>
@@ -77,7 +76,6 @@ export default function IsoBuilderPage(): ReactNode {
           <div className={styles.sectionInner}>
             <div className={styles.sectionHead}>
               <Heading as="h2" className={styles.sectionTitle}>
-                <span className={styles.sectionMark}>02.</span>
                 Build a custom ISO
               </Heading>
               <p className={styles.sectionSub}>
@@ -116,7 +114,6 @@ export default function IsoBuilderPage(): ReactNode {
           <div className={clsx(styles.sectionInner, styles.sectionNarrow)}>
             <div className={styles.sectionHead}>
               <Heading as="h2" className={styles.sectionTitle}>
-                <span className={styles.sectionMark}>03.</span>
                 How the build works
               </Heading>
             </div>

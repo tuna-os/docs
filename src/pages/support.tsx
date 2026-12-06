@@ -132,9 +132,6 @@ export default function Support(): ReactNode {
             <div className={styles.sectionInner}>
               <div className={styles.sectionHead}>
                 <Heading as="h2" className={styles.sectionTitle}>
-                  <span className={styles.sectionMark}>
-                    {String(index + 1).padStart(2, '0')}.
-                  </span>
                   {section.title}
                 </Heading>
                 <p className={styles.sectionSub}>{section.description}</p>

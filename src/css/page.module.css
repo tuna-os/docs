@@ -163,16 +163,6 @@
   color: var(--tu-ink);
 }
 
-/* Numbered mono mark in front of a section title — "01. Add the remote". */
-.sectionMark {
-  font-family: var(--tu-mono);
-  font-size: 0.82em;
-  font-weight: 500;
-  margin-right: 0.65rem;
-  color: rgba(233, 235, 239, 0.55);
-  letter-spacing: 0.02em;
-}
-
 .sectionSub {
   max-width: 62ch;
   margin: 0;

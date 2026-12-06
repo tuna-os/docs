@@ -309,14 +309,6 @@
   color: var(--tu-ink);
 }
 
-.sectionMark {
-  font-family: var(--tu-mono);
-  font-size: 0.82em;
-  font-weight: 500;
-  margin-right: 0.65rem;
-  color: rgba(233, 235, 239, 0.55);
-  letter-spacing: 0.02em;
-}
 
 .sectionSub {
   max-width: 60ch;
