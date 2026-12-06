@@ -283,7 +283,6 @@ export default function Variants(): ReactNode {
           <div className={page.sectionInner}>
             <div className={page.sectionHead}>
               <Heading as="h2" className={page.sectionTitle}>
-                <span className={page.sectionMark}>01.</span>
                 The four main images
               </Heading>
               <p className={page.sectionSub}>
@@ -315,7 +314,6 @@ export default function Variants(): ReactNode {
           <div className={page.sectionInner}>
             <div className={page.sectionHead}>
               <Heading as="h2" className={page.sectionTitle}>
-                <span className={page.sectionMark}>02.</span>
                 Other bases
               </Heading>
               <p className={page.sectionSub}>
@@ -335,7 +333,6 @@ export default function Variants(): ReactNode {
           <div className={page.sectionInner}>
             <div className={page.sectionHead}>
               <Heading as="h2" className={page.sectionTitle}>
-                <span className={page.sectionMark}>03.</span>
                 Each image in detail
               </Heading>
               <p className={page.sectionSub}>
@@ -358,7 +355,6 @@ export default function Variants(): ReactNode {
           <div className={page.sectionInner}>
             <div className={page.sectionHead}>
               <Heading as="h2" className={page.sectionTitle}>
-                <span className={page.sectionMark}>04.</span>
                 BuildStream variants
               </Heading>
               <p className={page.sectionSub}>

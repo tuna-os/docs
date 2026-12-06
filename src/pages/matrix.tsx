@@ -73,7 +73,6 @@ export default function Matrix(): ReactNode {
           <div className={page.sectionInner}>
             <div className={page.sectionHead}>
               <Heading as="h2" className={page.sectionTitle}>
-                <span className={page.sectionMark}>01.</span>
                 The matrix
               </Heading>
               <p className={page.sectionSub}>
@@ -107,7 +106,6 @@ export default function Matrix(): ReactNode {
           <div className={page.sectionInner}>
             <div className={page.sectionHead}>
               <Heading as="h2" className={page.sectionTitle}>
-                <span className={page.sectionMark}>02.</span>
                 The desktops
               </Heading>
               <p className={page.sectionSub}>
@@ -123,7 +121,6 @@ export default function Matrix(): ReactNode {
           <div className={page.sectionInner}>
             <div className={page.sectionHead}>
               <Heading as="h2" className={page.sectionTitle}>
-                <span className={page.sectionMark}>03.</span>
                 BuildStream image variants
               </Heading>
               <p className={page.sectionSub}>

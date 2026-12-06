@@ -111,7 +111,6 @@ export default function Flatpak(): ReactNode {
           <div className={clsx(styles.sectionInner, styles.sectionNarrow)}>
             <div className={styles.sectionHead}>
               <Heading as="h2" className={styles.sectionTitle}>
-                <span className={styles.sectionMark}>01.</span>
                 Add the FlatPark remote
               </Heading>
             </div>
@@ -131,7 +130,6 @@ export default function Flatpak(): ReactNode {
           <div className={styles.sectionInner}>
             <div className={styles.sectionHead}>
               <Heading as="h2" className={styles.sectionTitle}>
-                <span className={styles.sectionMark}>02.</span>
                 Available apps
               </Heading>
               <p className={styles.sectionSub}>
@@ -150,7 +148,6 @@ export default function Flatpak(): ReactNode {
           <div className={clsx(styles.sectionInner, styles.sectionNarrow)}>
             <div className={styles.sectionHead}>
               <Heading as="h2" className={styles.sectionTitle}>
-                <span className={styles.sectionMark}>03.</span>
                 Install an app
               </Heading>
             </div>
