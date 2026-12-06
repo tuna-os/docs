@@ -12,7 +12,6 @@ export default function Projects(): ReactNode {
       description="All projects in the TunaOS ecosystem: OS images, desktop apps, installers, ISO builders, and tooling.">
       <header className={page.hero}>
         <div className={page.heroInner}>
-          <span className={page.eyebrow}>tuna-os</span>
           <Heading as="h1" className={page.heroTitle}>
             Projects
           </Heading>

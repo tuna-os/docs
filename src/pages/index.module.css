@@ -136,10 +136,7 @@
 }
 
 .grad {
-  background: linear-gradient(115deg, #5dabf0 0%, #4d9be0 70%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--tu-accent);
 }
 
 .badgeRow {
@@ -489,9 +486,8 @@
 .foundationNote {
   max-width: 820px;
   margin: 3rem auto 0;
-  padding: 1.6rem 2rem 1.6rem 1.6rem;
+  padding: 1.6rem 2rem;
   border: none;
-  border-left: 2px solid var(--tu-accent);
   border-radius: 6px;
   background: var(--tu-panel);
 }
@@ -568,17 +564,6 @@
 .ctaInner {
   position: relative;
   z-index: 1;
-}
-
-.ctaKicker {
-  display: inline-block;
-  margin-bottom: 0.6rem;
-  font-family: var(--tu-mono);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--tu-accent-soft);
 }
 
 .ctaTitle {
@@ -663,17 +648,6 @@
    cards". Each band below has its own structure — bento, split list, flow,
    lead card — and the section backgrounds alternate, so scrolling reads as a
    sequence of different things rather than the same thing six times. */
-
-.sectionEyebrow {
-  display: inline-block;
-  margin-bottom: 0.9rem;
-  font-family: var(--tu-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--tu-accent-soft);
-}
 
 .sectionTitle {
   font-family: var(--tu-display);

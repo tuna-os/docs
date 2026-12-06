@@ -18,15 +18,13 @@ import styles from './index.module.css';
 type SectionHeadProps = {
   title: string;
   sub?: string;
-  eyebrow?: string;
   // On the heading, not the section: Docusaurus checks anchors on Heading ids.
   id?: string;
 };
 
-function SectionHead({title, sub, eyebrow, id}: SectionHeadProps): ReactNode {
+function SectionHead({title, sub, id}: SectionHeadProps): ReactNode {
   return (
     <div className={styles.sectionHead}>
-      {eyebrow && <span className={styles.sectionEyebrow}>{eyebrow}</span>}
       <Heading as="h2" id={id} className={styles.sectionTitle}>
         {title}
       </Heading>
@@ -116,7 +114,6 @@ function RecommendedBand(): ReactNode {
       <div className="container">
         <SectionHead
           id="start"
-          eyebrow="Start here"
           title="The download we recommend"
           sub="The flagship image, built from source. Everything else on this page is optional."
         />
@@ -205,7 +202,6 @@ function YourStuffBand(): ReactNode {
       <div className="container">
         <SectionHead
           id="your-stuff"
-          eyebrow="Your stuff"
           title="Your files, photos and email come with you"
           sub="Switching should not mean starting over. The things you open every day have a home here from the first start."
         />
@@ -260,7 +256,6 @@ function FitsBand(): ReactNode {
       <div className="container">
         <SectionHead
           id="will-it-run"
-          eyebrow="Before you start"
           title="Will it run on your computer?"
           sub="Three checks — the same ones the install guide starts with. Most computers pass all three, and you can try TunaOS from the USB stick before you install: nothing on the drive changes until you press the final Install button."
         />
@@ -389,7 +384,6 @@ function DesktopBand(): ReactNode {
       <div className="container">
         <SectionHead
           id="desktops"
-          eyebrow="Desktops"
           title="Or choose your desktop"
           sub="Underneath, every one of these is the same TunaOS — same installer, same updates. The desktop is just the look and feel. Pick the one that sounds like you. No pictures here on purpose: each card links to the desktop's own site, which shows it best."
         />
@@ -452,7 +446,6 @@ function WindowsBand(): ReactNode {
       <div className="container">
         <SectionHead
           id="windows"
-          eyebrow="From Windows"
           title="Coming from Windows? Move this computer to TunaOS"
           sub="This is the move route. Escape Hatch does the moving in its Move this computer mode. One question picks your path. Do you keep Windows on this computer, or replace it? Keep Windows, and your files stay where they are. Replace it, and you copy your files somewhere safe first. On the keep path, you can take TunaOS off again in Windows Settings, like any other app."
         />
@@ -608,7 +601,6 @@ function FaqBand(): ReactNode {
       <div className="container">
         <SectionHead
           id="faq"
-          eyebrow="Questions"
           title="Questions people ask first"
           sub="Short answers, in plain words. The full FAQ covers the rest, including the technical questions."
         />
@@ -636,7 +628,6 @@ function FinalCta(): ReactNode {
   return (
     <section className={styles.ctaBand}>
       <div className={clsx('container', styles.ctaInner)}>
-        <span className={styles.ctaKicker}>Get started</span>
         <Heading as="h2" className={styles.ctaTitle}>
           Install TunaOS
         </Heading>
@@ -668,8 +659,8 @@ function PromiseBand(): ReactNode {
     {
       icon: 'disc',
       name: 'The same installer',
-      desc: 'One program, fishermand, does the disk work for every desktop. Each desktop has its own screens on top. One medium file boots as a CD and as a USB stick.',
-      limit: 'CI builds this medium and tests it. The ISO you download today may still use the older installer.',
+      desc: 'One installer does the disk work for every desktop. Each desktop has its own screens on top. One download boots as a CD and as a USB stick.',
+      limit: 'We build and test the installer. The ISO you download today may still use the older installer.',
     },
     {
       icon: 'layers',
@@ -695,7 +686,6 @@ function PromiseBand(): ReactNode {
     <section className={styles.section}>
       <div className="container">
         <SectionHead
-          eyebrow="What you get"
           title="One experience, whichever base you pick"
           sub="The same desktop, installer, update model and first boot on every base. Each card says what is proven today, and what is not."
         />
@@ -727,7 +717,6 @@ function GridBand(): ReactNode {
       <div className="container">
         <SectionHead
           id="one-experience"
-          eyebrow="The experiment"
           title="One experience, many bases"
           sub={`We test the same install on each base and desktop. ${counts.proven} cells are proven so far. Most are not. The grid shows which. New here? You do not need the grid: take the recommended download above, or Bonito with the Tuna desktop, the most proven install in the grid.`}
         />
@@ -743,7 +732,6 @@ function HowWeCheckBand(): ReactNode {
       <div className="container">
         <SectionHead
           id="how-we-check"
-          eyebrow="Evidence"
           title="How we check it"
           sub="A desktop counts as done when a real install passes seven stages. It must pass from a USB stick and from a CD. Someone reads the pictures."
         />

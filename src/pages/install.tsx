@@ -109,7 +109,6 @@ function Content(): ReactNode {
     <>
       <header className={styles.hero}>
         <div className={styles.heroInner}>
-          <span className={styles.eyebrow}>Install</span>
           <Heading as="h1" className={styles.heroTitle}>
             {app.name}
           </Heading>

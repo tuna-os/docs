@@ -16,7 +16,6 @@
   max-width: 70ch;
   padding: 0.85rem 1.1rem;
   border-radius: 6px;
-  border-left: 2px solid #f0b45d;
   background: rgba(240, 180, 93, 0.1);
   color: var(--tu-dim);
 }
