@@ -36,14 +36,17 @@ App ID: `org.tunaos.blueshell`
 
 ## Installation
 
-### Flatpak (TunaOS remote)
+### Flatpak (FlatPark)
 
 ```bash
-flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo
-flatpak install tuna-os org.tunaos.blueshell
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo
+flatpak install flatpark org.tunaos.blueshell
 ```
 
-CI publishes x86_64 and aarch64 builds on every push to `ptyxis-port`.
+[FlatPark](https://flatpark.org/apps/org.tunaos.blueshell) repackages the
+x86_64 and aarch64 tarballs of each Blueshell release. FlatPark apps use
+Flathub runtimes, so add both remotes.
 
 ### Flatpak (build it yourself)
 
@@ -93,5 +96,5 @@ Ghostty every day.
 ## Links
 
 * [GitHub](https://github.com/tuna-os/blueshell)
-* [Ghostty](/docs/ghostty) — the upstream terminal, also on this remote
+* [Ghostty](/docs/ghostty) — the upstream terminal, built by TunaOS
 * [Ptyxis](https://gitlab.gnome.org/chergert/ptyxis) — the GNOME container terminal behind these features

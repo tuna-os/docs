@@ -25,12 +25,11 @@ a command palette, full-text search, and a built-in disk analyzer.
 
 ## Installation
 
-### Flatpak (TunaOS remote)
+### Flatpak
 
-```bash
-flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo
-flatpak install tuna-os org.tunaos.mariner
-```
+Mariner is not on [FlatPark](https://flatpark.org) yet. TunaOS has
+submitted it. TunaOS does not use its old `tuna-os` Flatpak remote. Until then, use
+the AUR package or build from source.
 
 ### Arch Linux (AUR)
 

@@ -249,6 +249,7 @@ export const PROJECTS: Project[] = [
     accent2: '#eab308',
     repo: 'https://github.com/tuna-os/Tavern',
     docs: '/docs/tavern',
+    flathub: 'org.tunaos.tavern',
     stats: [
       {label: 'Toolkit', value: 'GTK 4 · Libadwaita'},
       {label: 'Backend', value: 'Homebrew'},
@@ -263,7 +264,7 @@ export const PROJECTS: Project[] = [
       {emoji: '🐧', title: 'Linux first', text: 'Smart filtering hides macOS-only casks on Linux; full dark-mode and responsive layouts.'},
     ],
     install: [
-      {label: 'Flatpak (Linux, recommended)', code: 'flatpak remote-add --user --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo\nflatpak install --user tuna-os org.tunaos.Tavern'},
+      {label: 'Flatpak from FlatPark (Linux, recommended)', code: 'flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak --user remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo\nflatpak --user install flatpark org.tunaos.tavern'},
       {label: 'Homebrew (macOS + Linux)', code: 'brew tap tuna-os/homebrew-tap\nbrew install --cask tuna-os/tap/tavern'},
     ],
     screenshots: [
@@ -288,12 +289,11 @@ export const PROJECTS: Project[] = [
     accent2: '#62a0ea',
     repo: 'https://github.com/tuna-os/mandelbrot',
     docs: '/docs/mandelbrot',
-    flathub: 'org.tunaos.mandelbrot',
     logo: 'https://raw.githubusercontent.com/tuna-os/mandelbrot/main/data/icons/org.tunaos.mandelbrot.svg',
     stats: [
       {label: 'Toolkit', value: 'GTK 4 · Libadwaita'},
       {label: 'Engine', value: 'matrix-rust-sdk'},
-      {label: 'Install', value: 'Flatpak'},
+      {label: 'Install', value: 'From source'},
     ],
     features: [
       {emoji: '📞', title: 'Native calls', text: 'End-to-end encrypted MatrixRTC voice and video calling with a fully native GNOME UI and no embedded browser. Experimental.'},
@@ -304,7 +304,6 @@ export const PROJECTS: Project[] = [
       {emoji: '🔐', title: 'Full E2EE', text: 'Cross-signing, QR and emoji verification, key backup, and recovery, inherited from Fractal.'},
     ],
     install: [
-      {label: 'Flatpak (TunaOS remote)', code: 'flatpak remote-add --user --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo\nflatpak install --user tuna-os org.tunaos.mandelbrot'},
       {label: 'Build from source', code: 'git clone https://github.com/tuna-os/mandelbrot\ncd mandelbrot\nflatpak-builder --user --install build org.tunaos.mandelbrot.json'},
     ],
     screenshots: [
@@ -425,7 +424,7 @@ export const PROJECTS: Project[] = [
       {emoji: '🤝', title: 'Suite family', text: 'Shares the suite-common scaffold with <a href="/letters">Letters</a> and <a href="/decks">Decks</a>.'},
     ],
     install: [
-      {label: 'Flatpak (TunaOS remote)', code: 'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo\nflatpak install tuna-os org.tunaos.tables'},
+      {label: 'Flatpak (FlatPark)', code: 'flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo\nflatpak install flatpark org.tunaos.tables'},
       {label: 'Build from source', code: 'git clone https://github.com/tuna-os/gtk-office-suite.git\ncd gtk-office-suite\ncargo run -p tables'},
     ],
     screenshots: [
@@ -463,7 +462,7 @@ export const PROJECTS: Project[] = [
     ],
     flatpakRust: 'org.tunaos.letters',
     install: [
-      {label: 'TunaOS Flatpak remote', code: 'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo\nflatpak install tuna-os org.tunaos.letters'},
+      {label: 'Flatpak (FlatPark)', code: 'flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo\nflatpak install flatpark org.tunaos.letters'},
       {label: 'Build from source', code: 'git clone https://github.com/tuna-os/gtk-office-suite.git\ncd gtk-office-suite\ncargo run -p letters'},
     ],
     screenshots: [
@@ -501,7 +500,7 @@ export const PROJECTS: Project[] = [
       {emoji: '🤝', title: 'Suite family', text: 'Shares the suite-common scaffold with <a href="/tables">Tables</a> and <a href="/letters">Letters</a>.'},
     ],
     install: [
-      {label: 'Flatpak (TunaOS remote)', code: 'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo\nflatpak install tuna-os org.tunaos.decks'},
+      {label: 'Flatpak (FlatPark)', code: 'flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo\nflatpak install flatpark org.tunaos.decks'},
       {label: 'Build from source', code: 'git clone https://github.com/tuna-os/gtk-office-suite.git\ncd gtk-office-suite\ncargo run -p decks'},
     ],
     screenshots: [
@@ -523,7 +522,6 @@ export const PROJECTS: Project[] = [
     accent2: '#22d3ee',
     repo: 'https://github.com/tuna-os/mariner',
     docs: '/docs/mariner',
-    flathub: 'org.tunaos.mariner',
     stats: [
       {label: 'Toolkit', value: 'GTK 4 · Libadwaita'},
       {label: 'Based on', value: 'GNOME Files (Nautilus)'},
@@ -538,7 +536,6 @@ export const PROJECTS: Project[] = [
       {emoji: '📊', title: 'Built-in disk analyzer', text: 'See what\'s eating your disk space without a separate app.'},
     ],
     install: [
-      {label: 'Flatpak (TunaOS remote)', code: 'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo\nflatpak install tuna-os org.tunaos.mariner'},
       {label: 'Arch Linux (AUR)', code: 'paru -S mariner-git      # or: yay -S mariner-git'},
       {label: 'Build from source', code: 'git clone https://github.com/tuna-os/mariner.git\ncd mariner\nnpm install\nnpm start'},
     ],
@@ -576,7 +573,7 @@ export const PROJECTS: Project[] = [
       {emoji: '🖼️', title: 'Kitty graphics', text: 'Inline images in the terminal, plus OSC 8 hyperlinks, splits and a fuzzy command palette.'},
     ],
     install: [
-      {label: 'Flatpak (TunaOS remote)', code: 'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo\nflatpak install tuna-os org.tunaos.blueshell'},
+      {label: 'Flatpak (FlatPark)', code: 'flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo\nflatpak install flatpark org.tunaos.blueshell'},
       {label: 'Build the Flatpak yourself', code: 'flatpak-builder --install --user build-dir flatpak/org.tunaos.blueshell.yml'},
       {label: 'Build from source', code: 'sudo dnf install blueprint-compiler gtk4-layer-shell-devel libadwaita-devel\nzig build -Dapp-runtime=gtk -Doptimize=ReleaseFast'},
     ],
@@ -646,7 +643,7 @@ export const PROJECTS: Project[] = [
     },
     // <!-- /PERF-TABLE -->
     install: [
-      {label: 'Flatpak (TunaOS remote)', code: 'flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo\nflatpak install tuna-os org.tunaos.compass'},
+      {label: 'Flatpak (FlatPark)', code: 'flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo\nflatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo\nflatpak install flatpark org.tunaos.compass'},
       {label: 'Start it, and check your desktop', code: 'flatpak run org.tunaos.compass start\nflatpak run org.tunaos.compass doctor'},
       {label: 'Run from source', code: 'git clone https://github.com/tuna-os/compass.git\ncd compass\ncargo run -p compass -- ui'},
     ],

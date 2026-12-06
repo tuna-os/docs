@@ -7,8 +7,13 @@ import Icon, {type IconName} from '@site/src/components/Icon';
 
 import styles from '@site/src/css/page.module.css';
 
-const REMOTE_ADD =
-  'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo';
+// TunaOS apps are published on FlatPark (flatpark.org). FlatPark apps use
+// Flathub runtimes, so both remotes are added. The old tuna-os remote
+// (tunaos.org/flatpak) is not used.
+const REMOTE_ADD = [
+  'flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo',
+  'flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo',
+].join('\n');
 
 const APPS: {
   id: string;
@@ -35,13 +40,6 @@ const APPS: {
     description: 'Pure Rust GTK4 presentation app — native canvas editing.',
   },
   {
-    id: 'org.tunaos.mariner',
-    name: 'Mariner',
-    icon: 'box',
-    description:
-      'GNOME Files alternative — typeahead, dual-pane, Quick Look, full-text search.',
-  },
-  {
     id: 'org.tunaos.tavern',
     name: 'Tavern',
     icon: 'package',
@@ -55,24 +53,22 @@ const APPS: {
       'Container-native terminal for GNOME — the Ghostty engine, the Ptyxis experience.',
   },
   {
-    id: 'com.mitchellh.ghostty',
-    name: 'Ghostty',
-    icon: 'zap',
-    description: 'The upstream terminal, republished here unmodified and rebuilt weekly.',
-  },
-  {
     id: 'org.tunaos.compass',
     name: 'Compass',
     icon: 'compass',
     description:
       'Keyboard-first launcher — a Rust rewrite of Vicinae that runs Raycast extensions.',
   },
-  {
-    id: 'org.bootcinstaller.Installer',
-    name: 'bootc-installer',
-    icon: 'disc',
-    description: 'Graphical OS installer for bootc-based systems.',
-  },
+];
+
+// Not on FlatPark yet: their FlatPark submissions are open. Until they land,
+// install them from their own repositories.
+const PENDING: {name: string; repo: string}[] = [
+  {name: 'Mariner', repo: 'https://github.com/tuna-os/mariner'},
+  {name: 'Ghostty (TunaOS build)', repo: 'https://github.com/tuna-os/blueshell'},
+  {name: 'Mandelbrot', repo: 'https://github.com/tuna-os/mandelbrot'},
+  {name: 'Dualcut', repo: 'https://github.com/tuna-os/dualcut'},
+  {name: 'Quickcast', repo: 'https://github.com/tuna-os/quickcast'},
 ];
 
 function AppCard({app}: {app: (typeof APPS)[number]}): ReactNode {
@@ -96,7 +92,7 @@ export default function Flatpak(): ReactNode {
   return (
     <Layout
       title="Flatpaks"
-      description="Flatpaks: the GNOME office suite, terminals, a file manager, a launcher, and a Homebrew front end, installable on any distribution.">
+      description="Flatpaks on FlatPark: the GNOME office suite, a terminal, a launcher, and a Homebrew front end, installable on any distribution.">
       <header className={styles.hero}>
         <div className={styles.heroInner}>
           <span className={styles.eyebrow}>Flatpaks</span>
@@ -104,9 +100,9 @@ export default function Flatpak(): ReactNode {
             Flatpaks
           </Heading>
           <p className={styles.heroLede}>
-            Letters, Tables, Decks, Mariner, Tavern, Blueshell, Ghostty, Compass and
-            bootc-installer, built here and installable on any distribution that runs
-            Flatpak. Add one remote and they all show up.
+            Letters, Tables, Decks, Tavern, Blueshell and Compass, published on{' '}
+            <a href="https://flatpark.org">FlatPark</a> and installable on any
+            distribution that runs Flatpak.
           </p>
         </div>
       </header>
@@ -117,7 +113,7 @@ export default function Flatpak(): ReactNode {
             <div className={styles.sectionHead}>
               <Heading as="h2" className={styles.sectionTitle}>
                 <span className={styles.sectionMark}>01.</span>
-                Add the remote
+                Add the FlatPark remote
               </Heading>
             </div>
             <pre className={styles.code}>
@@ -125,8 +121,9 @@ export default function Flatpak(): ReactNode {
             </pre>
             <p className={styles.prose} style={{marginTop: '1rem'}}>
               Or download{' '}
-              <a href="/flatpak/tuna-os.flatpakrepo">tuna-os.flatpakrepo</a> and open it
-              with GNOME Software.
+              <a href="https://dl.flatpark.org/flatpark.flatpakrepo">flatpark.flatpakrepo</a>{' '}
+              and open it with GNOME Software. FlatPark apps use Flathub runtimes, so
+              add both remotes.
             </p>
           </div>
         </section>
@@ -159,7 +156,7 @@ export default function Flatpak(): ReactNode {
               </Heading>
             </div>
             <pre className={styles.code}>
-              <code>flatpak install tuna-os org.tunaos.letters</code>
+              <code>flatpak install flatpark org.tunaos.letters</code>
             </pre>
             <p className={styles.prose} style={{marginTop: '1rem'}}>
               Replace <code>org.tunaos.letters</code> with any app ID above. The office
@@ -168,6 +165,17 @@ export default function Flatpak(): ReactNode {
                 tuna-os/gtk-office-suite
               </a>
               .
+            </p>
+            <p className={styles.prose} style={{marginTop: '1rem'}}>
+              Not on FlatPark yet:{' '}
+              {PENDING.map((app, i) => (
+                <span key={app.name}>
+                  {i > 0 && ', '}
+                  <a href={app.repo}>{app.name}</a>
+                </span>
+              ))}
+              . Their FlatPark submissions are open; until then, refer to each
+              repository for how to install it.
             </p>
             <div className={clsx(styles.btnRow, styles.btnRowLeft)}>
               <Link className={clsx('button', styles.btnPrimary)} to="/office">

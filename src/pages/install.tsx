@@ -11,8 +11,12 @@ import styles from '@site/src/css/page.module.css';
 
 type InstallApp = {name: string; summary: string; tagline: string};
 
-const REMOTE_ADD =
-  'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo';
+// TunaOS apps are published on FlatPark. FlatPark apps use Flathub runtimes,
+// so both remotes are added. The old tuna-os remote is not used.
+const REMOTE_ADD = [
+  'flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo',
+  'flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo',
+].join('\n');
 
 // Derived from the shared project data (src/data/projects.ts) via each
 // project's flathub/flatpakRust app ID — not a separate hand-maintained
@@ -115,9 +119,9 @@ function Content(): ReactNode {
       </header>
 
       <main>
-        <Step mark="01." title="Add the Flatpak remote">
+        <Step mark="01." title="Add the FlatPark remote">
           <p className={styles.prose} style={{marginBottom: '0.9rem'}}>
-            If you have not already, add the TunaOS Flatpak repository:
+            If you have not already, add the FlatPark and Flathub remotes:
           </p>
           <pre className={styles.code}>
             <code>{REMOTE_ADD}</code>
@@ -128,7 +132,7 @@ function Content(): ReactNode {
           <div className={clsx(styles.btnRow, styles.btnRowLeft)} style={{marginTop: 0}}>
             <a
               className={clsx('button', styles.btnPrimary)}
-              href={`/flatpak/appstream/${appId}.flatpakref`}>
+              href={`https://dl.flatpark.org/${appId}.flatpakref`}>
               Install {app.name}
             </a>
           </div>
@@ -136,8 +140,12 @@ function Content(): ReactNode {
             Or install it from the terminal:
           </p>
           <pre className={styles.code}>
-            <code>flatpak install tuna-os {appId}</code>
+            <code>flatpak install flatpark {appId}</code>
           </pre>
+          <p className={styles.prose} style={{marginTop: '0.9rem'}}>
+            The app's page on FlatPark:{' '}
+            <a href={`https://flatpark.org/apps/${appId}`}>flatpark.org/apps/{appId}</a>
+          </p>
         </Step>
 
         <Step mark="03." title="Run it">
