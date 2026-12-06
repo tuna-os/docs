@@ -66,6 +66,7 @@ Existing packages use one of these layouts:
 | `packaging/<format>/` | Shared format-specific packaging and helpers |
 | `build-order*.yml` | Native build dependency order |
 | `manifests/` | Factory catalog, dependency trees, target queues, and build contracts |
+| `wolfi/recipes/<name>.yaml` | Melange recipe for an apk package of the Wolfi-based `wolffish` variant. Read [wolfi/README.md](https://github.com/tuna-os/tunaos-packages/blob/main/wolfi/README.md) first |
 
 Start from a nearby package in the same family. If adding a package-factory
 recipe, use `packages/_template/package.yaml` and declare only targets the

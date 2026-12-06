@@ -1,5 +1,5 @@
 ---
-sidebar_position: 39
+sidebar_position: 40
 title: "release"
 ---
 
@@ -343,8 +343,49 @@ package versions are mapped so the final `X.Y.Z` always upgrades over them:
 | `v1.0.0` | `1.0.0` | `1.0.0` | `1.0.0` |
 
 Publish it as a GitHub prerelease (`gh release create vX.Y.Z-beta.N
---prerelease`) and list every open release gate under "Known limitations":
+--prerelease`; [automatic betas](#automatic-betas) do this from green `main`) and list every open release gate under "Known limitations":
 a beta does not claim the gates in the [roadmap](https://github.com/tuna-os/tuna-desktop/blob/main/docs/roadmap.md#global-decision-gates).
+
+## Automatic betas
+
+The owner gave standing approval for beta releases: they do not wait for
+the owner. `.github/workflows/beta-release.yml` cuts the next
+`vX.Y.Z-beta.N` (or `-rc.N`) from green `main`; `scripts/tuna-beta-plan`
+makes the decision. It keeps every gate a manual beta has and adds none of
+its own exemptions:
+
+| Gate | Rule |
+|---|---|
+| Last release | The last tag has its GitHub Release. A final `vX.Y.Z` ends the automatic track; the next series is a maintainer's call. |
+| Green `main` | The candidate is the newest `main` commit with a successful nested-stress run (`stress.yml`, nightly or dispatched) whose latest `ci` run (push, nightly or dispatched) succeeded with `ci-gate` green, as [ADR 0008](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0008-v1-beta-track-and-release-scope.md) requires. |
+| Something to ship | A first-parent commit since the last tag changes `crates/`, `share/`, `packaging/`, `third-party/`, `Cargo.toml`, `Cargo.lock` or `scripts/tuna-release` (Markdown, `tests/` and `benches/` do not count) and has neither the `release:skip` label nor a `Release: skip` trailer. |
+| Visual review | `docs/reviews/<tag>.md` exists at the candidate with no `TBD`, as `scripts/tuna-release` requires. |
+| Package | `scripts/tuna-release` (no `--allow-dirty`) builds the `.deb` from the candidate with the tag set locally; `scripts/check-release-package`, `scripts/check-deb-clean-install` on `ubuntu:26.04` and every binary's `--version` must pass. |
+| Cadence | The daily run (09:00 UTC) cuts at most one beta per 7 days. A manual dispatch skips the cadence. |
+
+Only after the package checks pass does the workflow create the tag
+(`gh release create --target`) and publish the prerelease with the `.deb`.
+A failed build leaves no tag. The notes are `docs/releases/<tag>.md` when the
+candidate has one; otherwise they are generated: the pull requests merged
+since the last tag, and every parity-ledger row that is not exactly `pass`
+as a known limitation. Demo media (checklist steps 7–9) are not captured
+automatically; capture and attach them by hand when a release needs them.
+
+The visual review is the one step automation cannot do. When everything
+else is green and the review is missing, the workflow keeps one open issue,
+"Release `<tag>`: visual review needed", that names the candidate commit and
+the ci run whose `gtk-shell` and `journey-shots` frames to review. Merge the
+review (and optionally curated notes); the next run whose candidate commit
+contains it releases, and closes the issue.
+
+A beta tag does not change `marlin:tuna` by itself: TunaOS rebuilds the
+package from the tag in tuna-os/tunaos-packages
+(`packages/tuna-desktop/package.yaml`) and then the image.
+
+Try it without publishing: `gh workflow run beta-release.yml -f dry_run=true`
+plans, then builds and checks the package (the last tag, as a rehearsal,
+when there is nothing new), and publishes nothing. Set the repository
+variable `TUNA_AUTO_BETA` to `off` to stop the automation.
 
 ## Upgrade and uninstall
 

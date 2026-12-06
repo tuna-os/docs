@@ -1,5 +1,5 @@
 ---
-sidebar_position: 17
+sidebar_position: 18
 title: "extensions"
 ---
 
@@ -122,6 +122,9 @@ Extensions are untrusted code. The authority model follows the
   message quota, restart policy and audit logging.
 - **Revocation.** Revoking a grant while the extension runs stops broker
   and service access within a documented bound.
+
+The first slice of this architecture, a panel applet contract, is proposed in
+[ADR 0012](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0012-out-of-process-panel-applet-contract.md).
 
 ### IPC options
 

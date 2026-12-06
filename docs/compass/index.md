@@ -110,15 +110,20 @@ tier boots GNOME, installs the Flatpak and drives the real launcher on every nig
 
 ### Flatpak (recommended)
 
-Compass is published in the TunaOS Flatpak remote:
+Compass is published on [FlatPark](https://flatpark.org/apps/org.tunaos.compass). Its runtime
+comes from Flathub, so add both remotes:
 
 ```sh
-flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo
-flatpak install tuna-os org.tunaos.compass
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo
+flatpak install flatpark org.tunaos.compass
 ```
 
+TunaOS no longer uses its old `tuna-os` remote (`tunaos.org/flatpak`). If you installed Compass
+from it, install it again from FlatPark (`flatpak install --reinstall flatpark org.tunaos.compass`).
+
 TunaOS images install Compass for you on the Wayland desktops (GNOME, KDE, COSMIC, niri and
-Tuna Desktop; not XFCE or Pantheon, which start X11 sessions), from this remote, on the first
+Tuna Desktop; not XFCE or Pantheon, which start X11 sessions), from FlatPark, on the first
 start with a network. The declaration is `[flatpak_preinstall]` in
 [tuna-os/tunaOS](https://github.com/tuna-os/tunaOS).
 

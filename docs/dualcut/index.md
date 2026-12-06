@@ -20,28 +20,23 @@ HTTP API for agents) — every surface stays in sync while the app runs.
 
 **[📘 User Guide](https://github.com/tuna-os/dualcut/blob/main/docs/USER_GUIDE.md)** — screenshots captured from the real app. Problems? See [Troubleshooting](https://github.com/tuna-os/dualcut/blob/main/docs/TROUBLESHOOTING.md).
 
-**Install (Flatpak, via the TunaOS remote):**
-
-```sh
-flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo
-flatpak install tuna-os org.tunaos.dualcut
-
-flatpak run org.tunaos.dualcut ~/Videos/myproject.json
-```
-
-Updates land automatically (`flatpak update`) whenever a new `v*` tag ships.
-
-<details>
-<summary>Install a specific release bundle directly (no remote)</summary>
+**Install (Flatpak release bundle):**
 
 ```sh
 # x86_64
 curl -LO https://github.com/tuna-os/dualcut/releases/latest/download/dualcut.flatpak && flatpak install --user --reinstall -y dualcut.flatpak
 # aarch64
 curl -LO https://github.com/tuna-os/dualcut/releases/latest/download/dualcut-aarch64.flatpak && flatpak install --user --reinstall -y dualcut-aarch64.flatpak
+
+flatpak run org.tunaos.dualcut ~/Videos/myproject.json
 ```
 
-</details>
+The bundle needs the GNOME runtime from [Flathub](https://flathub.org/setup).
+A bundle does not update itself: install the next release the same way.
+
+Dualcut is not on [FlatPark](https://flatpark.org) yet; its listing there is
+planned. TunaOS no longer uses its old `tuna-os` Flatpak remote
+(`tunaos.org/flatpak`), so this README no longer points at it.
 
 ## Contribute compute — no code needed
 

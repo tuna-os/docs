@@ -70,6 +70,7 @@ It also supports dependency workarounds that a generic recipe format does not ye
 | `scripts/build-chain.sh` | Shared local/CI RPM build engine |
 | `.github/workflows/` | Per-package, distributed, validation, signing, and publication workflows |
 | `manifests/hummingbird-desktops.yaml` | Fedora Hummingbird desktop RPM catalog |
+| `wolfi/` | Melange recipes for the apk packages of the Wolfi-based `wolffish` variant. See [wolfi/README.md](https://github.com/tuna-os/tunaos-packages/blob/main/wolfi/README.md) |
 
 ## Adding or changing a package
 

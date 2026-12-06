@@ -1,5 +1,5 @@
 ---
-sidebar_position: 36
+sidebar_position: 37
 title: "protocols"
 ---
 
@@ -100,7 +100,7 @@ inside a security context (`crates/compositor/src/osk_ime_tests.rs`).
 | zwp_idle_inhibit_manager_v1 | 1 | an inhibitor holds off the idle lock while its surface is mapped and on screen: one on an unmapped surface, a window that never drew, a hidden or occluded window or one off every output lapses, as the protocol says |
 | zwp_text_input_manager_v3 | 2 | text fields reach the input method (#60) and GNOME's on-screen keyboard; as Mutter 51's text_input_commit_state, a version 2 client's show_input_panel and hide_input_panel set input-panel ON and OFF at commit (the shell's keyboard opens, or closes at once), while enabling a focused version 1 field again stays its ON request; set_available_actions raises Mutter's invalid_action errors and is otherwise accepted. The action, language and preedit_hint events are never sent: Mutter sends no language and no action reachable from GNOME Shell 51, and preedit hints need IBus attributes that input-method-v2 cannot carry (`third-party/smithay/TEXT-INPUT-V3-V2-PATCH.diff`) |
 | zwp_input_method_manager_v2 | 1 | private to the compositor-supervised IBus connection, using the same server-owned transport authorization as virtual keyboard; ordinary applications cannot discover or force-bind it. This is not a public GNOME IME API. One exact live input-method resource owns the seat; unavailable objects and their inert child IDs cannot type, observe surrounding text, reserve popup roles, take grabs or retire the owner |
-| zwp_pointer_gestures_v1 | 3 | swipes reach apps; three-finger swipes are the shell's (overview, workspaces) |
+| zwp_pointer_gestures_v1 | 3 | swipes of one or two fingers, pinches and holds reach the app under the pointer; swipes of three or more fingers are the shell's (overview, workspaces), as in GNOME 51 |
 | zwp_relative_pointer_manager_v1 | 1 | raw motion from the DRM backend |
 | zwp_tablet_manager_v2 | 2 | tablets, tools (pressure, tilt, distance, buttons, tool cursors) and pads (buttons, rings, strips, mode groups, application labels shown on the pad OSD) from libinput on the DRM backend; the vendored Smithay adds pads, labels and version 2 (`third-party/smithay/TABLET-PAD-API-PATCH.diff`); pad dials need libinput 1.26 (the `input` crate's `libinput_1_26` feature), newer than Ubuntu 24.04's 1.25 (#344) |
 | zwp_pointer_constraints_v1 | 1 | a locked pointer stays put; a confined one stays in its window |
