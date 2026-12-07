@@ -1,5 +1,5 @@
 ---
-sidebar_position: 26
+sidebar_position: 28
 title: "modal dim"
 ---
 
@@ -11,7 +11,9 @@ multiplies RGB and preserves premultiplied alpha.
 
 Only native toplevels that actually request `xdg-dialog-v1.set_modal` and have
 a committed buffer trigger their managed parent's dimming. A transient parent
-alone is insufficient. Multiple attached modals keep one parent dimmed; closing
+alone is insufficient. An X11 dialog the compositor has attached to a managed X11 parent (the relation
+modal focus and input blocking already use) dims that parent the same way.
+Multiple attached modals keep one parent dimmed; closing
 one cannot undim it while another remains. Removing the modal flag, minimizing
 or unmapping the last modal restores brightness. Removing a parent releases its
 transition. Reversing a fade starts from the current multiplier.
@@ -56,6 +58,7 @@ enabled default. The proof records fixture schemas when this host lacks GNOME
 controls brightness here; modal placement and focus policy remain separate.
 
 This implements the native normal scene. Paired GNOME captures, native GPU/DRM,
-X11 modal classification, overview preview dimming, installed settings delivery,
+X11 modal classification against a real X11 client (the logic is wired but
+not yet proven), overview preview dimming, installed settings delivery,
 color-management precision, nested modal stacks and performance
 remain unqualified. The ledger therefore remains partial.

@@ -58,19 +58,15 @@ so an installed system continues to update. To move to the new name, run
 [`docs/migration-brussels.md`](https://github.com/tuna-os/brussels/blob/main/docs/migration-brussels.md) for the checks
 and the schedule.
 
-## brussels-winblues: party like it is 1995, on Wayland
+## brussels-retro: a classic look, on Wayland
 
-![The brussels-winblues desktop: a file manager and the appearance settings with beveled gray windows, navy title bars, and an open Start menu](https://raw.githubusercontent.com/tuna-os/brussels/main/docs/images/winblues/hero.webp)
+Gray bevels. Navy title bars. A chunky taskbar. Below them is a 2026 system:
+an immutable image, XFCE, and a Wayland compositor (xfwl4) that draws this
+classic look. The variant is one small layer on top of Brussels.
 
-Gray bevels. Navy title bars. A chunky taskbar and a penguin on the Start
-button. Below them is a 2026 system: an immutable image, XFCE, and a Wayland
-compositor (xfwl4) that draws this classic look.
-
-The look is the [Chicago95](https://github.com/grassmunk/Chicago95) theme.
-The variant is one small layer on top of Brussels.
-
-**You cannot install it yet.** We have not published the image. See more
-pictures and the details in [`docs/winblues.md`](https://github.com/tuna-os/brussels/blob/main/docs/winblues.md).
+**You cannot install it yet.** The package stays private until a build with
+the artwork and name changes of [issue 330](https://github.com/tuna-os/brussels/issues/330)
+has passed. See [`docs/retro.md`](https://github.com/tuna-os/brussels/blob/main/docs/retro.md).
 
 ## Stable release channel
 
@@ -83,11 +79,12 @@ podman pull ghcr.io/tuna-os/brussels:stable
 sudo bootc switch ghcr.io/tuna-os/brussels:stable
 ```
 
-The workflow publishes the stable live ISO and checksum under
-`https://pub-<configured-r2-domain>/xfce-linux/stable/`. Their names are
-`xfce-linux-live-latest.iso` and `xfce-linux-live-latest.iso-CHECKSUM`.
-The promotion workflow verifies both objects before it marks the release as
-ready. Thus, downstream download pages can safely use those stable names.
+Nothing goes to R2. `build-iso.yml` builds and boot-checks the live ISO and
+keeps it, with its checksum, as a GitHub Actions artifact. A manual dispatch
+on `main` with `sign=true` also signs it. User media moves to ghcr.io the
+TunaOS way ([tunaOS ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md)).
+It is the signed installer image `ghcr.io/tuna-os/brussels-installer`. The
+browser builder and Escape Hatch fetch and write it.
 
 ## Verifying Signatures
 
@@ -98,6 +95,10 @@ cosign verify ghcr.io/tuna-os/brussels:latest \
   --certificate-identity https://github.com/tuna-os/brussels/.github/workflows/build-multirunner.yml@refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
+
+The identity ends in `@refs/heads/main` on purpose. Nightly and stable ISOs are
+both signed by the workflow file on `main`. A signature from the same workflow
+on another branch does not pass this check.
 
 Images from before this change have no signature, and the command fails for
 them. See [`docs/signing.md`](https://github.com/tuna-os/brussels/blob/main/docs/signing.md) for `:stable`, the variants,
@@ -110,7 +111,7 @@ such as `xfce-linux-live-<date>-<sha>.iso.sig`):
 cosign verify-blob xfce-linux-live-<date>-<sha>.iso \
   --certificate xfce-linux-live-<date>-<sha>.iso.cert \
   --signature xfce-linux-live-<date>-<sha>.iso.sig \
-  --certificate-identity-regexp '^https://github\.com/tuna-os/(brussels|xfce-linux)/\.github/workflows/build-iso\.yml@' \
+  --certificate-identity-regexp '^https://github\.com/tuna-os/(brussels|xfce-linux)/\.github/workflows/build-iso\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
@@ -119,7 +120,7 @@ cosign verify-blob xfce-linux-live-<date>-<sha>.iso \
 - [Brussels on tunaos.org](https://tunaos.org/docs/brussels)
 - [Contribution guide](https://github.com/tuna-os/brussels/blob/main/CONTRIBUTING.md)
 - [Documentation index](https://github.com/tuna-os/brussels/blob/main/docs/README.md): the XFCE component set, the
-  session and screen lock, the `brussels-winblues` variant, signatures,
+  session and screen lock, the `brussels-retro` variant, signatures,
   and the CI and ISO pipeline
 
 ## License

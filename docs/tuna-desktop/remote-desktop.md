@@ -1,5 +1,5 @@
 ---
-sidebar_position: 40
+sidebar_position: 42
 title: "remote desktop"
 ---
 
@@ -51,7 +51,7 @@ checks revocation on its 20 ms dispatch loop. Runtime input also checks lock and
 revocation before delivery. These intervals are scheduling bounds, not real-time
 guarantees. Capture nodes share the revocation flag and stop with their grant.
 
-Touch is not implemented or advertised (NotifyTouch* return NotSupported).
+The legacy `NotifyTouchDown`/`Motion`/`Up` calls deliver `wl_touch` contacts at stream coordinates, in a slot namespace of their own per session (so they never collide with a physical contact). Held contacts are lifted on Stop, revocation and lock. EIS touch is not implemented, and `SupportedDeviceTypes` and `ConnectToEIS` still offer keyboard and pointer only. Touch is untested against a real consumer.
 EIS output regions and keymap are snapshots at connection time;
 clients need a new consent session after output/keymap changes. Rebinding is
 limited to 32 device generations per connection to bound unacknowledged object

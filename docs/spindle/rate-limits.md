@@ -136,12 +136,15 @@ account can make the server *hold*.
 | Filters held per user | 1,000 | `[limits] filters_per_user` | 400 `M_LIMIT_EXCEEDED` |
 | Account-data types per user (global + per-room) | 20,000 | `[limits] account_data_per_user` | 400 `M_LIMIT_EXCEEDED`; rewriting an existing type is free |
 | One-time keys held per device | 1,000 | `[limits] one_time_keys_per_device` | 400 `M_LIMIT_EXCEEDED`; counts held plus the batch offered |
+| To-device messages queued per device | 1,000 | `[limits] to_device_per_device` | not refused; the oldest queued messages are dropped. A queue drains only when its device syncs, so the cap is what bounds a device that never does |
+| Devices kept per remote user | 1,000 | `[limits] devices_per_remote_user` | not refused; the rest of the peer's list is not stored. The `/user/devices` answer itself is read at up to 1 MiB |
 | Pushers registered per user | 100 | `[limits] pushers_per_user` | 400 `M_LIMIT_EXCEEDED`; replacing a registration is free |
 | Pending delayed events per sender per room | 100 | `[delayed_events] max_per_room` | 400 `M_LIMIT_EXCEEDED` |
 | Longest delay | 24 h | `[delayed_events] max_delay_ms` | 400, naming the limit |
 | Rate-limit counter keys | 65,536 windows and 65,536 write buckets; identifiers at most 512 bytes | `ratelimit::MAX_TRACKED_KEYS`, `MAX_KEY_BYTES` | new identifiers refused at saturation; expired windows and refilled buckets reclaimed without resetting live budgets |
 | Peer-key fetches | 32 concurrent direct fetches; 8,192 entries in each direct-fetch cache | `federation::MAX_CONCURRENT_KEY_FETCHES`, `MAX_KEY_FETCH_ORIGINS` | excess direct fetches refused; failures retained for 60 s and successful refetches throttled for 10 s |
 | Incoming EDUs processed per transaction | 100 | `inbound::send` | additional EDUs ignored; entire transaction body limited to 1 MiB |
+| Device-list refetches per remote user | coalesced: one fetch per position change, run in the background off the transaction | `e2ee_federation::spawn_device_list_resync` | a burst of gapped updates for one user costs one fetch of their list, however many updates wait on it |
 | Pending delayed events per sender across rooms | 1,000 | `[delayed_events] max_per_user` | 400 `M_LIMIT_EXCEEDED` |
 | PDUs per federation transaction | 50 | fixed (the spec's own number) | 400 `M_BAD_JSON` |
 | Federation transaction id length | 255 bytes | fixed | 400 `M_BAD_JSON`; the id is a replay key, and an unbounded key is a storage sink |
@@ -213,3 +216,11 @@ can grep for it, and the `[limits]`, `[delayed_events]`, `[media]` and
 to `spindle.example.toml` by `scripts/config-drift.py`. A cap that lands
 without a row here is not documented; a row here without a cap behind it
 is a lie. Keep both columns honest.
+
+`contrib/limits/ledger.toml` holds the same inventory in a form that a
+check reads. Its `state` table has a row for each keyspace and for each
+collection that the server keeps behind a lock. A row names the cap or
+the sweep and the test that proves it, or it says `none` and gives a
+reason. `python3 scripts/limits-ledger.py --check` fails when a store has
+no row, and when a row names a cap or a test that the source does not
+have.

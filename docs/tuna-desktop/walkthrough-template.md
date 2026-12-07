@@ -1,5 +1,5 @@
 ---
-sidebar_position: 59
+sidebar_position: 62
 title: "walkthrough template"
 ---
 

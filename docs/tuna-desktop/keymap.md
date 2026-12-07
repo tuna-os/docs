@@ -1,5 +1,5 @@
 ---
-sidebar_position: 23
+sidebar_position: 25
 title: "keymap"
 mdx:
   format: md
@@ -76,7 +76,7 @@ through its settings key (`org.gnome.shell.keybindings`,
 
 | Chord | Effect |
 |---|---|
-| Ctrl+Alt+Tab / Ctrl+Alt+Shift+Tab | Focus the top bar: first / last control (`switch-panels`) |
+| Ctrl+Alt+Tab / Ctrl+Alt+Shift+Tab | Move the keyboard to a focus group (`switch-panels`, ctrlAltTab.js `CtrlAltTabPopup`). Hold Ctrl+Alt: a popup lists Windows and Top Bar, or in the overview Top Bar, Dash, Apps, Windows and Search. Tab or Right selects the next group, Shift+Tab or Left the previous one. Release Alt (or press Enter or Space) to move into the group, or press Escape to close the popup. A quick press selects the second group (Top Bar; Dash in the overview), or with Shift the last group (Top Bar; Search). The Top Bar group focuses its first control |
 | Tab / Shift+Tab, bar focused | Walk every panel control: Activities, clock, tray icons, accessibility, system |
 | Left / Right, bar focused, no menu | Walk the bar's controls (an open menu owns the arrows) |
 | Down, panel menu button focused | Open its menu with the first item focused (popupMenu.js `_onKeyPress`) |
@@ -88,7 +88,7 @@ through its settings key (`org.gnome.shell.keybindings`,
 | Shift+F10 / Menu, quick settings | On a toggle with a menu (or its arrow), the volume slider, or Power Off: open that menu (St `popup-menu`) |
 | Delete / BackSpace, notification focused | Close it: a banner as dismissed, a list message or collapsed group from the list (messageList.js) |
 | Enter / Escape, date menu message list | Enter on a collapsed group expands it (focus moves into it); Escape collapses it back onto the group before the menu closes (calendar.js) |
-| Super+A | App grid: Tab or Down from the search entry focuses the first tile, arrows and Tab walk the tiles across pages, PgUp/PgDn turn pages, Home/End jump to the first/last page, Enter launches, Escape leaves |
+| Super+A | App grid: Tab or Down from the search entry focuses the first tile, arrows and Tab walk the tiles across pages, PgUp/PgDn turn pages, Home/End go to the first/last page with the focus kept on the icon (appDisplay.js), Enter launches, Escape leaves |
 | Tab / Down, overview entry, no search | Into the window previews (the app grid on Super+A), named by window title; arrows and Tab move between them, Enter activates the window, Up from the top row or Shift+Tab from the first returns to the entry, typing returns to it with the text (overviewControls.js focus chain) |
 | Super+1..9 / Super+Ctrl+1..9 | Dash app: switch-or-launch / open a new window |
 | Super+N | Focus the notification banner itself (Enter activates it, Tab reaches its buttons); Escape releases the keyboard and expires the banner (messageTray.js) |
@@ -116,7 +116,7 @@ focused control.
 
 | Surface | Pointer action | Tuna keyboard route | GNOME 51 route | Evidence | State |
 |---|---|---|---|---|---|
-| Top bar | Activities click | Super tap; Ctrl+Alt+Tab then Enter on Activities | `toggle-overview`; panel.js Top Bar group (ctrlAltTab.js) | G-PANEL-FOCUS, G-OVERVIEW-STATE-KEYS | Done |
+| Top bar | Activities click | Super tap; Ctrl+Alt+Tab then Enter on Activities | `toggle-overview`; panel.js Top Bar group (ctrlAltTab.js) | G-PANEL-FOCUS, G-CTRL-ALT-TAB, G-OVERVIEW-STATE-KEYS | Done |
 | Top bar | Clock / System / Accessibility / input-source click | Ctrl+Alt+Tab, Tab/arrows, Enter; Down opens with focus inside; Super+V / Super+S | popupMenu.js `_onKeyPress` (Space/Return toggle, Down opens and focuses) | G-PANEL-FOCUS, G-PANEL-MENU-KEYS, G-KEYBINDINGS | Done |
 | Top bar | Hover another panel button while a menu is open (switch menus) | Left/Right at the open menu's edge | panelMenu.js `_onMenuKeyPress`, popupMenu.js PopupMenuManager key-focus `_changeMenu` | G-PANEL-MENU-KEYS | Done (keyboard); pointer hover-switch itself is not implemented |
 | Top bar | Tray icon click / menu rows | Ctrl+Alt+Tab, Tab to the icon, Enter, rows by Tab + Enter | panel.js / StatusNotifier extension behaviour | — (no items in the proof env) | Owned by ShellFeatureGaps (`tray.rs`); Left/Right menu switching does not leave tray menus |
@@ -135,14 +135,14 @@ focused control.
 | Overview | Window preview close button | Alt+Tab to the window, Alt+F4 | none: the close St.Button is not `can_focus` (windowPreview.js) | G-WM-KEYS | Parity |
 | Overview | Drag a preview to another workspace | Super+Shift+PgUp/PgDn | none (drag only, dnd.js) | G-WM-KEYS | Parity |
 | Overview | Workspace thumbnail click | Super+PgUp/PgDn, Ctrl+Alt+arrows | none: thumbnails are not focusable (workspaceThumbnail.js) | G-WS-POPUP, J-WS-NEXT | Parity |
-| Overview | Dash item click / Show Apps | Super+1..9 / Super+Ctrl+1..9, Super+A | Dash Ctrl+Alt+Tab group (dash.js); `toggle-application-view` | G-KEYBINDINGS | Dash focus group: open (Ctrl+Alt+Tab group popup) |
-| App grid | Icon click, page arrows/dots | Super+A, Tab/Down from the search entry, arrows/Tab across pages, PgUp/PgDn turn pages, Enter launches, Escape leaves | arrows/Tab (St focus), PgUp/PgDn/Home/End (appDisplay.js AppDisplay bindings) | G-ORCA-SPEECH-GRID | Done |
-| App grid, dash, search results | Icon right-click / long press (context menu) | Menu / Shift+F10 on a focused icon: Down from the search entry (or Down past the grid's last row for the dash) focuses one; Up/Down walk the rows, Enter, Escape closes the menu alone and returns to the icon | Shift+F10 / Menu (appDisplay.js AppIcon `popup-menu`, appMenu.js) | G-APP-MENU | Done; the dash is not yet reachable from the window picker |
+| Overview | Dash item click / Show Apps | Super+1..9 / Super+Ctrl+1..9, Super+A; Ctrl+Alt+Tab to the Dash group, arrows/Tab, Enter | Dash Ctrl+Alt+Tab group (dash.js); `toggle-application-view` | G-KEYBINDINGS, G-CTRL-ALT-TAB | Done |
+| App grid | Icon click, page arrows/dots | Super+A (or Ctrl+Alt+Tab to the Apps group), Tab/Down from the search entry, arrows/Tab across pages, PgUp/PgDn turn pages, Home/End go to the first/last page with the focus kept on the icon, Enter launches, Escape leaves | arrows/Tab (St focus), PgUp/PgDn/Home/End (appDisplay.js AppDisplay bindings, `goToPage`) | G-ORCA-SPEECH-GRID, G-APP-GRID-HOME-END, G-CTRL-ALT-TAB | Done |
+| App grid, dash, search results | Icon right-click / long press (context menu) | Menu / Shift+F10 on a focused icon: Down from the search entry (or Down past the grid's last row for the dash) focuses one; Up/Down walk the rows, Enter, Escape closes the menu alone and returns to the icon | Shift+F10 / Menu (appDisplay.js AppIcon `popup-menu`, appMenu.js) | G-APP-MENU | Done; Ctrl+Alt+Tab reaches the dash from the window picker (G-CTRL-ALT-TAB) |
 | App grid | Folder click, rename, remove; drag to reorder, into/out of folders | Enter on the folder icon opens the dialog (Rename focused); Escape unwinds without saving; reorder: none | folder: Enter on the icon; reorder: none (dnd only) | Verified in source | Folder: done; reorder: parity |
 | Background | Right-click / long press background menu | — | none (backgroundMenu.js gestures only) | — | Parity (Tuna has no background menu) |
 | Window menu | Rows (Alt+Space or Super+right-click) | Alt+Space, Up/Down, Enter, Escape | windowMenu.js PopupMenu; St focus Up/Down | G-WM-KEYS, G-WINDOW-MENU-KEYS | Done |
 | Alt+Tab | Click an item | Alt+Tab / arrows / Q / W, F4; release commits | switcherPopup.js, altTab.js `_keyPressHandler` | G-WINDOW-SWITCHER, G-SWITCHER-GROUP | Done |
-| Ctrl+Alt+Tab | Group popup (Windows, Top Bar, Dash, Search, Apps) | Ctrl+Alt+Tab focuses the bar directly. GNOME's ctrlAltTab.js does the same for a quick press in a session whose only group is the bar, but with Ctrl+Alt held it shows CtrlAltTabPopup, a switcher of the focus groups, Tab stepping while held and release focusing the selection | ctrlAltTab.js `CtrlAltTabPopup` | G-PANEL-FOCUS | Open: no held-modifier group popup and no overview groups |
+| Ctrl+Alt+Tab | Group popup (Windows, Top Bar, Dash, Search, Apps) | Hold Ctrl+Alt and press Tab: the popup lists the groups in GNOME's order, Tab/Shift+Tab and Left/Right step, releasing Alt moves the keyboard into the group, Escape closes. Each group is a list item that has the group's name and is marked selected when selected; Orca speaks the selected group | ctrlAltTab.js `CtrlAltTabPopup`, switcherPopup.js | G-PANEL-FOCUS, G-CTRL-ALT-TAB, G-ORCA-SPEECH-CTRL-ALT-TAB | Done; GNOME also lists X11 dock and desktop windows, which Tuna does not know as such |
 | Screenshot UI | Mode buttons, selection drag, window pick, screen pick per monitor, Capture, close | S/C/W/V/P, arrows (+Alt/Shift/Ctrl; plain arrows move between monitors in Screen mode), R, Enter/Space/Ctrl+C, Escape | screenshot.js binding pool | G-SCREENSHOT-UI, G-SCREENSHOT-KEYS, G-SCREENSHOT-CTRL-C, D-SCREENSHOT-KEYS-MULTI | Done |
 | Lock | Curtain click/drag; prompt; Cancel | Any key but Shift/Caps lifts, Enter submits, Escape lowers | unlockDialog.js `_onKeyPress` | G-LOCK-CURTAIN-CLOCK, G-LOCK-FIRST-PRINTABLE | Done; lock-screen panel (`switch-panels`) open, #352 |
 | Dialogs | Polkit, network secrets, end-session, run, consent, display change, audio selection, location, kbd-a11y confirm, folder | Exclusive keyboard, first control focused, Tab/Enter, Escape cancels | ModalDialog keys | G-POLKIT, G-POWER-ESCAPE, G-LOCKDOWN-COMMAND-LINE, G-SCREENSHOT-UI | Done |

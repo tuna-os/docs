@@ -1,5 +1,5 @@
 ---
-sidebar_position: 43
+sidebar_position: 45
 title: "security model"
 ---
 
@@ -107,7 +107,7 @@ the owner has not decided. Everything below describes what the code on
 | GNOME providers (Nautilus file chooser, global-shortcuts provider) | Opening an ordinary display connection, and `mutter_x11_interop` | Same installed-executable check for the requested service type only (`capture_security.rs:9-40`). Confers no capture or input authority ([service channel](https://github.com/tuna-os/tuna-desktop/blob/main/docs/portal-service-channel.md)). | `crates/compositor/src/mutter.rs:198-293`, `x11_interop.rs` |
 | Applications | Nothing beyond their own surfaces | Ordinary clients. Discovered Flatpak/Snap identity is metadata only ([service channel](https://github.com/tuna-os/tuna-desktop/blob/main/docs/portal-service-channel.md#optional-gnome-sandbox-identities-410)). | `crates/compositor/src/sandbox_identity.rs` |
 | Extension scripts (current) | A bar cell, a dock badge and notes in the legacy shell | In-process Rhai inside `tuna-shell-host` | `crates/shell-host/src/extensions.rs` |
-| Extensions (**target**) | Declared capabilities only | Separate processes behind a capability broker. Not implemented. | [extensions](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extensions.md#target-architecture) |
+| Tuna extensions (API v1, experimental) | Declarative top-bar, Quick Settings and notification contributions, and hiding the tray items their manifest names, within declared, revocable capabilities | A separate process the shell launched itself, on an inherited socket pair (no connectable path); every request passes the broker's capability, size and rate checks. No display connection, control socket or capture authority. Not OS-sandboxed in v1: same-user filesystem and network, as [ADR 0010](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0010-same-uid-trusted-identity.md) scopes. | `crates/extension`, `crates/shell-gtk/src/extensions/`, [extensions](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extensions.md#tuna-extensions-api-v1) |
 
 ### Shell control socket
 
@@ -357,7 +357,7 @@ UI classification remain required for both legs.
 
 | Area | Today on `main` | Target |
 |---|---|---|
-| Extensions | Rhai scripts run in-process in the legacy `tuna-shell-host` only. The default GTK shell loads none. Containment is a language sandbox with an operation budget. | Separate, untrusted processes behind a capability broker, with no privileged Wayland socket, native plugin ABI, raw input, clipboard, capture, filesystem or network by default ([architecture](https://github.com/tuna-os/tuna-desktop/blob/main/docs/architecture.md#process-and-authority-boundaries), [extensions](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extensions.md)) |
+| Extensions | The default GTK shell runs Tuna extensions (API v1) as separate processes behind a capability broker: declarative contributions only, no display connection, control socket or capture, with crash, hang, flood and size containment and revocable grants. They are not OS-sandboxed: the user's files and network stay reachable. Rhai scripts still run in-process in the legacy `tuna-shell-host`. | Separate, untrusted processes behind a capability broker, with no privileged Wayland socket, native plugin ABI, raw input, clipboard, capture, filesystem or network by default ([architecture](https://github.com/tuna-os/tuna-desktop/blob/main/docs/architecture.md#process-and-authority-boundaries), [extensions](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extensions.md)) |
 | Shell identity | PID of the compositor's child, checked on the control socket and for capture | Inherited pre-connected socketpair or another production credential, deferred to spek 004 ([ADR 0005](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0005-control-socket-peer-authentication.md#alternatives-considered)) |
 | Shell supervision | Compositor-owned child with a finite restart budget and capped backoff ([ADR 0003](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0003-nested-supervision-and-recovery.md), `supervise.rs`) | Production supervision and identity are a 004 gate |
 | Activation tokens | Compositor-minted, one-use, 30 s, seat and app-ID bound ([ADR 0002](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0002-shell-control-ipc-envelope.md)) | Binding to `xdg_activation` external tokens deferred to 004 |
@@ -377,7 +377,14 @@ UI classification remain required for both legs.
   whoever owns an allowlisted well-known name, as GNOME does. A same-user
   process that claims `org.gnome.Settings` first passes it. Those methods
   only show OSDs and open search or the app grid.
-- **Extension sandbox is in-process.** The Rhai engine sets an operation
+- **Tuna extensions are not OS-sandboxed.** v1 bounds what an extension
+  can do to the shell (capabilities, sizes, rates, heartbeat, restart
+  budget) and strips display and control variables from its environment.
+  It does not restrict the extension's own filesystem or network access,
+  which is that of the user ([extensions](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extensions.md#process-environment)).
+  Anyone who can write `~/.local/share/tuna/extensions` can already run
+  code as the user; `disable-user-extensions` turns those manifests off.
+- **Legacy extension sandbox is in-process.** The Rhai engine sets an operation
   budget but no string, array or memory limits (`extensions.rs:103-146`), so
   a script can exhaust the legacy shell host's memory. A Rhai engine bug is
   a shell host bug. The compositor is unaffected: the shell is a separate,

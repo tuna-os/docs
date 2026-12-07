@@ -1,5 +1,5 @@
 ---
-sidebar_position: 9
+sidebar_position: 10
 title: "brightness contract"
 ---
 
@@ -91,13 +91,14 @@ attempt, within the existing ten-second bound. Other errors fail immediately;
 an accepted call must still complete its own transaction and satisfy the
 unchanged backlight and scanout assertions.
 
-Issue #355 remains open for physical hardware, connector association on other
-backlight topologies, persistence across shell restart, cloned-monitor policy,
-ambient sensor integration, the hardware CRTC disable, a session
-gnome-settings-daemon power plugin (idle/suspend and battery/AC policy),
-external service and shipped-image qualification. Two adapter behaviors
-differ from GNOME Shell 51 and stay open: `idle-brightness` is followed live
-(GNOME reads it once when the shell starts) and positive operations fail
+Issue #355 is closed by maintainer decision. The remaining hardware and
+installed-image items (physical dimming and CRTC disable, automatic suspend,
+battery/AC/lid/ambient policies, physical keys, connector association on other
+backlight topologies, persistence across shell restart, cloned-monitor policy
+and shipped-image qualification) are tracked in #1072 (installed image) and
+# 1049 (physical hardware). Two adapter behaviors differ from GNOME Shell 51 and
+are recorded deviations in ledger row P-ST-03: `idle-brightness` is followed
+live (GNOME reads it once when the shell starts) and positive operations fail
 without an associated backlight (GNOME accepts them).
 
 Primary contracts and formulas: GNOME Shell 51.0

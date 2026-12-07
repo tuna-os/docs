@@ -82,9 +82,27 @@ Emoji fish (U+1F41F). The files are in `app-icon/`.
 The icon is decoration. The name of the application is its accessible name, so
 do not give the icon its own label. Do not recolor or edit `fish.svg`. Do not
 use a variant mark (`marks/<variant>.svg`) as an application icon.
+
 `SHA256SUMS` lists the digest of each file, and `tests/test_app_icon.py`
-checks it. `scripts/make_app_icon.py` builds the files from the Noto Emoji
-sources.
+checks it. That test also applies the SVG rules of `marks/` and `wordmarks/`
+to each SVG in `app-icon/`. `scripts/make_app_icon.py` builds the files from
+the Noto Emoji sources.
+
+`fish.svg` and `marks/tunaos.svg` are the same artwork. Their bytes are
+different, but their canonical digests are equal, and `tests/test_app_icon.py`
+fails if they become different. If you change one of them, change the other
+in the same commit.
+
+To verify an installed copy of `fish.svg`, use the manifest entry of the
+master mark. The copy can have a different name and an attribution comment:
+
+```bash
+python3 scripts/branding_manifest.py verify \
+    marks/tunaos.svg=/usr/share/icons/hicolor/scalable/apps/<app-id>.svg
+```
+
+Verify a copy of a PNG, ICO or ICNS file against its digest in
+`app-icon/SHA256SUMS`.
 
 ## Maintaining the manifest
 

@@ -32,9 +32,12 @@ The v0.1 deployment envelope needs these controls:
 - To ask new accounts to accept a policy, set `[registration] terms_url`. The server adds
   the `m.login.terms` stage to registration. It warns at start-up when registration is open and
   the bind address is not loopback.
-- We recommend `require_token = true` for any server that binds to a non-loopback address.
-  Spindle does not turn it on by itself, because that would close registration on upgrade.
-  A CAPTCHA only slows bots. A token lets you choose who joins.
+- Left unset, `require_token` follows the bind: a bind that is not
+  loopback needs a token, and a loopback bind does not. Set it in
+  the file to hold the choice across upgrades. An operator who sets
+  `false` on a public bind opens registration, and the server warns
+  at start-up. A CAPTCHA only slows bots. A token lets you choose
+  who joins.
 - To ask new accounts to solve a CAPTCHA, set `[registration.captcha]`. The provider is
   `recaptcha`, `hcaptcha` or `turnstile`. The server adds the `m.login.recaptcha` stage after
   the policy stage. It posts the client's token to the provider with a short timeout. If the
@@ -61,9 +64,11 @@ The v0.1 deployment envelope needs these controls:
   into a fresh directory and run `verify-media` before you resume traffic.
   Back up before migration; rollback restores the original backup using
   the old binary. An old binary refuses an upgraded directory.
-- Only `spindle gc <config>` frees the disk that the state trie no longer
-  uses. Run it with the server stopped. `--dry-run` reports what it can free.
-  No online collector exists. See [lifecycle.md](https://github.com/tuna-os/spindle/blob/main/docs/lifecycle.md).
+- Only `spindle maintain <config>` frees the disk that the state trie no
+  longer uses. It runs the collection of `spindle gc` and compacts the
+  store in one run, with the server stopped. Run it on a schedule;
+  `deploy/systemd/` holds a timer for it. No online collector exists.
+  See [lifecycle.md](https://github.com/tuna-os/spindle/blob/main/docs/lifecycle.md).
 
 [rate-limits.md](https://github.com/tuna-os/spindle/blob/main/docs/rate-limits.md) distinguishes caps on requests and work from
 account-driven history growth. These deployment controls complement the

@@ -20,8 +20,7 @@ The native Rust/GStreamer rewrite is substantially shipped:
 - The JSON document, schema, headless renderer, local HTTP API, TypeScript
   scripting surface, and bundled agent skill are available.
 - MP4/WebM and additional professional export profiles are available.
-- x86_64 and aarch64 Flatpaks are built by CI for GitHub Releases and the
-  TunaOS Flatpak remote.
+- x86_64 and aarch64 Flatpaks are built by CI for GitHub Releases.
 
 `main` contains ongoing runtime, UI, licensing, dependency, documentation, and release-maintenance
 changes. Because both advertised installation channels are tag-driven,
@@ -37,8 +36,9 @@ The next release candidate should satisfy all of the following:
 - [ ] Cut a maintenance release from a green `main`; record the version in
   AppStream metadata and release notes.
 - [ ] Verify x86_64 and aarch64 bundles install and launch from GitHub Releases.
-- [ ] Verify the same commit is available through the TunaOS Flatpak remote on
-  both architectures.
+- [ ] List Dualcut on FlatPark (TunaOS no longer uses its `tuna-os` Flatpak
+  remote) and verify the same commit installs from there on both
+  architectures.
 - [ ] Run the documented walkthrough against the release artifacts and publish
   current screenshots.
 - [ ] Triage every open user-facing issue into the Beta gate, a later horizon,

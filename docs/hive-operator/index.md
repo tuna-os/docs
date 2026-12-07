@@ -21,6 +21,8 @@ the hive image version ([`docs/release.md`](https://github.com/tuna-os/hive-oper
 hive-ops CronJobs are owned by `HiveHousekeeping`, and `hive-shared-auth` is
 replaced by `SharedAuth` ([`docs/housekeeping.md`](https://github.com/tuna-os/hive-operator/blob/main/docs/housekeeping.md)).
 
+To report a vulnerability, see [SECURITY.md](https://github.com/tuna-os/hive-operator/blob/main/SECURITY.md).
+
 ## Contribute compute — no code needed
 
 **[Donate time with your AI CLI](https://hub.tunaos.org/#contribute).**
@@ -84,12 +86,18 @@ Two control planes issuing the same mutations is worse than none.
 
 Hard-won; a rewrite will reintroduce every one of these unless it knows them.
 
-**Auth is two credentials, not one.** `X-Hive-Internal: <token>` authenticates
-*reads*; every mutation returns `owner access required`, and forged
-`X-Hive-User`/`X-Hive-Role` headers are rejected. Writes need
-`Cookie: hive_session=<id>` — underscore, not hyphen; `hive-session-v1` appears
-in the binary and is not the cookie name. Sessions come only from a GitHub
-device-flow login and live in `/data/dashboard-sessions.json`.
+**The dashboard token is an owner credential.** On hive v6,
+`X-Hive-Internal: <token>` with no session cookie gets the owner role: reads
+and every mutation (pause, resume, kick, the placement PUT) succeed. Protect
+the `hive-secrets` Secret, and everything that can read it, like an owner
+login. `X-Hive-User`/`X-Hive-Role` headers from a caller without the token are
+ignored. Do not send `Cookie: hive_session=<id>` with the token: the cookie
+scopes the request down to that user's role. The cookie name has an
+underscore, not a hyphen; `hive-session-v1` appears in the binary and is not
+the cookie name. Sessions come only from a GitHub device-flow login and live
+in `/data/dashboard-sessions.json`. On hive v5 the token only read (every
+mutation returned `owner access required`), which is why the bash jobs used
+the cookie.
 
 **Don't judge session expiry locally.** The store writes the pod's UTC offset,
 callers write their own, and a lexicographic ISO-8601 compare across differing
@@ -106,8 +114,10 @@ backend with the old model. `/api/status` still lags the write, so verify
 against `hive.yaml.runtime` and `hive-state.json`.
 
 **Rotation's own pauses are byte-identical to an operator's.** Rotation
-authenticates with the owner session cookie, so a strand records as
-`reason: "manual pause"`, `trigger: "dashboard-api"`, `by: <session owner>`.
+authenticates with the dashboard token, and hive records that as the spoke's
+configured owner, so a strand records as `reason: "manual pause"`,
+`trigger: "dashboard-api"`, `by: <owner>` (`internal` when no owner is
+configured).
 The `stranded` journal is the only discriminator — and its rows name the
 provider *at strand time*, which placement then moves away from, so a stale row
 can point at a provider the agent no longer uses.
