@@ -32,6 +32,7 @@ import {
   filesToRemove,
   isRootDoc,
   markUnparseable,
+  syncedPagePaths,
   unwrapMdxCodeBlocks,
   rejectExpressions,
   rejectUnlistedElements,
@@ -834,6 +835,55 @@ asyncTest('markUnparseable keeps a page that uses only listed elements and real 
   );
   assert.equal(marked, 0, page);
   assert.ok(page.includes('<details>') && page.includes('<script>alert(1)</script>'), page);
+});
+
+asyncTest('a file name cannot add a key to the front matter of its page', async () => {
+  // The docs/ loop makes the title of a page from its file name.
+  const name = 'x"\nmdx:\n  format: md\nslug: "zz';
+  const fm = subFrontmatter(name, 2);
+  assert.equal(fm.split('\n').length, subFrontmatter('Plain', 2).split('\n').length, fm);
+  assert.equal(JSON.parse(fm.match(/^title: (.*)$/m)[1]), name);
+  // So the guard reads the page. This one is not MDX (`{`), and as CommonMark
+  // its fence is inside an HTML block: the markup in it does not stay.
+  const dir = mkdtempSync(join(tmpdir(), 'mdx-name-'));
+  const path = join(dir, 'page.md');
+  writeFileSync(path, fm + sanitizeHtml('Text {\n\n<div>\n```\n<script>document.title = 1</script>\n```\n</div>\n'));
+  assert.equal(await markUnparseable([path]), 1);
+  assert.ok(!readFileSync(path, 'utf8').includes('<script'), readFileSync(path, 'utf8'));
+});
+
+asyncTest('markUnparseable checks a CommonMark page again after a later step rewrote it', async () => {
+  // First pass: the tab makes `<div>` indented code, so the line below it is
+  // a paragraph and its code span is code. The page keeps that text.
+  const first = await syncedPage('Text {\n\n\t<div>\n`<script>document.title = 1</script>`\n</div>\n');
+  assert.equal(first.marked, 1);
+  assert.ok(first.page.includes('mdx:\n  format: md\n') && first.page.includes('<script>'), first.page);
+  // markdownlint --fix writes one space for a hard tab (MD010). `<div>` then
+  // opens an HTML block, and the build reads the next line as markup.
+  const dir = mkdtempSync(join(tmpdir(), 'mdx-recheck-'));
+  const path = join(dir, 'page.md');
+  writeFileSync(path, first.page.replace('\t<div>', ' <div>'));
+  assert.equal(await markUnparseable([path]), 1);
+  const page = readFileSync(path, 'utf8');
+  assert.ok(!page.slice(page.indexOf('\n---\n')).includes('<'), page);
+  assert.equal(page.match(/\nmdx:\n  format: md\n/g).length, 1, page);
+  // A CommonMark page that passes is left as it is.
+  assert.equal(await markUnparseable([path]), 0);
+  assert.equal(readFileSync(path, 'utf8'), page);
+});
+
+test('syncedPagePaths lists the pages of the snapshot that are on disk', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'synced-pages-'));
+  const docs = join(dir, 'docs');
+  mkdirSync(join(docs, 'one'), {recursive: true});
+  writeFileSync(join(docs, 'one', 'index.md'), 'a');
+  writeFileSync(join(docs, 'one', 'guide.rst'), 'b');
+  const snapshot = join(dir, 'synced-docs.json');
+  writeFileSync(snapshot, JSON.stringify({
+    one: {pages: {'one/index': 'README.md', 'one/guide': 'docs/guide.rst', 'one/gone': 'docs/gone.md'}},
+    stale: {status: 'stale'},
+  }));
+  assert.deepEqual(syncedPagePaths(snapshot, docs), [join(docs, 'one', 'index.md'), join(docs, 'one', 'guide.rst')]);
 });
 
 asyncTest('markUnparseable reads a directive the way the build does and keeps the page', async () => {
