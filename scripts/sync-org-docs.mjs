@@ -11,8 +11,8 @@
 //   node scripts/sync-org-docs.mjs
 
 import {execSync} from 'node:child_process';
-import {existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync} from 'node:fs';
-import {dirname, join} from 'node:path';
+import {existsSync, lstatSync, readFileSync, readdirSync, realpathSync, writeFileSync, mkdirSync, rmSync} from 'node:fs';
+import {dirname, join, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {
   HTML_ELEMENTS,
@@ -185,6 +185,18 @@ function cloneRepo(repo) {
   }).trim();
   const revision = execSync('git rev-parse HEAD', {cwd: tmp, encoding: 'utf8'}).trim();
   return {dir: tmp, branch, revision};
+}
+
+// isSourceFile reports whether `path` is a regular file inside the clone at
+// `dir`. A symbolic link in a source repository names a path on the machine
+// that runs the sync. Reading through it would copy that file into a page, and
+// the page goes into a public pull request.
+function isSourceFile(dir, path) {
+  try {
+    return lstatSync(path).isFile() && realpathSync(path).startsWith(realpathSync(dir) + sep);
+  } catch {
+    return false;
+  }
 }
 
 function slugify(name) {
@@ -563,7 +575,7 @@ async function main({
 
       // ── README.md → index page ──
       const readmePath = join(dir, 'README.md');
-      if (existsSync(readmePath)) {
+      if (isSourceFile(dir, readmePath)) {
         const content = await readmeIndex(readFileSync(readmePath, 'utf8'), {
           repo, branch, label: meta.label, position: localPos++, slug,
           status: meta.status || 'unknown',
@@ -587,6 +599,7 @@ async function main({
           // Default: only known doc files
           if (!ROOT_DOC_NAMES.includes(upper)) continue;
         }
+        if (!isSourceFile(dir, join(dir, file))) continue;
         let content = readFileSync(join(dir, file), 'utf8');
         content = sanitizeHtml(content);
         content = fixRelativeLinks(content, repo, '', branch);
@@ -606,7 +619,8 @@ async function main({
       if (!SKIP_DOCS_DIR.has(repo) && existsSync(docsDir) && readdirSync(docsDir).length > 0) {
         const docFiles = readdirSync(docsDir, {withFileTypes: true})
           .filter(entry => entry.isFile() && entry.name !== 'SUMMARY.md' && /\.(md|rst)$/.test(entry.name))
-          .map(entry => entry.name);
+          .map(entry => entry.name)
+          .filter(name => isSourceFile(dir, join(docsDir, name)));
         const outputs = docOutputNames(writtenFiles, docFiles);
         for (const file of docFiles.sort()) {
           const output = outputs.get(file);
@@ -627,7 +641,7 @@ async function main({
       // ── Subdirectory READMEs (projects that live inside this repo) ──
       for (const sub of SUBDIR_READMES[repo] || []) {
         const subReadme = join(dir, sub.dir, 'README.md');
-        if (!existsSync(subReadme)) continue;
+        if (!isSourceFile(dir, subReadme)) continue;
         const subTarget = join(destination, sub.slug);
         mkdirSync(subTarget, {recursive: true});
         const content = await readmeIndex(readFileSync(subReadme, 'utf8'), {
@@ -773,14 +787,21 @@ async function markUnparseable(paths, compile = null) {
   for (const path of paths) {
     const content = readFileSync(path, 'utf8');
     const fm = content.match(/^---\n[\s\S]*?\n---\n/);
-    if (!fm || /\nmdx:\n  format: md\n/.test(fm[0])) continue;
+    if (!fm) continue;
+    // A page that is CommonMark already is not exempt. Its front matter says
+    // how the build reads it, not that its text was checked as it stands now:
+    // a step that rewrites a page after the first pass can change what the
+    // parser reads as markup.
+    const isMd = /\nmdx:\n  format: md\n/.test(fm[0]);
     const body = unwrapMdxCodeBlocks(content.slice(fm[0].length));
-    let reason;
-    try {
-      await mdxCompile(body, options);
-      continue;
-    } catch (e) {
-      reason = String(e.message).split('\n')[0];
+    let reason = 'marked CommonMark';
+    if (!isMd) {
+      try {
+        await mdxCompile(body, options);
+        continue;
+      } catch (e) {
+        reason = `not valid MDX (${String(e.message).split('\n')[0]})`;
+      }
     }
     // CommonMark renders raw HTML as it is written, so a page that leaves MDX
     // needs the element check again in the format it will be built in. A page
@@ -788,13 +809,14 @@ async function markUnparseable(paths, compile = null) {
     let page = content;
     try {
       await mdxCompile(body, {...options, format: 'md'});
+      if (isMd) continue;
     } catch (e) {
       page = fm[0] + content.slice(fm[0].length).replace(/</g, '&lt;');
       reason += `; ${String(e.message).split('\n')[0]}, so every \`<\` is escaped`;
     }
-    writeFileSync(path, withFormatMd(page));
+    writeFileSync(path, isMd ? page : withFormatMd(page));
     marked++;
-    console.warn(`  ⚠️  ${path} is not valid MDX (${reason}); built as CommonMark`);
+    console.warn(`  ⚠️  ${path} is ${reason}; built as CommonMark`);
   }
   return marked;
 }
@@ -884,6 +906,23 @@ function findUnlistedElement(node) {
   return null;
 }
 
+// syncedPagePaths lists the pages the sync has written, from the snapshot the
+// sync keeps of them. `--recheck` reads the pages again after a later step of
+// the workflow has rewritten them.
+function syncedPagePaths(provenancePath = 'src/data/synced-docs.json', destination = DOCS_DIR) {
+  const provenance = JSON.parse(readFileSync(provenancePath, 'utf8'));
+  const paths = [];
+  for (const {pages = {}} of Object.values(provenance)) {
+    for (const id of Object.keys(pages)) {
+      for (const ext of ['md', 'rst']) {
+        const path = join(destination, `${id}.${ext}`);
+        if (existsSync(path)) paths.push(path);
+      }
+    }
+  }
+  return paths;
+}
+
 // withFormatMd adds `mdx: {format: md}` at the end of the front matter.
 function withFormatMd(content) {
   return content.replace(/^(---\n[\s\S]*?\n)---\n/, '$1mdx:\n  format: md\n---\n');
@@ -904,6 +943,7 @@ export {
   filesToRemove,
   isRootDoc,
   markUnparseable,
+  syncedPagePaths,
   unwrapMdxCodeBlocks,
   rejectExpressions,
   rejectUnlistedElements,
@@ -925,6 +965,10 @@ export {
 // The command module is imported by tests for orchestration and reconciliation
 // helpers; its guarded main() call keeps those imports network-free.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await main();
-  await markUnparseable(WRITTEN);
+  if (process.argv[2] === '--recheck') {
+    await markUnparseable(syncedPagePaths());
+  } else {
+    await main();
+    await markUnparseable(WRITTEN);
+  }
 }
