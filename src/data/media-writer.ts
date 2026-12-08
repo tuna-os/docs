@@ -52,6 +52,25 @@ export function detectPlatform({userAgent, platform = '', maxTouchPoints = 0}: C
 
 const ASSET_KEYS: readonly AssetKey[] = ['windows-x64', 'macos', 'linux-x86_64', 'linux-aarch64'];
 
+// downloads.json comes from another site at page load and names installers
+// that are not code-signed, so a URL from it is used only when it is a release
+// asset of a repository of this organization on GitHub. The repository name is
+// not fixed: the releases moved from tuna-os/iso-builder to tuna-os/media-writer.
+const RELEASE_ORIGIN = 'https://github.com';
+const RELEASE_PATH = /^\/tuna-os\/[^/]+\/releases\/download\/[^/]+\/[^/]+$/;
+
+// Compares the parsed URL, not the text: the parser resolves `..` segments the
+// way the browser does when it follows the link.
+function isReleaseAsset(url: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  return parsed.origin === RELEASE_ORIGIN && RELEASE_PATH.test(parsed.pathname);
+}
+
 // Reads one property of an untrusted JSON value; undefined unless it is an object with that key.
 function field(value: unknown, key: string): unknown {
   return value && typeof value === 'object' && key in value ? Reflect.get(value, key) : undefined;
@@ -67,7 +86,7 @@ export function parseMediaWriter(doc: unknown): MediaWriterRelease | null {
   for (const key of ASSET_KEYS) {
     const entry = field(assets, key);
     const url = field(entry, 'url');
-    if (typeof url !== 'string' || !url.startsWith('https://')) continue;
+    if (typeof url !== 'string' || !isReleaseAsset(url)) continue;
     const size = field(entry, 'size');
     const signed = field(entry, 'signed');
     out[key] = {

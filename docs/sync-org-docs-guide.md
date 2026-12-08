@@ -30,7 +30,9 @@ Maintainers can also run it through `workflow_dispatch`. Its job runs only in
    The branch can be `dev` or `master`; it does not assume `main`.
 5. It writes selected documents into `docs/<slug>/`, then removes eligible
    files that the source no longer supplies. It removes each temporary clone
-   after it processes that repository.
+   after it processes that repository. It copies only regular files inside the
+   clone. It skips a symbolic link, because a link can name a file on the
+   machine that runs the sync.
 6. It reports coverage, fails if any repository failed, and checks all paths
    under `docs/` for names that differ only in case.
 7. It checks each page written by this run for MDX compatibility. A page that
@@ -41,9 +43,15 @@ Maintainers can also run it through `workflow_dispatch`. Its job runs only in
    release as `lint.yml`. These fixes can change list markers and blank lines,
    so a synced page can differ from its source file. The step skips the MD034
    fix. That fix wraps a bare URL in `<...>`, and MDX cannot compile it.
-9. The workflow runs `npm run build`. Only after that succeeds does it create
-   or update a PR from `automation/sync-org-docs`, titled
-   `chore: sync org-wide project docs`. It opens no PR when nothing changed.
+9. The workflow runs `node scripts/sync-org-docs.mjs --recheck`. The
+   markdownlint fixes can change how the parser reads a page. This step checks
+   each synced page in `src/data/synced-docs.json` again, as the build reads
+   it. It also checks pages that are CommonMark already. It adds the same
+   CommonMark front matter as step 7. If a page also fails the CommonMark
+   check, the step escapes each less-than sign in it.
+10. The workflow runs `npm run build`. Only after that succeeds does it create
+    or update a PR from `automation/sync-org-docs`, titled
+    `chore: sync org-wide project docs`. It opens no PR when nothing changed.
 
 A maintainer must review and merge the sync PR. A successful run alone does not
 publish content. A push to `main` starts the production build and deployment.
@@ -206,6 +214,7 @@ Trace the change through these steps:
    branch. The sync excludes open source PRs and changes on other branches.
 2. Check the filters below and confirm the filename and source directory are
    eligible. Look for `hand-authored` or a repository failure in the sync log.
+   The sync does not copy a document that is a symbolic link in the source.
 3. Inspect the latest sync PR for the generated file. If the sync or build
    fails, the workflow skips the PR step. A no-change run creates no new PR.
 4. Confirm that the sync PR merged and the production deployment succeeded.
@@ -264,12 +273,14 @@ To reproduce a sync locally, follow the repository's
 Use a clean, disposable worktree with dependencies installed, GitHub CLI,
 Git, Node.js 26, and a configured `GH_TOKEN`. The command contacts GitHub,
 clones repositories, and **writes and removes files under `docs/`**. The
-second and third lines apply the same markdownlint fixes as the workflow:
+second and third lines apply the same markdownlint fixes as the workflow. The
+fourth line checks the synced pages again, as the workflow does after the fixes:
 
 ```bash
 node scripts/sync-org-docs.mjs
 mapfile -t synced < <( { git diff --name-only -- 'docs/**/*.md'; git ls-files --others --exclude-standard -- 'docs/**/*.md'; } | sort -u)
 [ "${#synced[@]}" -eq 0 ] || npx --yes markdownlint-cli@0.49.1 --fix "${synced[@]}" --disable MD034
+node scripts/sync-org-docs.mjs --recheck
 git diff --stat
 git diff -- docs/
 node scripts/__tests__/sync-org-docs.test.mjs
