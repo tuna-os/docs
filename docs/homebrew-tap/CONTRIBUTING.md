@@ -66,7 +66,15 @@ The validation script runs `ruby -c` against every `.rb` file under `Formula/`
 and `Casks/`. It also makes sure that each download URL is under
 `https://github.com/tuna-os/` and that each download has a 64-character
 `sha256` digest. It does not download artifacts or compare a digest with the
-downloaded file.
+downloaded file. To check a download by hand, run this command in a directory
+that holds the release checksums file. Replace `<url>`, `<asset>` and
+`<checksums-file>` with the release values:
+
+```sh
+curl -sSfL -o <asset> <url> && grep ' <asset>$' <checksums-file> | sha256sum -c -
+```
+
+The command prints `<asset>: OK` when the digest matches.
 
 The script also checks each formula that GoReleaser generates. The header of
 such a file says `DO NOT EDIT`. Renovate must not change such a formula, so
@@ -83,7 +91,10 @@ yourself.
 Run the script for documentation-only changes too, when Ruby is available, so
 the pull request reports the repository's current validation state.
 
-CI does not run `ci.yml` for a change to Markdown only. Two other checks run:
+For a change to Markdown only, CI skips the validation and test jobs in
+`ci.yml`. The `Select checks` job examines the changed files. It starts these
+jobs only when the change includes `Formula/`, `Casks/`, `scripts/` or
+`ci.yml`. Two other checks run:
 
 - The Prose check (`.github/workflows/ste.yml`) runs when a Markdown file
   changes. It checks `README.md` and `CONTRIBUTING.md` against the rules of

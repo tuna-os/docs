@@ -52,7 +52,7 @@ Never post account credentials or API keys in issues or pull requests.
 |---|---|---|---|---|
 | `claude` | `GET api.anthropic.com/api/oauth/usage` + `anthropic-beta: oauth-2025-04-20` | `~/.claude/.credentials.json` OAuth access token (`$CLAUDE_CONFIG_DIR` honoured); account from `~/.claude.json` `oauthAccount` | `five_hour`, `seven_day` (binding); `seven_day_<model>` scoped (Opus/Sonnet/...) non-binding; `extra_usage` (USD, from cents) | ok, limited, rate_limited (429 is common — Retry-After honoured), auth_required (`token_expired` is transient, `login_expired`, `no_credentials`, `http_401`), error |
 | `codex` | `GET chatgpt.com/backend-api/wham/usage` + `ChatGPT-Account-Id` | `$CODEX_HOME/auth.json` (default `~/.codex/auth.json`) ChatGPT tokens. **Never runs `codex`** (it can refresh/rewrite `auth.json`) | primary/secondary windows banded by duration (`five_hour`, `daily`, `weekly`, `monthly`); `code_review:*` scoped; `credits` (balance as string **or** number) | ok, limited (incl. `limit_reached`), auth_required (`token_expired` from JWT `exp`, `http_401`), unsupported (`api_key_login`), rate_limited, error |
-| `agy` | runs `agy --print /usage --output-format json` with `HOME=<source home>`, an explicit minimal env and a 90 s deadline | `~/.gemini/antigravity-cli/antigravity-oauth-token` must exist (else the CLI is not run) | per-pool buckets (`gemini-weekly`, `3p-5h`, ...) with `scope` = pool; every pool binds | ok, limited, auth_required (`login_required`), error (`timeout`, `not_installed`, `schema`) |
+| `agy` | runs `agy --print /usage --output-format json` in a private home that holds only a link to the source's token file, with an explicit minimal env and a 90 s deadline | `~/.gemini/antigravity-cli/antigravity-oauth-token` must exist (else the CLI is not run) | per-pool buckets (`gemini-weekly`, `3p-5h`, ...) with `scope` = pool; every pool binds | ok, limited, auth_required (`login_required`), error (`timeout`, `not_installed`, `schema`, `scratch_home`) |
 | `gemini` | none — reported locally | `~/.gemini/oauth_creds.json` or `GEMINI_API_KEY` | – | **unsupported** (`api_shutdown`: since Google's June 2026 shutdown `loadCodeAssist` → `UNSUPPORTED_CLIENT`, `retrieveUserQuota` → `PERMISSION_DENIED`; `api_key_login`) |
 | `kiro` | `POST q.us-east-1.amazonaws.com/` `X-Amz-Target: AmazonCodeWhispererService.GetUsageLimits`, `tokentype: API_KEY` | `KIRO_API_KEY` (`ksk_...`) | `plan` monthly credits (used = currentUsage − currentOverages, reset = `nextDateReset`; `daysUntilReset` ignored), `bonus:<code>`, `free_trial`, `overage` (only when enabled) | ok, limited (plan + bonus + enabled overage all gone), auth_required (AWS `AccessDeniedException` etc.), rate_limited (`ThrottlingException`), error |
 | `copilot` | `GET api.github.com/copilot_internal/user` | `Source.Credentials`, `COPILOT_GITHUB_TOKEN`/`GH_TOKEN`/`GITHUB_TOKEN`, `~/.config/github-copilot/apps.json`, `~/.config/gh/hosts.yml` (plain-text only) | monthly `premium_interactions`, `chat`, `completions` (unlimited ones become notes); free tier from `limited_user_quotas`/`monthly_quotas` | ok, **limited when remaining ≤ 0**, unsupported (`no_copilot` on 404), auth_required, error |
@@ -255,10 +255,14 @@ the agent container/sidecar that already ships agy, pointing `--home` at the
 agent home. Each agy probe boots the CLI (seconds, up to the 90 s deadline),
 which is why agy's default min interval is 2 minutes.
 
-agy 1.2.10 answers `/usage` with a **read-only** `HOME` (it logs that it
-cannot write its log/cache files and carries on), so mount agent homes
-read-only: ccleft then provably cannot write them, and neither can the agy it
-runs. Homes that share one Google login (a symlinked `~/.gemini`) collapse to
+ccleft does not run agy in the agent home. Each run gets
+a new home under the temp directory that holds only a link to the agent home's
+token file; ccleft removes it after the run. Probing agy therefore needs a
+writable temp directory (`TMPDIR`, default `/tmp`; with a read-only root
+filesystem mount an `emptyDir` there). Without one the source reports
+`cause: scratch_home` and agy is not run. Mount agent homes read-only: ccleft
+then provably cannot write them, and neither can the agy it runs. Homes that
+share one Google login (a symlinked `~/.gemini`) collapse to
 one account via the token's `id_token` subject, so N agent homes cost one agy
 run per interval.
 
@@ -301,7 +305,9 @@ volumes:
 - **Read-only.** ccleft never refreshes tokens, never writes, creates or
   chmods credential files, and never runs a CLI that could (no `codex`,
   no `claude`). The only CLI it runs is `agy --print /usage`, with an
-  explicit env. A test snapshots the home tree before/after probing.
+  explicit env and a home of its own, so nothing an agent's home configures
+  for agy (MCP servers, hooks, plugins, settings) is run. A test snapshots the
+  home tree before/after probing.
 - Expired tokens are reported (`token_expired`, transient) instead of being
   refreshed, so ccleft cannot race a running agent's own refresh.
 - Which account a home belongs to is read from that home's own files and is

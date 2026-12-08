@@ -45,14 +45,11 @@ documentation change.
 
 ## Pending
 
-One integration in this list has a publisher but no credential to use it.
 See [ROADMAP.md](https://github.com/tuna-os/homebrew-tap/blob/main/ROADMAP.md) for the measured state.
 
-- `tavern`'s cask now follows the published v0.1.65 assets. The repair
-  checked both archive digests and platform application IDs against downloaded
-  release bytes. This is not a macOS installation or release-parity claim.
-  Tavern's pipeline (`update-homebrew-tap.yml`) updates only version and
-  checksums, but `TAP_GITHUB_TOKEN` is still missing
-  ([tuna-os/Tavern#299](https://github.com/tuna-os/Tavern/issues/299)).
-  Until the owner provisions that token, bumps need a manual PR here.
+- `tavern`'s cask follows the published Tavern releases. Tavern's pipeline
+  (`update-homebrew-tap.yml`) changes only the version and the checksums. On
+  2026-12-01, an automatic commit changed the cask from v0.1.65 to v0.1.66
+  (3760176). Thus, a version change does not need a manual pull request.
+  This is not a macOS installation or release-parity claim.
   This repository maintains the cask lifecycle structure.

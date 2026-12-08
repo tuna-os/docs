@@ -105,6 +105,10 @@ This command writes nothing. It fails when the manifest version is not the
 latest release version and that release is more than 24 hours old. Use
 `--max-lag-hours` to change the 24-hour limit.
 
+The command also compares a manifest that has the latest release version with
+the file that the script makes for that release. If the two files are not the
+same, the command fails. There is no time limit for this check.
+
 ## Pull requests
 
 Keep each pull request focused on one package or one documentation concern. In

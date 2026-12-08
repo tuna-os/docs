@@ -9,9 +9,10 @@ status: unknown
 
 Shared workflows for GitHub Actions that the BuildStream desktop-image repos
 of tuna-os call. The callers now are `tuna-os/tromso`,
-`tuna-os/brussels` (formerly `tuna-os/xfce-linux`) and `tuna-os/athens`
-(`lint-bst.yml` only). Any other repo that builds a desktop image with
-BuildStream can use them too, in or out of the `tuna-os` org.
+`tuna-os/brussels` (formerly `tuna-os/xfce-linux`), `tuna-os/ohio` and
+`tuna-os/athens` (`lint-bst.yml` only). The [Consumers](#consumers) table
+gives the caller workflow of each. Any other repo that builds a desktop image
+with BuildStream can use them too, in or out of the `tuna-os` org.
 
 ## Contribute compute — no code needed
 
@@ -76,7 +77,7 @@ A measurement on tuna-os/brussels found 2.6× (487 distinct elements, 1281
 element builds in one run). On tuna-os/tromso, the factor was 3.4×. In each
 run, 4–5 chunks built LLVM, and each LLVM build took about 2 hours.
 
-Three inputs address this, and none of them disturbs the chunk caches that
+These inputs address this, and none of them disturbs the chunk caches that
 are already on GHCR:
 
 | Input | Default | What it does |
@@ -104,6 +105,82 @@ of a similar size.
 dependency chunk. A job-level timeout cancels the job and discards the whole
 chunk. A large chunk CAS can take an hour to push. If the chunks of a repo
 stop at 6 hours in the "Push Chunk CAS" step, decrease this value.
+
+`chunk_timeout_minutes` (default `360`) sets the job timeout of each chunk.
+When a chunk reaches it, GitHub stops the job and the chunk does not push its
+CAS. Thus set it to at least `chunk_budget_minutes` + 60. If you set a lower
+value, the `planning` job fails. In tromso and brussels, the restore, archive
+and push took up to 56 minutes more than the build budget. To make chunks
+shorter, decrease `chunk_budget_minutes` and this value together.
+
+### Plan only what no remote cache has
+
+`plan_from_remotes` (default `false`) removes elements from the plan when a
+remote cache has them. The `planning` job runs `bst artifact show --deps all`
+with the caller's `buildstream-ci.conf`, so the remote caches in that file
+count. Without this input, the planner sees only an empty local cache. Thus
+it gives every element to core or to a chunk, and each job pulls those
+elements and archives them again.
+
+On Ohio, remote caches have 1,136 of 1,206 elements. With this input, core
+gets the other 70 and no chunk runs. The jobs pull the remote elements when
+they need them. A caller without `buildstream-ci.conf` gets the usual plan.
+The chunk names and cache keys change, so the chunk caches start again one
+time. Set the same input on `estimate-build.yml` to estimate this plan.
+
+BuildStream asks the remote caches about one element at a time. On Ohio's
+1,206 elements with three remotes, that takes about 17 minutes. So both
+workflows run `bst` through `scripts/bst_parallel_query.py`, which asks 16 at
+a time. In the container, `BST_CI_QUERY_JOBS` sets that number, and 1
+gives BuildStream's own loop.
+
+### Give each element one owner
+
+`plan_strategy` (default `round_robin`) says how the planner divides the
+elements to build between core and the chunks. `round_robin` puts the first
+`core_split` elements in core and deals the rest out in turn. Each chunk
+then builds again much of what the other chunks need. With
+`plan_from_remotes`, few elements are left, so core gets all of them: on
+Ohio, core built 86 elements on one runner for 167 minutes
+(run 47607752294).
+
+`single_owner` uses `graph_plan.plan_graph` instead. An element that two or
+more chunks need goes to core. Every other element goes to the one chunk
+that needs it. The plan balances the chunks by the build minutes in
+`data/build-times.json`. `core_split` does not apply. The estimate shows
+this plan in its own row.
+
+### Stop the run after a chunk fails
+
+`fail_fast` (default `false`) sets `fail-fast` on the chunk matrix. When one
+chunk fails, GitHub cancels the other chunks. When a chunk fails, the caller
+skips `build_final`. Thus the other chunks only fill the cache
+for the next run.
+
+A cancelled chunk still pushes its CAS to the `:latest` tag, because that step
+uses `if: always()`. It does not push the exact `:<cache_key>` tag. A chunk
+that stops at its budget under `soft_chunk_budget` does not fail, so it does
+not cancel the other chunks.
+
+Set `fail_fast: true` when the same build error occurs again in each run.
+Keep it `false` when failures are transient (for example, registry errors)
+and the other chunks must run to the end to fill a cold cache.
+
+### Cancel a run that a newer manual run replaces
+
+Each caller sets `concurrency` in its own workflow. This repository
+cannot control the queue of its caller. With the configuration
+that follows, a new `workflow_dispatch` run on a ref cancels the active run
+on the same ref. Scheduled runs and push runs do not cancel the active run.
+
+```yaml
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}
+```
+
+A manual run also cancels an active scheduled run on the same ref. The
+cancelled chunks still push their CAS, as the previous section tells.
 
 Cache restores extract the compressed blob as it streams from the registry.
 They do not keep a compressed copy beside the expanded CAS.
@@ -156,7 +233,14 @@ Archive pipelines use `pipefail`: a failed tar operation must not publish
 a truncated archive as an exact-key hit.
 
 These changes reduce disk pressure but do not guarantee that a large CAS fits
-a hosted runner. If the core archive fails, the job fails.
+a hosted runner. The core archive deletes each CAS file after tar adds it
+(`cas_transport.py archive --remove-files`), so the disk holds the CAS or its
+archive, not both. If the core archive fails, the job fails.
+
+If the core build processes no element (it builds, pulls and fetches nothing),
+the job does not archive or push the core CAS. That CAS has the same contents
+as the CAS that the job restored from `core:latest`. `scripts/bst_summary.py` reads
+this from the Pipeline Summary in `logs/build-core.log`.
 
 A chunk archive failure does not fail the job.
 The chunk archive keeps 1 GiB of runner disk free.
@@ -177,6 +261,160 @@ divide the build of one `bst` element across runners. A job waits forever in
 the queue if the caller repository has no runner with its label. Thus set a
 label only if you know that it resolves there.
 
+### Build plan report
+
+The plan job writes a report to the run summary and to the
+`plan-report-<image>` artifact. The report gives the number of dependency
+waves in the uncached elements. It also gives the predicted builds per element
+for two plans:
+
+- The round-robin plan. The chunk jobs use this plan.
+- A plan in which each element has one owner. Elements that two or more
+  chunks need go to core. This plan is a report only. The chunk jobs do not
+  use it.
+
+The single-owner plan has no duplicate builds. But when many elements need
+the same uncached base, most elements go to the serial core job. Waves with a
+cache for each element remove this problem
+([#142](https://github.com/tuna-os/bst-ci/issues/142)). The report does not
+change chunk names or cache tags.
+
+### Estimate a build before it runs
+
+`scripts/estimate_build.py` says what a change costs before any build runs.
+It reads three inputs:
+
+- `bst show` gives the dependency graph.
+- `bst artifact show` gives the elements that a remote cache already has.
+  It uses the caller's `buildstream-ci.conf`, so Dakota's, GNOME's and
+  freedesktop-sdk's caches count.
+- `data/build-times.json` gives the measured build time of each element.
+  Junction elements have the same names in all callers, so one file serves
+  all of them.
+
+The report gives the number of elements that no cache has, and their build
+time if each one is built once. It also gives the build wall time for three
+cases:
+
+- The current plan: core, round-robin chunks and final, with the duplicate
+  builds that this plan makes.
+- A per-element cache with dependency waves on the same number of runners
+  ([#142](https://github.com/tuna-os/bst-ci/issues/142)).
+- The longest dependency chain. No plan can be faster than this chain.
+
+Build time does not include the time that runners wait in the queue or the
+time to move CAS state between jobs. Set `overhead_minutes` to the run time
+of a run that has no elements to build. An element without a recorded
+time counts as the median, and the report gives the number of such elements.
+
+`.github/workflows/estimate-build.yml` runs the estimate and adds the build
+logs of the caller's newest successful runs to the build times. On a pull
+request from the same repository, it keeps one comment up to date. Nothing
+is built.
+
+```yaml
+on:
+  pull_request:
+    paths: ['elements/**', 'patches/**', 'include/**', 'project.conf']
+jobs:
+  estimate:
+    uses: tuna-os/bst-ci/.github/workflows/estimate-build.yml@<sha> # main
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    with:
+      image_name: brussels
+      bst_target: oci/xfce-linux.bst
+      history_workflow: build-multirunner.yml  # optional
+      overhead_minutes: '240'                  # optional
+```
+
+To add the times from a run's `build-logs-*` artifacts to the shipped file:
+
+```sh
+python3 scripts/estimate_build.py harvest --times data/build-times.json path/to/logs
+```
+
+### Report where a run spent its time
+
+`scripts/run_metrics.py` measures a finished run from the GitHub API and its
+build logs. It sorts each step into a phase: queue, setup, restore, build,
+push, export or other. It then gives the minutes of each phase for two
+scopes:
+
+- The chain of jobs that set the wall time, for example the plan job, core,
+  the slowest chunk and final.
+- All runners together.
+
+`.github/workflows/run-report.yml` runs this report after each build. It
+writes the report to the job summary and to the `run-metrics-<run id>`
+artifact. If the build ran on a branch with an open pull request, it also
+posts the report on that pull request
+([#152](https://github.com/tuna-os/bst-ci/issues/152)).
+
+```yaml
+on:
+  workflow_run:
+    workflows: [Build Multirunner]
+    types: [completed]
+jobs:
+  report:
+    uses: tuna-os/bst-ci/.github/workflows/run-report.yml@<sha> # main
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    with:
+      run_id: ${{ github.event.workflow_run.id }}
+```
+
+### Follow Dakota's junctions
+
+Two projects can junction freedesktop-sdk or gnome-build-meta with the same
+ref, patch files, options and overrides. Then an element from that junction
+has the same cache key in the two projects. Thus
+[projectbluefin/dakota](https://github.com/projectbluefin/dakota)'s public
+cache at `cache.projectbluefin.io:11001` serves that element, and the
+caller does not build it. For Brussels, about 1,000 of 1,100 elements come
+from this cache ([#142](https://github.com/tuna-os/bst-ci/issues/142)).
+
+`.github/workflows/follow-junctions.yml` keeps a caller's junctions the same
+as Dakota's. The workflow finds the newest Dakota commit with a successful
+push build on `testing`. That build put its artifacts in Dakota's cache. Then
+`scripts/follow_junctions.py` does these steps:
+
+- It copies the `ref:` and `track:` of each junction's git source. The
+  caller's options and overrides do not change.
+- It mirrors the patch queue directories. It copies Dakota's patch files and
+  deletes the caller's other files. It keeps the caller's own patches that
+  match `keep`, which by default means numbers 0100 and higher.
+
+The workflow puts the result in one pull request on `auto/follow-dakota`,
+and updates that pull request on later runs.
+
+```yaml
+on:
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+jobs:
+  follow:
+    uses: tuna-os/bst-ci/.github/workflows/follow-junctions.yml@<sha> # main
+    permissions:
+      contents: write
+      pull-requests: write
+    with:
+      base_branch: main   # optional; the default branch if empty
+      automerge: false    # optional
+    secrets:
+      token: ${{ secrets.BOT_TOKEN }}  # a GITHUB_TOKEN pull request starts no CI
+```
+
+Turn off all other trackers of these junctions in the caller. Another
+tracker moves the junctions away from Dakota's. Then the two trackers open
+pull requests that conflict.
+
 ## Verification without a build
 
 The tests and lint checks here do not need BuildStream, podman, or a real
@@ -193,8 +431,9 @@ chunked build:
 - GitHub does not validate the contract between repos for you. Thus, before
   you change the `inputs:`/`outputs:` contract of `workflow_call`, do these
   steps:
-  1. Search both consumers for `with:` keys and `needs.multirunner.outputs.*`
-     references.
+  1. Search each `multirunner-build.yml` consumer in the
+     [Consumers](#consumers) table for `with:` keys and
+     `needs.multirunner.outputs.*` references.
   2. Make sure that this repo still matches what the consumers expect.
 - `scripts/lint_bst.py` is a static lint for `.bst` element files (see below).
 
@@ -306,9 +545,13 @@ The script gives these guarantees:
 The default stage is `core`. It holds the shared spine of the graph and each
 chunk job starts from it. A chunk stage has a name from the planner, for
 example `chunk0-cmake`. The log of the `planning` job of a nightly run shows
-the names. Each chunk archive is a full snapshot that also contains the core
-elements, so one chunk archive is 12 GB to 24 GB. Get a chunk only when you
-work on its elements.
+the names.
+
+Pull `core` before a chunk. A caller that sets `delta_chunk_archives` pushes
+chunk archives without the core elements. The other chunk archives also
+contain the core elements. Chunk archives are large, and the `list` command
+shows the size of each archive. Get a chunk only when you work on its
+elements.
 
 Use the same pinned `bst2` image as CI, or the cache keys do not match. If a
 cache package is private, make a token with the `read:packages` scope, write
@@ -385,6 +628,7 @@ rollback procedure in [`runbooks/rollback.md`](https://github.com/tuna-os/bst-ci
 | --- | --- | --- |
 | [tuna-os/tromso](https://github.com/tuna-os/tromso) | `multirunner-build.yml` | `.github/workflows/build-tromso-multirunner.yml` |
 | [tuna-os/brussels](https://github.com/tuna-os/brussels) (formerly `xfce-linux`) | `multirunner-build.yml` | `.github/workflows/build-multirunner.yml` |
+| [tuna-os/ohio](https://github.com/tuna-os/ohio) | `multirunner-build.yml` | `.github/workflows/build-ohio.yml` |
 | [tuna-os/athens](https://github.com/tuna-os/athens) | `lint-bst.yml` | `.github/workflows/test.yml` |
 
 Each consumer pins a commit SHA of this repository in its `uses:` line.

@@ -167,3 +167,5 @@ Replace `/path/to/copy/of/data/home` with a read-only copy and provide a compati
 6. Open a pull request against `main` with a summary, verification commands, cluster-impact notes, and any required rollout or rollback procedure. Never include credentials, kubeconfigs, API keys, or copied production state.
 
 Changes that alter promotion order, controller authority, image rollout, credentials, or production manifests need explicit maintainer review. Keep operational decisions in the relevant `docs/` runbook and update the README or sample comments when behaviour changes.
+
+To report a security vulnerability, do not open a public issue. Follow [SECURITY.md](https://github.com/tuna-os/hive-operator/blob/main/SECURITY.md).

@@ -1,5 +1,5 @@
 ---
-sidebar_position: 20
+sidebar_position: 22
 title: "greeter"
 ---
 
@@ -118,6 +118,86 @@ TimeoutStopSec=5
 `Type=notify`: in greeter mode the compositor sends `READY=1` to
 `NOTIFY_SOCKET` once, when the greeter's layer first maps (`G-GREETER-READY`),
 so the settings daemon plugins start after the login screen is up.
+
+### GNOME Initial Setup (#1430, #1442)
+
+GDM starts GNOME Initial Setup on a system with no account, as its own
+gnome-session session run by the `gnome-initial-setup` user, which polkit
+lets create accounts. gnome-initial-setup 51 installs
+`/usr/lib/systemd/user/gnome-session@gnome-initial-setup.target.d/gnome-initial-setup.conf`
+requiring `org.gnome.Shell@initial-setup.service` and `gnome-initial-setup.service`.
+An image without GNOME Shell replaces that drop-in by name in `/etc` with
+`share/initial-setup/gnome-initial-setup.conf` (installed inactive as
+`/usr/share/tuna-desktop/initial-setup/gnome-initial-setup.conf`). The
+replacement needs `tuna-initial-setup.service` instead, which runs
+`tuna-compositor --initial-setup`. gnome-session starts gnome-initial-setup
+itself as an ordinary window.
+
+The compositor applies the login screen's restrictions: no lock, overview,
+Super, hot corner or shell gestures. It also refuses a `ToggleOverview` from
+its client. It supervises `tuna-greeter` with `TUNA_GREETER_MODE=initial-setup`,
+and the greeter then draws only the panel of GNOME Shell's `initial-setup`
+mode (`crates/greeter/src/initial_setup.rs`). The greeter does not talk to
+GDM in this mode. A full shell would give the privileged user a launcher and
+a terminal, which GNOME's mode does not give.
+
+The panel follows gnome-initial-setup 51.1's
+[`data/initial-setup.json`](https://gitlab.gnome.org/GNOME/gnome-initial-setup/-/blob/51.1/data/initial-setup.json).
+gnome-shell 51.1 loads that file over its `restrictive` mode
+([`js/ui/sessionMode.js`](https://gitlab.gnome.org/GNOME/gnome-shell/-/blob/51.1/js/ui/sessionMode.js)
+`_loadMode`):
+
+```json
+{ "hasWindows": true, "components": ["networkAgent"],
+  "panel": { "left": [], "center": [], "right": ["a11y", "keyboard", "quickSettings"] } }
+```
+
+So the panel has no Activities and no clock. At the right it has the
+accessibility indicator, the keyboard indicator and quick settings, in that
+order. The `restrictive` mode gives no overview, run dialog, workspaces,
+notifications or window menus, and `allowSettings` is false. Thus the menus
+have no Accessibility Settings and no Settings button.
+gnome-initial-setup's dconf defaults set `always-show-universal-access-status`,
+`disable-lock-screen`, `disable-log-out` and `disable-user-switching`.
+
+Tuna's panel is a layer surface across the top, `PANEL_HEIGHT` (32 px)
+tall. The compositor keeps that strip out of maximized windows, so the
+gnome-initial-setup window fills the screen below the panel. The panel
+takes the keyboard only on a click, and gnome-initial-setup keeps the focus
+otherwise. It uses the login screen's chrome with no prompt:
+
+- **Accessibility:** the login screen's menu of ten toggles, behind
+  `ATIndicator`'s panel icon (`accessibility-menu-symbolic`). The indicator
+  shows while `always-show-universal-access-status` is set or a toggle is
+  on, as `_syncMenuVisibility` does. The effects are the login screen's.
+  Screen Reader starts the compositor's trusted Orca. Zoom, Visual Alerts
+  and the keyboard aids go to the compositor. High Contrast and Large Text
+  restyle the panel and set their keys. gnome-initial-setup is a GTK
+  application and follows those keys itself.
+- **Keyboard:** the login screen's input-source indicator.
+- **System:** the login screen's quick settings: battery, network and
+  logind's power actions on hardware. Restart… and Power Off… open the
+  end-session dialog on a full-screen layer of its own.
+- **Super+Alt+S** (gsd-media-keys' `screenreader`, every action mode)
+  flips `screen-reader-enabled`. The greeter asks the compositor for that
+  grab in both of its modes. Thus the login screen has the key too.
+
+Nothing in the greeter starts a program: the crate test
+`nothing_in_the_greeter_starts_a_program` rejects every process or
+application launch API in its sources. G-INITIAL-SETUP-NO-LAUNCH checks a
+live session (see Proof).
+
+If the panel's restart budget runs out, the session continues. The
+compositor does not end the session, and does not cover gnome-initial-setup
+with its "shell absent" overlay. At the login screen, an exhausted greeter
+still ends the session so that GDM restarts it.
+
+Deviation: GNOME's `initial-setup` mode keeps the shell's on-screen keyboard
+(`keyboard.js` `KeyboardManager`), which types into gnome-initial-setup.
+The panel's Screen Keyboard toggle sets `screen-keyboard-enabled`, but no
+keyboard shows yet. The session keyboard is the user shell's
+(`crates/shell-gtk/src/osk.rs`). The login screen's keyboard types only into
+its own prompt.
 
 Other greeters: no other greeter in the wild uses GDM's greeter API (LightDM
 and greetd greeters speak their own daemons); GDM's only other client of
@@ -328,7 +408,9 @@ moved to `userVerifier.js` and the auth services):
 
 ## Architecture (this slice)
 
-- `crates/compositor`: `--greeter` (`NestedSession::greeter`). The
+- `crates/compositor`: `--greeter` (`NestedSession::greeter`) and
+  `--initial-setup` (the same, with `TUNA_GREETER_MODE=initial-setup` for
+  the supervised greeter; see GNOME Initial Setup above). The
   supervised client is `tuna-greeter` (`TUNA_GREETER_BIN`, sibling, `PATH`)
   with the shell's restart budget; when the budget runs out the compositor
   exits non-zero so GDM's own greeter recovery restarts the login screen.
@@ -363,7 +445,8 @@ moved to `userVerifier.js` and the auth services):
   `quick.rs` and `power.rs` (quick settings, power menu, end-session
   dialog), `branding.rs` (banner and logo), `a11y.rs` (accessibility menu
   and its effects), `control.rs` (the compositor's control socket),
-  `i18n.rs` (gnome-shell's catalogs). `build.rs` bundles the icons the
+  `i18n.rs` (gnome-shell's catalogs). `initial_setup.rs` draws GNOME
+  Initial Setup's panel from the same chrome. `build.rs` bundles the icons the
   greeter draws (the accessibility menu's, shared with the shell, and
   gnome-control-center's `org.gnome.Settings-accessibility-symbolic`).
 - The AuthPrompt machine gained GNOME's non-entry steps (`Ask`: choice
@@ -388,7 +471,7 @@ name and no object, and each refusal is logged once at startup
 |---|---|---|
 | `org.gnome.Mutter.DisplayConfig`, `IdleMonitor`, `ServiceChannel`, `ColorManager`, `org.freedesktop.a11y.Manager` (KeyboardMonitor) | served | Mutter 51.1 serves them in every mode |
 | `org.gnome.Shell.Introspect`, `org.gnome.Shell.Screenshot` | served | gnome-shell keeps them, restricted to allowed callers (the compositor has equivalent caller checks) |
-| `org.gnome.ScreenSaver` | served as GNOME's login screen answers it while not idle: `GetActive` false, `GetActiveTime` 0, `SetActive(false)` succeeds and emits `WakeUpScreen`; `Lock` and `SetActive(true)` refused at once (`login_screen_saver.rs`; deviations below) | gnome-shell creates its screen shield in the `gdm` mode too (`main.js:237`, `LoginManager.canLock()`), and its activatable service forwards to the shield's `org.gnome.Shell.ScreenShield` (`shellDBus.js` `ScreenSaverDBus`), which wakes the screen on every `deactivate` (`screenShield.js` `_continueDeactivate`). Nothing owns `org.gnome.Shell` in Tuna's login session, so that service bails out and exits 0, and when it exits before its name request lands, dbus-broker keeps the activation pending (bus1/dbus-broker#209): gsd-power, gsd-usb-protection and xdg-desktop-portal-gtk's inhibit backend then waited 25 s, and the login screen with them |
+| `org.gnome.ScreenSaver` | served as GNOME's idle shield answers it: `GetActive`/`GetActiveTime` follow the shield, `SetActive(true)` activates it (curtain, beat, short fade, `ActiveChanged(true)`), `SetActive(false)` wakes the screen and deactivates it (`WakeUpScreen`, `ActiveChanged(false)`); `Lock` refused at once (`login_screen_saver.rs`; deviations below) | gnome-shell creates its screen shield in the `gdm` mode too (`main.js:237`, `LoginManager.canLock()`), and its activatable service forwards to the shield's `org.gnome.Shell.ScreenShield` (`shellDBus.js` `ScreenSaverDBus`), which wakes the screen on every `deactivate` (`screenShield.js` `_continueDeactivate`). Nothing owns `org.gnome.Shell` in Tuna's login session, so that service bails out and exits 0, and when it exits before its name request lands, dbus-broker keeps the activation pending (bus1/dbus-broker#209): gsd-power, gsd-usb-protection and xdg-desktop-portal-gtk's inhibit backend then waited 25 s, and the login screen with them |
 | `org.gnome.Mutter.ScreenCast`, `RemoteDesktop`, `InputCapture` | refused | gnome-shell inhibits remote access in a mode without `allowScreencast` (`main.js`); the `gdm` mode has none |
 | `org.gnome.SettingsDaemon.Color` | refused | GDM's login session starts no colour plugin |
 | `org.gnome.SessionManager` | refused | gnome-session (`--session gnome-login`) owns it |
@@ -472,15 +555,23 @@ What the greeter itself reads, on the system bus unless noted:
   timeout. That is the 25 s stall class this service removes, so the
   compositor answers `NotSupported` at once instead, deliberately; the
   outcome (no lock at the login screen) is GNOME's.
-- **No idle shield yet (#1382).** GNOME's login-screen shield fades to
-  black on gnome-session presence idle (`screenShield.js`
-  `_onStatusChanged`) and on `SetActive(true)` (which gsd-power sends on lid
-  close with `lock-enabled` off, `gsd-power-manager.c:1646`), then goes
-  active (`ActiveChanged(true)`, `GetActiveTime` counting), and
-  gsd-power DPMS-blanks only while the screensaver is active
-  (`gsd-power-manager.c:2052`). Tuna's login screen has no shield: the
-  compositor's idle blank policy comes from the user shell, so the login
-  screen never fades or blanks, and `SetActive(true)` is refused.
+- **Idle shield (#1382).** GNOME's login-screen shield fades to black on
+  gnome-session presence idle (`screenShield.js` `_onStatusChanged`),
+  cancelling the login dialog first (`_maybeCancelDialog`), and on
+  `SetActive(true)` from inactive (which gsd-power sends on lid close with
+  `lock-enabled` off, `gsd-power-manager.c:1646`): `ActiveChanged(true)`
+  with `GetActiveTime` counting from the idle, on which gsd-power
+  DPMS-blanks (`gsd-power-manager.c:2052`) through the compositor's
+  existing `PowerSaveMode` path. `SetActive(true)` on an already-active
+  shield is a no-op, as in GNOME (`_resetLockScreen` resets only a hidden
+  shield). Input lifts the fade
+  (`_onUserBecameActive`'s locked branch, `_isLocked` set by `showDialog`
+  and never cleared at login): the shield stays active, the waking key
+  reaching the focused login dialog while pointer and touch only lift the
+  fade. Only `SetActive(false)` deactivates (`_continueDeactivate`'s
+  greeter branch: `WakeUpScreen`, `ActiveChanged(false)`), and resume
+  wakes an active shield. The fades follow the greeter user's motion
+  policy (GNOME's `adjustAnimationTime`).
 
 ## Proof
 
@@ -507,7 +598,7 @@ and the compositor's state; `A-1-user-list.png`, `C-1-prompt.png`,
 `G-3-timeout.png`, `H-1-insert.png`, `H-2-choice.png`, `I-2-web-login.png`,
 `P-2-pin.png`, `P-3-touch.png`, `S-1-identity.png`, `X-2-new.png`,
 `J-1-policy.png`, `K-1-timed.png` and `L-1-prompt-timed.png` for the flows.
-Gates: `G-GREETER-READY`, `-USER-LIST`, `-NO-SHELL`, `-SERVICES`, `-LOGO`,
+Gates: `G-GREETER-READY`, `-USER-LIST`, `-NO-SHELL`, `-SERVICES`, `-IDLE-SHIELD`, `-LOGO`,
 `-INPUT-SOURCE`, `-A11Y-MENU`, `-LARGE-TEXT`, `-OSK`, `-POWER`,
 `-NOT-LISTED`, `-GIVE-UP`, `-SESSION`, `-WRONG-PASSWORD`, `-PASSWORD`,
 `-START`, `-MULTISTEP`, `-SWITCH-RETURN`, `-CONFLICT`,
@@ -539,6 +630,23 @@ suite `scripts/lib/deb-clean-install-tests.py`) and arch-package's
 installed smoke check the packaged layout: `tuna-greeter` runs
 (`--version`) beside the compositor, the unit and the inactive drop-in are
 installed, and no drop-in is installed at GDM's `/etc/systemd/user` path.
+
+`scripts/tuna-initial-setup-proof` (gtk-shell CI job) runs `tuna-compositor
+--initial-setup --screen-reader` and the real `tuna-greeter` nested in the
+same way, with a GTK 4 window as gnome-initial-setup. G-INITIAL-SETUP
+checks that `tuna-greeter` is the only client and that Super, the hot corner
+and Super+L do nothing. G-INITIAL-SETUP-PANEL checks the panel's position,
+the maximized window below it, its three buttons in GNOME's order, and the
+indicator's visibility rule. G-INITIAL-SETUP-A11Y toggles each effect through
+AT-SPI and presses Super+Alt+S with the window focused.
+
+G-INITIAL-SETUP-NO-LAUNCH opens every menu and presses Alt+F2, Super+A,
+Super+S, Super+V, Ctrl+Alt+T and Super+Return. After that, no
+process may start and no window or layer may map. No menu may offer
+Activities, Settings, Lock, Log Out, Switch User or a text entry. The
+orca-speech job runs `--orca-only` (G-INITIAL-SETUP-ORCA). There, Screen
+Reader in the panel's menu starts Orca 50, which says "Screen reader on.".
+Super+Alt+S then stops it and starts it again.
 
 ## Security model
 
@@ -594,7 +702,7 @@ installed, and no drop-in is installed at GDM's `/etc/systemd/user` path.
 | Banner (text and file), logo, `disable-restart-buttons` | yes | yes, read at start and followed live | G-GREETER-POLICY (at start), G-GREETER-LOGO, G-GREETER-POWER (live); cargo: `the_banner_shows_gnomes_text_or_file`, `the_logo_shows_only_when_named`, `disable_restart_buttons_hides_every_action_and_the_button` |
 | `disable-user-list` | yes | read at start | G-GREETER-POLICY; cargo: `login_screen_keys_make_the_policy` |
 | Wiggle, fades | yes | no | — |
-| Idle shield: fade to black on presence idle, `ActiveChanged`, DPMS blank via gsd-power, wake on input | yes | no (#1382); `org.gnome.ScreenSaver` answers as GNOME's while not idle | G-GREETER-SERVICES; cargo: `the_login_screen_takes_the_name_and_answers_inactive_without_a_lock` |
+| Idle shield: fade to black on presence idle, `ActiveChanged`, DPMS blank via gsd-power, wake on input | yes | yes (#1382): the prompt cancels on idle, the long fade goes active with `GetActiveTime` counting, input lifts the fade with the shield staying active (the waking key reaches the dialog), `SetActive(false)` wakes and deactivates | G-GREETER-IDLE-SHIELD, G-GREETER-SERVICES; cargo: `presence_idle_fades_to_black_then_activates`, `input_lifts_the_black_and_the_shield_stays_active`, `presence_idle_and_set_active_drive_the_bus`, `set_active_false_wakes_and_deactivates`, `the_login_screen_takes_the_name_and_refuses_a_lock` |
 | Fingerprint | re-auth only in 51; not on the login dialog | not offered (as GNOME) | not applicable; see Login flows |
 | Smartcard (`gdm-smartcard`, gsd-smartcard insertion, PIN) | yes | yes | G-GREETER-SMARTCARD; cargo: `smartcard_changes_restart_only_the_smartcard_mechanism`, `tokens_report_insertions_like_smartcard_manager` |
 | Authentication policy keys (`enable-password-/smartcard-/switchable-authentication`, `allowed-failures`) | yes | yes (followed live) | G-GREETER-POLICY-AUTH; cargo: `password_policy_leaves_smartcard_without_a_username`, `the_schemas_defaults_are_the_default_policy`, `allowed_failures_leaves_at_least_one_try`, `failures_allow_one_try_and_mistyped_keys_read_as_zero`, `a_reset_lands_on_the_list_the_question_or_no_user` |
@@ -606,6 +714,8 @@ installed, and no drop-in is installed at GDM's `/etc/systemd/user` path.
 | SSSD expired password (`_resettingPassword`) | yes | yes | G-GREETER-PASSWORD-EXPIRED; cargo: `an_expired_sssd_password_is_changed_through_pam_queries`, `only_the_password_mechanism_takes_the_expiry_notice` |
 | Multi-step (2FA after the password, Back at step 2 soft-resets) | yes | yes | G-GREETER-MULTISTEP; cargo: `a_second_query_after_the_password_is_the_next_step` |
 | Accessibility menu (bottom right, GNOME's ten toggles in order) and their effects: Orca, OSK, Zoom, Large Text, High Contrast, Visual Alerts, keyboard aids | yes | yes | G-GREETER-A11Y-MENU, G-GREETER-ORCA, G-GREETER-OSK, G-GREETER-LARGE-TEXT; cargo: `a11y::tests::*` (Screen Reader → `SetScreenReader`), `control::tests::*` (the control socket's frames and dial errors), `chrome::tests::*` (the prompt keyboard's focus and layout) |
+| Super+Alt+S (gsd-media-keys' `screenreader`) | yes | yes (a compositor grab the greeter asks for) | G-INITIAL-SETUP-A11Y, G-INITIAL-SETUP-ORCA (the same code in initial-setup mode); cargo: `the_screen_reader_key_grabs_super_alt_s_in_every_mode`, `a_grabbed_accelerator_reaches_its_handler` |
+| GNOME Initial Setup's session: the `initial-setup` mode's panel (accessibility, keyboard, quick settings), no launcher | yes | yes, except the session on-screen keyboard | G-INITIAL-SETUP, G-INITIAL-SETUP-PANEL, G-INITIAL-SETUP-A11Y, G-INITIAL-SETUP-NO-LAUNCH, G-INITIAL-SETUP-ORCA; cargo: `initial_setup::tests::*`, `initial_setup_supervises_the_greeter_as_a_panel_it_can_lose`, `a_session_without_an_overview_refuses_to_open_one` |
 | Input sources before login (indicator, switching) | yes (localed) | yes (greeter user's sources, else localed's) | G-GREETER-INPUT-SOURCE; cargo: `input::tests::*`, `the_keyboard_follows_the_current_input_source` |
 | Quick settings: battery, network, Suspend/Restart…/Power Off…, end-session dialog | yes | yes (hardware only; primary connection only; no volume) | G-GREETER-POWER; cargo: `power::tests::*` (`disable-restart-buttons`, `TUNA_SESSION_KIND`), `quick::tests::*` |
 | Only the `gdm` mode's services | yes | yes | G-GREETER-SERVICES (every served and refused name); cargo: `login_services::tests::*` |

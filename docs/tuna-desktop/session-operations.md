@@ -1,5 +1,5 @@
 ---
-sidebar_position: 44
+sidebar_position: 46
 title: "session operations"
 ---
 
@@ -93,7 +93,10 @@ tuna-session > ~/tuna-session.log 2>&1
 ```
 
 The compositor takes over the display, so its output would otherwise be lost.
-Ctrl+Alt+F1 … F12 switch virtual terminals (`crates/compositor/src/drm.rs:1322-1337`).
+Ctrl+Alt+F1 … F12 switch virtual terminals (`VtChord` in `crates/compositor/src/drm.rs`).
+These keys work on the lock screen too, as in GNOME 51.
+While the session is on another VT, the compositor does not use DRM or input.
+When you come back, it sets the modes again and draws all of each output again.
 The seat must come from logind or seatd.
 
 ### Nested, inside your current desktop

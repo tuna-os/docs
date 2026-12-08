@@ -8,7 +8,7 @@ mdx:
 
 
 
-Measured 2026-11-30T17:14:50+00:00 from the live published indexes;
+Measured 2026-12-03T05:51:32+00:00 from the live published indexes;
 provenance (repomd revision, primary.xml sha256) is in
 `docs/factory-status.json`, which also carries the full built and
 needed lists this page truncates.
@@ -20,47 +20,43 @@ needs catalog version pins, which most entries do not carry yet.
 
 ## Progress since the last measurement
 
-Compared against 2026-11-19T14:35:11+00:00, the last measurement
+Compared against 2026-11-30T17:14:50+00:00, the last measurement
 that actually MERGED — so a large gap here means the daily
 refresh is not landing, which is its own defect:
 
-> **⚠ the previous measurement is 11 days old.** The refresh PR is not merging; every delta
-> below spans that whole window, and nothing in between
-> was recorded.
-
 | target/arch | built Δ | needed Δ | no movement for | newly built |
 |---|---|---|---|---|
-| debian/amd64 | +0 | +0 | 45 days | — |
-| debian/arm64 | +0 | +0 | 45 days | — |
-| el10/aarch64 | +0 | +0 | 45 days | — |
-| el10/x86_64 | +0 | +0 | 12 days | — |
-| eln/aarch64 | +0 | +0 | 12 days | — |
-| eln/x86_64 | +0 | +0 | 12 days | — |
-| fedora/x86_64 | +0 | +0 | 45 days | — |
-| gentoo/amd64 | +0 | +0 | 12 days | — |
-| hummingbird/aarch64 | +0 | +0 | 12 days | — |
-| hummingbird/x86_64 | +0 | +0 | 12 days | — |
-| noble/amd64 | +0 | +0 | 12 days | — |
-| noble/arm64 | +0 | +0 | 12 days | — |
-| opensuse-tumbleweed/aarch64 | +0 | +0 | 45 days | — |
-| opensuse-tumbleweed/x86_64 | +0 | +0 | 45 days | — |
-| rawhide/aarch64 | +0 | +0 | 12 days | — |
-| rawhide/x86_64 | +0 | +0 | 12 days | — |
-| trixie/amd64 | +0 | +0 | 12 days | — |
-| trixie/arm64 | +0 | +0 | 12 days | — |
-| ubuntu/amd64 | +0 | +0 | 45 days | — |
-| ubuntu/arm64 | +0 | +0 | 45 days | — |
+| debian/amd64 | +0 | +0 | 47 days | — |
+| debian/arm64 | +0 | +0 | 47 days | — |
+| el10/aarch64 | +0 | +0 | 47 days | — |
+| el10/x86_64 | +0 | +0 | 14 days | — |
+| eln/aarch64 | +0 | +0 | 14 days | — |
+| eln/x86_64 | +0 | +0 | 14 days | — |
+| fedora/x86_64 | +0 | +0 | 47 days | — |
+| gentoo/amd64 | +0 | +0 | 14 days | — |
+| hummingbird/aarch64 | +0 | +4 | 14 days | — |
+| hummingbird/x86_64 | +0 | +4 | 14 days | — |
+| noble/amd64 | +0 | +0 | 14 days | — |
+| noble/arm64 | +0 | +0 | 14 days | — |
+| opensuse-tumbleweed/aarch64 | +0 | +0 | 47 days | — |
+| opensuse-tumbleweed/x86_64 | +0 | +0 | 47 days | — |
+| rawhide/aarch64 | +0 | +0 | 14 days | — |
+| rawhide/x86_64 | +0 | +0 | 14 days | — |
+| trixie/amd64 | +0 | +0 | 14 days | — |
+| trixie/arm64 | +0 | +0 | 14 days | — |
+| ubuntu/amd64 | +0 | +0 | 47 days | — |
+| ubuntu/arm64 | +0 | +0 | 47 days | — |
 
 ## Reproducibility verification
 
 Sampled rebuilds against recorded ActionResults to monitor determinism
 and cache-reuse guarantees (#486):
 
-Overall: **0.0%** reproducible (0/1 sampled rebuilds verified; 1 quarantined).
+Overall: **100.0%** reproducible (1/1 sampled rebuilds verified; 1 quarantined).
 
 | Engine | Format | Sampled | Reproducible | Divergent | Rate |
 |---|---|---|---|---|---|
-| tideforge (amd64) | gpkg | 1 | 0 | 1 | 0.0% |
+| tideforge (x86_64) | pkg.tar.zst | 1 | 1 | 0 | 100.0% |
 
 **Quarantined recipes (divergent artifact digests detected upon rebuild):**
 
@@ -352,10 +348,10 @@ xfwl4
 
 | arch | catalog entries | built | needed | index packages |
 |---|---|---|---|---|
-| aarch64 | 677 | 617 | 60 | 3916 |
-| x86_64 | 677 | 639 | 38 | 8791 |
+| aarch64 | 681 | 617 | 64 | 3916 |
+| x86_64 | 681 | 639 | 42 | 8791 |
 
-Needed on aarch64 (60; first 40, full list in the JSON):
+Needed on aarch64 (64; first 40, full list in the JSON):
 
 ```
 brltty
@@ -374,6 +370,7 @@ glycin
 gnome-initial-setup
 gnome-user-share
 gpsd
+granite
 grub2
 gstreamer1-plugins-bad-free
 intel-media-driver-free
@@ -397,10 +394,9 @@ libvorbis
 libvpl
 libxfce4util
 libxml2_2.13
-nautilus
 ```
 
-Needed on x86_64 (38):
+Needed on x86_64 (42; first 40, full list in the JSON):
 
 ```
 brltty
@@ -415,6 +411,7 @@ firefox
 fprintd
 gnome-user-share
 gpsd
+granite
 grub2
 gstreamer1-plugins-bad-free
 iw
@@ -427,10 +424,12 @@ libxfce4util
 libxml2_2.13
 oo7
 orca
+papirus-icon-theme
 pcaudiolib
 plasma-union
 plymouth
 pyatspi
+qca
 qt6-qtwebengine
 rpm-ostree
 rust-pathrs
@@ -440,7 +439,6 @@ stoken
 vdirsyncer
 webkitgtk
 xfce4-settings
-xfdesktop
 ```
 
 ## noble

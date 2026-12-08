@@ -65,13 +65,13 @@ updates. A system that still tracks it must run `bootc switch` one time.
 | Product name | Brussels | os-release `NAME`, OCI labels, installer text, documents |
 | GitHub repository | `tuna-os/brussels` | GitHub redirects the earlier URL |
 | Image | `ghcr.io/tuna-os/brussels` | `ghcr.io/tuna-os/xfce-linux` is an alias |
-| Variant image | `ghcr.io/tuna-os/brussels-winblues` | no earlier name, so no alias |
+| Variant image | `ghcr.io/tuna-os/brussels-retro` | no earlier name, so no alias |
 | os-release `ID` | `brussels` | `ID_LIKE=fedora` did not change. See the note below. |
 | BuildStream project `name:` | `xfce-linux` | kept |
 | Element paths `elements/xfce-linux/`, `oci/xfce-linux.bst` | same | kept |
 | CAS cache artifacts `cache-xfce-linux-*` | same | kept |
 | ISO directory `xfce-linux/`, `just … xfce-linux` | same | kept |
-| ISO file names `xfce-linux-live-*.iso`, R2 path `xfce-linux/` | same | kept; download pages link to them |
+| ISO file names `xfce-linux-live-*.iso` | same | kept; the ISO is an Actions artifact, not uploaded to R2 |
 | ISO volume label `XFCE_LINUX_LIVE`, serial markers `XFCE_LINUX_*` | same | kept; the boot gates and the Ventoy module read them |
 
 The BuildStream names stay because a change to `name:` in `project.conf`

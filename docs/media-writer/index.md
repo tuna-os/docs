@@ -10,6 +10,11 @@ status: unknown
 One repository for every way onto TunaOS: an app per operating system, the
 browser ISO builder, and the migration engine.
 
+Until December 2026, the name of the project was Escape Hatch. That
+name covered only one of the two modes below, so the project took a new one.
+The new name names no distribution. Other distributions can offer the app
+under the same name.
+
 The apps have two modes:
 
 - **Move this computer to TunaOS** — migrate this machine to a TunaOS bootc
@@ -46,6 +51,11 @@ which shows every screen of every app.
 | <img src="https://raw.githubusercontent.com/tuna-os/media-writer/refs/heads/screenshots/linux/7-start.png" width="380" alt="Linux app: the start page" /> | <img src="https://raw.githubusercontent.com/tuna-os/media-writer/refs/heads/screenshots/macos/01-welcome.png" width="380" alt="macOS app: the welcome page" /> |
 | **Windows** | **Website** |
 | <img src="https://raw.githubusercontent.com/tuna-os/media-writer/refs/heads/screenshots/windows/startup.png" width="380" alt="Windows app: the start page" /> | <img src="https://raw.githubusercontent.com/tuna-os/media-writer/refs/heads/screenshots/website/01-home.png" width="380" alt="iso.tunaos.org: the download page" /> |
+
+## One process on every platform
+
+[`docs/migrators.md`](https://github.com/tuna-os/media-writer/blob/main/docs/migrators.md) sets the steps, the three switch
+modes and the status of each app.
 
 ## Make your own
 

@@ -141,7 +141,9 @@ the dualcut skill for coding agents in `~/.agents/skills`,
 ## Working with agents
 
 Everything above has a programmatic twin: the project file hot-reloads
-when edited on disk, an HTTP API listens on port 7357, and TypeScript
+when edited on disk, an HTTP API listens on port 7357 (it needs the token in
+`.dualcut-cache/api-token` beside the project, so other accounts and
+sandboxed apps cannot use it), and TypeScript
 scripts (`export function edit(p: Project): Project`) run from the
 Script tab or the API. See [AGENTS.md](https://github.com/tuna-os/dualcut/blob/main/AGENTS.md) for the document
 format and [CONTEXT.md](https://github.com/tuna-os/dualcut/blob/main/CONTEXT.md) for the domain glossary.
