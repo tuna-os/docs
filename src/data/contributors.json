@@ -1,11 +1,11 @@
 {
   "org": "tuna-os",
-  "generated_at": "2026-11-30T18:58:13.171Z",
+  "generated_at": "2026-12-07T19:05:36.147Z",
   "contributors": [
     {
       "login": "hanthor",
       "id": 5840441,
-      "merged_prs": 7188,
+      "merged_prs": 8012,
       "repos": [
         "tunaOS",
         "docs",
@@ -55,13 +55,15 @@
         "tuna-mail",
         "proton-unofficial-sdk",
         "media-writer",
-        "tuna-system"
+        "tuna-system",
+        "icefish",
+        "ohio"
       ]
     },
     {
       "login": "thatguywob",
       "id": 343366780,
-      "merged_prs": 160,
+      "merged_prs": 161,
       "repos": [
         "tunaOS",
         "docs",
@@ -111,6 +113,16 @@
       ]
     },
     {
+      "login": "HuntedRaven7",
+      "id": 128195750,
+      "merged_prs": 29,
+      "repos": [
+        "docs",
+        "tromso",
+        "compass"
+      ]
+    },
+    {
       "login": "j1mc",
       "id": 718362,
       "merged_prs": 26,
@@ -123,16 +135,6 @@
         "flatpak-index",
         "gtk-office-suite",
         "gnome-hive-monitor"
-      ]
-    },
-    {
-      "login": "HuntedRaven7",
-      "id": 128195750,
-      "merged_prs": 25,
-      "repos": [
-        "docs",
-        "tromso",
-        "compass"
       ]
     },
     {
@@ -151,6 +153,14 @@
       "merged_prs": 1,
       "repos": [
         "bootc-migrate"
+      ]
+    },
+    {
+      "login": "Danathar",
+      "id": 6772335,
+      "merged_prs": 1,
+      "repos": [
+        "tunaOS"
       ]
     },
     {
