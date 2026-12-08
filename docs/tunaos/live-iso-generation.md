@@ -28,7 +28,6 @@ OCI Image (ghcr.io/tuna-os/yellowfin:gnome)
 - `podman` (rootful required for loopback device access)
 - `just` command runner
 - `lima` (optional, for verification)
-- `rclone` (optional, for R2 upload)
 
 tacklebox is automatically downloaded if not installed (`ghcr.io/tuna-os/tacklebox:latest`).
 
@@ -116,17 +115,6 @@ Builds require `--security-opt label=disable` on SELinux-enabled hosts. This is 
 The build pipeline prunes unused images (`podman system prune -af`) to work around a BTRFS storage index bug. If you encounter this:
 - Ensure you're on BTRFS or overlay storage drivers
 - Run `podman system reset` and rebuild
-
-## Publishing to Cloudflare R2
-
-ISOs are published bi-weekly via `publish-isos.yml`. Manual upload:
-
-```bash
-export UPLOAD_R2=true
-just iso yellowfin gnome repo=ghcr
-```
-
-Requires `rclone` configured with R2 credentials.
 
 ## Architecture Notes
 
