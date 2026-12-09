@@ -92,7 +92,7 @@ once and name it in the first PR. Do not wait for someone to ask.
 | --- | --- |
 | Front-page grid "one experience, many bases" | `src/data/experience.ts`. Move `AS_OF` with every change. |
 | The seven-stage standard and the status of each base and desktop | `docs/validation.mdx` |
-| Status block of one variant | The "Installer test status" section of `docs/<variant>.md` (for example `docs/bonito.md`) |
+| Status block of one variant | The "Installer test status" section of `docs/<variant>.md` (for example `docs/bonito.md`). It links to the grid in `docs/validation.mdx`. Do not copy cell states into it. |
 | Siblings (Tromsø, Brussels, Athens) | `docs/siblings.md` |
 | Install guide, its pictures and its credits | `docs/install-guide/`, `static/img/guide/`, `docs/install-guide/credits.mdx` |
 | Pictures list of the guide | `src/data/guide-images.ts`. It is generated. Do not edit it by hand. |

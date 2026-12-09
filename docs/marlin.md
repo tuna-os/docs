@@ -69,13 +69,10 @@ not available for Apple Silicon Macs yet: see
 
 ## Installer test status
 
-Status on 2026-11-29. Marlin is the Arch test of the claim that the base does
-not matter. It does not hold yet.
-
-- **Tuna:** fails. Stages 1 to 3 pass in run [46211392105](https://github.com/tuna-os/tunaOS/actions/runs/46211392105). In stage 5 the installed system asks for the disk passphrase. The TPM does not unlock the disk, because the initramfs has no TPM2 token plugin. A fix landed ([tunaOS#5180](https://github.com/tuna-os/tunaOS/pull/5180)). The image needs a rebuild, and no run has proven the fix.
-- **GNOME, KDE, COSMIC, Niri, XFCE:** no installer run. Not proven.
-
-See [How we test the install](validation.mdx).
+Marlin is the Arch test of the claim that the base does not matter.
+The installer test has seven stages. The grid on
+[How we test the install](validation.mdx#current-status) shows the newest
+result for each Marlin desktop. Each mark links to its run.
 
 ## Install
 

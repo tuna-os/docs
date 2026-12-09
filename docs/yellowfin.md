@@ -48,10 +48,9 @@ Each desktop is a separate image tag:
 
 ## Installer test status
 
-Status on 2026-11-29. No installer test has run on any Yellowfin cell. The
-images are built and pass the build gates, but no run proves the seven-stage
-install here. Albacore uses AlmaLinux 10, a close relative. Its GNOME, KDE and
-Tuna cells pass. See [How we test the install](validation.mdx).
+The installer test has seven stages. The grid on
+[How we test the install](validation.mdx#current-status) shows the newest
+result for each Yellowfin desktop. Each mark links to its run.
 
 ## Install
 
