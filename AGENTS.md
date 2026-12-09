@@ -31,6 +31,11 @@ Hand-written pages live at the top level of `docs/` (`architecture.md`,
 
 ## This repo serves the Flatpak remote
 
+**Retired (2026-12-09).** TunaOS uses FlatPark only. Nothing updates the
+index any more; it stays served, frozen, for old installs, and is not to be
+deleted. Do not add apps, publishers or install instructions for it
+(`docs/flatpak-remote-operations.md`).
+
 `flatpak remote-add tuna-os https://tunaos.org/flatpak/...` resolves against
 `static/flatpak/` here — the index is *built* in
 [`tuna-os/flatpak-index`](https://github.com/tuna-os/flatpak-index) and

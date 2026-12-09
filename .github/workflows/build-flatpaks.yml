@@ -1,14 +1,14 @@
-# Centralized flatpak builder for the tunaos.org remote.
-# Builds apps that don't publish their own OCI, or as a fallback
-# for any app. Runs daily and on workflow_dispatch.
-#
-# To add an app: add an entry to the APPS list below.
+# RETIRED. Centralized flatpak builder for the tuna-os Flatpak remote
+# (tunaos.org/flatpak). TunaOS does not use that remote any more: its apps
+# ship on FlatPark (https://flatpark.org). The daily schedule is removed, so
+# nothing writes static/flatpak/index/static on a timer. The index and the
+# images it names stay as they are, frozen, for systems that added the remote
+# earlier. Do not add apps here, and do not dispatch it except to repair an
+# existing entry.
 
 name: Build Flatpaks
 
 on:
-  schedule:
-    - cron: '0 6 * * *'  # daily at 06:00 UTC
   workflow_dispatch:
 
 concurrency:
