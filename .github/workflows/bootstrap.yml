@@ -8,6 +8,12 @@ name: bootstrap
 on:
   push:
     branches: [main]
+    # The Flatpak index publisher (update-flatpak-index in each app repo)
+    # pushes static/flatpak/index/ straight to main about 100 times a week.
+    # flatpak-sanity.yml and deploy-flatpak.yml check and ship those pushes;
+    # this workflow reads none of those files, so an index-only push skips it.
+    paths-ignore:
+      - 'static/flatpak/index/**'
   pull_request:
   schedule:
     - cron: '0 0 * * *'  # daily at midnight UTC
