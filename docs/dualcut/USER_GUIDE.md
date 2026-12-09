@@ -1,11 +1,13 @@
 ---
-sidebar_position: 4
+sidebar_position: 6
 title: "USER GUIDE"
 ---
 
-Screenshots on this page are regenerated automatically on every release
-by `scripts/walkthrough.sh` (the app's `DUALCUT_WALKTHROUGH` mode), so
-they always match the released build.
+The `screenshots` workflow captures the images on this page from the
+real app with `scripts/walkthrough.sh` (the app's `DUALCUT_WALKTHROUGH`
+mode). It uploads them as the `guide-screenshots` artifact. A pull
+request commits new images to `docs/guide/`, so an image can show an
+older build than the current release.
 
 ## Starting out
 
@@ -139,7 +141,9 @@ the dualcut skill for coding agents in `~/.agents/skills`,
 ## Working with agents
 
 Everything above has a programmatic twin: the project file hot-reloads
-when edited on disk, an HTTP API listens on port 7357, and TypeScript
+when edited on disk, an HTTP API listens on port 7357 (it needs the token in
+`.dualcut-cache/api-token` beside the project, so other accounts and
+sandboxed apps cannot use it), and TypeScript
 scripts (`export function edit(p: Project): Project`) run from the
 Script tab or the API. See [AGENTS.md](https://github.com/tuna-os/dualcut/blob/main/AGENTS.md) for the document
 format and [CONTEXT.md](https://github.com/tuna-os/dualcut/blob/main/CONTEXT.md) for the domain glossary.

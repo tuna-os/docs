@@ -5,9 +5,11 @@ title: "App Guide"
 
 # 📦 Using TunaOS Flatpaks
 
-TunaOS publishes its Flatpak applications through a custom OCI remote. Each app runs in a sandbox, updates itself automatically, and targets the GNOME desktop.
+TunaOS publishes its Flatpak applications on [FlatPark](https://flatpark.org), a community Flatpak remote. Each app runs in a sandbox, updates itself automatically, and targets the GNOME desktop. TunaOS does not use its old `tuna-os` remote (`tunaos.org/flatpak`).
 
 ## What's Available
+
+On FlatPark:
 
 | App | Description | Flatpak ID | Source |
 |---|---|---|---|
@@ -15,32 +17,38 @@ TunaOS publishes its Flatpak applications through a custom OCI remote. Each app 
 | **Decks** 📽️ | Pure Rust GTK4 presentation app | `org.tunaos.decks` | [GitHub](https://github.com/tuna-os/gtk-office-suite) |
 | **Letters** 📝 | Pure Rust GTK4 word processor | `org.tunaos.letters` | [GitHub](https://github.com/tuna-os/gtk-office-suite) |
 | **Tavern** 🍺 | Homebrew GUI client | `org.tunaos.tavern` | [GitHub](https://github.com/tuna-os/Tavern) |
+| **Blueshell** 🐚 | Container-native terminal | `org.tunaos.blueshell` | [GitHub](https://github.com/tuna-os/blueshell) |
+| **Compass** 🧭 | Keyboard-first launcher | `org.tunaos.compass` | [GitHub](https://github.com/tuna-os/compass) |
+
+Not on FlatPark yet. TunaOS has submitted them. Until they land, each repository says how to install the app:
+
+| App | Description | Flatpak ID | Source |
+|---|---|---|---|
 | **Mariner** 🛠️ | GTK4 + libadwaita file manager (GNOME Files alternative with type-ahead, dual-pane, Quick Look) | `org.tunaos.mariner` | [GitHub](https://github.com/tuna-os/mariner) |
-| **Finupdate** 🔄 | GTK4/libadwaita update frontend (bootc/flatpak/brew/distrobox) | `org.tunaos.finupdate` | [GitHub](https://github.com/tuna-os/finupdate) |
 | **Mandelbrot** 🌀 | GNOME Matrix messaging client (forked from Fractal, MatrixRTC voice/video) | `org.tunaos.mandelbrot` | [GitHub](https://github.com/tuna-os/mandelbrot) |
 | **Dualcut** ✂️ | GNOME video editor (manual timeline + live JSON/scriptable editing) | `org.tunaos.dualcut` | [GitHub](https://github.com/tuna-os/dualcut) |
-| **TunaOS Installer (COSMIC)** 🚀 | Live-ISO installer frontend | `org.tunaos.InstallerCosmic` | [GitHub](https://github.com/tuna-os/tuna-installer-cosmic) |
-| **TunaOS Installer (KDE)** 🌊 | Live-ISO installer frontend | `org.tunaos.InstallerKde` | [GitHub](https://github.com/tuna-os/tuna-installer-kde) |
-| **TunaOS Installer (Niri)** ⚡ | Live-ISO installer frontend | `org.tunaos.InstallerNiri` | [GitHub](https://github.com/tuna-os/tuna-installer-niri) |
-| **TunaOS Installer (XFCE)** 🐭 | Live-ISO installer frontend | `org.tunaos.InstallerXfce` | [GitHub](https://github.com/tuna-os/tuna-installer-xfce) |
-| **bootc-installer** 💾 | GTK4/libadwaita graphical installer (Flatpak) for bootc images | `org.bootcinstaller.Installer` | [GitHub](https://github.com/tuna-os/bootc-installer) |
 
-> The list above mirrors the apps published to the tuna-os OCI index
-> (`tunaos.org/flatpak/index/static`). Installer frontends are also
-> preinstalled on the matching TunaOS live ISOs.
+> The live-ISO installer frontends (`org.bootcinstaller.Installer`,
+> `org.tunaos.Installer{Kde,Cosmic,Niri,Xfce}`) are not apps for a remote.
+> Each TunaOS live ISO builds its frontend in. The source is the Flatpak OCI
+> bundle of [tuna-os/installer](https://github.com/tuna-os/installer), pinned
+> by digest.
 
 ## Adding the Remote
 
 ### One-time setup
 
+FlatPark apps use Flathub runtimes, so add both remotes:
+
 ```bash
-flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo
 ```
 
 ### Verify the remote
 
 ```bash
-flatpak remotes | grep tuna-os
+flatpak remotes | grep flatpark
 ```
 
 ## Installing Apps
@@ -49,20 +57,29 @@ flatpak remotes | grep tuna-os
 
 ```bash
 # Single app
-flatpak install tuna-os org.tunaos.tables
+flatpak install flatpark org.tunaos.tables
 
 # Multiple apps at once
-flatpak install tuna-os org.tunaos.tables org.tunaos.decks org.tunaos.letters
+flatpak install flatpark org.tunaos.tables org.tunaos.decks org.tunaos.letters
 
-# Everything on the remote
-flatpak install tuna-os org.tunaos.tables org.tunaos.decks org.tunaos.letters \
-  org.tunaos.tavern org.tunaos.mariner org.tunaos.finupdate \
-  org.tunaos.mandelbrot org.tunaos.dualcut
+# Every TunaOS app on FlatPark
+flatpak install flatpark org.tunaos.tables org.tunaos.decks org.tunaos.letters \
+  org.tunaos.tavern org.tunaos.blueshell org.tunaos.compass
+```
+
+### Moving from the old `tuna-os` remote
+
+An app that you installed from the `tuna-os` remote stays on that remote. Install
+it again from FlatPark, then remove the old remote:
+
+```bash
+flatpak install --reinstall flatpark org.tunaos.tables
+flatpak remote-delete --force tuna-os
 ```
 
 ### GUI installation
 
-Open **GNOME Software** or **KDE Discover** — after adding the remote, TunaOS apps appear in the app list for one-click installation.
+Open **GNOME Software** or **KDE Discover** — after adding the FlatPark remote, TunaOS apps appear in the app list for one-click installation.
 
 ## Managing Apps
 
@@ -94,14 +111,15 @@ flatpak update --check
 
 | Problem | Fix |
 |---|---|
-| `Remote \"tuna-os\" not found` | Add the remote first: `flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo` |
+| `Remote \"flatpark\" not found` | Add the remote first: `flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo` |
 | App won't launch | Try `flatpak run org.tunaos.tables --log-level=debug` |
 | Update fails | Run `flatpak repair` then `flatpak update` |
 | Permission denied | Flatpaks are sandboxed. Use Flatseal to manage permissions |
 
 ## See Also
 
-- [Flatpak remote operations](../flatpak-remote-operations.md) — publication and operator checks
+- [FlatPark](https://flatpark.org) — the remote that publishes TunaOS apps
+- [Flatpak remote operations](../flatpak-remote-operations.md) — the old `tuna-os` remote, kept for reference
 - [Office Suite](/office) — Tables, Decks, Letters overview
 - [Tavern Guide](/docs/tavern) — guide to the Homebrew GUI
 - [Flatpak Documentation](https://docs.flatpak.org) — official Flatpak docs

@@ -5,12 +5,24 @@ sidebar_position: 3
 # Yellowfin (AlmaLinux Kitten)
 
 :::tip[Visual overview]
-Prefer a visual tour? See the **[Yellowfin overview →](/yellowfin)** start page.
+Prefer a visual tour? See the **[Yellowfin overview →](/variants#yellowfin)** start page.
 :::
 
-**Based on:** [AlmaLinux Kitten 10](https://almalinux.org/blog/2024-11-20-introducing-almalinux-kitten-10/)
+**Based on:** [AlmaLinux Kitten 10](https://wiki.almalinux.org/development/almalinux-os-kitten-10.html)
 
 Yellowfin is the "developer's daily drive" variant of TunaOS. It tracks AlmaLinux Kitten, the more experimental branch of AlmaLinux that follows upstream more closely. This variant is closest to the experience of upstream Bluefin LTS.
+
+## Who it's for
+
+Yellowfin is for developers who want new packages on a stable base. It is the daily driver the TunaOS team uses to build TunaOS. Pick this if you want fresh software without a risky base.
+
+## Why choose this variant
+
+- Newer packages than Albacore, on the same enterprise base.
+- The daily driver for TunaOS developers.
+- A good pick when Albacore is too slow to update.
+
+To see every variant side by side, read [Choose a variant](./choosing-a-variant).
 
 ## Features
 
@@ -19,58 +31,47 @@ Yellowfin is the "developer's daily drive" variant of TunaOS. It tracks AlmaLinu
 - **Kitten Base**: Enjoy newer packages and features before they land in stable EL.
 - **Lead Developer's Choice**: The variant used for daily development of TunaOS.
 
-## Downloads
+## Images
 
-TunaOS publishes its pre-built ISOs for the GNOME flavors every two weeks. Other flavors are available as container images only.
+Each desktop is a separate image tag:
 
-### GNOME (Standard)
-**Image:** `ghcr.io/tuna-os/yellowfin:gnome`
+| Desktop | Image |
+| --- | --- |
+| GNOME | `ghcr.io/tuna-os/yellowfin:gnome` |
+| GNOME with the HWE (hardware enablement) kernel | `ghcr.io/tuna-os/yellowfin:gnome-hwe` |
+| KDE Plasma | `ghcr.io/tuna-os/yellowfin:kde` |
+| COSMIC | `ghcr.io/tuna-os/yellowfin:cosmic` |
+| Niri | `ghcr.io/tuna-os/yellowfin:niri` |
+| GNOME with NVIDIA drivers and CUDA | `ghcr.io/tuna-os/yellowfin:gnome-nvidia` |
+| XFCE | `ghcr.io/tuna-os/yellowfin:xfce` |
+| Tuna (TunaOS-branded GNOME) | `ghcr.io/tuna-os/yellowfin:tuna` |
 
-**ISOs:** [yellowfin-gnome-latest.iso](https://download.tunaos.org/live-isos/yellowfin-gnome-latest.iso)
+## Installer test status
 
-<a id="gnome-hwe"></a>
-### GNOME (HWE — Hardware Enablement)
-**Image:** `ghcr.io/tuna-os/yellowfin:gnome-hwe`
+Status on 2026-11-29. No installer test has run on any Yellowfin cell. The
+images are built and pass the build gates, but no run proves the seven-stage
+install here. Albacore uses AlmaLinux 10, a close relative. Its GNOME, KDE and
+Tuna cells pass. See [How we test the install](validation.mdx).
 
-**ISOs:** [yellowfin-gnome-hwe-latest.iso](https://download.tunaos.org/live-isos/yellowfin-gnome-hwe-latest.iso)
+## Install
 
-<a id="kde"></a>
-### KDE Plasma
-**Image:** `ghcr.io/tuna-os/yellowfin:kde`
+To install Yellowfin on a PC, go to [Download TunaOS](/download). That page
+gives you the installer and the steps for your computer.
 
-<a id="cosmic"></a>
-### COSMIC
-**Image:** `ghcr.io/tuna-os/yellowfin:cosmic`
+## Switch from another bootc system
 
-<a id="niri"></a>
-### Niri
-**Image:** `ghcr.io/tuna-os/yellowfin:niri`
+If your computer runs a bootc system now, for example Bluefin or a different
+TunaOS variant, use [bootc-migrate](/docs/bootc-migrate):
 
-<a id="gnome-nvidia"></a>
-### NVIDIA (NVIDIA drivers + CUDA)
-Adds NVIDIA drivers and CUDA for AI, graphics, and VFX workloads. (Formerly "GDX".)
-
-**Image:** `ghcr.io/tuna-os/yellowfin:gnome-nvidia`
-
-## Installation
-
-### Using Container Image
 ```bash
-podman pull ghcr.io/tuna-os/yellowfin:latest
+sudo bootc-migrate --target-image ghcr.io/tuna-os/yellowfin:gnome
 ```
 
-### Building ISO with Just
-```bash
-# Clone the repo
-git clone https://github.com/tuna-os/tunaOS.git
-cd tunaOS
-
-# Build Yellowfin ISO
-just build-iso yellowfin
-```
+Then restart the computer. For a different desktop, change the tag, for
+example to `:kde`. Do not use the `:latest` tag.
 
 ## Community Support
 
 - **TunaOS**: [Matrix Chat](https://matrix.to/#/%23tunaos:reilly.asia)
 - **AlmaLinux**: [AlmaLinux Atomic SIG](https://chat.almalinux.org/almalinux/channels/sigatomic)
-- **Universal Blue**: [Discord Community](https://discord.gg/WEu6BdFEtp)
+- **Bazzite (Universal Blue)**: [Bazzite Discord](https://discord.gg/WEu6BdFEtp)

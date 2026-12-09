@@ -3,13 +3,18 @@ title: Flatpak remote operations
 description: Publish, validate, and troubleshoot the TunaOS Flatpak remote.
 ---
 
+> **TunaOS does not use this remote.** TunaOS publishes its apps on
+> [FlatPark](https://flatpark.org). TunaOS images, ISOs and docs do not add
+> the `tuna-os` remote or install from it. It is still served for systems
+> that added it earlier. Do not point new images, scripts or install
+> instructions at it. Install instructions are in the [app guide](./flatpak/guide.md).
+
 The `tunaos-org` Cloudflare Worker serves the TunaOS Flatpak remote from
 `static/flatpak/` in **tuna-os/docs**. The remote descriptor is
 [tuna-os.flatpakrepo](https://tunaos.org/flatpak/tuna-os.flatpakrepo) and the index is
 [index/static](https://tunaos.org/flatpak/index/static). App images live in GHCR.
 
-For client setup, see the [app guide](./flatpak/guide.md). This page covers
-publication and recovery. Run the local commands from a docs checkout unless
+This page covers publication and recovery of the old remote. Run the local commands from a docs checkout unless
 a command says otherwise. You need Node.js 24, npm, Python 3, and `just` for
 site checks; registry audits also need network access to GHCR.
 
@@ -42,9 +47,11 @@ apps and source branches. It builds OCI artifacts, uploads them to GHCR,
 and uses this repository's `.github/scripts/update-index.py` to update the
 production index.
 
-Inspect the current workflow before you retry a build.
-Some publish commands use `|| true`. A successful job alone does not
-prove that every image upload and index update succeeded.
+The publish job validates the candidate index before it changes GHCR or the
+production index. It uploads images to GHCR only after validation passes, and
+it commits the index only after all uploads succeed. If one of these steps
+fails, the job stops before the index commit. If the build of one app fails,
+the publish job does not run, so that run publishes no app.
 
 ### Deployment triggers and credentials
 
@@ -57,9 +64,25 @@ npm dependencies, builds the **whole site**, installs Wrangler 4, then runs
 secrets. Cloudflare Workers Builds also publishes on pushes to `main`, as
 described in the [repository README](https://github.com/tuna-os/docs#deployment).
 
-Application publishers use `GITHUB_TOKEN` for their GHCR upload and
-`FLATPAK_INDEX_TOKEN` for the cross-repository index commit. The latter needs
-Contents read/write access scoped to `tuna-os/docs`.
+Application publishers use `GITHUB_TOKEN` for their GHCR upload. For the
+cross-repository index commit, they pass the org secret
+`FLATPAK_INDEX_DEPLOY_KEY` to the shared `publish-flatpak-index` action. That
+secret is the private half of a write deploy key on `tuna-os/docs`. Its scope
+is one repository, Git contents read and write over SSH, and no GitHub API
+access. It cannot open or merge pull requests, change settings, or read another
+repository.
+
+`FLATPAK_INDEX_TOKEN` is a legacy token. The shared action and the central
+builder in this repository read it only when no key is set. Issue #483 tracks
+its removal.
+
+Each index commit that the shared action makes ends with `Source-Repository`,
+`Source-Workflow` and `Source-Run` trailers. To find the run that changed the
+index, use this command:
+
+```bash
+git log --format='%h %(trailers:key=Source-Run,valueonly)' -- static/flatpak/index/static
+```
 
 GitHub [suppresses workflow runs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#triggering-a-workflow-from-a-workflow)
 for pushes made with the repository's own `GITHUB_TOKEN`. If the index commit has no deploy run, check which token made it.

@@ -1,11 +1,13 @@
 ---
 sidebar_position: 1
 sidebar_label: "dualcut"
+title: "dualcut"
+hide_title: true
 
 status: unknown
 ---
 
-> **Deprecated:** Development has moved to [shrimply](https://github.com/soirihiroka/shrimply), which is the recommended project for new work. This repository is retained for its history and existing releases; please port useful ideas here rather than starting new feature work in dualcut.
+> **Deprecated:** Development has moved to [shrimply](https://github.com/soirihiroka/shrimply), which is the recommended project for new work. We keep this repository for its history and existing releases. Port useful ideas to shrimply, and do not start new feature work in dualcut.
 
 A GNOME video editor with **dual usage**: edit manually (scene timeline +
 inspector) or programmatically (live JSON document, TypeScript scripts,
@@ -16,30 +18,37 @@ HTTP API for agents) — every surface stays in sync while the app runs.
 
 ![dualcut editor](https://raw.githubusercontent.com/tuna-os/dualcut/main/docs/screenshot.png)
 
-**[📘 User Guide](https://github.com/tuna-os/dualcut/blob/main/docs/USER_GUIDE.md)** — screenshots regenerated automatically on every release.
+**[📘 User Guide](https://github.com/tuna-os/dualcut/blob/main/docs/USER_GUIDE.md)** — screenshots captured from the real app. Problems? See [Troubleshooting](https://github.com/tuna-os/dualcut/blob/main/docs/TROUBLESHOOTING.md).
 
-**Install (Flatpak, via the TunaOS remote):**
-
-```sh
-flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo
-flatpak install tuna-os org.tunaos.dualcut
-
-flatpak run org.tunaos.dualcut ~/Videos/myproject.json
-```
-
-Updates land automatically (`flatpak update`) whenever a new `v*` tag ships.
-
-<details>
-<summary>Install a specific release bundle directly (no remote)</summary>
+**Install (Flatpak release bundle):**
 
 ```sh
 # x86_64
 curl -LO https://github.com/tuna-os/dualcut/releases/latest/download/dualcut.flatpak && flatpak install --user --reinstall -y dualcut.flatpak
 # aarch64
 curl -LO https://github.com/tuna-os/dualcut/releases/latest/download/dualcut-aarch64.flatpak && flatpak install --user --reinstall -y dualcut-aarch64.flatpak
+
+flatpak run org.tunaos.dualcut ~/Videos/myproject.json
 ```
 
-</details>
+The bundle needs the GNOME runtime from [Flathub](https://flathub.org/setup).
+A bundle does not update itself: install the next release the same way.
+
+Dualcut is not on [FlatPark](https://flatpark.org) yet; its listing there is
+planned. TunaOS no longer uses its old `tuna-os` Flatpak remote
+(`tunaos.org/flatpak`), so this README no longer points at it.
+
+## Contribute compute — no code needed
+
+**[Donate time with your AI CLI](https://hub.tunaos.org/#contribute).**
+
+Your machine runs one task at a time using your signed-in AI coding CLI.
+The relay alternates between eligible **School** (OS) and **Reef** (apps)
+hives after each task. If one hive has no work, the other can continue.
+
+The guide covers prerequisites, verified `just` setup, credentials, provider
+costs, and how to stop with Ctrl+C. Your subscription quota or API charges apply.
+Never post account credentials or API keys in issues or pull requests.
 
 ## How it works
 
@@ -92,10 +101,3 @@ open work: [issues](https://github.com/tuna-os/dualcut/issues)
 ## License
 
 GPL-3.0-only — see [LICENSE](https://github.com/tuna-os/dualcut/blob/main/LICENSE).
-
-
-## Contribute compute — no code needed
-
-No time to write code? You can still push this project's backlog forward. A TunaOS AI-agent hive works on this repository. Lend the hive your AI subscription or API tokens, and your machine runs contributor tasks from this project's backlog.
-
-- 🪸 [Contribute compute to the reef hive](https://reef.tunaos.org/contribute)

@@ -1,0 +1,28 @@
+---
+sidebar_position: 1
+sidebar_label: "speech-provider-piper"
+title: "speech-provider-piper"
+hide_title: true
+
+status: unknown
+---
+
+This is a Spiel speech provider for neural TTS models like Piper.
+
+## Installation
+
+TODO
+
+## Build instructions
+
+```sh
+meson setup build
+meson compile -C build
+```
+
+To run the provider without installing:
+
+```sh
+meson devenv -C build
+./src/speech-provider-piper
+```

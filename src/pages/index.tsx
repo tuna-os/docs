@@ -1,44 +1,31 @@
-import {useEffect} from 'react';
+import {useEffect, useState} from 'react';
 import type {ReactNode} from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
-import VariantCarousel from '@site/src/components/VariantCarousel';
-import ProjectCarousel from '@site/src/components/ProjectCarousel';
-import HomepageFeatures from '@site/src/components/HomepageFeatures';
+import OneExperience from '@site/src/components/OneExperience';
+import ShotImg from '@site/src/components/ShotImg';
+import Wordmark from '@site/src/components/Wordmark';
+import {AS_OF, ROWS, STAGES, countStates, runUrl} from '@site/src/data/experience';
+import {WINDOWS_INSTALLER_SIZE, WINDOWS_INSTALLER_URL} from '@site/src/data/media-writer';
 import Icon, {type IconName} from '@site/src/components/Icon';
-import WallOfFame from '@site/src/components/WallOfFame';
 import Heading from '@theme/Heading';
 
-import {VARIANTS as ALL_VARIANTS} from '@site/src/data/variants';
 
 import styles from './index.module.css';
-
-const FEATURED_PROJECTS: Array<{name: string; desc: string; to: string; icon: IconName}> = [
-  {name: 'wootc', desc: 'Linux from inside Windows', to: '/wootc', icon: 'window'},
-  {name: 'TunaOS', desc: 'Desktop images', to: '/tunaos', icon: 'fish'},
-  {name: 'Tacklebox', desc: 'ISO and USB builder', to: '/tacklebox', icon: 'wrench'},
-  {name: 'Tromsø', desc: 'KDE Linux', to: '/tromso', icon: 'layers'},
-  {name: 'XFCE Linux', desc: 'XFCE desktop', to: '/xfce-linux', icon: 'monitor'},
-  {name: 'Tavern', desc: 'Homebrew front end', to: '/tavern', icon: 'package'},
-  {name: 'bluefin-cli', desc: 'Shell setup', to: '/bluefin-cli', icon: 'terminal'},
-  {name: 'COPR Builds', desc: 'RPM builder', to: '/copr', icon: 'box'},
-  {name: 'Corral', desc: 'VM and container manager', to: '/corral', icon: 'cpu'},
-  {name: 'Dakota', desc: 'Bluefin GNOME OS', to: '/dakota', icon: 'shield'},
-];
 
 type SectionHeadProps = {
   title: string;
   sub?: string;
-  eyebrow?: string;
+  // On the heading, not the section: Docusaurus checks anchors on Heading ids.
+  id?: string;
 };
 
-function SectionHead({title, sub, eyebrow}: SectionHeadProps): ReactNode {
+function SectionHead({title, sub, id}: SectionHeadProps): ReactNode {
   return (
     <div className={styles.sectionHead}>
-      {eyebrow && <span className={styles.sectionEyebrow}>{eyebrow}</span>}
-      <Heading as="h2" className={styles.sectionTitle}>
+      <Heading as="h2" id={id} className={styles.sectionTitle}>
         {title}
       </Heading>
       {sub && <p className={styles.sectionSub}>{sub}</p>}
@@ -60,290 +47,182 @@ function Backdrop(): ReactNode {
 }
 
 function Hero(): ReactNode {
+  // The hero shows the desktop, the way Endless OS and Fedora do: a new
+  // visitor should see what they would get before they read about it.
+  // The shot is the GNOME desktop as it ships on Bonito, from the same
+  // CI screenshot release the variant pages use. If it ever fails to
+  // load, the figure hides itself — a broken image in the hero would be
+  // worse than no image.
+  const [shotGone, setShotGone] = useState(false);
   return (
     <header className={styles.hero}>
       <div className={clsx('container', styles.heroInner)}>
         <div className={styles.heroGrid}>
           <div className={styles.heroText}>
             <Heading as="h1" className={styles.heroTitle}>
-              <span className={styles.grad}>Enterprise Linux</span> desktop images, built with bootc.
+              <span className={styles.grad}>Linux</span> that doesn&apos;t have to
+              become your lifestyle.
             </Heading>
-            <div className={styles.badgeRow}>
-              <span className={styles.badge}>GNOME 50</span>
-              <span className={styles.badge}>AlmaLinux 10</span>
-              <span className={styles.badge}>CentOS 10</span>
-              <span className={styles.badge}>Fedora 44</span>
-            </div>
             <p className={styles.heroLede}>
-              TunaOS builds desktop images on AlmaLinux, CentOS Stream, Fedora and other
-              bases, with GNOME, KDE, COSMIC, Niri or XFCE. Every image is a bootc OCI
-              image: pull it, boot it, or rebase onto it.
-              <br /><br />
-              The org also maintains the tools that build and boot-test those images, a
-              set of GTK4 applications published as Flatpaks, and RPM and DEB repositories for
-              packages Enterprise Linux does not ship.
+              TunaOS is a complete desktop for an ordinary computer. Most installs
+              take 45 to 90 minutes. It keeps itself up to date, and it comes with
+              the apps most people open every day. One image leads the pack, and
+              it is the download we recommend below.
             </p>
             <div className={styles.btnGroup}>
-              <Link className={clsx('button', styles.btnPrimary)} to="/download">
-                Download an ISO
+              <Link className={clsx('button', styles.btnPrimary)} to="#start">
+                Start with the recommended download
               </Link>
-              <Link className={clsx('button', styles.btnGhost)} to="/wootc">
-                Try it from Windows
-              </Link>
-              <Link className={clsx('button', styles.btnGhost)} to="/variants">
-                Compare images
+              <Link className={clsx('button', styles.btnGhost)} to="#windows">
+                Coming from Windows?
               </Link>
             </div>
-            <p className={styles.heroContribute}>
-              No time to write code?{' '}
-              <a href="https://hub.tunaos.org/#contribute">Lend your AI CLI</a> through Hive.
-              Tasks rotate between School (OS and builds) and Reef (apps), using your provider&apos;s
-              subscription quota or API billing. <Link to="#contributors">Meet our contributors</Link>.
-            </p>
           </div>
+          {!shotGone && (
+            <figure className={styles.heroShot}>
+              <ShotImg
+                path="bonito-gnome-latest.png"
+                alt="The TunaOS desktop: the GNOME desktop as it ships on Bonito, with the app grid open"
+                onError={() => setShotGone(true)}
+              />
+              <figcaption className={styles.heroShotCaption}>
+                The GNOME desktop, as it ships on Bonito — a screenshot from our
+                own test runs, not a mock-up.
+              </figcaption>
+            </figure>
+          )}
         </div>
       </div>
     </header>
   );
 }
 
-function CarouselSection(): ReactNode {
-  return (
-    <section className={styles.section}>
-      <div className="container">
-        <div className={styles.carouselGrid}>
-          <div className={styles.carouselPanel}>
-            <ProjectCarousel projects={FEATURED_PROJECTS} />
-          </div>
-          <div className={styles.carouselPanel}>
-            <VariantCarousel variants={ALL_VARIANTS} />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function InstallPathsBand(): ReactNode {
-  const paths: Array<{
-    icon: IconName;
-    name: string;
-    desc: string;
-    cta: string;
-    to: string;
-    code?: string;
-  }> = [
-    {
-      icon: 'shield',
-      name: 'From Windows, reversibly',
-      desc: 'wootc installs a real Linux desktop into a single file beside your Windows files and adds a boot entry for it. No repartitioning, and uninstalling is deleting a folder.',
-      cta: 'How wootc works',
-      to: '/wootc',
-    },
-    {
-      icon: 'disc',
-      name: 'From a USB stick',
-      desc: 'Write a live ISO, boot it, and install. Every main image publishes one, for x86_64 and arm64.',
-      cta: 'Download an ISO',
-      to: '/download',
-    },
-    {
-      icon: 'layers',
-      name: 'Rebase what you run',
-      desc: 'Already on bootc — Bluefin, Aurora, Fedora Atomic? bootc-migrate moves you to a TunaOS image, keeps /home, /var and /etc, and leaves the old deployment bootable until you commit.',
-      cta: 'bootc-migrate docs',
-      to: '/docs/bootc-migrate',
-      code: 'sudo bootc-migrate --target-image ghcr.io/tuna-os/albacore:gnome',
-    },
-    {
-      icon: 'wrench',
-      name: 'Build your own',
-      desc: 'Pick an image and your flatpak set, and the browser builds the ISO locally. The same engine CI uses for release media.',
-      cta: 'Open the builder',
-      to: '/iso-builder',
-    },
-  ];
-
-  return (
-    <section className={clsx(styles.section, styles.sectionGlow)}>
-      <div className="container">
-        <SectionHead
-          eyebrow="Install"
-          title="Ways to install"
-          sub="Four routes onto a TunaOS image. All of them end on the same bootc system, and all of them are reversible."
-        />
-        <div className={styles.pathGrid}>
-          {paths.map((p, i) => (
-            <Link
-              key={p.name}
-              to={p.to}
-              className={clsx(styles.pathCard, i === 0 && styles.pathCardFeatured)}
-            >
-              <div className={styles.cardTop}>
-                <span className={styles.cardIcon}>
-                  <Icon name={p.icon} size={22} />
-                </span>
-                <span className={styles.cardIndex}>{String(i + 1).padStart(2, '0')}</span>
-              </div>
-              <Heading as="h3" className={styles.cardName}>
-                {p.name}
-              </Heading>
-              <p className={styles.cardBlurb}>{p.desc}</p>
-              {p.code && (
-                <code className={styles.pathCode}>{p.code}</code>
-              )}
-              <span className={styles.cardLink}>
-                {p.cta}
-                <Icon name="arrow-right" size={14} />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function HomepageFeaturesBand(): ReactNode {
-  return (
-    <section className={clsx(styles.section, styles.sectionTint)}>
-      <div className={clsx('container', styles.split)}>
-        <div className={styles.splitHead}>
-          <SectionHead
-            eyebrow="Overview"
-            title="What TunaOS builds"
-            sub="Images, apps, and the tooling in between."
-          />
-        </div>
-        <HomepageFeatures />
-      </div>
-    </section>
-  );
-}
-
-function PipelineBand(): ReactNode {
-  const tools: Array<{
-    icon: IconName;
-    name: string;
-    desc: string;
-    to: string;
-    external?: boolean;
-  }> = [
-    {
-      icon: 'wrench',
-      name: 'Tacklebox',
-      desc: 'Turns bootc OCI images into multi-desktop, deduplicated live ISOs and installable disk images — one shared squashfs store instead of a separate ISO per desktop.',
-      to: '/tacklebox',
-    },
-    {
-      icon: 'cpu',
-      name: 'Corral',
-      desc: "Boots every published image in a real VM (QEMU locally, KubeVirt in CI) and checks it actually reaches a working desktop before promotion — TunaOS's boot gate.",
-      to: '/corral',
-    },
-    {
-      icon: 'package',
-      name: 'tunaos-packages',
-      desc: "TunaOS's package factory — builds, tests, signs, and publishes RPM and DEB repositories with GitHub Actions and Cloudflare R2 (the packages EL10 doesn't ship yet: GNOME 50, the XFCE Wayland stack).",
-      to: 'https://github.com/tuna-os/tunaos-packages',
-      external: true,
-    },
-  ];
-
+/**
+ * The one download a first-time visitor is asked to make. The choice is the
+ * owner's (James, 2026-12-02): recommend the BuildStream flagship, Dakota —
+ * Bluefin built from source on GNOME OS — over the bootc images the test
+ * grid covers. Dakota has no cell in src/data/experience.ts, so this card
+ * claims no installer proof for it and says so on the page; the grid below
+ * remains the evidence for the bootc images. Note the tension this leaves:
+ * src/data/variants.ts flags Albacore `recommended`, and the download page
+ * recommends a Yellowfin image that has no installer run at all. Those are
+ * James's to align; this card follows his call.
+ */
+function RecommendedBand(): ReactNode {
   return (
     <section className={styles.section}>
       <div className="container">
         <SectionHead
-          eyebrow="Pipeline"
-          title="Build pipeline"
-          sub="The tools that turn a Containerfile into media: image build, boot test in a VM, ISO and USB authoring, package repositories."
+          id="start"
+          title="The download we recommend"
+          sub="The flagship image, built from source. Everything else on this page is optional."
         />
-        <div className={styles.flow}>
-          {tools.map((t, i) => (
-            <Link
-              key={t.name}
-              to={t.to}
-              {...(t.external ? {target: '_blank', rel: 'noopener noreferrer'} : {})}
-              className={styles.flowStep}
-            >
-              <div className={styles.cardTop}>
-                <span className={styles.cardIcon}>
-                  <Icon name={t.icon} size={22} />
-                </span>
-                <span className={styles.cardIndex}>{String(i + 1).padStart(2, '0')}</span>
-              </div>
-              <Heading as="h3" className={styles.cardName}>
-                {t.name}
-                {t.external && <span className={styles.externalMark}> ↗</span>}
-              </Heading>
-              <p className={styles.cardBlurb}>{t.desc}</p>
+        <div className={styles.recCard}>
+          <Heading as="h3" className={styles.recName}>
+            Dakota
+          </Heading>
+          <p className={styles.recBase}>
+            GNOME · built from source with BuildStream on freedesktop-sdk and GNOME OS
+          </p>
+          <p className={styles.recText}>
+            Dakota is the flagship: the Bluefin desktop rebuilt from source, with the
+            latest GNOME and the same system libraries Flatpak apps are built against.
+            Its stable stream is promoted weekly, Secure Boot is supported, and every
+            build is reproducible — same inputs, same image, every time.
+          </p>
+          <p className={styles.recCaveat}>
+            Stated plainly: Dakota is a Project Bluefin image, and it is not part of
+            the installer test grid below. That grid tests our own TunaOS images, so
+            Dakota has no cell in it. Bluefin promotes a new stable build of Dakota
+            every week. We recommend it as the flagship, not as a grid-proven install.
+          </p>
+          <div className={styles.btnGroup}>
+            <a
+              className={clsx('button', styles.btnPrimary)}
+              href="https://projectbluefin.dev/dakota-live-latest.iso">
+              Download the Dakota ISO
+            </a>
+            <Link className={clsx('button', styles.btnGhost)} to="/dakota">
+              About Dakota
             </Link>
-          ))}
+          </div>
+          <p className={styles.recText}>
+            An ISO is a complete copy of the installer in a single file.
+          </p>
+          <p className={styles.recText}>
+            <strong>What to do next:</strong> download the ISO, then{' '}
+            <Link to="/docs/install-guide/write-usb-stick">put it on a USB stick</Link>{' '}
+            and <Link to="/docs/install-guide/start-from-usb">start your computer from
+            the stick</Link>. The install guide walks through both steps with pictures.
+          </p>
+          <p className={styles.recNote}>
+            This download is the ISO file itself. It is the only file you need from
+            this page: Escape Hatch is a separate route, and it downloads a TunaOS
+            image itself, so it does not use this file. Prefer one of the bootc
+            images? <Link to="#one-experience">See what is proven</Link> before you
+            choose.
+          </p>
         </div>
       </div>
     </section>
   );
 }
 
-function AppsBand(): ReactNode {
-  const apps: Array<{icon: IconName; name: string; desc: string; to: string}> = [
+/**
+ * The switcher reassurance bands, borrowed from the Apple/Microsoft
+ * pattern (benchmark notes, 2026-12-04): before asking a newcomer to
+ * decide anything, answer the two fears every switcher brings — "do my
+ * things come with me?" and "will it even run on my computer?". Every
+ * claim here restates a fact already published on this site: the
+ * keep-Windows file behaviour from the Windows band above, Lifafa's
+ * account support from src/data/projects.ts, the apps in every image
+ * from docs/faq.md, and the guide's own opening checks from
+ * docs/install-guide/index.mdx. Nothing new is claimed.
+ */
+function YourStuffBand(): ReactNode {
+  const cards: Array<{icon: IconName; name: string; desc: string}> = [
+    {
+      icon: 'folder',
+      name: 'Your files and photos',
+      desc: 'Keep Windows, and they stay exactly where they are: TunaOS lives in one file of its own, next to them, and does not move or change them. Replace Windows, and you copy them to another drive or the cloud first — the backup is step one, before anything is erased.',
+    },
+    {
+      icon: 'message-circle',
+      name: 'Your email',
+      desc: 'The mail app, Lifafa, works with the account you already have: Gmail, Outlook, or any ordinary IMAP, POP3 or JMAP account. Encrypted services like Tuta and Proton Mail work as real accounts too, not through a workaround.',
+    },
     {
       icon: 'grid',
-      name: 'GNOME office suite',
-      desc: 'Letters, Tables and Decks: a GTK4 word processor, spreadsheet and presentation app written in Rust. They read DOCX, XLSX, ODS and PPTX, and export PDF.',
-      to: '/office',
-    },
-    {
-      icon: 'code',
-      name: 'Blueshell and Ghostty',
-      desc: 'Blueshell is a container-native terminal for GNOME built on the Ghostty engine with a Ptyxis-style interface. Upstream Ghostty is republished here unmodified and rebuilt weekly.',
-      to: '/blueshell',
-    },
-    {
-      icon: 'box',
-      name: 'Mariner and Tavern',
-      desc: 'Mariner is a GNOME Files alternative with typeahead, dual-pane and Quick Look. Tavern is a GTK4 front end for Homebrew on Linux.',
-      to: '/tavern',
-    },
-    {
-      icon: 'package',
-      name: 'Flatpaks',
-      desc: 'One remote-add makes every app above installable on any distribution that runs Flatpak. The index is rebuilt on a schedule and served from this site.',
-      to: '/flatpak',
+      name: 'Your everyday apps',
+      desc: 'Every TunaOS image includes Firefox for the web, and Letters, Tables and Decks for documents, spreadsheets and slides. Bazaar, the app store, covers the rest, and Flatpak is set up and ready from the first start.',
     },
   ];
-
   return (
-    <section className={clsx(styles.section, styles.sectionTint)}>
+    <section className={styles.section}>
       <div className="container">
         <SectionHead
-          eyebrow="Apps"
-          title="Applications"
-          sub="GTK4 apps built in the org and published as Flatpaks. They install on any distribution that runs Flatpak, not only on TunaOS images."
+          id="your-stuff"
+          title="Your files, photos and email come with you"
+          sub="Switching should not mean starting over. The things you open every day have a home here from the first start."
         />
-        <div className={styles.appGrid}>
-          {apps.map((a, i) => (
-            <Link
-              key={a.name}
-              to={a.to}
-              className={clsx(styles.appCard, i === 0 && styles.appCardLead)}
-            >
+        <div className={styles.stepGrid}>
+          {cards.map((c) => (
+            <div key={c.name} className={styles.stepCard}>
               <div className={styles.cardTop}>
                 <span className={styles.cardIcon}>
-                  <Icon name={a.icon} size={22} />
+                  <Icon name={c.icon} size={22} />
                 </span>
-                <span className={styles.cardIndex}>{String(i + 1).padStart(2, '0')}</span>
               </div>
               <Heading as="h3" className={styles.cardName}>
-                {a.name}
+                {c.name}
               </Heading>
-              <p className={styles.cardBlurb}>{a.desc}</p>
-            </Link>
+              <p className={styles.cardBlurb}>{c.desc}</p>
+            </div>
           ))}
         </div>
         <div className={styles.bandFooter}>
-          <Link className={clsx('button', styles.btnGhostSmall)} to="/projects">
-            All projects
+          <Link className={clsx('button', styles.btnGhost)} to="/projects">
+            See the apps
           </Link>
         </div>
       </div>
@@ -351,32 +230,394 @@ function AppsBand(): ReactNode {
   );
 }
 
-function DocsBand(): ReactNode {
+// Tint note. The Windows band keeps its tint in its new slot under the
+// recommended download. This band takes the tint YourStuffBand had.
+// YourStuffBand goes plain. The tints still take turns down the page.
+function FitsBand(): ReactNode {
+  const checks: Array<{icon: IconName; name: string; desc: string}> = [
+    {
+      icon: 'monitor',
+      name: 'A computer from the last ten years',
+      desc: 'TunaOS needs UEFI, the start-up system almost every computer from the last ten years already uses. It does not run on a computer with only the old BIOS.',
+    },
+    {
+      icon: 'hard-drive',
+      name: 'Room on the drive',
+      desc: 'At least 20 GB free on the drive. 50 GB or more is better, so your files and apps have room to grow.',
+    },
+    {
+      icon: 'disc',
+      name: 'A USB stick, for one path only',
+      desc: 'The USB path needs a stick of 16 GB or more, and TunaOS replaces what is on it. The keep-Windows path needs no stick at all.',
+    },
+  ];
   return (
-    <section className={clsx(styles.section, styles.docsSection)}>
+    <section className={clsx(styles.section, styles.sectionTint)}>
       <div className="container">
-        <div className={styles.docsInner}>
-          <div>
-            <Heading as="h2" className={styles.docsTitle}>
-              Documentation
+        <SectionHead
+          id="will-it-run"
+          title="Will it run on your computer?"
+          sub="Three checks — the same ones the install guide starts with. Most computers pass all three, and you can try TunaOS from the USB stick before you install: nothing on the drive changes until you press the final Install button."
+        />
+        <div className={styles.stepGrid}>
+          {checks.map((c) => (
+            <div key={c.name} className={styles.stepCard}>
+              <div className={styles.cardTop}>
+                <span className={styles.cardIcon}>
+                  <Icon name={c.icon} size={22} />
+                </span>
+              </div>
+              <Heading as="h3" className={styles.cardName}>
+                {c.name}
+              </Heading>
+              <p className={styles.cardBlurb}>{c.desc}</p>
+            </div>
+          ))}
+        </div>
+        <p className={styles.winNote}>
+          Not yet, stated plainly: TunaOS does not run on Apple Silicon Macs, and
+          it does not support laptops with a Snapdragon X Elite chip. The guide
+          starts with the full checklist, so you can check before you download
+          anything.
+        </p>
+        <div className={styles.bandFooter}>
+          <Link className={clsx('button', styles.btnPrimary)} to="/docs/install-guide">
+            Check the full list in the guide
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The Windows journey, decision-first. A Windows visitor's real first
+ * question is "do I keep Windows or replace it?", and the site used to
+ * answer it three different ways: this band pushed the keep path, the
+ * install guide assumed replace, and the page that explains the choice
+ * sat at position 12 in the guide's sidebar. So the band now asks the
+ * question and gives each answer its own numbered path: one action per
+ * step, the BitLocker check first instead of as a footnote, and the
+ * undo stated on the card, not below it.
+ */
+/**
+ * The desktop chooser (owner decisions, James, 2026-12-02). Seven desktops,
+ * one friendly line each, no screenshots on this page — every card links to
+ * the desktop's own upstream site for pictures, so the site stays light and
+ * upstream stays the authority on its own look. The recommended images are
+ * the BuildStream ones where they exist (GNOME is Dakota); where no
+ * BuildStream image is ready, the card names a proven bootc image as the
+ * interim and says a BuildStream one is in the works — handover issues
+ * track each swap. COSMIC points at Razorfin, a community project James
+ * chose to recommend. niri is shown greyed out: its install passes but the
+ * desktop does not come up properly yet (tunaOS#5211, high priority), so
+ * it gets no download until a build passes.
+ */
+type DesktopChoice = {
+  name: string;
+  blurb: string;
+  image: string;
+  get?: {label: string; href: string; external?: boolean};
+  looks: {href: string; external?: boolean};
+  disabled?: boolean;
+};
+
+const DESKTOPS: DesktopChoice[] = [
+  {
+    name: 'Tuna',
+    blurb: 'Our own desktop, and the one we test the most.',
+    image: 'You get: Bonito, our most tested image.',
+    get: {label: 'Get Tuna on Bonito', href: '/variants#bonito'},
+    looks: {href: '/variants#bonito'},
+  },
+  {
+    name: 'GNOME',
+    blurb: 'Simple and focused. Big, friendly windows that stay out of your way.',
+    image: 'You get: Dakota, the flagship — the download we recommend above.',
+    get: {
+      label: 'Download the Dakota ISO',
+      href: 'https://projectbluefin.dev/dakota-live-latest.iso',
+      external: true,
+    },
+    looks: {href: 'https://www.gnome.org/', external: true},
+  },
+  {
+    name: 'KDE Plasma',
+    blurb: "The most familiar if you're coming from Windows: a start menu, a taskbar, and lots you can tweak.",
+    image: 'You get: Bonito for now. A BuildStream KDE is in the works.',
+    get: {label: 'Get KDE on Bonito', href: '/variants#bonito'},
+    looks: {href: 'https://kde.org/plasma-desktop/', external: true},
+  },
+  {
+    name: 'COSMIC',
+    blurb: 'Windows snap into tidy tiles on their own, if you like things organized.',
+    image: 'You get: Razorfin, a community project we recommend.',
+    get: {label: 'Get COSMIC (Razorfin)', href: 'https://razorfin.org', external: true},
+    looks: {href: 'https://system76.com/cosmic/', external: true},
+  },
+  {
+    name: 'XFCE',
+    blurb: 'Light and quick, with a classic menu and panels. A good pick for an older computer.',
+    image: 'You get: Bonito for now. A BuildStream XFCE is in the works.',
+    get: {label: 'Get XFCE on Bonito', href: '/variants#bonito'},
+    looks: {href: 'https://www.xfce.org/', external: true},
+  },
+  {
+    name: 'Pantheon',
+    blurb: 'A bit like a Mac, and minimal on purpose: a dock, a top bar, and few settings.',
+    image: 'You get: Gurnard for now. A BuildStream Pantheon is in the works.',
+    get: {label: 'Get Pantheon on Gurnard', href: '/variants#gurnard'},
+    looks: {href: 'https://elementary.io/', external: true},
+  },
+  {
+    name: 'niri',
+    blurb: 'Something different: your windows sit on an endless scrolling strip, side by side.',
+    image: 'Not ready yet: the install works, but the desktop does not come up properly. We are fixing it.',
+    looks: {href: 'https://github.com/YaLTeR/niri', external: true},
+    disabled: true,
+  },
+];
+
+function DesktopBand(): ReactNode {
+  return (
+    <section className={styles.section}>
+      <div className="container">
+        <SectionHead
+          id="desktops"
+          title="Or choose your desktop"
+          sub="Underneath, every one of these is the same TunaOS — same installer, same updates. The desktop is just the look and feel. Pick the one that sounds like you. No pictures here on purpose: each card links to the desktop's own site, which shows it best."
+        />
+        <div className={styles.stepGrid}>
+          {DESKTOPS.map((d) => (
+            <div
+              key={d.name}
+              className={clsx(styles.stepCard, d.disabled && styles.cardDisabled)}>
+              <Heading as="h3" className={styles.cardName}>
+                {d.name}
+              </Heading>
+              <p className={styles.cardBlurb}>{d.blurb}</p>
+              <p className={styles.cardMeta}>{d.image}</p>
+              <div className={styles.cardActions}>
+                {d.get &&
+                  (d.get.external && !d.get.href.endsWith('.iso') ? (
+                    <a
+                      className={clsx('button', styles.btnPrimary, styles.cardCta)}
+                      href={d.get.href}
+                      target="_blank"
+                      rel="noopener noreferrer">
+                      {d.get.label}
+                    </a>
+                  ) : d.get.external ? (
+                    <a className={clsx('button', styles.btnPrimary, styles.cardCta)} href={d.get.href}>
+                      {d.get.label}
+                    </a>
+                  ) : (
+                    <Link className={clsx('button', styles.btnPrimary, styles.cardCta)} to={d.get.href}>
+                      {d.get.label}
+                    </Link>
+                  ))}
+                <p className={styles.cardLinks}>
+                  {d.looks.external ? (
+                    <a href={d.looks.href} target="_blank" rel="noopener noreferrer">
+                      See what it looks like
+                    </a>
+                  ) : (
+                    <Link to={d.looks.href}>See what it looks like</Link>
+                  )}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// The migrate-from-Windows route is a headline route, not a mid-page
+// band (James, 2026-12-04). This band sits directly under the recommended
+// download. Its closing button is the large primary into /from-windows.
+// The pitch is the move itself. Escape Hatch does the moving in its Move
+// this computer mode. The keep-or-replace question stays first. The
+// BitLocker check stays first on the keep path. The undo is stated.
+function WindowsBand(): ReactNode {
+  return (
+    <section className={clsx(styles.section, styles.sectionTint)}>
+      <div className="container">
+        <SectionHead
+          id="windows"
+          title="Coming from Windows? Move this computer to TunaOS"
+          sub="This is the move route. Escape Hatch does the moving in its Move this computer mode. One question picks your path. Do you keep Windows on this computer, or replace it? Keep Windows, and your files stay where they are. Replace it, and you copy your files somewhere safe first. On the keep path, you can take TunaOS off again in Windows Settings, like any other app."
+        />
+        <div className={styles.winPathGrid}>
+          <div className={styles.stepCard}>
+            <div className={styles.cardTop}>
+              <span className={styles.cardIcon}>
+                <Icon name="window" size={22} />
+              </span>
+              <span className={styles.pathTag}>Keep Windows</span>
+            </div>
+            <Heading as="h3" className={styles.cardName}>
+              Install next to Windows, with no USB stick
             </Heading>
-            <p className={styles.docsText}>
-              Installation, image building, variant reference and troubleshooting. The
-              pages are synced daily from each project&apos;s own repository, so they match
-              what that project currently ships.
+            <ol className={styles.pathSteps}>
+              <li>
+                <strong>Check BitLocker first.</strong> Search the Start menu for
+                &quot;Manage BitLocker&quot;. If it is on for drive C:, this path stops
+                here. You can{' '}
+                <a
+                  href="https://support.microsoft.com/en-us/windows/find-your-bitlocker-recovery-key-6b71ad27-0b89-ea08-f143-056f5ab347d6"
+                  target="_blank"
+                  rel="noopener noreferrer">
+                  find your BitLocker recovery key
+                </a>{' '}
+                on Microsoft&apos;s site and turn BitLocker off, or use the USB path
+                below instead.
+              </li>
+              <li>
+                <strong>Download and open the installer.</strong> It is not signed yet,
+                so if Windows says it protected your PC, choose More info, then Run
+                anyway. Choose Yes when it asks for administrator rights.
+              </li>
+              <li>
+                <strong>Choose an image and a password.</strong> That is the whole
+                form. Restart when the installer asks you to.
+              </li>
+              <li>
+                <strong>Pick a system at each start.</strong> TunaOS or Windows.
+                Windows is still there, unchanged, whenever you want it.
+              </li>
+            </ol>
+            <p className={styles.cardBlurb}>
+              <strong>Your photos and files stay where they are.</strong> TunaOS
+              lives in one file of its own, next to your Windows files. It does not
+              move them, and it does not change them.
             </p>
+            <p className={styles.cardBlurb}>
+              Changed your mind later? Uninstall it in Windows Settings, under Apps,
+              like any other app.
+            </p>
+            <div className={styles.bandFooter}>
+              <a className={clsx('button', styles.btnPrimary)} href={WINDOWS_INSTALLER_URL}>
+                Download for Windows ({WINDOWS_INSTALLER_SIZE})
+              </a>{' '}
+              <Link className={clsx('button', styles.btnGhostSmall)} to="/from-windows">
+                How keeping Windows works
+              </Link>
+            </div>
           </div>
-          <div className={styles.docsLinks}>
-            <Link className={clsx('button', styles.btnPrimary)} to="/docs/intro">
-              Read the Docs
-            </Link>
-            <a
-              className={clsx('button', styles.btnGhost)}
-              href="https://github.com/tuna-os/tunaOS"
-            >
-              Contribute on GitHub
-            </a>
+          <div className={styles.stepCard}>
+            <div className={styles.cardTop}>
+              <span className={styles.cardIcon}>
+                <Icon name="disc" size={22} />
+              </span>
+              <span className={styles.pathTag}>Replace Windows</span>
+            </div>
+            <Heading as="h3" className={styles.cardName}>
+              Install from a USB stick and erase Windows
+            </Heading>
+            <ol className={styles.pathSteps}>
+              <li>
+                <strong>Back up first.</strong> This path erases the whole drive,
+                Windows included. Copy your files to another drive or the cloud, and
+                open a few copies to check they work.
+              </li>
+              <li>
+                <strong>Make the stick.</strong> Our Escape Hatch app puts TunaOS on
+                a USB stick of 16 GB or more.
+              </li>
+              <li>
+                <strong>Try it before you install.</strong> Start the computer from
+                the stick and use TunaOS. Nothing on the drive changes until you
+                press the final Install button.
+              </li>
+              <li>
+                <strong>Install, guided.</strong> Seven short steps with pictures,
+                written for people who have never installed a system. The whole path
+                takes 45 to 90 minutes, most of it waiting.
+              </li>
+            </ol>
+            <p className={styles.cardBlurb}>
+              This is the path our install guide covers end to end, and the one to
+              take if BitLocker blocks the other path.
+            </p>
+            <div className={styles.bandFooter}>
+              <Link className={clsx('button', styles.btnPrimary)} to="/docs/install-guide">
+                Follow the step-by-step guide
+              </Link>{' '}
+              <Link className={clsx('button', styles.btnGhost)} to="/download">
+                All the ways to install
+              </Link>
+            </div>
           </div>
+        </div>
+        <p className={styles.winNote}>
+          Stated plainly: the keep-Windows app (Escape Hatch) is an unsigned alpha. The
+          project has tested it in virtual machines, not yet on real hardware. If
+          you are new to this, the USB path is the safer choice until the app is
+          signed. Whichever path you take, the backup comes first.
+        </p>
+        <div className={styles.bandFooter}>
+          <Link className={clsx('button', styles.btnPrimary)} to="/from-windows">
+            See the full move from Windows
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * A short FAQ at the end of the funnel, the way the Apple and Microsoft
+ * pages close (benchmark notes, 2026-12-04). Every answer restates a
+ * fact already published on this site or in docs/faq.md; the full FAQ
+ * stays the authority and this band links to it.
+ */
+function FaqBand(): ReactNode {
+  const faqs: Array<{q: string; a: string}> = [
+    {
+      q: 'Is TunaOS free?',
+      a: 'Yes. TunaOS is open source, under the Apache 2.0 licence, and the downloads cost nothing.',
+    },
+    {
+      q: 'How long does the install take?',
+      a: 'Most installs take 45 to 90 minutes, and most of that is waiting. The guide gives a time for each step.',
+    },
+    {
+      q: 'Can I keep Windows?',
+      a: 'Yes. One path installs TunaOS next to Windows, with no USB stick, and Windows stays on the menu at each start. The other path replaces Windows. The Windows section above walks through both.',
+    },
+    {
+      q: 'What if I change my mind?',
+      a: 'On the keep-Windows path, uninstall TunaOS in Windows Settings, under Apps, like any other app. And after any update, you can roll back to the system you had before it.',
+    },
+    {
+      q: 'Will my computer run it?',
+      a: 'Probably, if it is from the last ten years: the three checks above are the whole test. Apple Silicon Macs and Snapdragon X Elite laptops are not supported yet.',
+    },
+  ];
+  return (
+    <section className={styles.section}>
+      <div className="container">
+        <SectionHead
+          id="faq"
+          title="Questions people ask first"
+          sub="Short answers, in plain words. The full FAQ covers the rest, including the technical questions."
+        />
+        <div className={styles.faqGrid}>
+          {faqs.map((f) => (
+            <div key={f.q} className={styles.faqItem}>
+              <Heading as="h3" className={styles.faqQ}>
+                {f.q}
+              </Heading>
+              <p className={styles.cardBlurb}>{f.a}</p>
+            </div>
+          ))}
+        </div>
+        <div className={styles.bandFooter}>
+          <Link className={clsx('button', styles.btnGhost)} to="/docs/faq">
+            Read the full FAQ
+          </Link>
         </div>
       </div>
     </section>
@@ -387,20 +628,147 @@ function FinalCta(): ReactNode {
   return (
     <section className={styles.ctaBand}>
       <div className={clsx('container', styles.ctaInner)}>
-        <span className={styles.ctaKicker}>Get started</span>
         <Heading as="h2" className={styles.ctaTitle}>
           Install TunaOS
         </Heading>
         <p className={styles.ctaText}>
-          Download a live ISO, or rebase an existing bootc system onto a TunaOS image.
+          Make a USB installer, try it from Windows, or switch from another Linux system.
         </p>
         <div className={styles.btnGroup}>
           <Link className={clsx('button', styles.btnPrimary)} to="/download">
-            Browse all ISOs
+            Install TunaOS
           </Link>
-          <Link className={clsx('button', styles.btnGhost)} to="/docs/installation">
-            Install Guide
+          <Link className={clsx('button', styles.btnGhost)} to="/docs/install-guide">
+            First time? Follow the step-by-step guide
           </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function PromiseBand(): ReactNode {
+  const tunaProven = ROWS.filter((r) => r.cells.tuna?.state === 'proven').length;
+  const promise: Array<{icon: IconName; name: string; desc: string; limit: string}> = [
+    {
+      icon: 'monitor',
+      name: 'The same desktop',
+      desc: 'The Tuna flavor is a TunaOS-branded GNOME. Each variant has one in the build matrix. GNOME, KDE, COSMIC, XFCE, niri and Pantheon come where the base has the packages.',
+      limit: `Tuna passes the install test on ${tunaProven} bases. The other bases are not proven yet.`,
+    },
+    {
+      icon: 'disc',
+      name: 'The same installer',
+      desc: 'One installer does the disk work for every desktop. Each desktop has its own screens on top. One download boots as a CD and as a USB stick.',
+      limit: 'We build and test the installer. The ISO you download today may still use the older installer.',
+    },
+    {
+      icon: 'layers',
+      name: 'The same updates',
+      desc: 'Every image is a bootc image: the whole system is one image. An update swaps in a new image. The old one stays, and you can roll back.',
+      limit: 'Stage 7 of the test switches and rolls back. Brussels has only one image, so it cannot run this stage.',
+    },
+    {
+      icon: 'shield',
+      name: 'The same first boot',
+      desc: 'The disk is encrypted by default. A TPM unlocks it, and a recovery key unlocks it without the TPM. The language and keyboard you chose carry over.',
+      limit: 'The no-TPM path is proven on fewer cells than the TPM path.',
+    },
+    {
+      icon: 'users',
+      name: 'The same accessibility',
+      desc: 'Each image should ship a screen reader, and the installer should carry the setting to the installed system.',
+      limit: 'Proven on COSMIC. Not confirmed on every desktop.',
+    },
+  ];
+
+  return (
+    <section className={styles.section}>
+      <div className="container">
+        <SectionHead
+          title="One experience, whichever base you pick"
+          sub="The same desktop, installer, update model and first boot on every base. Each card says what is proven today, and what is not."
+        />
+        <div className={styles.promiseGrid}>
+          {promise.map((p) => (
+            <div key={p.name} className={styles.promiseCard}>
+              <div className={styles.cardTop}>
+                <span className={styles.cardIcon}>
+                  <Icon name={p.icon} size={22} />
+                </span>
+              </div>
+              <Heading as="h3" className={styles.cardName}>
+                {p.name}
+              </Heading>
+              <p className={styles.cardBlurb}>{p.desc}</p>
+              <p className={styles.promiseLimit}>{p.limit}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function GridBand(): ReactNode {
+  const counts = countStates();
+  return (
+    <section className={clsx(styles.section, styles.sectionGlow)}>
+      <div className="container">
+        <SectionHead
+          id="one-experience"
+          title="One experience, many bases"
+          sub={`We test the same install on each base and desktop. ${counts.proven} cells are proven so far. Most are not. The grid shows which. New here? You do not need the grid: take the recommended download above, or Bonito with the Tuna desktop, the most proven install in the grid.`}
+        />
+        <OneExperience compact />
+      </div>
+    </section>
+  );
+}
+
+function HowWeCheckBand(): ReactNode {
+  return (
+    <section className={clsx(styles.section, styles.sectionTint)}>
+      <div className="container">
+        <SectionHead
+          id="how-we-check"
+          title="How we check it"
+          sub="A desktop counts as done when a real install passes seven stages. It must pass from a USB stick and from a CD. Someone reads the pictures."
+        />
+        <div className={styles.checkGrid}>
+          <ol className={styles.stageList}>
+            {STAGES.map((s) => (
+              <li key={s.n} className={styles.stageItem}>
+                <span className={styles.stageNo}>{s.n}</span>
+                <span>
+                  <strong>{s.name}.</strong> {s.text}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div className={styles.limits}>
+            <Heading as="h3" className={styles.cardName}>
+              What this does not show
+            </Heading>
+            <ul>
+              <li>The runs use virtual machines. Real hardware is not covered.</li>
+              <li>An AI agent reads the pictures. A person does not read each one.</li>
+              <li>
+                Most passing runs use a test branch. It holds main and the fishermand pin of tunaOS#5135, which is
+                still open.
+              </li>
+              <li>Several desktop screens come from unmerged installer commits, built in CI for the test.</li>
+              <li>The nightly run is off. The release gate asks for 14 green nights.</li>
+            </ul>
+            <div className={styles.btnGroup}>
+              <Link className={clsx('button', styles.btnPrimary)} to="/docs/validation">
+                Read the standard and the status
+              </Link>
+              <Link className={clsx('button', styles.btnGhost)} to="/docs/faq#is-it-really-the-same-on-every-distro">
+                Is it really the same?
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -444,19 +812,21 @@ export default function Home(): ReactNode {
 
   return (
     <Layout
-      title={`${siteConfig.title} — Cloud-Native Enterprise Linux`}
-      description="Enterprise Linux desktop images built with bootc, the tools that build and test them, and the GTK4 apps published as Flatpaks.">
+      title={`${siteConfig.title} — a complete, friendly Linux desktop`}
+      description="A complete Linux desktop that installs in 45 to 90 minutes and keeps itself up to date: one recommended download, a Windows installer that needs no USB stick, and the test evidence to check both.">
       <Hero />
-      <FinalCta />
       <Backdrop />
-      <CarouselSection />
       <main>
-        <InstallPathsBand />
-        <HomepageFeaturesBand />
-        <PipelineBand />
-        <AppsBand />
-        <DocsBand />
-        <WallOfFame />
+        <RecommendedBand />
+        <WindowsBand />
+        <YourStuffBand />
+        <FitsBand />
+        <DesktopBand />
+        <PromiseBand />
+        <GridBand />
+        <HowWeCheckBand />
+        <FaqBand />
+        <FinalCta />
       </main>
     </Layout>
   );

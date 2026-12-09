@@ -42,10 +42,16 @@ requirements.
 - Performance is a little lower
 
 ### ARM64
-- Apple Silicon Macs (M1, M2, M3, etc.)
 - Raspberry Pi 4 and newer
 - Other ARM64 single-board computers
 - Modern ARM-based laptops and desktops
+- The installer tests run on x86_64 only. No installer test covers an ARM64
+  image yet.
+
+### Apple Silicon Macs
+TunaOS is **not available yet** for Macs with an Apple chip (M1 and newer).
+An installer for M1 and M2 Macs is in development. See
+[Apple Silicon Macs](apple-silicon.md).
 
 ## Storage Considerations
 
@@ -74,10 +80,15 @@ requirements.
 
 ## Graphics Requirements
 
+### Render node
+The niri desktop and the xfwl4 compositor of Brussels need a GPU render node.
+Every real GPU has one. A virtual machine has one only with a virtual GPU with
+3D, such as `virtio-gpu` with `virgl`. Without it, the live session shows a
+black screen. Most other desktops started in our hosted tests without a GPU.
+
 ### Integrated Graphics
 - Intel HD Graphics 4000 or newer
 - AMD Radeon R5/R7 series or newer
-- Apple integrated graphics (M-series)
 
 ### Discrete Graphics
 
@@ -95,9 +106,12 @@ requirements.
 ## Network Requirements
 
 ### Installation
+- The native installer copies the system from the medium. The medium holds a
+  fixed set of Flatpak apps. We did not test an install with the network
+  blocked.
 - Internet connection required for:
-  - Initial system updates
-  - Flatpak application installation
+  - Updates after the install
+  - More Flatpak applications
   - Homebrew package downloads
 
 ### Bandwidth Recommendations
@@ -108,19 +122,23 @@ requirements.
 ## UEFI/BIOS Requirements
 
 ### Supported Boot Methods
-- **UEFI** (recommended)
-- **Legacy BIOS** (limited support)
+- **UEFI**: required. The USB installer starts in UEFI mode only.
+- **Legacy BIOS** (or "CSM"): not supported
 
 ### Security Features
-- **Secure Boot**: Supported — see [Secure Boot & UEFI Guide](secure-boot.md)
-- **TPM**: Optional but recommended
+- **Secure Boot**: Supported. See the [Secure Boot & UEFI Guide](secure-boot.md).
+- **TPM**: Optional but recommended. The installer encrypts the disk by
+  default. A TPM 2.0 chip unlocks it at each start. Without one, you type a
+  passphrase at each start. The recovery key works in both cases.
 - **Intel TXT/AMD SVM**: Supported for virtualization
 
 ## Compatibility Notes
 
 ### Supported Hardware
 - Most standard PC hardware from 2013 onwards
-- Apple Silicon Macs (ARM64 variant)
+- Macs with an Intel processor. See
+  [Start your computer from the USB stick](install-guide/start-from-usb.mdx) for the
+  Mac steps and the limits on T2 Macs.
 - Many ARM single-board computers
 
 ### Known Limitations
@@ -133,7 +151,7 @@ requirements.
 - **Minimum VM specs**: 4 GB RAM, 25 GB disk
 - **Recommended VM specs**: 8 GB RAM, 50 GB disk
 
-The recommended first step is to test TunaOS in a VM — see
+The recommended first step is to test TunaOS in a VM. See
 [Test TunaOS in a VM](./tunaos/evaluating-in-a-vm.md) for a QEMU/KVM
 walkthrough.
 
@@ -141,18 +159,13 @@ walkthrough.
 
 ### Checklist
 - [ ] Verify hardware compatibility
-- [ ] Backup important data
+- [ ] Back up important data. The installer erases the full drive.
 - [ ] Check internet connection
-- [ ] Download the correct ISO variant
-- [ ] Prepare installation media (USB drive)
-- [ ] Review installation method
+- [ ] Get a USB stick with 16 GB or more. The writer app erases everything on it.
+- [ ] Make the USB installer: see [Download and install](/download)
 
 ### Choosing Your Variant
-- **Albacore**: Enterprise stability (AlmaLinux 10)
-- **Yellowfin**: Upstream compatibility (AlmaLinux Kitten 10)
-- **Bonito**: The newest software, from Fedora 44 - *Development*
-- **Skipjack**: CentOS base - *Development*
-
-Do you need help with the choice? Read the
-[installation guide](installation), or ask in the
-[Matrix chat](https://matrix.to/#/%23tunaos:reilly.asia).
+Read [the variant guide](choosing-a-variant.md). It shows what each variant is
+for and what the installer tests found. Ask in the
+[Matrix chat](https://matrix.to/#/%23tunaos:reilly.asia) if you need help with
+the choice.

@@ -16,7 +16,7 @@ const PER_PAGE = 100;
 const DEFAULT_PAGE_SIZE = 30;
 const RETRY_DELAY_MS = 5000;
 
-// Returns {dir, branch}. `git clone` with no --branch checks out the repo's
+// Returns {dir, branch, revision}. `git clone` with no --branch checks out the repo's
 // actual default branch (dev/master, not always main — see tuna-os/docs#263,
 // bootc-installer/changelog-action/kde-build-meta/mariner all use something
 // other than main), so read it back from the clone itself instead of
@@ -31,7 +31,8 @@ function cloneRepo(repo) {
     cwd: tmp,
     encoding: 'utf8',
   }).trim();
-  return {dir: tmp, branch};
+  const revision = execSync('git rev-parse HEAD', {cwd: tmp, encoding: 'utf8'}).trim();
+  return {dir: tmp, branch, revision};
 }
 
 // listOrgRepos returns every repo name in the org, across every page.

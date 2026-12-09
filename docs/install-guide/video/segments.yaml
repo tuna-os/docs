@@ -1,0 +1,139 @@
+# TunaOS install walkthrough: the storyboard.
+#
+# The footage is one continuous screen recording of an automated installer
+# test run in a virtual machine (README.md: how to record and download it).
+# Each segment cuts a time range out of a recording, may speed it up, and
+# gets a caption. Times are anchored to marks: the moments the test harness
+# took its stage screenshots (marks/*.json). A new recording has new times
+# but the same mark names, so this file still cuts it right. Check the cut
+# list with `python3 build.py --check`, then watch the mp4.
+#
+# from / to:  seconds, "end", or {mark: <shot name>, offset: <seconds>}
+# speed:      2 plays twice as fast; the video shows a "2x speed" badge
+# chapter:    starts a YouTube chapter here (keep each one 10 s or longer)
+# card:       a title card instead of footage, for `seconds`
+
+meta:
+  size: [1920, 1080]
+  fps: 30
+  out: tunaos-install-walkthrough.mp4
+  footer: "Virtual machine, automated test run 46693713745 (albacore:gnome)"
+  thumbnail:
+    clip: live
+    from: {mark: 2-page-02, offset: 1}
+    title: "Install TunaOS, start to finish"
+    sub: "A real screen recording of a test install"
+
+clips:
+  live: recording/usb-live.mp4
+  installed: recording/usb-installed.mp4
+
+segments:
+  - card: "Install TunaOS"
+    sub: "Albacore with GNOME, from the USB stick to the desktop."
+    note: "Recorded in a virtual machine during an automated test run."
+    seconds: 5
+    chapter: "Boot the USB stick"
+
+  - clip: live
+    from: 0
+    to: {mark: 1-live-boot, offset: -5}
+    speed: 4
+    title: "Step 1: boot the USB stick"
+    sub: "Firmware, boot menu, then the live desktop starts."
+
+  - clip: live
+    from: {mark: 1-live-boot, offset: -5}
+    to: {mark: 2-page-02, offset: -1}
+    speed: 3
+    title: "Step 2: language and keyboard"
+    sub: "Pick them once. The installed system keeps them."
+    chapter: "Language and keyboard"
+
+  - clip: live
+    from: {mark: 2-page-02, offset: -1}
+    to: {mark: 2-page-03, offset: -1}
+    speed: 1
+    title: "Try it, or install it"
+    sub: "Nothing changes on your disk until you confirm."
+
+  - clip: live
+    from: {mark: 2-page-03, offset: -1}
+    to: {mark: 3-step-04, offset: -8}
+    speed: 3
+    title: "Step 3: choose the disk"
+    sub: "Back up the disk first. The install erases it."
+    chapter: "Choose the disk"
+
+  - clip: live
+    from: {mark: 3-step-04, offset: -8}
+    to: {mark: 3-progress, offset: 3}
+    speed: 2
+    title: "Confirm, then install"
+    sub: "This is the last chance to stop."
+
+  - clip: live
+    from: {mark: 3-progress, offset: 3}
+    to: {mark: 3-install}
+    speed: 8
+    title: "Step 4: copying the system"
+    sub: "About two minutes here. Real disks can take longer."
+    chapter: "Copying the system"
+
+  - clip: live
+    from: {mark: 3-install}
+    to: {mark: 4-done, offset: -1}
+    speed: 1.5
+    title: "Step 5: save your recovery key"
+    sub: "It unlocks the disk if the TPM cannot. Write it down."
+    chapter: "Recovery key"
+
+  - clip: live
+    from: {mark: 4-done, offset: -1}
+    to: end
+    speed: 1
+    title: "Installation complete"
+    sub: "Remove the USB stick and restart."
+
+  - clip: installed
+    from: 0
+    to: {mark: 5-first-boot-setup, offset: -1}
+    speed: 3
+    title: "Step 6: first start"
+    sub: "The TPM unlocks the disk. No passphrase to type."
+    chapter: "First start"
+
+  - clip: installed
+    from: {mark: 5-first-boot-setup, offset: -1}
+    to: {mark: 5-setup-02, offset: 1}
+    speed: 1.5
+    title: "Welcome and privacy"
+    sub: "Location services are your choice."
+
+  - clip: installed
+    from: {mark: 5-setup-02, offset: 1}
+    to: {mark: 5-setup-06, offset: -1}
+    speed: 1.5
+    title: "Time zone"
+    sub: "Search for a city near you."
+
+  - clip: installed
+    from: {mark: 5-setup-06, offset: -1}
+    to: {mark: 5-setup-last, offset: -1}
+    speed: 2
+    title: "Step 7: create your account"
+    sub: "Your name, a username and a password."
+    chapter: "Create your account"
+
+  - clip: installed
+    from: {mark: 5-setup-last, offset: -1}
+    to: {mark: 5-setup-last, offset: 14}
+    speed: 1
+    title: "Your desktop"
+    sub: "Firefox, the Bazaar app store and the GNOME desktop."
+    chapter: "Your desktop"
+
+  - card: "Tested, not promised"
+    sub: "This was a virtual machine. Real hardware can look and behave differently."
+    note: "tunaos.org/docs/install-guide"
+    seconds: 6

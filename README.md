@@ -1,4 +1,4 @@
-# Website
+# TunaOS website
 
 This website uses [Docusaurus](https://docusaurus.io/), a modern generator
 of static websites.
@@ -92,6 +92,12 @@ They have no issue-write permission.
 The separate issue job runs only for pushes, schedules, and manual runs.
 Lint uses `npm ci` without an unlocked install fallback.
 
+The workflow that deploys the Flatpak index (`.github/workflows/deploy-flatpak.yml`)
+also publishes the site when `static/flatpak/**` changes on `main`, or on a
+manual run. Before you run it, set the GitHub Actions secrets
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in this repository. Use the
+account ID for the account that owns the `tunaos-org` Worker.
+
 The adoption API uses the `COUNTME` service binding to the `tunaos-countme`
 Worker in the same account. Deploy the collector before the site. Its source
 and D1 migrations live in `tuna-os/tunaos/services/countme`.
@@ -111,6 +117,9 @@ npm run build
 
 For prerequisites and validation before submission, see the
 [contributor guide](./CONTRIBUTING.md).
+
+For project names and infrastructure identifiers, see the
+[naming conventions](./CONTRIBUTING.md#naming-conventions).
 
 See [Telemetry and adoption proxy operations](TELEMETRY.md) for application log
 fields, privacy guarantees, and cache measurement limits.

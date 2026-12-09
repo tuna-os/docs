@@ -5,7 +5,7 @@ existing disk, you can snapshot before every experiment, and undoing the whole
 thing is deleting one file.
 
 This guide takes about 15–20 minutes end to end, most of it waiting on the ISO
-download.
+build.
 
 ## Why a VM first
 
@@ -21,29 +21,26 @@ that entirely:
 - **Disposable.** Deleting the VM removes every trace.
 
 If you decide to install on real hardware afterwards, see
-[Installation](../installation.md).
+[Download and install](/download).
 
-## 1. Pick and download an ISO
+## 1. Pick an image and build its ISO
 
-TunaOS publishes GNOME and GNOME-HWE ISOs every two weeks to
-[download.tunaos.org](https://download.tunaos.org/live-isos/):
+TunaOS has no prebuilt ISOs to download. You build the ISO from the current
+image. Open [Download and install](/download#linux), then select
+**Open the ISO builder** under **Build your own ISO**. The builder runs in your
+browser. Select the image, then save the ISO. The
+[browser quickstart](../iso-builder/browser-quickstart.md) gives the browser,
+memory and disk requirements.
 
-| Variant | GNOME | GNOME (HWE) |
-| --- | --- | --- |
-| **Albacore** (AlmaLinux 10) | [albacore-gnome-latest.iso](https://download.tunaos.org/live-isos/albacore-gnome-latest.iso) | [albacore-gnome-hwe-latest.iso](https://download.tunaos.org/live-isos/albacore-gnome-hwe-latest.iso) |
-| **Yellowfin** (AlmaLinux Kitten 10) | [yellowfin-gnome-latest.iso](https://download.tunaos.org/live-isos/yellowfin-gnome-latest.iso) | [yellowfin-gnome-hwe-latest.iso](https://download.tunaos.org/live-isos/yellowfin-gnome-hwe-latest.iso) |
+The recommended image is **Yellowfin (AlmaLinux Kitten 10) with GNOME**,
+`ghcr.io/tuna-os/yellowfin:gnome`.
 
-If you are unsure which variant to evaluate, start with **Albacore** — see
-[Choosing Your TunaOS Variant](../choosing-a-variant.md).
+If you are unsure which variant to evaluate, start with **Yellowfin** with
+GNOME — see [Choosing Your TunaOS Variant](../choosing-a-variant.md).
 
-Pick the plain **GNOME** image for a VM. HWE exists for newer physical hardware;
-inside a hypervisor the virtual devices are the same either way, so it buys you
-nothing here.
-
-Other flavors (KDE, COSMIC, Niri, XFCE, NVIDIA) ship as container images rather
-than ISOs. To evaluate one of those in a VM, install a published ISO first and
-then rebase to the flavor you want with `bootc switch` — see
-[bootc usage](./bootc-usage.md).
+To try a different desktop after the install, switch to it with
+[bootc-migrate](/docs/bootc-migrate), for example
+`sudo bootc-migrate --target-image ghcr.io/tuna-os/yellowfin:kde`.
 
 ## 2. VM specifications
 
@@ -86,7 +83,7 @@ this before.
 2. Launch **Virtual Machine Manager** and choose
    **File → New Virtual Machine**.
 3. Select **Local install media (ISO image or CDROM)** and point it at the ISO
-   you downloaded.
+   you built.
 4. Set memory and CPUs (8192 MB, 2 cores).
 5. Set the disk size (50 GB).
 6. On the final screen, tick **Customize configuration before install**, then in
@@ -102,7 +99,8 @@ Create the disk once:
 qemu-img create -f qcow2 tunaos.qcow2 50G
 ```
 
-Boot the installer:
+Boot the installer. Replace `tunaos.iso` with the name of the ISO that you
+saved:
 
 ```bash
 qemu-system-x86_64 \
@@ -111,7 +109,7 @@ qemu-system-x86_64 \
   -smp 2 \
   -bios /usr/share/OVMF/OVMF_CODE.fd \
   -drive file=tunaos.qcow2,format=qcow2,if=virtio \
-  -cdrom albacore-gnome-latest.iso \
+  -cdrom tunaos.iso \
   -boot d \
   -device virtio-vga-gl -display gtk,gl=on \
   -netdev user,id=net0 -device virtio-net-pci,netdev=net0
@@ -165,7 +163,7 @@ With a snapshot in hand, the interesting parts are cheap to explore:
 
 All three are covered in [bootc usage](./bootc-usage.md).
 
-If TunaOS suits you, [Installation](../installation.md) covers real hardware,
+If TunaOS suits you, [Download and install](/download) covers real hardware,
 and [System Requirements](../system-requirements.md) has the full compatibility
 detail.
 
