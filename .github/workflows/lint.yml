@@ -119,7 +119,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '26'
 
@@ -174,7 +174,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '26'
 
@@ -329,7 +329,7 @@ jobs:
           ref: ${{ steps.pin.outputs.revision }}
           path: .test-deps/tunaos
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '26'
       - uses: actions/setup-python@v7.1.0
