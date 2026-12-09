@@ -74,9 +74,11 @@ export const BUILDER_URL = 'https://iso.tunaos.org';
 // Builder-preset deep link carrying the full delivery target
 // (variant/flavor/platform). The builder reads every option from URL
 // parameters, so the link reproduces the same build for someone else.
+// The builder only accepts upstream platform strings (linux/amd64,
+// linux/amd64/v2, linux/arm64); picker ids are converted here.
 export function getBuilderPresetUrl({variant, flavor, platform}) {
   const image = `tuna-os/${variant}:${flavor}`;
-  return `${BUILDER_URL}/?image=${encodeURIComponent(image)}&platform=${encodeURIComponent(platform)}`;
+  return `${BUILDER_URL}/?image=${encodeURIComponent(image)}&platform=${encodeURIComponent(toUpstreamPlatform(platform) ?? platform)}`;
 }
 
 function entryTarget(entry) {

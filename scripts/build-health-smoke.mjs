@@ -124,12 +124,15 @@ try {
   assert.equal(await table.locator('tbody tr').count(), requiredCount);
   await page.getByLabel('Status', {exact: true}).selectOption('healthy');
   assert.equal(await table.locator('tbody tr').count(), 0);
-  for (const variant of ['albacore', 'yellowfin']) {
-    await page.goto(`http://localhost:${port}/${variant}`);
-    assert.equal(await page.getByText('AMD64 · AMD64 (x86-64-v2) · ARM64', {exact: true}).count(), 1);
+  await page.goto(`http://localhost:${port}/variants`);
+  for (const [variant, summary] of [
+    ['albacore', 'AMD64 · AMD64 (x86-64-v2) · ARM64'],
+    ['yellowfin', 'AMD64 · AMD64 (x86-64-v2) · ARM64'],
+    ['marlin', 'AMD64 · ARM64'],
+  ]) {
+    const block = page.locator(`xpath=//h3[@id='${variant}']/ancestor::article[1]`);
+    assert.equal(await block.getByText(summary, {exact: true}).count(), 1);
   }
-  await page.goto(`http://localhost:${port}/marlin`);
-  assert.equal(await page.getByText('AMD64 · ARM64', {exact: true}).count(), 1);
   console.log(`build health browser: all ${requiredCount} targets, platform filters, stale/invalid/unavailable feeds, latest versus publication and accessibility pass`);
 } finally {
   await browser?.close();

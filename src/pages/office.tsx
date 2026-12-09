@@ -9,8 +9,9 @@ import Icon, {type IconName} from '@site/src/components/Icon';
 import styles from '@site/src/css/page.module.css';
 
 const INSTALL_ALL = [
-  'flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo',
-  'flatpak install tuna-os org.tunaos.letters org.tunaos.tables org.tunaos.decks',
+  'flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo',
+  'flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo',
+  'flatpak install flatpark org.tunaos.letters org.tunaos.tables org.tunaos.decks',
 ].join('\n');
 
 const APPS: {
@@ -112,7 +113,6 @@ export default function Office(): ReactNode {
 
       <header className={styles.hero}>
         <div className={styles.heroInner}>
-          <span className={styles.eyebrow}>GNOME office suite</span>
           <Heading as="h1" className={styles.heroTitle}>
             Letters, Tables and Decks
           </Heading>
@@ -130,11 +130,11 @@ export default function Office(): ReactNode {
           <div className={clsx(styles.sectionInner, styles.sectionNarrow)}>
             <div className={styles.sectionHead}>
               <Heading as="h2" className={styles.sectionTitle}>
-                <span className={styles.sectionMark}>01.</span>
                 Install the whole suite
               </Heading>
               <p className={styles.sectionSub}>
-                Add the Flatpak remote, then install all three apps at once.
+                TunaOS installs all three apps on its first start with a network. On
+                another system, add the Flatpak remote, then install all three at once.
               </p>
             </div>
             <pre className={styles.code}>
@@ -152,7 +152,6 @@ export default function Office(): ReactNode {
           <div className={styles.sectionInner}>
             <div className={styles.sectionHead}>
               <Heading as="h2" className={styles.sectionTitle}>
-                <span className={styles.sectionMark}>02.</span>
                 The three apps
               </Heading>
             </div>
