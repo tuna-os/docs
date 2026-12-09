@@ -79,14 +79,9 @@ from Flathub.
 
 ## Installer test status
 
-Status on 2026-11-29.
-
-- **Pantheon:** passes all seven stages from USB and CD, run [46170085570](https://github.com/tuna-os/tunaOS/actions/runs/46170085570). An agent read the pictures. They show the top bar with a clock and indicators, and the dock with five launchers.
-- **Known fault:** the `gala` window manager crashed at the disk page in about 3 of 8 earlier lanes. It did not crash in the last 4 lanes. That is not a fix.
-- **Tuna:** no installer run. The `:tuna` image is old and needs a rebuild.
-- The run tested the image from build 46164859591. A later image can differ.
-
-See [How we test the install](validation.mdx).
+The installer test has seven stages. The grid on
+[How we test the install](validation.mdx#current-status) shows the newest
+result for each Gurnard desktop. Each mark links to its run.
 
 ## Bug reports
 
