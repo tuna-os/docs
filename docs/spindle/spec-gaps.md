@@ -64,7 +64,7 @@ and the diff is the work the release brought.
 
 ## Served beyond the spec at this pin
 
-183 routes the pinned spec does not define: MSC surfaces under
+187 routes the pinned spec does not define: MSC surfaces under
 `unstable/`, the admin and MAS-compatibility APIs, and stable spellings
 newer than the pin. Each MSC route must be accounted for in
 `contrib/msc/ledger.toml`; `scripts/msc-ledger.py --check` enforces that.
@@ -111,6 +111,7 @@ newer than the pin. Each MSC route must be accounted for in
 - `/_spindle/admin/v1/backup/stream`
 - `/_spindle/admin/v1/event_reports`
 - `/_spindle/admin/v1/event_reports/{}`
+- `/_spindle/admin/v1/federation/deny`
 - `/_spindle/admin/v1/federation/destinations`
 - `/_spindle/admin/v1/federation/destinations/{}`
 - `/_spindle/admin/v1/federation/destinations/{}/reset_connection`
@@ -162,6 +163,7 @@ newer than the pin. Each MSC route must be accounted for in
 - `/_synapse/admin/v1/deactivate/{}`
 - `/_synapse/admin/v1/event_reports`
 - `/_synapse/admin/v1/event_reports/{}`
+- `/_synapse/admin/v1/federation/deny`
 - `/_synapse/admin/v1/federation/destinations`
 - `/_synapse/admin/v1/federation/destinations/{}`
 - `/_synapse/admin/v1/federation/destinations/{}/reset_connection`
@@ -246,6 +248,8 @@ newer than the pin. Each MSC route must be accounted for in
 - `/account/sessions/end`
 - `/health`
 - `/oauth2/authorize`
+- `/oauth2/device`
+- `/oauth2/device_authorization`
 - `/oauth2/registration`
 - `/oauth2/revoke`
 - `/oauth2/token`

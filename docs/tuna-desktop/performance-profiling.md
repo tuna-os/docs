@@ -1,5 +1,5 @@
 ---
-sidebar_position: 31
+sidebar_position: 33
 title: "performance profiling"
 ---
 
@@ -40,7 +40,7 @@ The gate's metrics (`scripts/tuna-perf-gate`, budgets in
 
 The phases and roles are listed in the
 [perf README's regression gate section](https://github.com/tuna-os/tuna-desktop/blob/main/docs/perf/README.md#regression-gate-315).
-Growth (soak) budgets are tracked in #315.
+No growth (soak) budget exists yet. #315, which listed it, closed on 2026-11-20.
 
 `scripts/tuna-shell-memory-profile --display :5N --artifacts DIR` replays the
 gate's workload in a nested session with real X input and records, for the
@@ -202,7 +202,7 @@ Methodology the lane follows (see the [perf README](https://github.com/tuna-os/t
 GPU memory comes from the kernel DRM client usage counters. Those are
 client-accounted bytes, not unique physical usage. For growth, compare the
 settle phase against idle within one run. Long-run soak lanes live in
-`scripts/tuna-vm-soak`. No soak memory budget exists yet (#315).
+`scripts/tuna-vm-soak`. No soak memory budget exists yet.
 
 ### Memory in the gate
 

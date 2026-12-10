@@ -67,6 +67,10 @@ const NOT_NAVIGABLE = new Set([
   'rdocx',
   // rust-atomicwrites: synced upstream README of a mirrored third-party crate, not tuna-os docs.
   'rust-atomicwrites',
+  // gnome-online-accounts: synced upstream README of a forked third-party GNOME project, not tuna-os docs.
+  'gnome-online-accounts',
+  // valent: synced upstream README of a forked third-party app (KDE Connect for GNOME), not tuna-os docs.
+  'valent',
   // ccleft: single-README utility stub; graduate to a sidebar entry when its docs grow.
   'ccleft',
   // athens: reachable, but as a link item — the page's synced frontmatter

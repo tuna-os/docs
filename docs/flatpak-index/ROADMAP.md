@@ -3,7 +3,7 @@ sidebar_position: 3
 title: "Roadmap"
 ---
 
-**Last updated**: 2026-10-23 | **Status**: Active
+**Last updated**: 2026-12-03 | **Status**: Active
 
 This roadmap turns the TunaOS Flatpak remote into a single, reviewable
 distribution service. It covers index ownership and publication; application
@@ -37,7 +37,9 @@ Target: one planning cycle.
 - Add a production check that installs or inspects every catalog entry from the
   served URL and reports catalog, digest, architecture, and metadata drift.
 - Document an incident owner and a tested rollback procedure for a bad index
-  publication.
+  publication. The owner and the procedure are in
+  [Respond to a bad publication](https://github.com/tuna-os/flatpak-index/blob/main/docs/APP-LIFECYCLE.md#respond-to-a-bad-publication)
+  (#197). The live rollback exercise is not done.
 
 Exit gate: the ownership decision is recorded (done), the production source is
 named in both repositories, and drift is measured from the user-facing endpoint.
@@ -55,8 +57,8 @@ Target: the cycle after the ownership decision.
   deployment.
 - Retired the non-authoritative Pages deployment and deleted the historical
   snapshot (completed in #173).
-- Provide a contributor runbook for adding, updating, pausing, and retiring an
-  application.
+- ~~Provide a contributor runbook for adding, updating, pausing, and retiring an
+  application.~~ Done in #154: [`docs/APP-LIFECYCLE.md`](https://github.com/tuna-os/flatpak-index/blob/main/docs/APP-LIFECYCLE.md).
 
 Exit gate: one repository owns production, one automation path publishes it,
 and non-authoritative copies cannot be mistaken for the live remote.

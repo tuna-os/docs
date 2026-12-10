@@ -163,7 +163,7 @@ const config: Config = {
             },
             {
               label: 'Try from Windows',
-              to: '/wootc',
+              to: '/from-windows',
             },
             {
               label: 'Documentation',
@@ -195,10 +195,6 @@ const config: Config = {
             {
               label: 'Matrix Chat',
               href: 'https://matrix.to/#/%23tunaos:reilly.asia',
-            },
-            {
-              label: 'Bazzite Discord',
-              href: 'https://discord.gg/WEu6BdFEtp',
             },
             {
               label: 'AlmaLinux Atomic SIG',

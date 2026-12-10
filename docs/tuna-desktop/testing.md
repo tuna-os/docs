@@ -1,5 +1,5 @@
 ---
-sidebar_position: 50
+sidebar_position: 53
 title: "testing"
 ---
 
@@ -263,6 +263,23 @@ a click on the banner must focus the window and withdraw the notification, and
 after a second refusal a click on the window itself must withdraw it too.
 `window-attention.png` in DIR shows the banner.
 
+`scripts/tuna-gtk-shell-proof --gtk-notifications-only --artifacts DIR` runs
+the org.gtk.Notifications gates (#1531, GNOME 51's GtkNotificationDaemon).
+The shell must own the name (G-GTK-NOTIFY-OWNER) and refuse an app id with
+no `.desktop` file with `org.gtk.Notifications.Error.InvalidApp`
+(G-GTK-NOTIFY-INVALID). A host GApplication's `g_application_send_notification`
+must show under the app's name, and a pointer click on the banner must reach
+the app as `app.open(42)` with an activation token (G-GTK-NOTIFY-GAPP). A
+sandboxed app (bubblewrap with `/.flatpak-info`, as Flatpak runs it; on
+Ubuntu 24.04 through Flatpak's AppArmor profile) sends through the installed
+xdg-desktop-portal, whose GTK backend forwards it to org.gtk.Notifications;
+a pointer click on its Reply button must reach the app as
+`app.reply("thread-7")` (G-GTK-NOTIFY-PORTAL). What
+xdg-desktop-portal-gnome 51 forwards, a button naming no `app.` action, must
+come back as `ActionInvoked`, and `RemoveNotification` must take a
+notification away (G-GTK-NOTIFY-INVOKED). Needs `bubblewrap` and `flatpak`.
+`gtk-notify-portal.png` in DIR shows the expanded portal banner.
+
 `scripts/tuna-gtk-shell-proof --window-leak-only --artifacts DIR` runs
 G-WINDOW-LEAK (#1088): after five warm-up windows, 100 libadwaita windows
 (`TUNA_WINDOW_LEAK_WINDOWS` sets the count) are opened and closed, odd ones
@@ -322,6 +339,27 @@ and input-method focus, `show_input_panel` opens it again, and
 `set_available_actions` with `none` raises `invalid_action`, as Mutter 51's
 `text_input_commit_state` and GNOME's keyboard do.
 
+`scripts/tuna-gtk-shell-proof --inhibit-portal-only --artifacts DIR` runs
+G-INHIBIT-PORTAL (#1532): the installed xdg-desktop-portal-gtk, started
+once org.gnome.SessionManager and org.gnome.ScreenSaver have owners, takes
+a logout and suspend inhibit for an app with an id
+(`scripts/lib/tuna-inhibit-portal-client.py`, as the portal frontend calls
+it). The inhibit must reach the session manager (`InhibitedActions` 5, the
+app's inhibitor listed), take a weak logind `shutdown:sleep` inhibitor from
+the logind stub, be listed by the logout and power-off dialogs, and go away,
+weak inhibitor included, when the app closes its request.
+
+`scripts/tuna-gtk-shell-proof --preview-close-only --artifacts DIR` runs
+G-OV-CLOSE (#1530): with a Wayland window, an XWayland `xev` and a window
+with unsaved changes (`scripts/lib/tuna-test-window.py` with
+`TUNA_TEST_CONFIRM_CLOSE=LOG`, whose close request asks "Save changes?" in
+a modal `Gtk.AlertDialog`) in the overview, a real pointer hovers each
+preview, moves onto its close button and clicks it. The Wayland and X11
+windows close (xdg_toplevel.close, WM_DELETE_WINDOW) with the overview still
+open and the window never activated; the third app is asked, keeps its
+window and shows its dialog, and the overview leaves for it, as GNOME 51's
+`windowPreview.js` (`_deleteAll`, `addDialog`) does.
+
 `scripts/tuna-gtk-shell-proof --dnd-overview-only --artifacts DIR` runs
 G-DND-OVERVIEW (#1189), the same function the full GTK proof calls after
 G-OV-DND: a client drag through the overview as GNOME 51 handles it
@@ -336,6 +374,7 @@ survives it), G-DND-WINDOW-SWITCH (a drag resting on the target window's
 preview activates and raises it no sooner than 750 ms after the last motion,
 and the drop lands in it), G-DND-ACTIVITIES (resting on the Activities button
 opens the overview no sooner than 250 ms after the last motion),
+G-DND-ACTIVITIES-CLOSE (the same rest closes an overview that is showing),
 G-DND-CANCEL-RETURNS and G-DND-DROP-RETURNS (a workspace activated by
 hovering a thumbnail is left for the starting workspace, the overview
 closing, when Escape cancels the drag or the button is released). Elapsed
@@ -442,7 +481,7 @@ Nothing waits forever. These defaults bound every recipe:
 | What | Default | Knob |
 |---|---|---|
 | `just build`, `test`, `clippy` | stopped after 60 min: TERM to cargo's process group (every `rustc` and test binary), KILL 30 s later, slot freed, exit 124 with `TIMED OUT` | `TUNA_BUILD_TIMEOUT` (minutes) |
-| `just proof <name>` | stopped the same way after its CI job's `timeout-minutes` (gtk-shell-proof: 80), at least 45 min; leftovers it started are reaped | `TUNA_PROOF_TIMEOUT` (minutes) |
+| `just proof <name>` | stopped the same way after the largest `timeout-minutes` of the CI jobs that run `scripts/tuna-<name>`, at least 45 min; leftovers it started are reaped | `TUNA_PROOF_TIMEOUT` (minutes) |
 | waiting for a build or proof slot | gives up after 120 min with exit 75 | `TUNA_SLOT_WAIT` (minutes) |
 | a slot held past its timeout + 15 min | `scripts/tuna-reaper` reports it and kills the holder, the processes below it with the process groups they lead, and everything carrying its `TUNA_PROOF_RUN` marker | run by `scripts/tuna-disk-guard` on every pass |
 
@@ -1006,7 +1045,8 @@ emulates a Synaptics TM3053-004 clickpad as the kernel's rmi4 driver
 creates it (`scripts/lib/tuna-uinput-touchpad.py`, the capabilities of
 libinput's `litest-device-synaptics-rmi4.c`). The kernel timestamps its
 finger motion and libinput classifies it as a touchpad and turns it into
-pointer motion, two-finger scrolling and `LIBINPUT_EVENT_GESTURE_SWIPE_*`.
+pointer motion, two-finger scrolling, `LIBINPUT_EVENT_GESTURE_SWIPE_*`,
+pinches and holds.
 The phase then checks GNOME 51's swipe trackers against the compositor
 state: up and down open and close the overview, which follows the held
 fingers; left and right switch workspace; a slow half swipe settles
@@ -1018,11 +1058,30 @@ compiled in when the host lacks it), a sideways swipe scrolls the
 workspaces under the fingers and a fast flick settles two or more on;
 four fingers are the shell's too; scrolling, and no swipe, reaches a GTK
 4 client; turning natural-scroll off reverses the gestures; and the
-swipe follows under reduced motion and with animations off. The emulator
-also runs on its own and reads
-commands (`down N`, `move DX DY MS`, `hold MS`, `up`, `swipe N DX DY MS
-[PAUSE]`, `scroll`, `tap`, `click`) on stdin, in millimetres and
-milliseconds. Other phases can import `create_touchpad()` from it.
+swipe follows under reduced motion and with animations off.
+`D-TOUCHPAD-PINCH-HOLD` uses the same session: two resting fingers reach
+the GTK 4 client as a hold, and two- and three-finger pinches reach it
+with their finger count and a growing scale. The shell takes neither, as
+in GNOME 51. The emulator also runs on its own and reads commands
+(`down N`, `move DX DY MS`, `spread D MS`, `hold MS`, `up`,
+`swipe N DX DY MS [PAUSE]`, `scroll`, `pinch N D MS`, `tap`, `click`)
+on stdin, in millimetres and milliseconds. Other phases can import `create_touchpad()` from it.
+
+After the smoke test the drm-smoke job runs `G-SCROLL-PARITY`
+(`scripts/tuna-scroll-parity-proof`): through uinput, the FTCS0038 I2C
+clickpad of the owner's laptop, a wheel mouse and a high-resolution wheel
+mouse (`scripts/lib/tuna-uinput-scroll.py`) scroll a fullscreen probe
+window (`scripts/lib/tuna-axis-probe.c`) that logs every `wl_pointer`
+scroll frame. The run is compared with Mutter 51 given the same devices
+and scrolling, `tests/gnome-reference/scroll-reference.json`: sources,
+value120, distance per value120, `axis_stop`, relative direction, one
+frame per libinput event, and the touchpad distance as a gain over what
+`libinput debug-events` reports, which keeps it independent of the host's
+libinput version. To capture the reference again, with podman and the GNOME
+51 reference image: `scripts/tuna-scroll-parity-proof --compositor mutter
+--write-reference tests/gnome-reference/scroll-reference.json` (Mutter runs
+as a native display server on the vkms card through
+`tests/gnome-reference/scroll-logind.py`).
 
 `D-POINTER-SETTINGS` retains its uinput mouse, trackball, pointing stick and
 touchpad across a native compositor restart, then reads every device's
@@ -1171,6 +1230,14 @@ old behaviour produces:
   shapes: one overlay over either monitor only, and a Screen capture that
   is the primary's frame whatever Right selected, B in logical pixels, or
   the whole desktop.
+- `D-LID-DOCKED` (P-SY-02): with A as the built-in panel
+  (`TUNA_PROOF_BUILTIN_CONNECTOR`) and a uinput lid switch, closing the
+  lid turns A's CRTC off in the kernel and leaves B alone at the origin
+  as the primary; opening it relights A with B to its right again, as
+  Mutter does on `lid-is-closed`. The leg holds a root logind
+  `handle-lid-switch` block inhibitor first (always honoured, unlike
+  `LidSwitchIgnoreInhibited`'s high-level locks) and refuses to close the
+  lid unless logind lists it, so the runner is never suspended.
 
 On a kernel without vkms configfs the leg fails with the running kernel
 named; `scripts/tuna-drm-smoke` alone still runs there.

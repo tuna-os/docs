@@ -17,7 +17,7 @@ const UA = {
 };
 
 describe('detectPlatform', () => {
-  it('maps desktop user agents to their Media Writer asset', () => {
+  it('maps desktop user agents to their Escape Hatch asset', () => {
     expect(detectPlatform({userAgent: UA.windows})).toEqual({kind: 'windows', asset: 'windows-x64'});
     expect(detectPlatform({userAgent: UA.macos, platform: 'MacIntel'})).toEqual({kind: 'macos', asset: 'macos'});
     expect(detectPlatform({userAgent: UA.linux})).toEqual({kind: 'linux', asset: 'linux-x86_64'});
@@ -36,26 +36,45 @@ describe('detectPlatform', () => {
   });
 });
 
+const RELEASE = 'https://github.com/tuna-os/media-writer/releases/download/media-writer-v0.3.0';
+
 describe('parseMediaWriter', () => {
-  it('keeps the known https assets and drops the rest', () => {
+  it('keeps the known release assets and drops the rest', () => {
     const parsed = parseMediaWriter({
       mediaWriter: {
         version: '0.1.0',
         assets: {
-          'windows-x64': {url: 'https://example.org/a.msi', size: 81020092, signed: false},
+          'windows-x64': {url: `${RELEASE}/a.msi`, size: 81020092, signed: false},
           macos: {url: 'javascript:alert(1)'},
-          'linux-x86_64': {url: 'https://example.org/a.flatpak'},
-          extra: {url: 'https://example.org/x'},
+          'linux-x86_64': {url: `${RELEASE}/a.flatpak`},
+          extra: {url: `${RELEASE}/x`},
         },
       },
     });
     expect(parsed).toEqual({
       version: '0.1.0',
       assets: {
-        'windows-x64': {url: 'https://example.org/a.msi', size: 81020092, signed: false},
-        'linux-x86_64': {url: 'https://example.org/a.flatpak', size: undefined, signed: undefined},
+        'windows-x64': {url: `${RELEASE}/a.msi`, size: 81020092, signed: false},
+        'linux-x86_64': {url: `${RELEASE}/a.flatpak`, size: undefined, signed: undefined},
       },
     });
+  });
+
+  it('drops a URL that is not a release asset of the organization', () => {
+    const elsewhere = [
+      'https://example.org/a.msi',
+      'http://github.com/tuna-os/media-writer/releases/download/media-writer-v0.3.0/a.msi',
+      'https://github.com/someone-else/media-writer/releases/download/media-writer-v0.3.0/a.msi',
+      'https://github.com/tuna-os/media-writer/releases/download/../../../../someone-else/x/releases/download/v1/a.msi',
+      'https://github.com/tuna-os/../someone-else/releases/download/v1/a.msi',
+      'https://github.com@example.org/tuna-os/media-writer/releases/download/media-writer-v0.3.0/a.msi',
+      'https://github.com/tuna-os/media-writer/archive/refs/heads/main.zip',
+      'not a url',
+    ];
+    for (const url of elsewhere) {
+      const parsed = parseMediaWriter({mediaWriter: {assets: {'windows-x64': {url}}}});
+      expect(parsed?.assets, url).toEqual({});
+    }
   });
 
   it('returns null without a mediaWriter block', () => {

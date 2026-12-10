@@ -51,13 +51,9 @@ Each desktop is a separate image tag:
 
 ## Installer test status
 
-Status on 2026-11-29.
-
-- **Tuna:** passes all seven stages from USB and CD, run [46233709017](https://github.com/tuna-os/tunaOS/actions/runs/46233709017). The run used a test branch with fixes that are now merged.
-- **GNOME, KDE, COSMIC, XFCE:** no installer run. Not proven.
-- Grouper has no Niri flavor.
-
-See [How we test the install](validation.mdx).
+The installer test has seven stages. The grid on
+[How we test the install](validation.mdx#current-status) shows the newest
+result for each Grouper desktop. Each mark links to its run.
 
 ## Install
 

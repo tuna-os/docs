@@ -27,7 +27,6 @@ export default function Metrics() {
   const max = Math.max(10, ...(feed?.weeks.map(item => item.total.count || 0) || []));
   return <Layout title="Adoption metrics" description="Public weekly estimates of participating TunaOS installations, with privacy thresholds and open data.">
     <header className={page.hero}><div className={page.heroInner}>
-      <span className={page.eyebrow}>Open adoption data</span>
       <Heading as="h1" className={page.heroTitle}>TunaOS, week by week</Heading>
       <p className={page.heroLede}>Weekly estimates of reporting installations across TunaOS images. Participation and privacy limits shape these numbers; they do not count unique people.</p>
     </div></header>

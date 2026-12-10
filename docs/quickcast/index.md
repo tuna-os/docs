@@ -30,9 +30,15 @@ Never post account credentials or API keys in issues or pull requests.
 
 ## Install
 
+Quickcast is not on [FlatPark](https://flatpark.org) yet; its listing there is
+planned. TunaOS no longer uses its old `tuna-os` Flatpak remote
+(`tunaos.org/flatpak`). Until the listing lands, build the Flatpak from this
+repository (the runtime comes from [Flathub](https://flathub.org/setup)):
+
 ```sh
-flatpak remote-add --user --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo
-flatpak install --user tuna-os org.tunaos.Quickcast
+git clone https://github.com/tuna-os/quickcast
+cd quickcast
+flatpak run org.flatpak.Builder --user --install --install-deps-from=flathub --force-clean build org.tunaos.Quickcast.json
 flatpak run --user org.tunaos.Quickcast
 ```
 

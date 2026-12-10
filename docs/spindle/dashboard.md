@@ -29,12 +29,12 @@ Roadmap: #4. Statuses here are the current standing, not the plan.
 
 ## Endpoint coverage
 
-**332 routes implemented; 0 known gaps in scope.**
+**336 routes implemented; 0 known gaps in scope.**
 Deprecated surfaces and deliberately-unbundled services (TURN, push
 gateway, identity server — see #4's *what not to build early*) are
 neither implemented nor counted.
 
-### Admin & moderation — 110 implemented, 0 planned
+### Admin & moderation — 112 implemented, 0 planned
 
 - `GET /_spindle/admin/ui`
 - `GET /_spindle/admin/ui/app.js`
@@ -44,6 +44,7 @@ neither implemented nor counted.
 - `GET /_spindle/admin/v1/backup/stream`
 - `GET /_spindle/admin/v1/event_reports`
 - `GET/DELETE /_spindle/admin/v1/event_reports/{report_id}`
+- `GET/PUT /_spindle/admin/v1/federation/deny`
 - `GET /_spindle/admin/v1/federation/destinations`
 - `GET /_spindle/admin/v1/federation/destinations/{destination}`
 - `POST /_spindle/admin/v1/federation/destinations/{destination}/reset_connection`
@@ -92,6 +93,7 @@ neither implemented nor counted.
 - `POST /_synapse/admin/v1/deactivate/{user_id}`
 - `GET /_synapse/admin/v1/event_reports`
 - `GET/DELETE /_synapse/admin/v1/event_reports/{report_id}`
+- `GET/PUT /_synapse/admin/v1/federation/deny`
 - `GET /_synapse/admin/v1/federation/destinations`
 - `GET /_synapse/admin/v1/federation/destinations/{destination}`
 - `POST /_synapse/admin/v1/federation/destinations/{destination}/reset_connection`
@@ -147,7 +149,7 @@ neither implemented nor counted.
 - `GET /_synapse/admin/v2/users/{user_id}/devices`
 - `GET/PUT/DELETE /_synapse/admin/v2/users/{user_id}/devices/{device_id}`
 
-### Delegated auth & OIDC — 19 implemented, 0 planned
+### Delegated auth & OIDC — 21 implemented, 0 planned
 
 - `GET /.well-known/openid-configuration`
 - `GET /_matrix/client/unstable/org.matrix.msc2965/auth_metadata`
@@ -165,6 +167,8 @@ neither implemented nor counted.
 - `POST /_synapse/mas/update_device_display_name`
 - `POST /_synapse/mas/upsert_device`
 - `GET/POST /oauth2/authorize`
+- `GET/POST /oauth2/device`
+- `POST /oauth2/device_authorization`
 - `POST /oauth2/registration`
 - `POST /oauth2/revoke`
 - `POST /oauth2/token`

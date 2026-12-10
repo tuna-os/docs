@@ -8,7 +8,7 @@ import OneExperience from '@site/src/components/OneExperience';
 import ShotImg from '@site/src/components/ShotImg';
 import Wordmark from '@site/src/components/Wordmark';
 import {AS_OF, ROWS, STAGES, countStates, runUrl} from '@site/src/data/experience';
-import {WOOTC_INSTALLER_SIZE, WOOTC_INSTALLER_URL} from '@site/src/data/wootc';
+import {WINDOWS_INSTALLER_SIZE, WINDOWS_INSTALLER_URL} from '@site/src/data/media-writer';
 import Icon, {type IconName} from '@site/src/components/Icon';
 import Heading from '@theme/Heading';
 
@@ -18,15 +18,13 @@ import styles from './index.module.css';
 type SectionHeadProps = {
   title: string;
   sub?: string;
-  eyebrow?: string;
   // On the heading, not the section: Docusaurus checks anchors on Heading ids.
   id?: string;
 };
 
-function SectionHead({title, sub, eyebrow, id}: SectionHeadProps): ReactNode {
+function SectionHead({title, sub, id}: SectionHeadProps): ReactNode {
   return (
     <div className={styles.sectionHead}>
-      {eyebrow && <span className={styles.sectionEyebrow}>{eyebrow}</span>}
       <Heading as="h2" id={id} className={styles.sectionTitle}>
         {title}
       </Heading>
@@ -62,14 +60,14 @@ function Hero(): ReactNode {
         <div className={styles.heroGrid}>
           <div className={styles.heroText}>
             <Heading as="h1" className={styles.heroTitle}>
-              <span className={styles.grad}>Linux</span> that does not make you become a
-              Linux person.
+              <span className={styles.grad}>Linux</span> that doesn&apos;t have to
+              become your lifestyle.
             </Heading>
             <p className={styles.heroLede}>
-              TunaOS is a complete desktop for an ordinary computer. It installs in
-              minutes, keeps itself up to date, and comes with the apps most people
-              open every day. One image leads the pack, and it is the download
-              we recommend below.
+              TunaOS is a complete desktop for an ordinary computer. Most installs
+              take 45 to 90 minutes. It keeps itself up to date, and it comes with
+              the apps most people open every day. One image leads the pack, and
+              it is the download we recommend below.
             </p>
             <div className={styles.btnGroup}>
               <Link className={clsx('button', styles.btnPrimary)} to="#start">
@@ -116,7 +114,6 @@ function RecommendedBand(): ReactNode {
       <div className="container">
         <SectionHead
           id="start"
-          eyebrow="Start here"
           title="The download we recommend"
           sub="The flagship image, built from source. Everything else on this page is optional."
         />
@@ -150,6 +147,9 @@ function RecommendedBand(): ReactNode {
             </Link>
           </div>
           <p className={styles.recText}>
+            An ISO is a complete copy of the installer in a single file.
+          </p>
+          <p className={styles.recText}>
             <strong>What to do next:</strong> download the ISO, then{' '}
             <Link to="/docs/install-guide/write-usb-stick">put it on a USB stick</Link>{' '}
             and <Link to="/docs/install-guide/start-from-usb">start your computer from
@@ -157,7 +157,7 @@ function RecommendedBand(): ReactNode {
           </p>
           <p className={styles.recNote}>
             This download is the ISO file itself. It is the only file you need from
-            this page: Media Writer is a separate route, and it downloads a TunaOS
+            this page: Escape Hatch is a separate route, and it downloads a TunaOS
             image itself, so it does not use this file. Prefer one of the bootc
             images? <Link to="#one-experience">See what is proven</Link> before you
             choose.
@@ -169,9 +169,131 @@ function RecommendedBand(): ReactNode {
 }
 
 /**
+ * The switcher reassurance bands, borrowed from the Apple/Microsoft
+ * pattern (benchmark notes, 2026-12-04): before asking a newcomer to
+ * decide anything, answer the two fears every switcher brings — "do my
+ * things come with me?" and "will it even run on my computer?". Every
+ * claim here restates a fact already published on this site: the
+ * keep-Windows file behaviour from the Windows band above, Lifafa's
+ * account support from src/data/projects.ts, the apps in every image
+ * from docs/faq.md, and the guide's own opening checks from
+ * docs/install-guide/index.mdx. Nothing new is claimed.
+ */
+function YourStuffBand(): ReactNode {
+  const cards: Array<{icon: IconName; name: string; desc: string}> = [
+    {
+      icon: 'folder',
+      name: 'Your files and photos',
+      desc: 'Keep Windows, and they stay exactly where they are: TunaOS lives in one file of its own, next to them, and does not move or change them. Replace Windows, and you copy them to another drive or the cloud first — the backup is step one, before anything is erased.',
+    },
+    {
+      icon: 'message-circle',
+      name: 'Your email',
+      desc: 'The mail app, Lifafa, works with the account you already have: Gmail, Outlook, or any ordinary IMAP, POP3 or JMAP account. Encrypted services like Tuta and Proton Mail work as real accounts too, not through a workaround.',
+    },
+    {
+      icon: 'grid',
+      name: 'Your everyday apps',
+      desc: 'Every TunaOS image includes Firefox for the web, and Letters, Tables and Decks for documents, spreadsheets and slides. Bazaar, the app store, covers the rest, and Flatpak is set up and ready from the first start.',
+    },
+  ];
+  return (
+    <section className={styles.section}>
+      <div className="container">
+        <SectionHead
+          id="your-stuff"
+          title="Your files, photos and email come with you"
+          sub="Switching should not mean starting over. The things you open every day have a home here from the first start."
+        />
+        <div className={styles.stepGrid}>
+          {cards.map((c) => (
+            <div key={c.name} className={styles.stepCard}>
+              <div className={styles.cardTop}>
+                <span className={styles.cardIcon}>
+                  <Icon name={c.icon} size={22} />
+                </span>
+              </div>
+              <Heading as="h3" className={styles.cardName}>
+                {c.name}
+              </Heading>
+              <p className={styles.cardBlurb}>{c.desc}</p>
+            </div>
+          ))}
+        </div>
+        <div className={styles.bandFooter}>
+          <Link className={clsx('button', styles.btnGhost)} to="/projects">
+            See the apps
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Tint note. The Windows band keeps its tint in its new slot under the
+// recommended download. This band takes the tint YourStuffBand had.
+// YourStuffBand goes plain. The tints still take turns down the page.
+function FitsBand(): ReactNode {
+  const checks: Array<{icon: IconName; name: string; desc: string}> = [
+    {
+      icon: 'monitor',
+      name: 'A computer from the last ten years',
+      desc: 'TunaOS needs UEFI, the start-up system almost every computer from the last ten years already uses. It does not run on a computer with only the old BIOS.',
+    },
+    {
+      icon: 'hard-drive',
+      name: 'Room on the drive',
+      desc: 'At least 20 GB free on the drive. 50 GB or more is better, so your files and apps have room to grow.',
+    },
+    {
+      icon: 'disc',
+      name: 'A USB stick, for one path only',
+      desc: 'The USB path needs a stick of 16 GB or more, and TunaOS replaces what is on it. The keep-Windows path needs no stick at all.',
+    },
+  ];
+  return (
+    <section className={clsx(styles.section, styles.sectionTint)}>
+      <div className="container">
+        <SectionHead
+          id="will-it-run"
+          title="Will it run on your computer?"
+          sub="Three checks — the same ones the install guide starts with. Most computers pass all three, and you can try TunaOS from the USB stick before you install: nothing on the drive changes until you press the final Install button."
+        />
+        <div className={styles.stepGrid}>
+          {checks.map((c) => (
+            <div key={c.name} className={styles.stepCard}>
+              <div className={styles.cardTop}>
+                <span className={styles.cardIcon}>
+                  <Icon name={c.icon} size={22} />
+                </span>
+              </div>
+              <Heading as="h3" className={styles.cardName}>
+                {c.name}
+              </Heading>
+              <p className={styles.cardBlurb}>{c.desc}</p>
+            </div>
+          ))}
+        </div>
+        <p className={styles.winNote}>
+          Not yet, stated plainly: TunaOS does not run on Apple Silicon Macs, and
+          it does not support laptops with a Snapdragon X Elite chip. The guide
+          starts with the full checklist, so you can check before you download
+          anything.
+        </p>
+        <div className={styles.bandFooter}>
+          <Link className={clsx('button', styles.btnPrimary)} to="/docs/install-guide">
+            Check the full list in the guide
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
  * The Windows journey, decision-first. A Windows visitor's real first
  * question is "do I keep Windows or replace it?", and the site used to
- * answer it three different ways: this band pushed wootc (keep), the
+ * answer it three different ways: this band pushed the keep path, the
  * install guide assumed replace, and the page that explains the choice
  * sat at position 12 in the guide's sidebar. So the band now asks the
  * question and gives each answer its own numbered path: one action per
@@ -203,7 +325,7 @@ type DesktopChoice = {
 const DESKTOPS: DesktopChoice[] = [
   {
     name: 'Tuna',
-    blurb: 'Our own desktop. Clean and calm, designed by us — and the one we test the most.',
+    blurb: 'Our own desktop, and the one we test the most.',
     image: 'You get: Bonito, our most tested image.',
     get: {label: 'Get Tuna on Bonito', href: '/variants#bonito'},
     looks: {href: '/variants#bonito'},
@@ -228,7 +350,7 @@ const DESKTOPS: DesktopChoice[] = [
   },
   {
     name: 'COSMIC',
-    blurb: 'New and modern. Windows snap into tidy tiles on their own, if you like things organized.',
+    blurb: 'Windows snap into tidy tiles on their own, if you like things organized.',
     image: 'You get: Razorfin, a community project we recommend.',
     get: {label: 'Get COSMIC (Razorfin)', href: 'https://razorfin.org', external: true},
     looks: {href: 'https://system76.com/cosmic/', external: true},
@@ -242,7 +364,7 @@ const DESKTOPS: DesktopChoice[] = [
   },
   {
     name: 'Pantheon',
-    blurb: 'Elegant and minimal, a bit like a Mac. Simple on purpose.',
+    blurb: 'A bit like a Mac, and minimal on purpose: a dock, a top bar, and few settings.',
     image: 'You get: Marlin for now. A BuildStream Pantheon is in the works.',
     get: {label: 'Get Pantheon on Marlin', href: '/variants#marlin'},
     looks: {href: 'https://elementary.io/', external: true},
@@ -262,7 +384,6 @@ function DesktopBand(): ReactNode {
       <div className="container">
         <SectionHead
           id="desktops"
-          eyebrow="Desktops"
           title="Or choose your desktop"
           sub="Underneath, every one of these is the same TunaOS — same installer, same updates. The desktop is just the look and feel. Pick the one that sounds like you. No pictures here on purpose: each card links to the desktop's own site, which shows it best."
         />
@@ -313,15 +434,20 @@ function DesktopBand(): ReactNode {
   );
 }
 
+// The migrate-from-Windows route is a headline route, not a mid-page
+// band (James, 2026-12-04). This band sits directly under the recommended
+// download. Its closing button is the large primary into /from-windows.
+// The pitch is the move itself. Escape Hatch does the moving in its Move
+// this computer mode. The keep-or-replace question stays first. The
+// BitLocker check stays first on the keep path. The undo is stated.
 function WindowsBand(): ReactNode {
   return (
     <section className={clsx(styles.section, styles.sectionTint)}>
       <div className="container">
         <SectionHead
           id="windows"
-          eyebrow="From Windows"
-          title="Coming from Windows? Start with one question"
-          sub="Do you want to keep Windows on this computer, or replace it? That one answer picks your path. Both paths start the same way: copy your important files somewhere safe first."
+          title="Coming from Windows? Move this computer to TunaOS"
+          sub="This is the move route. Escape Hatch does the moving in its Move this computer mode. One question picks your path. Do you keep Windows on this computer, or replace it? Keep Windows, and your files stay where they are. Replace it, and you copy your files somewhere safe first. On the keep path, you can take TunaOS off again in Windows Settings, like any other app."
         />
         <div className={styles.winPathGrid}>
           <div className={styles.stepCard}>
@@ -332,13 +458,21 @@ function WindowsBand(): ReactNode {
               <span className={styles.pathTag}>Keep Windows</span>
             </div>
             <Heading as="h3" className={styles.cardName}>
-              Install next to Windows — no USB stick
+              Install next to Windows, with no USB stick
             </Heading>
             <ol className={styles.pathSteps}>
               <li>
                 <strong>Check BitLocker first.</strong> Search the Start menu for
                 &quot;Manage BitLocker&quot;. If it is on for drive C:, this path stops
-                here — use the USB path instead.
+                here. You can{' '}
+                <a
+                  href="https://support.microsoft.com/en-us/windows/find-your-bitlocker-recovery-key-6b71ad27-0b89-ea08-f143-056f5ab347d6"
+                  target="_blank"
+                  rel="noopener noreferrer">
+                  find your BitLocker recovery key
+                </a>{' '}
+                on Microsoft&apos;s site and turn BitLocker off, or use the USB path
+                below instead.
               </li>
               <li>
                 <strong>Download and open the installer.</strong> It is not signed yet,
@@ -364,11 +498,11 @@ function WindowsBand(): ReactNode {
               like any other app.
             </p>
             <div className={styles.bandFooter}>
-              <a className={clsx('button', styles.btnPrimary)} href={WOOTC_INSTALLER_URL}>
-                Download for Windows ({WOOTC_INSTALLER_SIZE})
+              <a className={clsx('button', styles.btnPrimary)} href={WINDOWS_INSTALLER_URL}>
+                Download for Windows ({WINDOWS_INSTALLER_SIZE})
               </a>{' '}
-              <Link className={clsx('button', styles.btnGhostSmall)} to="/wootc">
-                How wootc works
+              <Link className={clsx('button', styles.btnGhostSmall)} to="/from-windows">
+                How keeping Windows works
               </Link>
             </div>
           </div>
@@ -380,7 +514,7 @@ function WindowsBand(): ReactNode {
               <span className={styles.pathTag}>Replace Windows</span>
             </div>
             <Heading as="h3" className={styles.cardName}>
-              Install from a USB stick — Windows goes away
+              Install from a USB stick and erase Windows
             </Heading>
             <ol className={styles.pathSteps}>
               <li>
@@ -389,7 +523,7 @@ function WindowsBand(): ReactNode {
                 open a few copies to check they work.
               </li>
               <li>
-                <strong>Make the stick.</strong> Our Media Writer app puts TunaOS on
+                <strong>Make the stick.</strong> Our Escape Hatch app puts TunaOS on
                 a USB stick of 16 GB or more.
               </li>
               <li>
@@ -399,8 +533,8 @@ function WindowsBand(): ReactNode {
               </li>
               <li>
                 <strong>Install, guided.</strong> Seven short steps with pictures,
-                written for people who have never installed a system. About an hour
-                and a half, most of it waiting.
+                written for people who have never installed a system. The whole path
+                takes 45 to 90 minutes, most of it waiting.
               </li>
             </ol>
             <p className={styles.cardBlurb}>
@@ -418,13 +552,71 @@ function WindowsBand(): ReactNode {
           </div>
         </div>
         <p className={styles.winNote}>
-          Stated plainly: the keep-Windows app (wootc) is an alpha. The project has
-          tested it in virtual machines, not yet on real hardware. The USB path is
-          the tested one. Whichever path you take, the backup comes first.
+          Stated plainly: the keep-Windows app (Escape Hatch) is an unsigned alpha. The
+          project has tested it in virtual machines, not yet on real hardware. If
+          you are new to this, the USB path is the safer choice until the app is
+          signed. Whichever path you take, the backup comes first.
         </p>
         <div className={styles.bandFooter}>
-          <Link className={clsx('button', styles.btnGhost)} to="/from-windows">
-            Both paths in full, on one page
+          <Link className={clsx('button', styles.btnPrimary)} to="/from-windows">
+            See the full move from Windows
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * A short FAQ at the end of the funnel, the way the Apple and Microsoft
+ * pages close (benchmark notes, 2026-12-04). Every answer restates a
+ * fact already published on this site or in docs/faq.md; the full FAQ
+ * stays the authority and this band links to it.
+ */
+function FaqBand(): ReactNode {
+  const faqs: Array<{q: string; a: string}> = [
+    {
+      q: 'Is TunaOS free?',
+      a: 'Yes. TunaOS is open source, under the Apache 2.0 licence, and the downloads cost nothing.',
+    },
+    {
+      q: 'How long does the install take?',
+      a: 'Most installs take 45 to 90 minutes, and most of that is waiting. The guide gives a time for each step.',
+    },
+    {
+      q: 'Can I keep Windows?',
+      a: 'Yes. One path installs TunaOS next to Windows, with no USB stick, and Windows stays on the menu at each start. The other path replaces Windows. The Windows section above walks through both.',
+    },
+    {
+      q: 'What if I change my mind?',
+      a: 'On the keep-Windows path, uninstall TunaOS in Windows Settings, under Apps, like any other app. And after any update, you can roll back to the system you had before it.',
+    },
+    {
+      q: 'Will my computer run it?',
+      a: 'Probably, if it is from the last ten years: the three checks above are the whole test. Apple Silicon Macs and Snapdragon X Elite laptops are not supported yet.',
+    },
+  ];
+  return (
+    <section className={styles.section}>
+      <div className="container">
+        <SectionHead
+          id="faq"
+          title="Questions people ask first"
+          sub="Short answers, in plain words. The full FAQ covers the rest, including the technical questions."
+        />
+        <div className={styles.faqGrid}>
+          {faqs.map((f) => (
+            <div key={f.q} className={styles.faqItem}>
+              <Heading as="h3" className={styles.faqQ}>
+                {f.q}
+              </Heading>
+              <p className={styles.cardBlurb}>{f.a}</p>
+            </div>
+          ))}
+        </div>
+        <div className={styles.bandFooter}>
+          <Link className={clsx('button', styles.btnGhost)} to="/docs/faq">
+            Read the full FAQ
           </Link>
         </div>
       </div>
@@ -436,7 +628,6 @@ function FinalCta(): ReactNode {
   return (
     <section className={styles.ctaBand}>
       <div className={clsx('container', styles.ctaInner)}>
-        <span className={styles.ctaKicker}>Get started</span>
         <Heading as="h2" className={styles.ctaTitle}>
           Install TunaOS
         </Heading>
@@ -468,13 +659,13 @@ function PromiseBand(): ReactNode {
     {
       icon: 'disc',
       name: 'The same installer',
-      desc: 'One daemon, fishermand, does the disk work for every desktop. Each desktop has its own native screens on top. One medium file boots as a CD and as a USB stick.',
-      limit: 'CI builds this medium and tests it. The ISO you download today may still use the older installer.',
+      desc: 'One installer does the disk work for every desktop. Each desktop has its own screens on top. One download boots as a CD and as a USB stick.',
+      limit: 'We build and test the installer. The ISO you download today may still use the older installer.',
     },
     {
       icon: 'layers',
       name: 'The same updates',
-      desc: 'Every image is a bootc image. An update is a whole new image. The old one stays, and you can roll back.',
+      desc: 'Every image is a bootc image: the whole system is one image. An update swaps in a new image. The old one stays, and you can roll back.',
       limit: 'Stage 7 of the test switches and rolls back. Brussels has only one image, so it cannot run this stage.',
     },
     {
@@ -495,7 +686,6 @@ function PromiseBand(): ReactNode {
     <section className={styles.section}>
       <div className="container">
         <SectionHead
-          eyebrow="What you get"
           title="One experience, whichever base you pick"
           sub="The same desktop, installer, update model and first boot on every base. Each card says what is proven today, and what is not."
         />
@@ -527,9 +717,8 @@ function GridBand(): ReactNode {
       <div className="container">
         <SectionHead
           id="one-experience"
-          eyebrow="The experiment"
           title="One experience, many bases"
-          sub={`We test the same install on each base and desktop. ${counts.proven} cells are proven so far. Most are not. The grid shows which.`}
+          sub={`We test the same install on each base and desktop. ${counts.proven} cells are proven so far. Most are not. The grid shows which. New here? You do not need the grid: take the recommended download above, or Bonito with the Tuna desktop, the most proven install in the grid.`}
         />
         <OneExperience compact />
       </div>
@@ -543,7 +732,6 @@ function HowWeCheckBand(): ReactNode {
       <div className="container">
         <SectionHead
           id="how-we-check"
-          eyebrow="Evidence"
           title="How we check it"
           sub="A desktop counts as done when a real install passes seven stages. It must pass from a USB stick and from a CD. Someone reads the pictures."
         />
@@ -625,16 +813,19 @@ export default function Home(): ReactNode {
   return (
     <Layout
       title={`${siteConfig.title} — a complete, friendly Linux desktop`}
-      description="A complete Linux desktop that installs in minutes and keeps itself up to date: one recommended download, a Windows installer that needs no USB stick, and the test evidence to check both.">
+      description="A complete Linux desktop that installs in 45 to 90 minutes and keeps itself up to date: one recommended download, a Windows installer that needs no USB stick, and the test evidence to check both.">
       <Hero />
       <Backdrop />
       <main>
         <RecommendedBand />
-        <DesktopBand />
         <WindowsBand />
+        <YourStuffBand />
+        <FitsBand />
+        <DesktopBand />
         <PromiseBand />
         <GridBand />
         <HowWeCheckBand />
+        <FaqBand />
         <FinalCta />
       </main>
     </Layout>

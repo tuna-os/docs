@@ -69,9 +69,10 @@
   aspect-ratio: 16 / 9;
 }
 
-.visualEmoji {
-  font-size: 4.5rem;
-  line-height: 1;
+.visualIcon {
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.92);
   filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.35));
 }
 

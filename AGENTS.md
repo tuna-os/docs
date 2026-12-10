@@ -31,6 +31,11 @@ Hand-written pages live at the top level of `docs/` (`architecture.md`,
 
 ## This repo serves the Flatpak remote
 
+**Retired (2026-12-09).** TunaOS uses FlatPark only. Nothing updates the
+index any more; it stays served, frozen, for old installs, and is not to be
+deleted. Do not add apps, publishers or install instructions for it
+(`docs/flatpak-remote-operations.md`).
+
 `flatpak remote-add tuna-os https://tunaos.org/flatpak/...` resolves against
 `static/flatpak/` here — the index is *built* in
 [`tuna-os/flatpak-index`](https://github.com/tuna-os/flatpak-index) and
@@ -53,7 +58,7 @@ just build         # run this whenever a change can affect the generated site
 | Job | Enforces |
 | --- | --- |
 | `changes` | Nothing by itself — it reads the diff and decides which jobs below run. A job that its `if:` skips reports success |
-| `js-syntax` | Yes — `node --check` on every script, runs `scripts/__tests__/*.test.mjs`, `scripts/checks/*.mjs` and the Vitest data tests (`npm run test:unit`), plus `check-install-commands` |
+| `js-syntax` | Yes — `node --check` on every script, runs `scripts/__tests__/*.test.mjs`, `scripts/checks/*.mjs` and the Vitest data tests (`npm run test:unit`), plus `check-install-commands` and `check-sidebar-coverage` |
 | `python-tests` | Yes — the Flatpak Python unit tests under `.github/scripts/tests/` (`just test-python`) |
 | `ste` | Yes — Simplified Technical English, against the number in `.ste-budget`. The linter itself lives in [tuna-os/.github](https://github.com/tuna-os/.github/tree/main/.github/actions/ste-lint); this repo keeps only the budget. Run it locally with `just ste`. |
 | `markdown-lint` | Against `.markdownlint-budget`, with `markdownlint-cli` pinned in the workflow. Synced `docs/<slug>/` trees (`scripts/synced-trees.mjs`) are not counted, as for STE. `just lint` prints the same findings but does not compare them to the budget |
@@ -92,7 +97,7 @@ once and name it in the first PR. Do not wait for someone to ask.
 | --- | --- |
 | Front-page grid "one experience, many bases" | `src/data/experience.ts`. Move `AS_OF` with every change. |
 | The seven-stage standard and the status of each base and desktop | `docs/validation.mdx` |
-| Status block of one variant | The "Installer test status" section of `docs/<variant>.md` (for example `docs/bonito.md`) |
+| Status block of one variant | The "Installer test status" section of `docs/<variant>.md` (for example `docs/bonito.md`). It links to the grid in `docs/validation.mdx`. Do not copy cell states into it. |
 | Siblings (Tromsø, Brussels, Athens) | `docs/siblings.md` |
 | Install guide, its pictures and its credits | `docs/install-guide/`, `static/img/guide/`, `docs/install-guide/credits.mdx` |
 | Pictures list of the guide | `src/data/guide-images.ts`. It is generated. Do not edit it by hand. |
@@ -127,6 +132,53 @@ these rules on every page:
 - **Phone-friendly.** The page works at 390 px width. `npm run a11y` runs axe on
   the guide pages. It must report no violation.
 - **App icon.** The fish emoji (Noto Emoji) is the TunaOS app icon.
+
+## Words and voice
+
+The site is written for a person who has never used Linux. These rules
+hold for all authored copy: pages, cards, data files, docs.
+Straightforward beats clever. If a line sounds like it belongs in an
+ad, rewrite it to the plain fact, even if it uses no banned word.
+
+- **The counter-test.** A sentence earns its place with a concrete,
+  checkable fact: a name, a number, a step, a limit. If a line could
+  describe any OS, rewrite it or cut it.
+- **No em dashes in prose.** Where an em dash does a pause or an
+  aside, restructure: a full stop and a new sentence, or plain words.
+  A colon is fine where it introduces a list or follows a label.
+- **Short sentences.** Prefer two short sentences over one long
+  comma-chained one. Colons are for lists and labels, not rhythm.
+- **Words we do not use.** delve, seamless, robust, leverage, unlock
+  (as a metaphor), empower, streamline, cutting-edge, state-of-the-art,
+  supercharge, harness, landscape, realm, journey (as a metaphor),
+  rock-solid, bleeding-edge, next-gen, polished, elegant, powerful,
+  "out of the box", "designed to", "not just X — it is Y", "more than
+  just", "ideal for". Say the plain thing instead.
+- **No insider jargon unexplained.** bootc, ISO, partition, kernel,
+  repository, distro, dual-boot, live USB, flashing: at the first use
+  on a page, replace the term with plain words, or add a one-clause
+  explanation. The variant pages gloss Rawhide and Sid this way.
+- **Adjectives are not evidence.** One adjective with a fact beats
+  three without one. Do not stack them in threes.
+
+## Design
+
+The same test as the copy: every flourish must be motivated. If an
+element does not communicate state or guide attention, cut it.
+
+- **No eyebrows.** Do not stamp a small label above a heading to say
+  what the heading already says. The heading carries the section.
+  Monospace is for code, image references and data marks, not for
+  decorative labels.
+- **No emoji in the interface.** Not in headings, buttons, cards or
+  bullets. Use the shared `Icon` set when a mark adds clarity.
+- **Badges only for real state.** A badge, pill or dot exists only for
+  a state that is non-default and matters to the reader: alpha,
+  unproven, a failed run. If a state is normal and perpetual, do not
+  badge it. Never animate a badge that is not an in-flight process.
+- **No unmotivated motion or gradients.** Flat colour over gradients.
+  No ambient animation, no blur backdrops, no decorative background
+  blobs. Animation is for a process or a state change.
 
 ## Evidence rules
 

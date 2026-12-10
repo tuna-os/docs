@@ -24,6 +24,7 @@ artefact still tell the truth about the code":
 | `coverage-dashboard.py --check` | `docs/dashboard.md`: the endpoints the router serves, per milestone | `just regen` |
 | `spec-drift.py --check` | `docs/spec-gaps.md`: what the pinned spec defines that the router does not serve | `just regen` |
 | `msc-ledger.py --check` | `docs/mscs.md`, and that `/versions`' flags and the `unstable/` routes are all owned by a served entry in `contrib/msc/ledger.toml` with a test naming the MSC | `just regen` after editing the ledger |
+| `limits-ledger.py --check` | `contrib/limits/ledger.toml`: each route the router serves has a row that names the rate limits its handler spends, or `none` and a reason | add or correct the row |
 | `upstream-pins.py --check` | that every hand-pinned upstream can still be read from its file | fix the regex or the file |
 | `ruma-drift.py --check` | `vendor/ruma-state-res` is its crates.io base plus exactly the hunks `SPINDLE-PATCH.md` lists | §8; `ruma-drift.py --hunks` prints the rows |
 | `openapi-check.py` | every response the scripted client gets validates against the pinned spec's schema | `scripts/openapi-allowlist.txt` for an explained divergence |
@@ -138,7 +139,9 @@ served, added in v1.N`. For each group:
    run. The route also needs a row in `contrib/limits/ledger.toml`. The
    row names the rate limits that the handler spends, or it says `none`
    and gives a reason. `python3 scripts/limits-ledger.py --check` tells
-   you which row is missing and which limits the handler reaches.
+   you which row is missing and which limits the handler reaches. A new
+   keyspace, or a new collection behind a lock, needs a row in the
+   `state` table of the same file. The row names its cap and the test.
 3. **Claim it.** `crates/spindle-server/src/surface.rs` lists the spec
    versions `/versions` advertises, each with the routes that make the claim
    honest; `tests/surface.rs` fails if one is missing. Advertising v1.N is

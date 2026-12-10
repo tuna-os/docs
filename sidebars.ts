@@ -88,6 +88,7 @@ const sidebars: SidebarsConfig = {
           'gurnard/pantheon-shortcuts',
           {type: 'doc', id: 'marlin', label: 'Marlin — Arch Linux'},
           {type: 'doc', id: 'gurnard-pantheon', label: 'Pantheon on Gurnard — Ubuntu 24.04'},
+          {type: 'doc', id: 'icefish/index', label: 'Icefish — NixOS'},
           'niri-quickstart', 'cosmic-quickstart']},
       ],
     },
@@ -109,6 +110,7 @@ const sidebars: SidebarsConfig = {
         {type: 'link', label: 'Tromsø — KDE Plasma', href: '/docs/tromso'},
         {type: 'link', label: 'Brussels — XFCE', href: '/docs/brussels', className: 'sidebar-alpha'},
         {type: 'link', label: 'Athens — Pantheon', href: '/docs/athens'},
+        {type: 'link', label: 'Ohio — Tuna Desktop', href: '/docs/ohio'},
       ],
     },
     {
@@ -116,7 +118,7 @@ const sidebars: SidebarsConfig = {
       label: 'Tools',
       collapsed: false,
       items: [
-        {type: 'category', label: 'wootc', link: {type: 'doc', id: 'wootc/index'}, items: ['wootc/getting-started', 'wootc/user-guide', 'wootc/philosophy', 'wootc/status']},
+        {type: 'category', label: 'Escape Hatch', link: {type: 'doc', id: 'media-writer/index'}, items: []},
         {type: 'category', label: 'Tacklebox', link: {type: 'doc', id: 'tacklebox/index'}, items: ['tacklebox/USER-GUIDE']},
         {type: 'category', label: 'ISO Builder', link: {type: 'doc', id: 'iso-builder/index'}, items: [{type: 'category', label: 'Native App', link: {type: 'doc', id: 'iso-builder/native/index'}, items: ['iso-builder/native/user-guide']}]},
         {type: 'category', label: 'remora', link: {type: 'doc', id: 'remora/index'}, items: []},
@@ -179,9 +181,11 @@ const sidebars: SidebarsConfig = {
         {type: 'category', label: 'Blueshell', link: {type: 'doc', id: 'blueshell/index'}, items: []},
         {type: 'category', label: 'Ghostty', className: 'sidebar-external', link: {type: 'doc', id: 'ghostty/index'}, items: []},
         {type: 'category', label: 'GNOME Hive Monitor', link: {type: 'doc', id: 'gnome-hive-monitor/index'}, items: ['gnome-hive-monitor/observability']},
+        {type: 'category', label: 'Orca Spiel', link: {type: 'doc', id: 'orca-spiel/index'}, items: ['orca-spiel/application-developers', 'orca-spiel/remote-controller', 'orca-spiel/remote-controller-commands', 'orca-spiel/user-extensions', 'orca-spiel/gsettings-schemas', 'orca-spiel/generated-help']},
         {type: 'category', label: 'Quickcast', link: {type: 'doc', id: 'quickcast/index'}, items: []},
         {type: 'category', label: 'tuna-desktop', link: {type: 'doc', id: 'tuna-desktop/index'}, items: []},
         {type: 'category', label: 'Tuna Mail', link: {type: 'doc', id: 'tuna-mail/index'}, items: []},
+        {type: 'category', label: 'TunaOS System', link: {type: 'doc', id: 'tuna-system/index'}, items: []},
       ],
     },
     {
@@ -198,7 +202,7 @@ const sidebars: SidebarsConfig = {
           'tunaos/live-iso-generation', 'tunaos/ci-cd', 'sync-org-docs-guide']},
         {type: 'category', label: 'Tromsø', items: ['tromso/SPEC', 'tromso/ROADMAP', 'tromso/SECURITY', 'tromso/CONTRIBUTING', 'tromso/ci-and-iso-pipeline']},
         {type: 'category', label: 'Brussels', items: ['brussels/docs-README', 'brussels/CONTRIBUTING', 'brussels/ROADMAP', 'brussels/SECURITY', 'brussels/ci-and-iso-pipeline', 'brussels/signing', 'brussels/winblues']},
-        {type: 'category', label: 'wootc', items: ['wootc/ROADMAP', 'wootc/CONTRIBUTING']},
+        {type: 'category', label: 'Ohio', items: ['ohio/SECURITY', 'ohio/CONTRIBUTING', 'ohio/build', 'ohio/ci', 'ohio/workflow', 'ohio/live-iso', 'ohio/oci-assembly', 'ohio/patches', 'ohio/pr-checklist', 'ohio/feedback-loop', 'ohio/tunaos-live-iso', 'ohio/speech', 'ohio/branding']},
         {type: 'category', label: 'Tacklebox', items: ['tacklebox/ARCHITECTURE', 'tacklebox/github-iso-setup', 'tacklebox/TODO', 'tacklebox/ROADMAP', 'tacklebox/SECURITY', 'tacklebox/CONTRIBUTING', 'tacklebox/opfs-streaming-handoff']},
         {type: 'category', label: 'Corral', items: [
           'corral/ROADMAP', 'corral/SPEC', 'corral/architecture', 'corral/api', 'corral/backend-support', 'corral/backend-parity',
@@ -230,10 +234,15 @@ const sidebars: SidebarsConfig = {
           'bootc-installer-asahi/CONTRIBUTING', 'bootc-installer-asahi/ROADMAP']},
         {type: 'category', label: 'Apps', items: [
           'tavern/ROADMAP', 'tavern/CONTRIBUTING', 'compass/CONTRIBUTING',
-          'gnome-hive-monitor/CONTRIBUTING', 'gnome-hive-monitor/ROADMAP']},
+          'gnome-hive-monitor/CONTRIBUTING', 'gnome-hive-monitor/ROADMAP', 'tuna-system/ROADMAP', 'orca-spiel/CONTRIBUTING']},
         {type: 'category', label: 'Libraries', items: [
           {type: 'doc', id: 'proton-unofficial-sdk/index', label: 'proton-unofficial-sdk'},
-          {type: 'doc', id: 'tuta-unofficial-sdk/index', label: 'tuta-unofficial-sdk'}]},
+          {type: 'doc', id: 'tuta-unofficial-sdk/index', label: 'tuta-unofficial-sdk'},
+          {type: 'doc', id: 'libspiel/index', label: 'libspiel'},
+          {type: 'doc', id: 'libspeechprovider/index', label: 'libspeechprovider'},
+          {type: 'doc', id: 'speech-provider-espeak/index', label: 'speech-provider-espeak'},
+          {type: 'doc', id: 'speech-provider-piper/index', label: 'speech-provider-piper'},
+          {type: 'doc', id: 'speechd-spiel/index', label: 'speechd-spiel'}]},
         {
           type: 'category',
           label: 'Archived',

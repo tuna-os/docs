@@ -44,7 +44,6 @@ export default function IsoBuilderPage(): ReactNode {
       description="Pick a TunaOS image, then download its ISO or build a custom one in your browser.">
       <header className={styles.hero}>
         <div className={styles.heroInner}>
-          <span className={styles.eyebrow}>Find an image</span>
           <Heading as="h1" className={styles.heroTitle}>
             Pick an image, then take it or build it
           </Heading>
@@ -61,7 +60,6 @@ export default function IsoBuilderPage(): ReactNode {
           <div className={styles.sectionInner}>
             <div className={styles.sectionHead}>
               <Heading as="h2" className={styles.sectionTitle}>
-                <span className={styles.sectionMark}>01.</span>
                 Which image
               </Heading>
               <p className={styles.sectionSub}>
@@ -78,7 +76,6 @@ export default function IsoBuilderPage(): ReactNode {
           <div className={styles.sectionInner}>
             <div className={styles.sectionHead}>
               <Heading as="h2" className={styles.sectionTitle}>
-                <span className={styles.sectionMark}>02.</span>
                 Build a custom ISO
               </Heading>
               <p className={styles.sectionSub}>
@@ -117,7 +114,6 @@ export default function IsoBuilderPage(): ReactNode {
           <div className={clsx(styles.sectionInner, styles.sectionNarrow)}>
             <div className={styles.sectionHead}>
               <Heading as="h2" className={styles.sectionTitle}>
-                <span className={styles.sectionMark}>03.</span>
                 How the build works
               </Heading>
             </div>

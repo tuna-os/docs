@@ -25,7 +25,7 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 26
           cache: npm
@@ -50,6 +50,12 @@ jobs:
             # fails to compile, so it is left out of the auto-fix.
             npx --yes markdownlint-cli@0.49.1 --fix "${synced[@]}" --disable MD034 || true
           fi
+
+      # The auto-fix above rewrites pages after the sync has checked them, and
+      # a rewrite can change what the parser reads as markup. Check the pages
+      # again as the build will read them.
+      - name: Check the synced pages again after the auto-fix
+        run: node scripts/sync-org-docs.mjs --recheck
 
       # Compile the generated pages before opening a PR. This keeps an
       # MDX-incompatible upstream document from blocking the next sync PR's

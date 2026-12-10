@@ -64,6 +64,8 @@ and plans under `.spektacular/` are historical records, not current state
   installing, logging in and test failures.
 - [session-operations.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/session-operations.md) — how a session starts and
   ends, where logs go, diagnostics.
+- [suspend-resume-hardware.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/suspend-resume-hardware.md) — the real-hardware
+  suspend/resume and locked-on-resume check for the daily-driver beta.
 - [keymap.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/keymap.md) — every keyboard chord in the session.
 - [environment.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/environment.md) — every environment variable the code
   reads.
@@ -93,6 +95,9 @@ and plans under `.spektacular/` are historical records, not current state
   changing a D-Bus interface or portal backend.
 - [extensions.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extensions.md) — the current Rhai script host and the
   planned extension architecture.
+- [extension-ports.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extension-ports.md) — where each of Dakota's GNOME
+  Shell extensions lives in Tuna (built-in, Tuna extension or elsewhere)
+  and how its settings carry over.
 - [ci-runners.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/ci-runners.md) — the self-hosted CI runners and fork
   isolation.
 - [ci-fast-iteration.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/ci-fast-iteration.md) — trying guest-side changes
@@ -108,6 +113,8 @@ and plans under `.spektacular/` are historical records, not current state
   (`scripts/tuna-visual-capture --check-matrix`).
 - [walkthrough-template.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/walkthrough-template.md) — the template
   `scripts/tuna-capture --render-walkthrough` fills.
+- [site.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/site.md): how `scripts/tuna-site` builds the GitHub Pages
+  site from CI artifacts and committed media, and how it is deployed.
 
 ## Parity and v1 qualification
 
@@ -137,6 +144,8 @@ and plans under `.spektacular/` are historical records, not current state
 - [niri-parity.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/niri-parity.md) — scroll mode compared with niri.
 - [window-minimize-qualification.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/window-minimize-qualification.md) —
   minimize and restore against GNOME Shell 51.
+- [greeter.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/greeter.md): the Tuna greeter that replaces GDM's GNOME
+  Shell login screen, its proof, and the parity checklist against GDM 51.
 
 ## Feature notes
 
@@ -263,6 +272,15 @@ format. Architecture decisions are recorded there, not in other documents.
   portal identity under one UID. Proposed.
 - [0011](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0011-lock-auth-and-capture-grant-lifecycle.md) — lock/auth and
   capture grant lifecycle. Proposed.
+- [0012](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0012-out-of-process-panel-applet-contract.md) — out-of-process
+  panel applet contract. Proposed.
+
+Design proposals, not yet decisions:
+
+- [design/accounts-collab-office.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/design/accounts-collab-office.md) —
+  Matrix accounts beside GNOME Online Accounts, a p2panda identity bound
+  to the Matrix ID, an accounts portal, and the TunaOS office suite in
+  Ohio. Accepted.
 
 ## Releases
 

@@ -46,13 +46,9 @@ Each desktop is a separate image tag:
 
 ## Installer test status
 
-Status on 2026-11-29.
-
-- **Tuna:** passes all seven stages from USB and CD, run [46213691137](https://github.com/tuna-os/tunaOS/actions/runs/46213691137). On the language page, Chinese and Japanese names showed as boxes. The image was built before the font fix ([tunaOS#5171](https://github.com/tuna-os/tunaOS/pull/5171)).
-- **GNOME, KDE, COSMIC, Niri:** no installer run. Not proven.
-- Skipjack has no XFCE flavor.
-
-See [How we test the install](validation.mdx).
+The installer test has seven stages. The grid on
+[How we test the install](validation.mdx#current-status) shows the newest
+result for each Skipjack desktop. Each mark links to its run.
 
 ## Install
 

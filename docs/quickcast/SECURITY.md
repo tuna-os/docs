@@ -26,5 +26,7 @@ version policy are not documented yet.
 ## Scope notes
 
 Quickcast records locally and has no upload or account component. Screen
-capture goes through the desktop portal. Dependency advisories are checked by
-the `Audit` workflow when `Cargo.toml` or `Cargo.lock` change.
+capture goes through the desktop portal. The `Audit` workflow checks dependency
+advisories when `Cargo.toml` or `Cargo.lock` change, and once a day on a
+schedule. The scheduled run catches advisories published against crates that
+are already locked, and opens one issue for each advisory it finds.

@@ -151,6 +151,16 @@
   color: var(--tu-ink);
 }
 
+.bestFor {
+  margin: 0 0 0.5rem;
+  line-height: 1.6;
+  color: var(--tu-ink);
+}
+
+.dakotaCardWrap {
+  margin-bottom: 1rem;
+}
+
 .statRow {
   display: flex;
   flex-wrap: wrap;

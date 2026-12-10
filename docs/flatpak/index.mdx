@@ -8,61 +8,56 @@ import TabItem from '@theme/TabItem';
 
 # TunaOS Flatpaks
 
-Install TunaOS applications from our Flatpak remote.
+TunaOS publishes its applications on [FlatPark](https://flatpark.org), a
+community Flatpak remote. TunaOS does not use its old `tuna-os` remote
+(`tunaos.org/flatpak`).
 
-TunaOS images already have this remote for the whole system. They also install
-Letters, Tables and Decks on the first start with a network. GNOME, KDE, COSMIC,
-niri and Tuna Desktop add Compass. Other systems need the steps below.
+TunaOS images already have the FlatPark remote for the whole system. They also
+install Letters, Tables and Decks on the first start with a network. GNOME,
+KDE, COSMIC, niri and Tuna Desktop add Compass. Other systems need the steps
+below.
 
 ## 1. Add the remote
 
-This is a one-time step:
+This is a one-time step. FlatPark apps use Flathub runtimes, so add both
+remotes:
 
 ```bash
-flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo
 ```
 
 ## 2. Install apps
 
-Everything below is installable from the remote. See the [App Guide](/docs/flatpak/guide) for the full catalog (13 apps, including system tools and the live-ISO installer frontends).
+See the [App Guide](/docs/flatpak/guide) for the full catalog, and for the apps
+that are not on FlatPark yet.
 
-Terminals:
+Terminal:
 
-<Tabs>
-  <TabItem value="blueshell" label="🐚 Blueshell">
-    ```bash
-    flatpak install tuna-os org.tunaos.blueshell
-    ```
+```bash
+flatpak install flatpark org.tunaos.blueshell
+```
 
-    Container-native terminal for GNOME — see the [Blueshell docs](/docs/blueshell).
-  </TabItem>
-  <TabItem value="ghostty" label="👻 Ghostty">
-    ```bash
-    flatpak install tuna-os com.mitchellh.ghostty
-    ```
-
-    Stock upstream Ghostty, rebuilt weekly — see the [Ghostty docs](/docs/ghostty).
-  </TabItem>
-</Tabs>
-
-The app IDs differ, so you can install both terminals side by side.
+Container-native terminal for GNOME — see the [Blueshell docs](/docs/blueshell).
+The TunaOS build of stock Ghostty is not on FlatPark yet — see the
+[Ghostty docs](/docs/ghostty).
 
 Office suite (pure Rust on GTK4 — no Python or WebKit dependency):
 
 <Tabs>
   <TabItem value="tables" label="🧮 Tables">
     ```bash
-    flatpak install tuna-os org.tunaos.tables
+    flatpak install flatpark org.tunaos.tables
     ```
   </TabItem>
   <TabItem value="decks" label="🎬 Decks">
     ```bash
-    flatpak install tuna-os org.tunaos.decks
+    flatpak install flatpark org.tunaos.decks
     ```
   </TabItem>
   <TabItem value="letters" label="📄 Letters">
     ```bash
-    flatpak install tuna-os org.tunaos.letters
+    flatpak install flatpark org.tunaos.letters
     ```
   </TabItem>
 </Tabs>
@@ -70,5 +65,5 @@ Office suite (pure Rust on GTK4 — no Python or WebKit dependency):
 Or install all three at once:
 
 ```bash
-flatpak install tuna-os org.tunaos.tables org.tunaos.decks org.tunaos.letters
+flatpak install flatpark org.tunaos.tables org.tunaos.decks org.tunaos.letters
 ```

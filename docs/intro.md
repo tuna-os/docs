@@ -66,7 +66,7 @@ Albacore and Yellowfin are the primary variants. Each one has these editions:
 Seven desktop flavors are available. A base does not have all of them.
 
 - **Tuna**: The TunaOS-branded GNOME. Each variant has one.
-- **GNOME**: The polished default — latest GNOME, backported to Enterprise Linux.
+- **GNOME**: The default. Latest GNOME, backported to Enterprise Linux.
 - **KDE Plasma**: A desktop environment with many options, for power users.
 - **COSMIC**: The new desktop environment from System76. It uses Rust.
 - **Niri**: A scrollable tiling compositor. It manages windows differently.
@@ -84,20 +84,20 @@ To start:
 
 ## Beyond the OS
 
-TunaOS is more than its images. It is a set of tools that build the images,
-install them, and distribute them:
+TunaOS is also a set of tools. The tools build the images, install them,
+and distribute them:
 
-- **[Tacklebox](/docs/tacklebox)** — makes multi-boot USB drives, disk images,
+- **[Tacklebox](/docs/tacklebox)**: makes multi-boot USB drives, disk images,
   and deduplicated ISOs from OCI images.
-- **[Tromsø, Brussels and Athens](siblings)** — "distroless" desktops (KDE,
-  XFCE and Pantheon). A declarative BuildStream pipeline makes them on top of
-  the [Freedesktop SDK](https://freedesktop-sdk.io/) or GNOME OS. **[Dakota](/dakota)**
-  (GNOME) is the related Bluefin image.
-- **[Ubuntu Core Desktop](ubuntu-core-desktop)** — Canonical's snap-based
+- **[Tromsø, Brussels and Athens](siblings)**: desktops (KDE, XFCE and
+  Pantheon) built with BuildStream. They are built on the
+  [Freedesktop SDK](https://freedesktop-sdk.io/) or GNOME OS, not on a distro.
+  **[Dakota](/dakota)** (GNOME) is the related Bluefin image.
+- **[Ubuntu Core Desktop](ubuntu-core-desktop)**: Canonical's snap-based
   desktop. We build it and boot-test it in CI. We do not publish it.
-- **[tunaos-packages](/docs/tunaos-packages)** — the RPM build system. It
+- **[tunaos-packages](/docs/tunaos-packages)**: the RPM build system. It
   adds GNOME 50 to EL10.
-- **[Tavern](/docs/tavern)** and **[bluefin-cli](/docs/bluefin-cli)** — tools
+- **[Tavern](/docs/tavern)** and **[bluefin-cli](/docs/bluefin-cli)**: tools
   for the desktop and the shell.
 
 The **[Projects page →](/projects)** has the full list.

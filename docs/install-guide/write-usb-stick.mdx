@@ -2,7 +2,7 @@
 sidebar_position: 3
 title: "Step 2: Make the install stick"
 sidebar_label: "2. Make the stick"
-description: Use TunaOS Media Writer to put TunaOS on a USB stick. Choose a desktop, pick the right stick and wait.
+description: Use Escape Hatch to put TunaOS on a USB stick. Choose a desktop, pick the right stick and wait.
 ---
 
 import {StepHeader, StepDone, OsChoice, OsPanel, Shot, Drawing, Check, Checklist} from '@site/src/components/Guide';
@@ -29,6 +29,15 @@ as external hard disks. Then you cannot pick the wrong one.
   <Check id="s2-power">The computer has power and stays awake.</Check>
 </Checklist>
 
+The app checks these again before it starts. You can continue either way.
+
+:::note[The first page has two choices]
+The first page also offers **Move this computer to TunaOS**. That choice
+replaces the system on the computer you run it on. This guide makes a USB
+stick instead. Choose **Write a USB installer**. Choose Move only if you
+want to replace the system on this computer.
+:::
+
 *How much space?* The app needs free space on this computer to download TunaOS and make the file. For GNOME that is about 40 GB. The app checks before it starts and tells you what it needs.
 
 <OsChoice>
@@ -37,7 +46,7 @@ as external hard disks. Then you cannot pick the wrong one.
 <h3>0. What to do</h3>
 
 1. Plug in the USB stick.
-2. Open **TunaOS Media Writer**.
+2. Open **Escape Hatch**.
 3. The first page asks what you want to do. Tap **Write a USB installer**.
 
 <Shot id="app-windows-start" caption="The first page asks what you want to do." />
@@ -91,7 +100,7 @@ When you see **All done**, close the app and unplug the stick.
 <h3>0. What to do</h3>
 
 1. Plug in the USB stick.
-2. Open **TunaOS Media Writer**.
+2. Open **Escape Hatch**.
 3. The first page asks what you want to do. Click **Write a USB installer**.
 
 <h3>1. Choose your desktop</h3>
@@ -144,7 +153,7 @@ When you see **Your USB stick is ready**, click **Quit** and unplug the stick.
 <h3>0. What to do</h3>
 
 1. Plug in the USB stick.
-2. Open **TunaOS Media Writer**.
+2. Open **Escape Hatch**.
 3. The first page asks what you want to do. Tap **Write a USB installer**.
 
 <Shot id="app-linux-start" caption="The first page asks what you want to do." />
@@ -228,7 +237,12 @@ looks the same on every base.
 - **The USB stick changed.** You unplugged it. Plug it in and start again.
 - **Your computer offers to format the stick.** Choose **Cancel**. A format removes the files that start TunaOS.
 
+**What to do now:** Make room on the computer. Then tap **Try again** in the app.
+
 <Shot id="app-linux-error-storage" caption="Not enough space. The app says what it needs and what you have." />
+
+**What to do now:** Pick another desktop in the app. Or wait a few days and try again.
+
 <Shot id="app-linux-error-mismatch" caption="The installer does not fit this system yet. It offers another desktop." />
 
 More in [Something went wrong](./troubleshooting.mdx).

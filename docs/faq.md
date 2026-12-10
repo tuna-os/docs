@@ -61,17 +61,17 @@ It is the flavor with the most installer evidence: it passes on Bonito, Albacore
 
 Three ways. The [download page](https://tunaos.org/download) shows all three:
 
-1. **Make a USB installer** — TunaOS Media Writer writes TunaOS to a USB stick (16 GB or more). The [first-time install guide](install-guide/index.mdx) shows each step with pictures, from the download to the first start. This replaces the system on the computer.
-2. **Try it from Windows and keep Windows** — [wootc](https://tunaos.org/wootc) installs TunaOS next to Windows, with no USB stick.
-3. **Move from an existing bootc system** — use [bootc-migrate](/docs/bootc-migrate), a smarter `bootc switch`: `sudo bootc-migrate --target-image ghcr.io/tuna-os/yellowfin:gnome`, then reboot. It takes the same target, checks it first, carries `/home`, `/var` and `/etc` across, and keeps your old deployment bootable until you `commit`.
+1. **Make a USB installer**: Escape Hatch writes TunaOS to a USB stick (16 GB or more). The [first-time install guide](install-guide/index.mdx) shows each step with pictures, from the download to the first start. This replaces the system on the computer.
+2. **Try it from Windows and keep Windows**: [Escape Hatch](https://tunaos.org/from-windows) installs TunaOS next to Windows, with no USB stick.
+3. **Move from an existing bootc system**: use [bootc-migrate](/docs/bootc-migrate): `sudo bootc-migrate --target-image ghcr.io/tuna-os/yellowfin:gnome`, then reboot. It takes the same target as `bootc switch` and checks it first. It carries `/home`, `/var` and `/etc` across, and keeps your old deployment bootable until you `commit`.
 
 **Where do I download the ISOs?**
 
-TunaOS has no prebuilt ISOs. The ISO is built for you from the current image: use TunaOS Media Writer from [tunaos.org/download](https://tunaos.org/download), or [build it in your browser](https://iso.tunaos.org). CI also builds a hybrid medium for the new installer. It is one file that boots as a CD and as a USB stick. CI does not publish it by default. See [Install TunaOS](installer.mdx).
+TunaOS has no prebuilt ISOs. The ISO is built for you from the current image: use Escape Hatch from [tunaos.org/download](https://tunaos.org/download), or [build it in your browser](https://iso.tunaos.org). CI also builds a hybrid medium for the new installer. It is one file that boots as a CD and as a USB stick. CI does not publish it by default. See [Install TunaOS](installer.mdx).
 
 **Can I keep Windows?**
 
-Yes, with [wootc](https://tunaos.org/wootc). It installs TunaOS next to Windows, and Windows stays on the boot menu. The USB installer is different: it erases the full drive. For multi-OS on one USB stick, use [Tacklebox](/docs/tacklebox/USER-GUIDE).
+Yes, with [Escape Hatch](https://tunaos.org/from-windows). It installs TunaOS next to Windows, and Windows stays on the boot menu. The USB installer is different: it erases the full drive. For multi-OS on one USB stick, use [Tacklebox](/docs/tacklebox/USER-GUIDE).
 
 **Which variant should I choose?**
 
@@ -87,13 +87,13 @@ Yes, with [wootc](https://tunaos.org/wootc). It installs TunaOS next to Windows,
 | Debian | Flounder | Debian 13 (Trixie) |
 | openSUSE | Sailfin | openSUSE Tumbleweed |
 | Gentoo | Guppy | Gentoo Linux |
-| GNOME, branded for TunaOS | Any `:tuna` tag | — |
-| GNOME | Any `:gnome` tag | — |
-| KDE Plasma | Any `:kde` tag, or Tromsø (old image) | — |
-| COSMIC | Any `:cosmic` tag | — |
-| Pantheon | `marlin:pantheon` | — |
+| GNOME, branded for TunaOS | Any `:tuna` tag | any |
+| GNOME | Any `:gnome` tag | any |
+| KDE Plasma | Any `:kde` tag, or Tromsø (old image) | any |
+| COSMIC | Any `:cosmic` tag | any |
+| Pantheon | `marlin:pantheon` | any |
 | Lightweight | Brussels | GNOME OS (XFCE only) |
-| Tiling WM | Any `:niri` tag | — |
+| Tiling WM | Any `:niri` tag | any |
 | RHEL (local build) | Redfin | RHEL 10 |
 
 > The full, current variant matrix (including experimental variants such as
@@ -118,10 +118,10 @@ The X13s guide does not cover the NPU (the "AI" accelerator behind the Copilot+ 
 
 They differ by base OS:
 
-- **Yellowfin** — AlmaLinux Kitten 10 (closest to upstream CentOS Stream)
-- **Albacore** — AlmaLinux 10 (stable Enterprise Linux)
-- **Skipjack** — CentOS Stream 10 (RHEL upstream)
-- **Bonito** — Fedora 44 (latest packages, ARM64 support)
+- **Yellowfin**: AlmaLinux Kitten 10 (closest to upstream CentOS Stream)
+- **Albacore**: AlmaLinux 10 (stable Enterprise Linux)
+- **Skipjack**: CentOS Stream 10 (RHEL upstream)
+- **Bonito**: Fedora 44 (latest packages, ARM64 support)
 
 Most desktops and hardware variants are on all four. Skipjack has no XFCE flavor.
 Desktop availability differs across the wider variant family, too. Marlin also
@@ -134,13 +134,13 @@ desktop × architecture matrix.
 
 | Suffix | Meaning |
 | --- | --- |
-| `-hwe` | Hardware Enablement — newer kernel for newer hardware |
+| `-hwe` | Hardware Enablement: newer kernel for newer hardware |
 | `-nvidia` | NVIDIA drivers + CUDA for GPU/AI workloads |
 | `-nvidia-hwe` | NVIDIA/CUDA on the HWE kernel |
 
 Example: `ghcr.io/tuna-os/yellowfin:gnome-nvidia-hwe`
 
-> The `-nvidia` suffix replaced the legacy `-gdx` suffix — `-gdx` tags no
+> The `-nvidia` suffix replaced the legacy `-gdx` suffix. The `-gdx` tags no
 > longer exist.
 
 ## Desktop Environments
@@ -169,13 +169,13 @@ sudo systemctl reboot
 
 **Can I use apt/dnf on TunaOS?**
 
-TunaOS images are immutable — `/usr` is read-only at runtime. However:
+TunaOS images are immutable. The `/usr` folder is read-only at runtime. However:
 
 - **Homebrew** is pre-installed for user-space tools
 - **Flatpak** is pre-enabled for GUI apps. Flathub and the TunaOS remote are both set up
 - **Apps in every image** are Firefox, Bazaar, Letters, Tables and Decks
 - **Toolbox/Distrobox** provides a mutable container for `dnf`/`apt`
-- **Custom images** — use `bootc usr-overlay` for a temporary change, or build a derived image (see the [customization guide](layering.md))
+- **Custom images**: use `bootc usr-overlay` for a temporary change, or build a derived image (see the [customization guide](layering.md))
 
 ```bash
 # Use Toolbox for traditional package management

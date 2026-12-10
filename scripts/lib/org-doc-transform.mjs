@@ -302,10 +302,14 @@ function isSyncedIndex(content) {
   return SYNCED_INDEX.test(content);
 }
 
+// The title of a page from docs/ is its file name, which the source repository
+// chooses. JSON.stringify writes it as one double-quoted YAML scalar: a quote
+// or a line break in the name stays inside the title and cannot add a key to
+// the front matter.
 function subFrontmatter(title, position) {
   return `---
 sidebar_position: ${position}
-title: "${title}"
+title: ${JSON.stringify(title)}
 ---\n\n`;
 }
 

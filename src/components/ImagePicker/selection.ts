@@ -7,6 +7,7 @@ import {
   getBuilderPresetUrl,
   isCutOver,
   toDocsPlatform,
+  toUpstreamPlatform,
 } from '@site/src/data/delivery-policy.mjs';
 
 // Pure release-selection policy for the image picker: option catalogs, the
@@ -99,13 +100,13 @@ export const DESKTOP_OPTIONS: Option<Desktop>[] = [
   {
     value: 'gnome',
     label: 'GNOME',
-    description: 'The polished default. GNOME 50 backported to Enterprise Linux.',
+    description: 'GNOME 50 backported to Enterprise Linux.',
     badge: 'Default',
   },
   {
     value: 'gnome50',
     label: 'GNOME 50',
-    description: 'Next-generation GNOME — if you want to live on the bleeding edge of the desktop.',
+    description: 'The newest GNOME. Newer than the default, and still being tested.',
   },
   {
     value: 'kde',
@@ -125,7 +126,7 @@ export const DESKTOP_OPTIONS: Option<Desktop>[] = [
   {
     value: 'pantheon',
     label: 'Pantheon',
-    description: 'The elegant, minimal elementary OS desktop.',
+    description: 'The minimal elementary OS desktop.',
   },
 ];
 
@@ -261,9 +262,13 @@ export function getIsoUrl(sel: Selection, isoNames: Set<string> | null): string 
 // be handed straight to the in-browser builder (see /iso-builder).
 export const BUILDER_URL = 'https://iso.tunaos.org';
 
-export function getBuilderUrl(imageName: string): string {
+// The builder ignores picker ids, so an optional picker platform is converted
+// to its upstream form (linux/arm64, ...) before it goes into the URL.
+export function getBuilderUrl(imageName: string, platform?: Platform): string {
   const short = imageName.replace(/^ghcr\.io\//, '');
-  return `${BUILDER_URL}/?image=${encodeURIComponent(short)}`;
+  const upstream = platform ? toUpstreamPlatform(platform) : null;
+  const base = `${BUILDER_URL}/?image=${encodeURIComponent(short)}`;
+  return upstream ? `${base}&platform=${encodeURIComponent(upstream)}` : base;
 }
 
 export const PLATFORM_OPTIONS: Option<Platform>[] = [

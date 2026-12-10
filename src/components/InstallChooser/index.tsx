@@ -4,13 +4,15 @@ import Link from '@docusaurus/Link';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {
   OS_LABEL,
+  WINDOWS_INSTALLER_NAME,
+  WINDOWS_INSTALLER_SIZE,
+  WINDOWS_INSTALLER_URL,
   detectPlatform,
   formatSize,
   parseMediaWriter,
   type MediaWriterRelease,
   type Platform,
 } from '@site/src/data/media-writer';
-import {WOOTC_INSTALLER_SIZE, WOOTC_INSTALLER_URL} from '@site/src/data/wootc';
 import {X13S_BUILDER_URL, X13S_GUIDE_URL, X13S_REPORT_URL} from '@site/src/data/x13s';
 import FactoryHealth from '@site/src/components/FactoryHealth';
 import page from '@site/src/css/page.module.css';
@@ -24,7 +26,7 @@ const ETCHER_URL = 'https://etcher.balena.io/';
 // image: Bonito's Tuna desktop is the grid cell with the most installer
 // runs and no caveat (src/data/experience.ts). The site's headline
 // recommendation is Dakota, but Dakota is a direct ISO download, not a
-// Media Writer or rebase choice, so it does not appear here.
+// Escape Hatch or rebase choice, so it does not appear here.
 const RECOMMENDED_ISO = {
   name: 'Bonito (Fedora 44) with the Tuna desktop',
 };
@@ -138,7 +140,7 @@ function EraseWarning({windows}: {windows: boolean}): ReactNode {
     <p className={styles.warn}>
       <strong>Installing erases the computer&apos;s drive.</strong>{' '}
       {windows ? 'Want to keep Windows? ' : 'Want to keep Windows on a PC? '}
-      <a href="#windows">Use wootc</a>.
+      <a href="#windows">Use the keep-Windows option</a>.
     </p>
   );
 }
@@ -167,7 +169,7 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
           Make a USB installer
         </h2>
         <p className={styles.optionLede}>
-          Replace the system on a computer with TunaOS. TunaOS Media Writer downloads TunaOS
+          Replace the system on a computer with TunaOS. Escape Hatch (formerly Media Writer) downloads TunaOS
           and puts it on a USB stick for you.
         </p>
       </div>
@@ -178,7 +180,7 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
       <EraseWarning windows={platform?.kind === 'windows'} />
 
       {platform?.kind === 'mobile' ? (
-        <p className={styles.text}>Open this page on the computer to get TunaOS Media Writer.</p>
+        <p className={styles.text}>Open this page on the computer to get Escape Hatch.</p>
       ) : (
         <>
           {platform?.kind === 'linux' && (
@@ -204,12 +206,15 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
           )}
           <div className={clsx(page.btnRow, page.btnRowLeft, styles.actions)}>
             <a className={clsx('button', page.btnPrimary)} href={asset?.url ?? RELEASES_URL}>
-              {desktop ? `Get TunaOS Media Writer for ${OS_LABEL[platform.kind]}` : 'Get TunaOS Media Writer'}
+              {desktop ? `Get Escape Hatch for ${OS_LABEL[platform.kind]}` : 'Get Escape Hatch'}
             </a>
             <a className={clsx('button', page.btnGhost)} href={BROWSER_BUILDER_URL}>
               Build an ISO in your browser
             </a>
           </div>
+          <p className={styles.meta}>
+            An ISO is a complete copy of the installer in a single file.
+          </p>
           {meta.length > 0 && <p className={styles.meta}>{meta.join(' · ')}</p>}
           {asset?.signed === false && platform?.kind === 'windows' && (
             <p className={styles.meta}>
@@ -228,7 +233,7 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
 
       <ol className={styles.steps}>
         <li>
-          In Media Writer, choose <strong>{RECOMMENDED_ISO.name}</strong> (recommended if you are
+          In Escape Hatch, choose <strong>{RECOMMENDED_ISO.name}</strong> (recommended if you are
           not sure) and your USB stick.
         </li>
         <li>
@@ -253,7 +258,7 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
           </li>
         )}
         <li>
-          <a href={RELEASES_URL}>Media Writer for other systems</a>
+          <a href={RELEASES_URL}>Escape Hatch for other systems</a>
         </li>
         {platform?.kind !== 'mobile' && (
           <li>
@@ -281,7 +286,7 @@ function WindowsCard({platform}: {platform: Platform | null}): ReactNode {
           Try it from Windows, keep Windows
         </h2>
         <p className={styles.optionLede}>
-          wootc installs TunaOS next to Windows, with no USB stick. Windows stays on the
+          Escape Hatch installs TunaOS next to Windows, with no USB stick. Windows stays on the
           computer, and you choose at each start.
         </p>
       </div>
@@ -294,19 +299,23 @@ function WindowsCard({platform}: {platform: Platform | null}): ReactNode {
       </dl>
       {other ? (
         <p className={styles.onlyFor}>
-          Windows PCs only. Open this page on the Windows PC to download it.
+          Windows PCs only. Open this page on the Windows PC to download it. Reading
+          ahead? <Link to="/from-windows">Both Windows paths are on one page</Link>.
         </p>
       ) : (
         <>
           <div className={clsx(page.btnRow, page.btnRowLeft, styles.actions)}>
-            <a className={clsx('button', page.btnGhost)} href={WOOTC_INSTALLER_URL}>
-              Download TunaOS Installer for Windows
+            <a className={clsx('button', page.btnGhost)} href={WINDOWS_INSTALLER_URL}>
+              Download Escape Hatch for Windows
             </a>
+            <Link className={clsx('button', page.btnGhost)} to="/from-windows">
+              See the full move from Windows
+            </Link>
           </div>
-          <p className={styles.meta}>TunaOS-Installer.exe · {WOOTC_INSTALLER_SIZE}</p>
+          <p className={styles.meta}>{WINDOWS_INSTALLER_NAME} · {WINDOWS_INSTALLER_SIZE}</p>
           <ol className={styles.steps}>
             <li>
-              Open <strong>TunaOS-Installer.exe</strong>. It is not code-signed yet: if Windows
+              Open <strong>{WINDOWS_INSTALLER_NAME}</strong>. It is not code-signed yet: if Windows
               shows &quot;Windows protected your PC&quot;, select <strong>More info</strong>, then{' '}
               <strong>Run anyway</strong>.
             </li>
@@ -314,13 +323,16 @@ function WindowsCard({platform}: {platform: Platform | null}): ReactNode {
               Select <strong>Yes</strong> when Windows asks to allow changes. The installer needs
               administrator rights.
             </li>
-            <li>Choose an image, type a password, and restart when the installer asks.</li>
+            <li>
+              Choose <strong>Move this PC</strong>, choose an image, type a password, and restart
+              when the app asks.
+            </li>
           </ol>
         </>
       )}
       <ul className={styles.links}>
         <li>
-          <Link to="/wootc">How wootc works, and how to remove it</Link>
+          <Link to="/from-windows">How keeping Windows works, and how to remove it</Link>
         </li>
       </ul>
     </section>
@@ -335,7 +347,7 @@ function X13sDownload(): ReactNode {
       </h3>
       <p className={styles.text}>
         Bonito GNOME for the Lenovo ThinkPad X13s Gen 1 (Snapdragon 8cx Gen 3). Build the ISO in
-        your browser, or choose Bonito GNOME X13s (ARM64) in TunaOS Media Writer.{' '}
+        your browser, or choose Bonito GNOME X13s (ARM64) in Escape Hatch.{' '}
         <strong>Nobody has started it on an X13s yet.</strong> Turn off Secure Boot first. It is not
         for laptops with Snapdragon X Elite.
       </p>

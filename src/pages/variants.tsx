@@ -86,18 +86,18 @@ function FlavorRows({variant, isoNames}: {variant: Variant; isoNames: Set<string
               {presetUrl ? (
                 <>
                   <a href={presetUrl} className={clsx('button button--sm button--primary', styles.flavorDownload)}>
-                    🛠️ Build
+                    Build
                   </a>
                   {isoUrl && (
                     <a href={isoUrl} className={clsx('button button--sm button--outline', styles.flavorDownload)}>
-                      ⬇️ ISO
+                      ISO
                     </a>
                   )}
                 </>
               ) : (
                 isoUrl && (
                   <a href={isoUrl} className={clsx('button button--sm button--primary', styles.flavorDownload)}>
-                    ⬇️ ISO
+                    ISO
                   </a>
                 )
               )}
@@ -134,7 +134,7 @@ function DetailActions({variant}: {variant: Variant}): ReactNode {
   return (
     <div className={clsx(page.btnRow, page.btnRowLeft, styles.detailActions)}>
       <Link className={clsx('button', page.btnPrimary)} to="/download">
-        Get {variant.name} with Media Writer
+        Get {variant.name} with Escape Hatch
       </Link>
       {VARIANT_DOC_IDS.has(variant.id) && (
         <Link className={clsx('button', page.btnGhost)} to={`/docs/${variant.id}`}>
@@ -164,6 +164,8 @@ function VariantDetail({variant, isoNames}: {variant: Variant; isoNames: Set<str
         </a>
       </div>
       <p className={styles.detailLede}>{variant.lede}</p>
+      {variant.bestFor && <p className={styles.bestFor}>{variant.bestFor}</p>}
+      {variant.gloss && <p className={styles.bestFor}>{variant.gloss}</p>}
       <p className={styles.desktops}>{desktopList(variant)}</p>
       <StatsRow variant={variant} />
       <FlavorRows variant={variant} isoNames={isoNames} />
@@ -185,10 +187,73 @@ function VariantDetailCompact({variant, isoNames}: {variant: Variant; isoNames: 
         </a>
       </div>
       <p className={styles.detailLede}>{variant.blurb}</p>
+      {variant.bestFor && <p className={styles.bestFor}>{variant.bestFor}</p>}
+      {variant.gloss && <p className={styles.bestFor}>{variant.gloss}</p>}
       <p className={styles.desktops}>{desktopList(variant)}</p>
       <StatsRow variant={variant} />
       <FlavorRows variant={variant} isoNames={isoNames} />
       <DetailActions variant={variant} />
+    </article>
+  );
+}
+
+// Dakota is not a Variant in src/data/variants.ts: it is a Project Bluefin
+// image, with no tuna-os flavors and no cell in the installer test grid.
+// The catalogue still needs an entry, because the homepage recommends it —
+// so it gets a hand-written card and detail here, with the same plain
+// caveat the homepage carries.
+function DakotaCard(): ReactNode {
+  return (
+    <Link to="#dakota" className={clsx(page.card, page.cardLinked)}>
+      <div className={styles.cardHead}>
+        <Heading as="h3" className={page.cardTitle}>
+          Dakota
+        </Heading>
+        <span className={page.chip}>Recommended</span>
+      </div>
+      <span className={styles.base}>GNOME · Project Bluefin</span>
+      <p className={page.cardText}>
+        The download we recommend. The flagship Bluefin desktop, built from source.
+      </p>
+      <div className={page.cardFoot}>
+        <span className={styles.desktops}>GNOME</span>
+      </div>
+    </Link>
+  );
+}
+
+function DakotaDetail(): ReactNode {
+  return (
+    <article className={styles.detail}>
+      <div className={styles.detailHead}>
+        <Heading as="h3" id="dakota" className={styles.detailName}>
+          Dakota
+        </Heading>
+        <span className={page.chip}>Recommended</span>
+        <a className={styles.detailBase} href="https://projectbluefin.dev" target="_blank" rel="noreferrer">
+          A Project Bluefin image
+        </a>
+      </div>
+      <p className={styles.detailLede}>
+        Dakota is the flagship: the Bluefin desktop rebuilt from source, with the latest
+        GNOME and the same system libraries Flatpak apps are built against. Its stable
+        stream is promoted weekly, Secure Boot is supported, and every build is
+        reproducible. Same inputs, same image, every time.
+      </p>
+      <p className={styles.bestFor}>
+        Stated plainly: Dakota is a Project Bluefin image, and it is not part of the
+        installer test grid. That grid tests our own TunaOS images, so Dakota has no cell
+        in it. We recommend it as the flagship, not as a grid-proven install.
+      </p>
+      <p className={styles.desktops}>GNOME</p>
+      <div className={clsx(page.btnRow, page.btnRowLeft, styles.detailActions)}>
+        <a className={clsx('button', page.btnPrimary)} href="https://projectbluefin.dev/dakota-live-latest.iso">
+          Download the Dakota ISO
+        </a>
+        <Link className={clsx('button', page.btnGhost)} to="/dakota">
+          About Dakota
+        </Link>
+      </div>
     </article>
   );
 }
@@ -201,14 +266,13 @@ export default function Variants(): ReactNode {
       description="The four main TunaOS images, other distro bases, and the separately built BuildStream image family.">
       <header className={page.hero}>
         <div className={page.heroInner}>
-          <span className={page.eyebrow}>Images</span>
           <Heading as="h1" className={page.heroTitle}>
             Which TunaOS image is for you?
           </Heading>
           <p className={page.heroLede}>
             Most people do not need to pick from this page at all: the download we
             recommend is Dakota, and it is the first thing on the homepage. This
-            page is the full catalogue — every base, every desktop — for people
+            page is the full catalogue, every base and every desktop, for people
             who want to choose for themselves.
           </p>
         </div>
@@ -219,7 +283,6 @@ export default function Variants(): ReactNode {
           <div className={page.sectionInner}>
             <div className={page.sectionHead}>
               <Heading as="h2" className={page.sectionTitle}>
-                <span className={page.sectionMark}>01.</span>
                 The four main images
               </Heading>
               <p className={page.sectionSub}>
@@ -228,6 +291,9 @@ export default function Variants(): ReactNode {
                 new that software is.
               </p>
             </div>
+            <div className={styles.dakotaCardWrap}>
+              <DakotaCard />
+            </div>
             <div className={clsx(page.grid, page.gridTight)}>
               {MAIN_VARIANTS.map((v) => (
                 <MainCard key={v.id} variant={v} />
@@ -235,7 +301,7 @@ export default function Variants(): ReactNode {
             </div>
             <div className={clsx(page.btnRow, page.btnRowLeft)}>
               <Link className={clsx('button', page.btnPrimary)} to="/download">
-                Get Media Writer
+                Get Escape Hatch
               </Link>
               <Link className={clsx('button', page.btnGhost)} to="/matrix">
                 Build matrix
@@ -248,7 +314,6 @@ export default function Variants(): ReactNode {
           <div className={page.sectionInner}>
             <div className={page.sectionHead}>
               <Heading as="h2" className={page.sectionTitle}>
-                <span className={page.sectionMark}>02.</span>
                 Other bases
               </Heading>
               <p className={page.sectionSub}>
@@ -268,7 +333,6 @@ export default function Variants(): ReactNode {
           <div className={page.sectionInner}>
             <div className={page.sectionHead}>
               <Heading as="h2" className={page.sectionTitle}>
-                <span className={page.sectionMark}>03.</span>
                 Each image in detail
               </Heading>
               <p className={page.sectionSub}>
@@ -277,6 +341,7 @@ export default function Variants(): ReactNode {
                 the image you want.
               </p>
             </div>
+            <DakotaDetail />
             {MAIN_VARIANTS.map((v) => (
               <VariantDetail key={v.id} variant={v} isoNames={isoNames} />
             ))}
@@ -290,7 +355,6 @@ export default function Variants(): ReactNode {
           <div className={page.sectionInner}>
             <div className={page.sectionHead}>
               <Heading as="h2" className={page.sectionTitle}>
-                <span className={page.sectionMark}>04.</span>
                 BuildStream variants
               </Heading>
               <p className={page.sectionSub}>

@@ -49,13 +49,9 @@ Each desktop is a separate image tag:
 
 ## Installer test status
 
-Status on 2026-11-29. The installer test has seven stages. See
-[How we test the install](validation.mdx).
-
-- **GNOME:** passes all seven stages from USB and CD, run [46182189725](https://github.com/tuna-os/tunaOS/actions/runs/46182189725).
-- **KDE Plasma:** passes, run [46185991965](https://github.com/tuna-os/tunaOS/actions/runs/46185991965). The KDE installer screens in that run came from an unmerged commit.
-- **Tuna:** passes, run [46202635042](https://github.com/tuna-os/tunaOS/actions/runs/46202635042).
-- **COSMIC, Niri, XFCE:** no installer run. Not proven.
+The installer test has seven stages. The grid on
+[How we test the install](validation.mdx#current-status) shows the newest
+result for each Albacore desktop. Each mark links to its run.
 
 ## Install
 

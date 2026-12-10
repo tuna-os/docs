@@ -21,6 +21,12 @@ on:
     types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
+    # The Flatpak index publisher (update-flatpak-index in each app repo)
+    # pushes static/flatpak/index/ straight to main about 100 times a week.
+    # flatpak-sanity.yml and deploy-flatpak.yml check and ship those pushes;
+    # this workflow reads none of those files, so an index-only push skips it.
+    paths-ignore:
+      - 'static/flatpak/index/**'
   workflow_dispatch:
 
 permissions:
@@ -75,7 +81,7 @@ jobs:
               [ -n "$f" ] || continue
               case "$f" in
                 docs/* | blog/* | scripts/* | worker/* | src/* | package.json | package-lock.json | \
-                vitest.config.mts | justfile | .github/scripts/* | .ste-budget | .markdownlint-budget | \
+                vitest.config.mts | sidebars.ts | justfile | .github/scripts/* | .ste-budget | .markdownlint-budget | \
                 .github/workflows/lint.yml) lint=true ;;
                 */*) ;;
                 *.md) lint=true ;;
@@ -119,7 +125,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '26'
 
@@ -174,7 +180,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '26'
 
@@ -226,6 +232,9 @@ jobs:
 
       - name: Check documented install commands
         run: npm run check-install-commands
+
+      - name: Check synced doc trees are reachable from the sidebar
+        run: npm run check-sidebar-coverage
 
 
   ste:
@@ -326,7 +335,7 @@ jobs:
           ref: ${{ steps.pin.outputs.revision }}
           path: .test-deps/tunaos
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '26'
       - uses: actions/setup-python@v7.1.0

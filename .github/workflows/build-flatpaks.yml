@@ -1,14 +1,14 @@
-# Centralized flatpak builder for the tunaos.org remote.
-# Builds apps that don't publish their own OCI, or as a fallback
-# for any app. Runs daily and on workflow_dispatch.
-#
-# To add an app: add an entry to the APPS list below.
+# RETIRED. Centralized flatpak builder for the tuna-os Flatpak remote
+# (tunaos.org/flatpak). TunaOS does not use that remote any more: its apps
+# ship on FlatPark (https://flatpark.org). The daily schedule is removed, so
+# nothing writes static/flatpak/index/static on a timer. The index and the
+# images it names stay as they are, frozen, for systems that added the remote
+# earlier. Do not add apps here, and do not dispatch it except to repair an
+# existing entry.
 
 name: Build Flatpaks
 
 on:
-  schedule:
-    - cron: '0 6 * * *'  # daily at 06:00 UTC
   workflow_dispatch:
 
 concurrency:
@@ -38,11 +38,6 @@ jobs:
             id: org.tunaos.tavern
             repo: tuna-os/Tavern
             manifest: org.tunaos.tavern.json
-          - name: mariner
-            id: org.tunaos.mariner
-            repo: tuna-os/mariner
-            manifest: org.tunaos.mariner.json
-            branch: master
     steps:
       - name: Checkout ${{ matrix.app.repo }}
         uses: actions/checkout@v7.0.1
@@ -96,7 +91,7 @@ jobs:
           pattern: oci-*
           path: artifacts
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 26
 
