@@ -45,7 +45,7 @@ flagship.
 | **[Skipjack](skipjack)** | CentOS Stream 10 | Upstream Testing |
 | **[Bonito](bonito)** | Fedora 44 | Newest Fedora (published for testing) |
 | **[Grouper](grouper)** | Ubuntu 26.04 | Ubuntu on bootc (beta) |
-| **[Gurnard](gurnard-pantheon)** | Ubuntu 24.04 LTS | Pantheon desktop |
+| **[Gurnard](gurnard-pantheon)** | Ubuntu 24.04 LTS | Retired 2026-12-04; Pantheon is on Marlin |
 | **[Marlin](marlin)** | Arch Linux | Rolling packages |
 
 The [variant guide](choosing-a-variant) lists the others: Redfin, Hummingbird,
@@ -71,7 +71,7 @@ Seven desktop flavors are available. A base does not have all of them.
 - **COSMIC**: The new desktop environment from System76. It uses Rust.
 - **Niri**: A scrollable tiling compositor. It manages windows differently.
 - **XFCE**: The classic lightweight desktop, on the new xfwl4 Wayland compositor.
-- **Pantheon**: elementary OS's simple, minimal desktop (Gurnard).
+- **Pantheon**: elementary OS's simple, minimal desktop (Marlin).
 
 ## Next Steps
 

@@ -4,6 +4,14 @@ sidebar_position: 10
 
 # Pantheon on Gurnard
 
+:::warning[Gurnard is retired]
+Gurnard has no new builds after 2026-12-04. Pantheon now comes on
+**Marlin** (`ghcr.io/tuna-os/marlin:pantheon`). Your Gurnard system still
+works: its images stay online, but they get no more updates. To keep
+Pantheon with updates, switch to Marlin Pantheon. An Ubuntu-based Pantheon
+image (Grouper) comes later.
+:::
+
 :::tip[Visual overview]
 Prefer a visual tour of the variant itself? See the **[Gurnard overview →](/variants#gurnard)** start page.
 :::

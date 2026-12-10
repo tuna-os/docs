@@ -20,7 +20,7 @@ If you are not sure where to start, follow these recommended paths:
 - **Developer / Fresh Packages on Enterprise Base:** Choose **[Yellowfin](/variants#yellowfin)** (AlmaLinux Kitten 10). It tracks newer packages and kernels ahead of stable Enterprise Linux and keeps enterprise compatibility.
 - **Upstream RHEL Preview:** Choose **[Skipjack](/variants#skipjack)** (CentOS Stream 10). It tracks the upstream CentOS Stream so you can test and preview future releases of Enterprise Linux.
 - **Newest Fedora:** Choose **[Bonito](/variants#bonito)** (Fedora 44). For users who want the latest kernel, Mesa drivers, and desktop tools.
-- **elementary OS Desktop:** Choose **[Gurnard](/variants#gurnard)** (Ubuntu 24.04 LTS with Pantheon). It gives you the elementary OS desktop on an LTS base.
+- **elementary OS Desktop:** Choose **[Marlin](/variants#marlin)** with Pantheon (`marlin:pantheon`). Gurnard, the Ubuntu 24.04 Pantheon variant, retired on 2026-12-04.
 - **Arch Linux:** Choose **[Marlin](/variants#marlin)** (Arch Linux). Newest packages on a composefs bootc base with continuous updates.
 - **Apple Silicon Macs:** TunaOS is not available yet. See [Apple Silicon Macs](apple-silicon.md).
 
@@ -42,7 +42,7 @@ The table below summarizes the key attributes for each TunaOS variant:
 | **[Bonito Rawhide](/variants#bonito-rawhide)** | Fedora Rawhide | Rawhide development | Fedora upstream development and testing | `amd64`, `arm64` | Not run |
 | **[Hummingbird](/variants#hummingbird)** | Fedora Hummingbird | Experimental | Container-native base testing | `amd64`, `arm64` | Tuna fails at stage 5 |
 | **[Grouper](/variants#grouper)** | Ubuntu 26.04 | Beta | Ubuntu bootc on composefs, published for testing | `amd64` | Tuna passes |
-| **[Gurnard](/variants#gurnard)** | Ubuntu 24.04 LTS | Stable LTS | elementary OS Pantheon desktop experience | `amd64`, `arm64` | Pantheon passes |
+| **[Gurnard](/variants#gurnard)** | Ubuntu 24.04 LTS | Retired 2026-12-04 | Pantheon moved to Marlin; old tags still work, with no updates | `amd64`, `arm64` | No new builds |
 | **[Marlin](/variants#marlin)** | Arch Linux | Rolling release | Newest packages on Arch rolling | `amd64` | Tuna fails at stage 5 |
 | **[Flounder](/variants#flounder)** | Debian 13 Trixie | Debian stable | Stable Debian base as a bootc image | `amd64` | Not run |
 | **[Flounder Sid](/variants#flounder-sid)** | Debian Sid | Debian unstable | Rolling Debian development base | `amd64` | Not run |
@@ -63,7 +63,7 @@ Each variant offers these desktops:
 - **COSMIC:** The Rust-built desktop from System76 (see the [COSMIC Quick Start](/docs/cosmic-quickstart)).
 - **Niri:** Keyboard-driven, scrollable-tiling Wayland compositor (see the [Niri Quick Start](/docs/niri-quickstart)).
 - **XFCE:** A lightweight classic desktop that runs on Wayland via the new `xfwl4` compositor.
-- **Pantheon:** elementary OS's minimal, simple desktop (featured on [Gurnard](/variants#gurnard)).
+- **Pantheon:** elementary OS's minimal, simple desktop (on [Marlin](/variants#marlin)).
 
 Not every base has every desktop. The grid on the [test status page](validation.mdx) shows which cells exist.
 

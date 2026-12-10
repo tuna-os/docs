@@ -365,8 +365,8 @@ const DESKTOPS: DesktopChoice[] = [
   {
     name: 'Pantheon',
     blurb: 'A bit like a Mac, and minimal on purpose: a dock, a top bar, and few settings.',
-    image: 'You get: Gurnard for now. A BuildStream Pantheon is in the works.',
-    get: {label: 'Get Pantheon on Gurnard', href: '/variants#gurnard'},
+    image: 'You get: Marlin for now. A BuildStream Pantheon is in the works.',
+    get: {label: 'Get Pantheon on Marlin', href: '/variants#marlin'},
     looks: {href: 'https://elementary.io/', external: true},
   },
   {

@@ -81,7 +81,7 @@ Yes, with [Escape Hatch](https://tunaos.org/from-windows). It installs TunaOS ne
 | Stable EL | Albacore | AlmaLinux 10 |
 | Upstream EL | Skipjack | CentOS Stream 10 |
 | Fedora | Bonito | Fedora 44 |
-| Ubuntu + Pantheon | Gurnard | Ubuntu 24.04 LTS |
+| Ubuntu + Pantheon | Gurnard (retired 2026-12-04) | Ubuntu 24.04 LTS |
 | Ubuntu | Grouper | Ubuntu 26.04 |
 | Arch (Rolling) | Marlin | Arch Linux |
 | Debian | Flounder | Debian 13 (Trixie) |
@@ -91,7 +91,7 @@ Yes, with [Escape Hatch](https://tunaos.org/from-windows). It installs TunaOS ne
 | GNOME | Any `:gnome` tag | any |
 | KDE Plasma | Any `:kde` tag, or Tromsø (old image) | any |
 | COSMIC | Any `:cosmic` tag | any |
-| Pantheon | Any `:pantheon` tag (Gurnard) | any |
+| Pantheon | `marlin:pantheon` | any |
 | Lightweight | Brussels | GNOME OS (XFCE only) |
 | Tiling WM | Any `:niri` tag | any |
 | RHEL (local build) | Redfin | RHEL 10 |
@@ -124,8 +124,9 @@ They differ by base OS:
 - **Bonito**: Fedora 44 (latest packages, ARM64 support)
 
 Most desktops and hardware variants are on all four. Skipjack has no XFCE flavor.
-Desktop availability differs across the wider variant family, too. Gurnard ships
-**Base + Pantheon** (elementary OS's desktop). Grouper, Flounder, and Marlin add
+Desktop availability differs across the wider variant family, too. Marlin also
+ships **Pantheon** (elementary OS's desktop); Gurnard carried it until it retired
+on 2026-12-04. Grouper, Flounder, and Marlin add
 XFCE to the core GNOME/KDE/COSMIC/Niri set. See the variant page for the exact
 desktop × architecture matrix.
 

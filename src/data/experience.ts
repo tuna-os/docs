@@ -151,21 +151,6 @@ export const ROWS: Row[] = [
     },
   },
   {
-    id: 'gurnard',
-    name: 'Gurnard',
-    base: 'Ubuntu 24.04',
-    to: '/docs/gurnard-pantheon',
-    cells: {
-      tuna: {state: 'failing', runs: ['47905277693'], note: 'Stage 1 (Live boot) fails on USB and CD.'},
-      gnome: NONE,
-      kde: NONE,
-      cosmic: NONE,
-      xfce: NONE,
-      niri: NONE,
-      pantheon: {state: 'failing', runs: ['47905277693'], note: 'Stage 1 (Live boot) fails on USB and CD.'},
-    },
-  },
-  {
     id: 'marlin',
     name: 'Marlin',
     base: 'Arch Linux',
