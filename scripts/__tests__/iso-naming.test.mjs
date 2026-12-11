@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // Unit tests for src/utils/isoNaming.ts — the shared convention that turns
 // a variant + flavor image ref into the live-ISO filename published to
-// https://download.tunaos.org/live-isos/ (see scripts/build-iso-index.mjs
-// for the authoritative naming scheme).
+// https://download.tunaos.org/live-isos/.
 //
 // isoNaming.ts is dependency-free TypeScript. Node 24 strips erasable
 // TypeScript natively, so the only thing this needs is the resolve hook

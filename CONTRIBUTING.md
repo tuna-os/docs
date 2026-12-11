@@ -300,9 +300,7 @@ A standard variant page includes the following sections:
 
 The download catalog on `/download` reads metadata from `static/iso-index.json`.
 
-- The Cloudflare R2 bucket (`download.tunaos.org`) stores all published ISOs.
-- `scripts/build-iso-index.mjs` transforms the object list into structured categories.
-- Ensure your ISO file uses the standard name pattern (`<variant>-<flavor>-latest.iso`) so `detectArch()` in `scripts/lib/iso-index.mjs` detects the architecture correctly.
+- Nothing regenerates the index: ISOs ship from GHCR, and the R2 index workflow (`update-iso-index.yml`) was removed.
 
 ### 4. Checklist for Pull Requests
 

@@ -68,9 +68,8 @@ at all. It now has its own page, /from-windows, and the footer links to it.
    exist, how big they are, when they were built — comes from the ISO index
    (`static/iso-index.json`) through `useIsoIndex`. TunaOS publishes no
    prebuilt ISOs (#819), so the R2 bucket is empty and the index has no
-   entries. `update-iso-index.yml` runs only on manual dispatch (#851) until
-   the index reads GitHub Releases instead. Until then `/matrix` shows no
-   live ISO for any cell. `/matrix` renders the shape of things from
+   entries. `update-iso-index.yml` was removed with the last R2 use; ISOs
+   ship from GHCR. So `/matrix` shows no live ISO for any cell. `/matrix` renders the shape of things from
    `src/data/` immediately and the live state on arrival, and says "built;
    live ISO state loads with the index" in between rather than asserting
    something it cannot yet know. Never hand-write a build status into the
