@@ -9,15 +9,16 @@ Keep #66 open until the completion checks below pass on the merged code.
 
 ## Work and dependencies
 
-| Step | Responsibility | Tracked work | Candidate PR |
-| --- | --- | --- | --- |
-| M1 | Shared HTTP transport and response handling | [#62](https://github.com/tuna-os/gnome-hive-monitor/issues/62), [#68](https://github.com/tuna-os/gnome-hive-monitor/issues/68) | [#93](https://github.com/tuna-os/gnome-hive-monitor/pull/93) |
-| M2 | Settings validation shared by runtime and preferences | [#64](https://github.com/tuna-os/gnome-hive-monitor/issues/64) | [#94](https://github.com/tuna-os/gnome-hive-monitor/pull/94) |
-| M3 | Status polling and display formatting | [#63](https://github.com/tuna-os/gnome-hive-monitor/issues/63) | [#95](https://github.com/tuna-os/gnome-hive-monitor/pull/95) |
-| M4 | Idea validation and submission separated from dialog actors | [#67](https://github.com/tuna-os/gnome-hive-monitor/issues/67), [#57](https://github.com/tuna-os/gnome-hive-monitor/issues/57) | [#92](https://github.com/tuna-os/gnome-hive-monitor/pull/92) |
+| Step | Responsibility | Tracked work | State on `main` | Open candidate PR |
+| --- | --- | --- | --- | --- |
+| M1 | Shared HTTP transport and response handling | [#68](https://github.com/tuna-os/gnome-hive-monitor/issues/68) | Not merged | [#98](https://github.com/tuna-os/gnome-hive-monitor/pull/98) |
+| M2 | Settings validation shared by runtime and preferences | [#64](https://github.com/tuna-os/gnome-hive-monitor/issues/64) | Not merged | [#94](https://github.com/tuna-os/gnome-hive-monitor/pull/94) |
+| M3 | Status polling and display formatting | [#63](https://github.com/tuna-os/gnome-hive-monitor/issues/63) | Renderer merged in [#158](https://github.com/tuna-os/gnome-hive-monitor/pull/158); poller not merged | [#95](https://github.com/tuna-os/gnome-hive-monitor/pull/95) |
+| M4 | Idea validation and submission separated from dialog actors | [#67](https://github.com/tuna-os/gnome-hive-monitor/issues/67) (closed) | `ideaValidation.js` merged in [#97](https://github.com/tuna-os/gnome-hive-monitor/pull/97) | None |
 
-These PRs remain open as of 2026-10-24. A candidate link does not establish acceptance or completion.
+A candidate link does not establish acceptance or completion.
 Review duplicate proposals under each child issue before you select an implementation.
+# 62 and #57 closed as duplicates of #68 and #67. PRs #93 and #92 closed without a merge.
 The repository URL correction in #65 is already on `main` through PR #82.
 
 M1 and M2 can proceed independently. Integrate M2 with M3 so the poller uses the
@@ -72,7 +73,7 @@ Test rejection of invalid input. For valid input, verify that submission occurs 
 - [ ] M1–M4 have merged implementations with no duplicate validation rules.
 - [ ] Tests import and execute functions from production JavaScript. Python replicas
       and source-text checks do not establish runtime behavior.
-- [ ] Tests for the renderer cover counts, paused agents, missing fields, invalid dates,
+- [x] Tests for the renderer (`statusRenderer.js`, `tests/test_status_renderer.mjs`) cover counts, paused agents, missing fields, invalid dates,
       relative time, and injected translations without a Shell session.
 - [ ] Tests for the poller control replies out of order, settings changes, cancellation,
       timer replacement, incomplete configuration, and destruction.

@@ -7,9 +7,6 @@ hide_title: true
 status: unknown
 ---
 
-> [!IMPORTANT]
-> **Development moved to [tuna-os/gtk-office-suite](https://github.com/tuna-os/gtk-office-suite) (`lifafa/`) on 2026-11-13.** Report problems in [its issues](https://github.com/tuna-os/gtk-office-suite/issues?q=is%3Aissue+label%3Alifafa) with the `lifafa` label; releases are tagged `lifafa-v*` in [its releases](https://github.com/tuna-os/gtk-office-suite/releases). This repository takes no new work and will be archived (#21). Existing installs keep updating.
-
 <p align="center">
   <img src="https://raw.githubusercontent.com/tuna-os/lifafa/main/data/repo/logo.png" width="120" alt="Hylki logo" />
 </p>
@@ -36,15 +33,9 @@ status: unknown
 
 ---
 
-Hylki is an email client for the Linux desktop made to fit in with GNOME. It
+Hylki is an email client for the Linux desktop built for GNOME. It
 sends no telemetry or analytics. It is free software built to be
 both feature rich and beautiful ([the manifesto](https://github.com/tuna-os/lifafa/blob/main/docs/MANIFESTO.md)).
-
-> [!NOTE]
-> **Vireo is now Hylki.** Since v1.35.0 the app once called Vireo (and Veem
-> before v1.6.0) has been renamed Hylki, with a new icon. Nothing else changed.
-> The first time Hylki starts, it copies your accounts, settings and cached
-> mail over from Vireo, and leaves Vireo alone until you remove it.
 
 ## Features
 

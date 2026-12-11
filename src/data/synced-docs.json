@@ -1,15 +1,15 @@
 {
   "rust-atomicwrites": {
     "revision": "7e18cf3045168c9e57368470d9d9dfb582d67d8a",
-    "lastSuccessfulFetch": "2026-12-07T17:53:11.823Z",
+    "lastSuccessfulFetch": "2026-12-11T22:34:10.985Z",
     "status": "ok",
     "pages": {
       "rust-atomicwrites/index": "README.md"
     }
   },
   "tunaOS": {
-    "revision": "9a33f2ce98c9660628a43c5bbf5d5212682f0f3e",
-    "lastSuccessfulFetch": "2026-12-07T17:52:49.227Z",
+    "revision": "f808a4a9a09d4b5c7fe0c6e385a11c7e869b6123",
+    "lastSuccessfulFetch": "2026-12-11T22:33:55.853Z",
     "status": "ok",
     "pages": {
       "tunaos/index": "README.md",
@@ -20,8 +20,8 @@
     }
   },
   "bluefin-cli": {
-    "revision": "d13d10e0bf2df5dad9b19986bbd40fa28e0dfe61",
-    "lastSuccessfulFetch": "2026-12-07T17:52:49.792Z",
+    "revision": "ea7a2a3bfc11f1b10064a4ee960c5b96b6ee5325",
+    "lastSuccessfulFetch": "2026-12-11T22:33:56.239Z",
     "status": "ok",
     "pages": {
       "bluefin-cli/index": "README.md",
@@ -49,8 +49,8 @@
     }
   },
   "tunaos-packages": {
-    "revision": "2bb8bd4b7d02c2439b1a75109bfa4e05674ba3f1",
-    "lastSuccessfulFetch": "2026-12-07T17:52:50.596Z",
+    "revision": "a59b84167d793c9589e353b54bd792eecb29593e",
+    "lastSuccessfulFetch": "2026-12-11T22:33:56.931Z",
     "status": "ok",
     "pages": {
       "tunaos-packages/index": "README.md",
@@ -60,6 +60,7 @@
       "tunaos-packages/SECURITY": "SECURITY.md",
       "tunaos-packages/ALMA-PACKAGE-SUPPLY": "docs/ALMA-PACKAGE-SUPPLY.md",
       "tunaos-packages/ALMA-RUST-BOOTSTRAP": "docs/ALMA-RUST-BOOTSTRAP.md",
+      "tunaos-packages/ASAHI-EL10-AARCH64": "docs/ASAHI-EL10-AARCH64.md",
       "tunaos-packages/CAS-GARBAGE-COLLECTION": "docs/CAS-GARBAGE-COLLECTION.md",
       "tunaos-packages/FACTORY-STATUS": "docs/FACTORY-STATUS.md",
       "tunaos-packages/GNOME50-REPO-PUBLISH": "docs/GNOME50-REPO-PUBLISH.md",
@@ -88,8 +89,8 @@
     }
   },
   "tromso": {
-    "revision": "d31afa05d3c6f50fd229658c486d0612fa25cadd",
-    "lastSuccessfulFetch": "2026-12-07T17:52:51.307Z",
+    "revision": "806ed8924cda36e21619efd2ce37e18b8e555064",
+    "lastSuccessfulFetch": "2026-12-11T22:33:57.353Z",
     "status": "ok",
     "pages": {
       "tromso/index": "README.md",
@@ -109,8 +110,8 @@
     }
   },
   "brussels": {
-    "revision": "70e2e9010d74f832711bc3f59c561bdf9c520565",
-    "lastSuccessfulFetch": "2026-12-07T17:52:51.780Z",
+    "revision": "f47605e085fd32fdb04a2bc00fdbb3710ac714bc",
+    "lastSuccessfulFetch": "2026-12-11T22:33:57.720Z",
     "status": "ok",
     "pages": {
       "brussels/index": "README.md",
@@ -119,6 +120,7 @@
       "brussels/SECURITY": "SECURITY.md",
       "brussels/docs-README": "docs/README.md",
       "brussels/auto-qa-tuning": "docs/auto-qa-tuning.md",
+      "brussels/branding": "docs/branding.md",
       "brussels/ci-and-iso-pipeline": "docs/ci-and-iso-pipeline.md",
       "brussels/migration-brussels": "docs/migration-brussels.md",
       "brussels/retro": "docs/retro.md",
@@ -129,8 +131,8 @@
     }
   },
   "tacklebox": {
-    "revision": "941c435bce6b110ab9d200a2317ac120ba7cadfd",
-    "lastSuccessfulFetch": "2026-12-07T17:52:52.357Z",
+    "revision": "f0b99ec2837bce36e1a23787ea9d2fde85bcb2a5",
+    "lastSuccessfulFetch": "2026-12-11T22:33:58.023Z",
     "status": "ok",
     "pages": {
       "tacklebox/index": "README.md",
@@ -155,8 +157,8 @@
     }
   },
   "Tavern": {
-    "revision": "7a4393ffb2f42323a665337312351fa1adf01161",
-    "lastSuccessfulFetch": "2026-12-07T17:52:53.073Z",
+    "revision": "6dfd5b4146411f10dde781aa26d486a3134082bf",
+    "lastSuccessfulFetch": "2026-12-11T22:33:58.332Z",
     "status": "ok",
     "pages": {
       "tavern/index": "README.md",
@@ -175,8 +177,8 @@
     }
   },
   "corral": {
-    "revision": "982d0a87eacf1d6ee64674e6640490e3589a288a",
-    "lastSuccessfulFetch": "2026-12-07T17:52:53.956Z",
+    "revision": "58f2eadb23aaed7003468abc32a82023c70811ed",
+    "lastSuccessfulFetch": "2026-12-11T22:33:58.955Z",
     "status": "ok",
     "pages": {
       "corral/index": "README.md",
@@ -229,8 +231,8 @@
     }
   },
   "flatpak-index": {
-    "revision": "6a4bda14e9d421055f7d5d79a5948db28066ff9d",
-    "lastSuccessfulFetch": "2026-12-07T17:52:54.358Z",
+    "revision": "05d1eef3a4135bf53798ad58a679d045e9eea012",
+    "lastSuccessfulFetch": "2026-12-11T22:33:59.190Z",
     "status": "ok",
     "pages": {
       "flatpak-index/index": "README.md",
@@ -247,7 +249,7 @@
   },
   "changelog-action": {
     "revision": "68295f376aef8f3d789ff18da86463bbb937796b",
-    "lastSuccessfulFetch": "2026-12-07T17:52:54.693Z",
+    "lastSuccessfulFetch": "2026-12-11T22:33:59.391Z",
     "status": "ok",
     "pages": {
       "changelog-action/index": "README.md",
@@ -256,8 +258,8 @@
     }
   },
   "branding": {
-    "revision": "78281cbcfb03d4abbf4f9ed0ea2ea03f7e9965dd",
-    "lastSuccessfulFetch": "2026-12-07T17:52:55.115Z",
+    "revision": "9823242467e8aa58cdcf3f567a4531ce4955fd3d",
+    "lastSuccessfulFetch": "2026-12-11T22:33:59.640Z",
     "status": "ok",
     "pages": {
       "branding/index": "README.md",
@@ -282,8 +284,8 @@
     }
   },
   "dualcut": {
-    "revision": "508814f92b719a3c81178ab9c6111c2448575ed4",
-    "lastSuccessfulFetch": "2026-12-07T17:52:57.299Z",
+    "revision": "9624aabf81a2c7da0dd2be158eae58b11bfabb97",
+    "lastSuccessfulFetch": "2026-12-11T22:34:01.567Z",
     "status": "ok",
     "pages": {
       "dualcut/index": "README.md",
@@ -296,8 +298,8 @@
     }
   },
   "iso-builder": {
-    "revision": "dabadb299041dd4657bde99c6b05a5a4a2b114ad",
-    "lastSuccessfulFetch": "2026-12-07T17:52:58.484Z",
+    "revision": "073ee6fed6606b1751eaa6adabe09a89a72dc72b",
+    "lastSuccessfulFetch": "2026-12-11T22:34:02.019Z",
     "status": "ok",
     "pages": {
       "iso-builder/index": "README.md",
@@ -314,8 +316,8 @@
     }
   },
   "homebrew-tap": {
-    "revision": "0794bc926b30220bd226af9916eca3dc5f5c4369",
-    "lastSuccessfulFetch": "2026-12-07T17:52:59.180Z",
+    "revision": "6d4cfb49292b31c4d9d975e0fa12eaf0b168a42d",
+    "lastSuccessfulFetch": "2026-12-11T22:34:02.237Z",
     "status": "ok",
     "pages": {
       "homebrew-tap/index": "README.md",
@@ -324,8 +326,8 @@
     }
   },
   "scoop-bucket": {
-    "revision": "4bac7cd9d87643b14bf327ee64260ec3f1a75c23",
-    "lastSuccessfulFetch": "2026-12-07T17:53:00.000Z",
+    "revision": "9e6fe1bca77e9f861249904cb13cdf819b619c53",
+    "lastSuccessfulFetch": "2026-12-11T22:34:02.406Z",
     "status": "ok",
     "pages": {
       "scoop-bucket/index": "README.md",
@@ -350,8 +352,8 @@
     }
   },
   "bst-ci": {
-    "revision": "ef19ece528e65fb547144b1832718444a68b3b74",
-    "lastSuccessfulFetch": "2026-12-07T17:53:00.659Z",
+    "revision": "a4565552b118f15acadc99607a701b01de6561ec",
+    "lastSuccessfulFetch": "2026-12-11T22:34:02.666Z",
     "status": "ok",
     "pages": {
       "bst-ci/index": "README.md",
@@ -385,8 +387,8 @@
     }
   },
   "hive": {
-    "revision": "d92a45390b1cd5d96849d51ffaddbe8def758f32",
-    "lastSuccessfulFetch": "2026-12-07T17:53:04.329Z",
+    "revision": "f8e3ec27fed436a5f821401b0d8ee4a839168380",
+    "lastSuccessfulFetch": "2026-12-11T22:34:04.562Z",
     "status": "ok",
     "pages": {
       "hive/index": "README.md",
@@ -408,12 +410,13 @@
       "hive/outreach-antispam": "docs/outreach-antispam.md",
       "hive/rfc-4002-phased-roadmap": "docs/rfc-4002-phased-roadmap.md",
       "hive/troubleshooting": "docs/troubleshooting.md",
-      "hive/tuna-os-agent-personas": "docs/tuna-os-agent-personas.md"
+      "hive/tuna-os-agent-personas": "docs/tuna-os-agent-personas.md",
+      "hive/tuna-os-deployment-topology": "docs/tuna-os-deployment-topology.md"
     }
   },
   "spindle": {
-    "revision": "2c376c5c542872fecfe9843d46a4f7006b2fb7fa",
-    "lastSuccessfulFetch": "2026-12-07T17:53:05.945Z",
+    "revision": "0ccb89b107dda6c2fe8b76dd51bab40ee8e84302",
+    "lastSuccessfulFetch": "2026-12-11T22:34:05.869Z",
     "status": "ok",
     "pages": {
       "spindle/index": "README.md",
@@ -425,10 +428,12 @@
       "spindle/conformance-testing": "docs/conformance-testing.md",
       "spindle/dashboard": "docs/dashboard.md",
       "spindle/delegated-auth": "docs/delegated-auth.md",
+      "spindle/delivery-loops": "docs/delivery-loops.md",
       "spindle/deploy": "docs/deploy.md",
       "spindle/developer-guide": "docs/developer-guide.md",
       "spindle/divergence": "docs/divergence.md",
       "spindle/ess-kubernetes-driver": "docs/ess-kubernetes-driver.md",
+      "spindle/first-contribution": "docs/first-contribution.md",
       "spindle/lifecycle": "docs/lifecycle.md",
       "spindle/maintenance": "docs/maintenance.md",
       "spindle/matrix-rtc": "docs/matrix-rtc.md",
@@ -444,6 +449,7 @@
       "spindle/policy-servers": "docs/policy-servers.md",
       "spindle/rate-limits": "docs/rate-limits.md",
       "spindle/releasing": "docs/releasing.md",
+      "spindle/scale-out-gate": "docs/scale-out-gate.md",
       "spindle/spec-gaps": "docs/spec-gaps.md",
       "spindle/state-migration-performance": "docs/state-migration-performance.md",
       "spindle/synapse-kubernetes-cutover": "docs/synapse-kubernetes-cutover.md",
@@ -456,8 +462,8 @@
     }
   },
   "gnome-hive-monitor": {
-    "revision": "28016d70d685e0aa86420ce028e7ae8da8698849",
-    "lastSuccessfulFetch": "2026-12-07T17:53:06.492Z",
+    "revision": "7b414522060f9c755f845b5dbec06ebc1edc6fe8",
+    "lastSuccessfulFetch": "2026-12-11T22:34:06.110Z",
     "status": "ok",
     "pages": {
       "gnome-hive-monitor/index": "README.md",
@@ -468,8 +474,8 @@
     }
   },
   "hive-operator": {
-    "revision": "712d20a7d4ce73c6bfefa8fc0a686eaf3de4c9c0",
-    "lastSuccessfulFetch": "2026-12-07T17:53:06.927Z",
+    "revision": "70b84e42aff179701085e5a028f39d796a92cdb3",
+    "lastSuccessfulFetch": "2026-12-11T22:34:06.444Z",
     "status": "ok",
     "pages": {
       "hive-operator/index": "README.md",
@@ -484,15 +490,15 @@
   },
   "rdocx": {
     "revision": "9e9cbd5e8447d7a7f50e19dd9193e8b3ac5960b5",
-    "lastSuccessfulFetch": "2026-12-07T17:53:08.720Z",
+    "lastSuccessfulFetch": "2026-12-11T22:34:08.624Z",
     "status": "ok",
     "pages": {
       "rdocx/index": "README.md"
     }
   },
   "compass": {
-    "revision": "078321082fa685212e9412c8319f0c7e2566ae01",
-    "lastSuccessfulFetch": "2026-12-07T17:53:10.348Z",
+    "revision": "b93b1e02c23023ce3908365afd985a2f56d73ccc",
+    "lastSuccessfulFetch": "2026-12-11T22:34:09.957Z",
     "status": "ok",
     "pages": {
       "compass/index": "README.md",
@@ -506,8 +512,8 @@
     }
   },
   "quickcast": {
-    "revision": "341af49f889d60eeef5f75dd898a35b182f0a817",
-    "lastSuccessfulFetch": "2026-12-07T17:53:10.955Z",
+    "revision": "13ddd44942836dac09f6c53756f05706a151e8bd",
+    "lastSuccessfulFetch": "2026-12-11T22:34:10.373Z",
     "status": "ok",
     "pages": {
       "quickcast/index": "README.md",
@@ -519,7 +525,7 @@
   },
   "libcosmic": {
     "revision": "ed6bffbd8cff8233f9dee5915a474b5599bd402c",
-    "lastSuccessfulFetch": "2026-12-07T17:53:11.472Z",
+    "lastSuccessfulFetch": "2026-12-11T22:34:10.730Z",
     "status": "ok",
     "pages": {
       "libcosmic/index": "README.md"
@@ -527,7 +533,7 @@
   },
   "iced": {
     "revision": "a34895c8bc57810c30beceac2ecda08be1c20846",
-    "lastSuccessfulFetch": "2026-12-07T17:53:12.622Z",
+    "lastSuccessfulFetch": "2026-12-11T22:34:11.478Z",
     "status": "ok",
     "pages": {
       "iced/index": "README.md",
@@ -545,8 +551,8 @@
     }
   },
   "ccleft": {
-    "revision": "e72934eb9b7491185ff9ccb0806988dd09be6dc6",
-    "lastSuccessfulFetch": "2026-12-07T17:53:13.047Z",
+    "revision": "93b01d8006f6eca2cb830336b5d878a3d0898f27",
+    "lastSuccessfulFetch": "2026-12-11T22:34:11.695Z",
     "status": "ok",
     "pages": {
       "ccleft/index": "README.md",
@@ -555,8 +561,8 @@
     }
   },
   "tuna-desktop": {
-    "revision": "0514525c86eeb5c390684a8fb2ca2606a8096fff",
-    "lastSuccessfulFetch": "2026-12-07T17:53:17.197Z",
+    "revision": "792eef47ad09c43cdd1fe73fa03d9ed83c5cd5dc",
+    "lastSuccessfulFetch": "2026-12-11T22:34:15.870Z",
     "status": "ok",
     "pages": {
       "tuna-desktop/index": "README.md",
@@ -572,17 +578,21 @@
       "tuna-desktop/capture-security": "docs/capture-security.md",
       "tuna-desktop/ci-fast-iteration": "docs/ci-fast-iteration.md",
       "tuna-desktop/ci-runners": "docs/ci-runners.md",
+      "tuna-desktop/color-filters": "docs/color-filters.md",
       "tuna-desktop/corral-journey": "docs/corral-journey.md",
       "tuna-desktop/datetime-proof": "docs/datetime-proof.md",
       "tuna-desktop/development": "docs/development.md",
+      "tuna-desktop/dock-and-blur": "docs/dock-and-blur.md",
       "tuna-desktop/environment": "docs/environment.md",
       "tuna-desktop/extension-ports": "docs/extension-ports.md",
       "tuna-desktop/extensions": "docs/extensions.md",
       "tuna-desktop/gnome-parity": "docs/gnome-parity.md",
       "tuna-desktop/gnome-settings-audit": "docs/gnome-settings-audit.md",
       "tuna-desktop/greeter": "docs/greeter.md",
+      "tuna-desktop/hardware-qualification": "docs/hardware-qualification.md",
       "tuna-desktop/input-capture": "docs/input-capture.md",
       "tuna-desktop/install": "docs/install.md",
+      "tuna-desktop/keybinding-parity": "docs/keybinding-parity.md",
       "tuna-desktop/keymap": "docs/keymap.md",
       "tuna-desktop/legacy-upgrade": "docs/legacy-upgrade.md",
       "tuna-desktop/marlin-tuna-nightly": "docs/marlin-tuna-nightly.md",
@@ -607,6 +617,7 @@
       "tuna-desktop/session-operations": "docs/session-operations.md",
       "tuna-desktop/settings-desktop-inventory": "docs/settings-desktop-inventory.md",
       "tuna-desktop/settings-map": "docs/settings-map.md",
+      "tuna-desktop/shake-to-find": "docs/shake-to-find.md",
       "tuna-desktop/site": "docs/site.md",
       "tuna-desktop/soak": "docs/soak.md",
       "tuna-desktop/suspend-resume-hardware": "docs/suspend-resume-hardware.md",
@@ -616,6 +627,7 @@
       "tuna-desktop/upgrade-recovery": "docs/upgrade-recovery.md",
       "tuna-desktop/v1-variant-qualification": "docs/v1-variant-qualification.md",
       "tuna-desktop/v1": "docs/v1.md",
+      "tuna-desktop/valent-parity": "docs/valent-parity.md",
       "tuna-desktop/visual-capture-corral-request": "docs/visual-capture-corral-request.md",
       "tuna-desktop/visual-capture-matrix": "docs/visual-capture-matrix.md",
       "tuna-desktop/visual-capture-refresh": "docs/visual-capture-refresh.md",
@@ -629,16 +641,16 @@
     }
   },
   "athens": {
-    "revision": "22ad14c8688f8b5b19fd9915b6b7da8bb2850b49",
-    "lastSuccessfulFetch": "2026-12-07T17:53:17.740Z",
+    "revision": "d3977a4e1d53c9128f110b3a21e70bc6a0d81e6d",
+    "lastSuccessfulFetch": "2026-12-11T22:34:16.266Z",
     "status": "ok",
     "pages": {
       "athens/index": "README.md"
     }
   },
   "lifafa": {
-    "revision": "7b120dc1268f4b61681e08fdbf65bab8cd79a0df",
-    "lastSuccessfulFetch": "2026-12-07T17:53:19.489Z",
+    "revision": "8cacf5e92020942623f6e22a9b0117153ff6a108",
+    "lastSuccessfulFetch": "2026-12-11T22:34:17.990Z",
     "status": "ok",
     "pages": {
       "lifafa/index": "README.md",
@@ -658,8 +670,8 @@
     }
   },
   "tuta-unofficial-sdk": {
-    "revision": "1bf60af136d9d1a2f5c8eb65a3201f0935a98a00",
-    "lastSuccessfulFetch": "2026-12-07T17:53:20.033Z",
+    "revision": "9beddecc1e83488d43ccb3b2a5a70cb410396687",
+    "lastSuccessfulFetch": "2026-12-11T22:34:18.316Z",
     "status": "ok",
     "pages": {
       "tuta-unofficial-sdk/index": "README.md"
@@ -667,7 +679,7 @@
   },
   "flatpark": {
     "revision": "97dda79a7ab404ca885d761e7f3051a98a7c99f9",
-    "lastSuccessfulFetch": "2026-12-07T17:53:21.095Z",
+    "lastSuccessfulFetch": "2026-12-11T22:34:18.951Z",
     "status": "ok",
     "pages": {
       "flatpark/index": "README.md",
@@ -677,8 +689,8 @@
     }
   },
   "tuna-mail": {
-    "revision": "f71a6e9cf3ee20a9606d1fab08b982195789f9e4",
-    "lastSuccessfulFetch": "2026-12-07T17:53:23.781Z",
+    "revision": "38b475898a21d1aa67241172a66f0bdeca0d6f67",
+    "lastSuccessfulFetch": "2026-12-11T22:34:21.337Z",
     "status": "ok",
     "pages": {
       "tuna-mail/index": "README.md",
@@ -691,16 +703,16 @@
     }
   },
   "proton-unofficial-sdk": {
-    "revision": "5267a944e90fd84b8c7e2ca262c68a7bf002a5bb",
-    "lastSuccessfulFetch": "2026-12-07T17:53:25.091Z",
+    "revision": "f92e91dbb773ef17afbaa55b94997769e7a1cc44",
+    "lastSuccessfulFetch": "2026-12-11T22:34:22.469Z",
     "status": "ok",
     "pages": {
       "proton-unofficial-sdk/index": "README.md"
     }
   },
   "installer": {
-    "revision": "ccbdc18afdc3b8a7cbbaa4745b4643da1de6697b",
-    "lastSuccessfulFetch": "2026-12-07T17:52:56.731Z",
+    "revision": "4c3e3d7de258407f6dc8fe2a323a70738cba64f1",
+    "lastSuccessfulFetch": "2026-12-11T22:34:01.209Z",
     "status": "ok",
     "pages": {
       "bootc-installer/index": "README.md",
@@ -715,8 +727,8 @@
     }
   },
   "media-writer": {
-    "revision": "de69c0d888e60c8720b1a49049f3e1000bde6ee6",
-    "lastSuccessfulFetch": "2026-12-07T17:53:26.565Z",
+    "revision": "5e4d7bf5b9821e750103b2fe012af910298573be",
+    "lastSuccessfulFetch": "2026-12-11T22:34:23.654Z",
     "status": "ok",
     "pages": {
       "media-writer/index": "README.md",
@@ -724,8 +736,8 @@
     }
   },
   "tuna-system": {
-    "revision": "edcc2a6ef81579692f5dbcc34b16269aa37701ed",
-    "lastSuccessfulFetch": "2026-12-07T17:53:27.043Z",
+    "revision": "1b339e4758760fb9a875d5d7016130cdaba92f72",
+    "lastSuccessfulFetch": "2026-12-11T22:34:23.952Z",
     "status": "ok",
     "pages": {
       "tuna-system/index": "README.md",
@@ -733,8 +745,8 @@
     }
   },
   "ohio": {
-    "revision": "0b7b73038f53fdc73e78a69aa746270e1bd13cc2",
-    "lastSuccessfulFetch": "2026-12-07T17:53:27.585Z",
+    "revision": "d6b16d418d11523158edba0ac5151ce056368624",
+    "lastSuccessfulFetch": "2026-12-11T22:34:24.265Z",
     "status": "ok",
     "pages": {
       "ohio/index": "README.md",
@@ -755,7 +767,7 @@
   },
   "speech-provider-piper": {
     "revision": "1455df9a2fb658ace777a820da0a2edc05073a8c",
-    "lastSuccessfulFetch": "2026-12-07T17:53:27.919Z",
+    "lastSuccessfulFetch": "2026-12-11T22:34:24.492Z",
     "status": "ok",
     "pages": {
       "speech-provider-piper/index": "README.md"
@@ -763,7 +775,7 @@
   },
   "speechd-spiel": {
     "revision": "80e559bb4f3914871f238fc296f57c5d01018552",
-    "lastSuccessfulFetch": "2026-12-07T17:53:28.238Z",
+    "lastSuccessfulFetch": "2026-12-11T22:34:24.696Z",
     "status": "ok",
     "pages": {
       "speechd-spiel/index": "README.md"
@@ -771,7 +783,7 @@
   },
   "orca-spiel": {
     "revision": "3db84bcb7b421fe134395afcf05b4022da684676",
-    "lastSuccessfulFetch": "2026-12-07T17:53:31.547Z",
+    "lastSuccessfulFetch": "2026-12-11T22:34:27.892Z",
     "status": "ok",
     "pages": {
       "orca-spiel/index": "README.md",
@@ -786,7 +798,7 @@
   },
   "libspiel": {
     "revision": "7c88081b03ebb2903817cf101e4b9906052155c9",
-    "lastSuccessfulFetch": "2026-12-07T17:53:31.973Z",
+    "lastSuccessfulFetch": "2026-12-11T22:34:28.152Z",
     "status": "ok",
     "pages": {
       "libspiel/index": "README.md"
@@ -794,7 +806,7 @@
   },
   "speech-provider-espeak": {
     "revision": "02b41494829112957f68289fd2149719bb9d8091",
-    "lastSuccessfulFetch": "2026-12-07T17:53:32.362Z",
+    "lastSuccessfulFetch": "2026-12-11T22:34:28.368Z",
     "status": "ok",
     "pages": {
       "speech-provider-espeak/index": "README.md"
@@ -802,15 +814,15 @@
   },
   "libspeechprovider": {
     "revision": "54b6013c2529e208e6a3385076e686fa1c71ef93",
-    "lastSuccessfulFetch": "2026-12-07T17:53:32.737Z",
+    "lastSuccessfulFetch": "2026-12-11T22:34:28.579Z",
     "status": "ok",
     "pages": {
       "libspeechprovider/index": "README.md"
     }
   },
   "gnome-online-accounts": {
-    "revision": "653cd4c2aa348225d0b98e23b65aac68214c7857",
-    "lastSuccessfulFetch": "2026-12-07T17:53:33.443Z",
+    "revision": "ef8ebce83db54a7ba5c6d0ad184b2cc0414579c7",
+    "lastSuccessfulFetch": "2026-12-11T22:34:29.090Z",
     "status": "ok",
     "pages": {
       "gnome-online-accounts/index": "README.md"
@@ -818,11 +830,32 @@
   },
   "valent": {
     "revision": "df82168bc37ad1ec700c66b0f0f5dfd7a07be485",
-    "lastSuccessfulFetch": "2026-12-07T17:53:34.145Z",
+    "lastSuccessfulFetch": "2026-12-11T22:34:29.582Z",
     "status": "ok",
     "pages": {
       "valent/index": "README.md",
       "valent/CONTRIBUTING": "CONTRIBUTING.md"
+    }
+  },
+  "bst-image-template": {
+    "revision": "1b1394dbf3ce919b2aef9071c7cfe16d247347e6",
+    "lastSuccessfulFetch": "2026-12-11T22:34:29.786Z",
+    "status": "ok",
+    "pages": {
+      "bst-image-template/index": "README.md",
+      "bst-image-template/desktops": "docs/desktops.md",
+      "bst-image-template/iso": "docs/iso.md",
+      "bst-image-template/layered": "docs/layered.md",
+      "bst-image-template/signing": "docs/signing.md"
+    }
+  },
+  "tuna-auth": {
+    "revision": "ddf7926dcd00dbf3f058c51c4565f38c3de61a73",
+    "lastSuccessfulFetch": "2026-12-11T22:34:30.019Z",
+    "status": "ok",
+    "pages": {
+      "tuna-auth/index": "README.md",
+      "tuna-auth/SECURITY": "SECURITY.md"
     }
   }
 }

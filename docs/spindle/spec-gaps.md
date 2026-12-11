@@ -1,5 +1,5 @@
 ---
-sidebar_position: 29
+sidebar_position: 32
 title: "spec gaps"
 ---
 
@@ -64,15 +64,19 @@ and the diff is the work the release brought.
 
 ## Served beyond the spec at this pin
 
-187 routes the pinned spec does not define: MSC surfaces under
+199 routes the pinned spec does not define: MSC surfaces under
 `unstable/`, the admin and MAS-compatibility APIs, and stable spellings
 newer than the pin. Each MSC route must be accounted for in
 `contrib/msc/ledger.toml`; `scripts/msc-ledger.py --check` enforces that.
 
 - `/.well-known/openid-configuration`
+- `/_matrix/client/unstable/com.beeper.msc4437/profile/{}`
 - `/_matrix/client/unstable/im.nheko.summary/rooms/{}/summary`
 - `/_matrix/client/unstable/io.element.msc4195/rtc/livekit/delegate_delayed_leave`
 - `/_matrix/client/unstable/io.element.msc4195/rtc/livekit/get_token`
+- `/_matrix/client/unstable/io.element.msc4388/rendezvous`
+- `/_matrix/client/unstable/io.element.msc4388/rendezvous/{}`
+- `/_matrix/client/unstable/io.element.msc4388/rendezvous/{}/{}`
 - `/_matrix/client/unstable/io.element.msc4502/rooms/{}/is_joined`
 - `/_matrix/client/unstable/io.element.msc4512/appservice/fed_proxy`
 - `/_matrix/client/unstable/org.matrix.msc2965/auth_metadata`
@@ -93,6 +97,9 @@ newer than the pin. Each MSC route must be accounted for in
 - `/_matrix/client/v1/appservice/fed_proxy`
 - `/_matrix/client/v1/delayed_events/{}`
 - `/_matrix/client/v1/delayed_events/{}/{}`
+- `/_matrix/client/v1/rendezvous`
+- `/_matrix/client/v1/rendezvous/{}`
+- `/_matrix/client/v1/rendezvous/{}/{}`
 - `/_matrix/client/v1/rtc/transports`
 - `/_matrix/client/v3/rooms/{}/delayed_event/{}/{}`
 - `/_matrix/client/v3/rooms/{}/is_joined`
@@ -101,8 +108,6 @@ newer than the pin. Each MSC route must be accounted for in
 - `/_matrix/client/v3/rtc/livekit/get_token`
 - `/_matrix/federation/unstable/io.element.msc4195/rtc/livekit/get_token`
 - `/_matrix/federation/v1/rtc/livekit/get_token`
-- `/_matrix/federation/v1/send_join/{}/{}`
-- `/_matrix/federation/v1/send_leave/{}/{}`
 - `/_spindle/admin/ui`
 - `/_spindle/admin/ui/app.js`
 - `/_spindle/admin/ui/styles.css`
@@ -127,6 +132,9 @@ newer than the pin. Each MSC route must be accounted for in
 - `/_spindle/admin/v1/registration_tokens`
 - `/_spindle/admin/v1/registration_tokens/new`
 - `/_spindle/admin/v1/registration_tokens/{}`
+- `/_spindle/admin/v1/registrations/pending`
+- `/_spindle/admin/v1/registrations/pending/{}/approve`
+- `/_spindle/admin/v1/registrations/pending/{}/reject`
 - `/_spindle/admin/v1/room/{}/media/quarantine`
 - `/_spindle/admin/v1/rooms`
 - `/_spindle/admin/v1/rooms/{}`
@@ -181,6 +189,9 @@ newer than the pin. Each MSC route must be accounted for in
 - `/_synapse/admin/v1/registration_tokens`
 - `/_synapse/admin/v1/registration_tokens/new`
 - `/_synapse/admin/v1/registration_tokens/{}`
+- `/_synapse/admin/v1/registrations/pending`
+- `/_synapse/admin/v1/registrations/pending/{}/approve`
+- `/_synapse/admin/v1/registrations/pending/{}/reject`
 - `/_synapse/admin/v1/reset_password/{}`
 - `/_synapse/admin/v1/room/{}/media/quarantine`
 - `/_synapse/admin/v1/rooms`
@@ -250,6 +261,7 @@ newer than the pin. Each MSC route must be accounted for in
 - `/oauth2/authorize`
 - `/oauth2/device`
 - `/oauth2/device_authorization`
+- `/oauth2/register`
 - `/oauth2/registration`
 - `/oauth2/revoke`
 - `/oauth2/token`

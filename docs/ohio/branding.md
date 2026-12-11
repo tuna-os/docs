@@ -10,18 +10,36 @@ fastfetch. Dakota's Bluefin wallpapers, fastfetch and terminal choice do not
 ship. This page lists each surface, the element that provides it, and the
 check that proves it on an installed system.
 
+## Source of the brand
+
+The brand comes from `tunaos.toml` in tuna-os/tunaOS: the
+`[[sibling_images]]` record `ohio`, `[project]` and `[defaults.branding]`.
+`branding/tunaos.pin` names the tunaOS commit. Renovate moves that pin.
+`scripts/render-branding.sh` runs the
+[tunaOS renderer](https://github.com/tuna-os/tunaOS/blob/main/scripts/branding/render-sibling-branding.py)
+at that commit and writes `files/branding/generated/`. Do not edit those
+files.
+
+`scripts/test_branding.py` fails when they differ from the pinned
+config. It also runs `scripts/check-branding-hardcodes.sh`, which fails on
+a brand value outside the generated files.
+
+The drawn marks and lettermarks in `files/tuna/branding/` are artwork that
+tunaOS's generators made. The build does not render them.
+
 ## Surfaces
 
 | Surface | What Ohio ships | Element |
 |---|---|---|
-| Identity | os-release `NAME`/`PRETTY_NAME` Ohio, `LOGO=tunaos`, `ANSI_COLOR` in Ohio's accent, TunaOS documentation URL, `CPE_NAME`; `VARIANT` without Bluefin's name | `include/os-release.yml` |
+| Identity | os-release `NAME`/`PRETTY_NAME`, `LOGO`, `ANSI_COLOR`, the URLs, `CPE_NAME` and `DEFAULT_HOSTNAME` from `tunaos.toml`; the NVIDIA and gaming builds name themselves in `VARIANT` | `include/os-release.yml` (rendered `os-release`) |
 | Marks | the Noto Emoji fish with Ohio's name, on the login screen, About and the boot splash; the same mark under the `tunaos` icon name for `LOGO` | `bluefin/common.bst`, `tuna/branding.bst` ([files/tuna/branding/README.md](https://github.com/tuna-os/ohio/blob/testing/files/tuna/branding/README.md)) |
 | Wallpaper | TunaOS's anime painting for the generic fish, `/usr/share/backgrounds/tunaos/tunaos-default.jpg` (also `ohio.jpg`), for the light and dark styles and the lock screen, and listed in Settings' Appearance page | `tuna/branding.bst` |
-| Accent | TunaOS blue, `#0069DA`: GNOME's `blue` accent as the schema default, which every session reads unless its own settings change it | `tuna/branding.bst` (`zz2-ohio-branding.gschema.override`) |
-| fastfetch | TunaOS's layout: Ohio's name as a two-tone lettermark in the accent, then `Ohio · part of TunaOS, built on GNOME OS` and the system. Plain `fastfetch` reads `/etc/xdg/fastfetch/config.jsonc` after the user's own config; `neofetch` runs `fastfetch` | `tuna/branding.bst`; `bluefin/common.bst` removes common's `ublue-fastfetch` aliases |
+| Accent | the record's `gnome_accent` as the schema default, which every session reads unless its own settings change it | `tuna/branding.bst` (rendered `zz1-tunaos-ohio-accent.gschema.override`) |
+| fastfetch | TunaOS's layout, rendered: the name as a two-tone lettermark in the accent, then `<name> · part of <project>, built on <base>` and the system. Plain `fastfetch` reads `/etc/xdg/fastfetch/config.jsonc` after the user's own config; `neofetch` runs `fastfetch` | `tuna/branding.bst`; `bluefin/common.bst` removes common's `ublue-fastfetch` aliases |
 | Boot splash | `splash` on every install and upgrade (bootc `kargs.d`, never `quiet`), and Plymouth's bgrt theme: the firmware logo with Ohio's boot logo as the watermark, in the initramfs, so the LUKS passphrase prompt is graphical | `tuna/splash-kargs.bst`, `bluefin/plymouth-bluefin-theme.bst` (replaces GNOME OS's theme in the junction, so the initramfs carries it) |
 | Terminal | Blueshell, the only terminal | `tuna/blueshell.bst` |
-| Identity file | `/usr/share/tunaos/identity.env`, which TunaOS's desktop scripts and checks read | `tuna/branding.bst` |
+| Identity file | `/usr/share/tunaos/identity.env`, which TunaOS's desktop scripts and checks read | `tuna/branding.bst` (rendered) |
+| Runtime check | `tunaos-sibling-branding.service` prints `TUNAOS_BRANDING_OK` or `TUNAOS_BRANDING_FAIL` at each boot; the ISO boot gate needs `TUNAOS_BRANDING_OK` | `tuna/branding.bst` (rendered) |
 
 ### Wallpaper
 
@@ -89,8 +107,9 @@ the source archive, regenerates its Zig dependency graph and moves
 - [test-plain-install](https://github.com/tuna-os/ohio/blob/testing/.github/workflows/test-plain-install.yml) runs
   `scripts/branding-proof.sh` on the installed system, in the logged-in
   session: the wallpaper keys resolve to `tunaos-default.jpg` with
-  albacore's bytes, the accent is blue, plain `fastfetch` draws Ohio's
-  lettermark and `Ohio · part of TunaOS`, and `xdg-terminal-exec` picks
+  albacore's bytes, the accent is the record's, plain `fastfetch` draws the
+  lettermark and `<name> · part of <project>`, `verify-sibling-branding`
+  passes, and `xdg-terminal-exec` picks
   Blueshell. `scripts/desktop-fastfetch-proof.sh` then opens Blueshell
   through `xdg-terminal-exec`, reads fastfetch back by OCR and checks the
   window is Blueshell's. The run uploads `desktop-wallpaper.png`,

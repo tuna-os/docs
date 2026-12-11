@@ -143,6 +143,59 @@ Neither the PR gate nor the cron runs `./test/...`: both enumerate
 `./pkg/... ./cmd/...` explicitly, and the integration suite additionally needs
 the `integration` build tag and a live hive, as described above.
 
+## Test (Node.js proxy and dashboard)
+
+Two packages that use Node sit outside the Go module. Neither pins an
+`engines` field; CI uses Node 22 (`actions/setup-node` with
+`node-version: '22'`), so use Node 22 with the npm that ships with it.
+
+**Proxy (`src/proxy/`).** Install dependencies, then run the suite:
+
+```bash
+cd src/proxy
+npm ci
+npm test
+```
+
+`npm test` runs the `test` script in `src/proxy/package.json`: a chain of plain
+`node <name>.test.js` invocations (`server.test.js`, `health_probe.test.js`,
+the `session_cookie_*` and `session_pubkey_rotation` tests,
+`terminal_cookie_verify`, `redoc_pin`, the two `csp_*` tests,
+`ttyd_auth_retry` and `gh_setup_proxy`). There is no Jest or other test runner;
+each file is a standalone script. The chain joins the files with `&&`, so the
+first file that fails stops the run. Its output shows the failure. To iterate
+fastest, run one file directly (for example `node server.test.js`). A
+missing-module error (`Cannot find module 'express'` or `'ws'`)
+means `npm ci` has not been run in `src/proxy/`.
+
+CI runs the same thing in the `Proxy Tests` step of
+[`.github/workflows/v2-ci.yml`](https://github.com/tuna-os/hive/blob/v4/.github/workflows/v2-ci.yml):
+`cd proxy && npm ci && npm test` (the job's default directory is `src/`).
+
+**Dashboard (`dashboard/`).** This package has its own `package.json` and runs
+its tests with `node --test`, which ships with Node:
+
+```bash
+cd dashboard
+npm ci
+npm test    # node --test 'test/**/*.test.js'
+```
+
+Today that covers `dashboard/test/contribute.test.js`. No workflow in
+`.github/workflows/` runs `npm test` in `dashboard/`, so these tests are not
+part of the CI gate; run them yourself when you change `dashboard/server.js`.
+
+**The browser UI.** There are no browser or UI tests. What CI does for the UI
+is static: [`.github/workflows/dashboard-lint.yml`](https://github.com/tuna-os/hive/blob/v4/.github/workflows/dashboard-lint.yml)
+syntax-checks and runs a no-undef pass over the inline JavaScript in
+`dashboard/*.html` and `src/pkg/dashboard/static/*.html`. To run the same check
+locally:
+
+```bash
+(cd .github/scripts && npm ci --ignore-scripts --no-audit --no-fund)
+node .github/scripts/check-inline-js.js src/pkg/dashboard/static/index.html
+```
+
 ## Format and lint expectations
 
 Run `gofmt` on Go files you edit:
@@ -157,7 +210,6 @@ The v4 CI workflow runs `go vet ./...` after building the Hive binary. Reproduce
 cd src
 go vet ./...
 ```
-
 
 ## If CI says "NOTICE is out of date"
 

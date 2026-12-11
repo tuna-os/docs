@@ -183,7 +183,7 @@ the complete provider set should be supplied explicitly.
 
 ```
 ccleft probe [--json] [--home DIR ...] [--provider p,...] [--config FILE] [--no-env]
-ccleft serve [--addr 127.0.0.1:9464] [--refresh 5m] [--home DIR ...] [--config FILE]
+ccleft serve [--addr 127.0.0.1:9464] [--refresh 5m] [--tls-cert FILE --tls-key FILE] [--home DIR ...] [--config FILE]
 ```
 
 - No `--home`: probes `$HOME` (CLI convenience only).
@@ -198,6 +198,12 @@ ccleft serve [--addr 127.0.0.1:9464] [--refresh 5m] [--home DIR ...] [--config F
 - `serve` listens on `127.0.0.1:9464` by default. These endpoints have no
   auth, so other hosts can not reach them unless you set `--addr :9464` (or
   `addr` in the config file). The container image sets `--addr :9464`.
+- TLS is optional. Pass `--tls-cert` and `--tls-key` (PEM files; or `tls_cert`
+  and `tls_key` in the config file) to serve HTTPS (TLS 1.2+); setting only one
+  of the two is an error. Without them `serve` speaks plain HTTP, so when you
+  listen beyond loopback either set these or terminate TLS in front of ccleft
+  (reverse proxy, ingress or service mesh). The cert is read at startup;
+  restart to pick up a renewal.
 
 Config file: see [`ccleft.example.yaml`](https://github.com/tuna-os/ccleft/blob/main/ccleft.example.yaml). Secrets are
 referenced by env var name (`credentials_env`) or file (`credentials_file`),

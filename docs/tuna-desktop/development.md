@@ -1,5 +1,5 @@
 ---
-sidebar_position: 16
+sidebar_position: 17
 title: "development"
 ---
 
@@ -77,7 +77,8 @@ spektacular version check
 
 ## Project Structure
 
-The project is a Cargo workspace with nine crates. The crate manifests and
+The project is a Cargo workspace; `members` in the root `Cargo.toml` lists
+its crates. The crate manifests and
 existing crate `README.md` files describe their purpose and dependencies.
 
 ```
@@ -86,6 +87,7 @@ tuna-desktop/
 │   ├── background/           # tuna-background: GNOME background placement/shading settings
 │   ├── backlight/            # tuna-backlight: bounded backlight/owned-connector reads
 │   ├── compositor/           # tuna-compositor and tuna-session binaries (Smithay)
+│   ├── ibus/                 # tuna-ibus: IBus wire values and property model (bridge, GTK panel)
 │   ├── output/               # tuna-output: compositor-owned native DRM output identity
 │   ├── shell-control-schema/ # tuna-shell-control: compositor/shell IPC protocol
 │   ├── shell-host/           # tuna-shell-host: original shell binary and shared shell logic

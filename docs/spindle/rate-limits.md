@@ -1,5 +1,5 @@
 ---
-sidebar_position: 27
+sidebar_position: 29
 title: "rate limits"
 ---
 
@@ -129,7 +129,7 @@ account can make the server *hold*.
 | What | Cap | Configured by | Refusal |
 |---|---|---|---|
 | Media upload body | 50 MiB by default | `[media] max_upload_bytes`; advertised by `/media/config` | 413 `M_TOO_LARGE` |
-| Media bytes held per account | none by default | `[media] max_bytes_per_user` | 403 `M_RESOURCE_LIMIT_EXCEEDED`, with `admin_contact` from `[server.support]` when set; checked before any byte is stored; deleting media gives its bytes back; appservice users and admins exempt as from the write budgets |
+| Media bytes held per account | none by default | `[media] max_bytes_per_user` | 403 `M_USER_LIMIT_EXCEEDED` (MSC4335), with `info_uri` from `[server.support]` or else the server's base URL, and `admin_contact` when support is set; checked before any byte is stored; deleting media gives its bytes back; appservice users and admins exempt as from the write budgets |
 | Cached remote media | kept until purged by default | `[media] remote_retention_days`; `POST /_synapse/admin/v1/purge_media_cache?before_ts=` | none; an hourly job removes cache entries older than the setting, and never quarantined or protected items or local uploads |
 | URL preview cache | 256 MiB by default | `[media] preview_cache_max_bytes` | not refused. The oldest previews are removed, each row with its re-hosted image, until the cache fits. Below 16 MiB is refused at startup |
 | Cached media from other servers | 2 GiB by default | `[media] remote_cache_max_bytes` | not refused. The oldest cached items are removed, record and bytes, until the cache fits. Quarantined items are never removed. An item bigger than the cap is refused with 413 `M_TOO_LARGE`. Zero is refused at startup |
@@ -224,3 +224,15 @@ the sweep and the test that proves it, or it says `none` and gives a
 reason. `python3 scripts/limits-ledger.py --check` fails when a store has
 no row, and when a row names a cap or a test that the source does not
 have.
+
+A row with a cap or a sweep also says who shares the cap (`shared_by`)
+and what happens at it (`at_cap`: `refuse`, `evict` or, for a sweep,
+`expire`). One caller can use up a cap that all callers, one room or one
+recipient share. For such a row, name the limit that stops this
+(`per_writer`) or say why it does not matter (`accepted`). The check fails
+for a row that has neither (#1103).
+
+The shared-secret registration nonces
+were the first case: all callers share a cap of 1,024 that refuses new
+nonces. The route has no account. `NONCE_PER_SOURCE` gives each
+source 10 a minute.

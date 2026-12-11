@@ -1,5 +1,5 @@
 ---
-sidebar_position: 19
+sidebar_position: 21
 title: "extensions"
 ---
 
@@ -28,7 +28,13 @@ append-only. Nothing is listed in [API stability](https://github.com/tuna-os/tun
 - **A manifest**, `<id>.toml`, in `tuna/extensions/` under an XDG data
   dir: `/usr/share` or `/usr/local/share` for the system's own
   extensions, `~/.local/share` for the user's. When an id appears more
-  than once, the system copy wins.
+  than once, the system copy wins. Trust follows the directory, not the
+  variable that named it: a directory under the user's home or
+  `$XDG_DATA_HOME` (the home Flatpak export directory that leads
+  `$XDG_DATA_DIRS` on an installed session), or one that root does not own
+  or that the group or others can write to, is a *user* directory. It is
+  searched after the system ones and `disable-user-extensions` covers it
+  (#1658).
 - **A binary** the manifest names. The shell starts it with one end of a
   socket pair as its standard input. That is the whole connection: there
   is no socket path to find or spoof.
@@ -64,7 +70,7 @@ capture.
 
 | Capability | What it allows |
 |---|---|
-| `add-indicator` | An icon, with an optional label and tooltip, in the top bar that reports presses |
+| `add-indicator` | An icon in the top bar: its own button, with an optional label and tooltip, that reports presses, or a status icon among the system indicators |
 | `add-panel-menu` | A top-bar button that opens a menu of declarative rows |
 | `add-quick-settings-toggle` | A Quick Settings toggle, optionally with a menu of rows |
 | `send-notification` | Shell notifications, rate-limited |
@@ -84,7 +90,7 @@ Each frame is a 4-byte big-endian length followed by UTF-8 JSON, at most
 | Extension to shell | Needs |
 |---|---|
 | `hello {api, id}` | first and only once |
-| `set-indicator {key, icon, label, tooltip}` | `add-indicator` |
+| `set-indicator {key, icon, label, tooltip, area}` | `add-indicator` |
 | `set-panel-menu {key, icon, label, tooltip, items}` | `add-panel-menu` |
 | `set-toggle {key, title, subtitle, icon, active, menu_title, items}` | `add-quick-settings-toggle` |
 | `remove {key}` | none |
@@ -104,7 +110,29 @@ Sending a contribution again with the same `key` updates it in place.
 Menu rows have `id`, `label`, `icon` and `kind` (`action`, `check`,
 `radio`, `header` or `separator`), plus `checked` and `sensitive`.
 Icons are themed icon names only, never paths or URIs. Text is plain
-(never markup), bounded, and free of control characters.
+(never markup), bounded, and free of control characters, line and paragraph separators and bidi controls. It holds on every path: the Extensions window shows manifest and fault text as plain text, and a fault never repeats bytes the process sent.
+
+An indicator's optional `area` says where it sits. `panel`, the default,
+is its own button left of the tray that reports presses, like GNOME's
+`Main.panel.addToStatusArea`. `quick-settings` is a status icon inside
+the Quick Settings button, like a `QuickSettings.SystemIndicator` that
+GNOME's `addExternalIndicator` adds. It sits after the privacy indicators
+(remote access, microphone, camera, location) and before the rest of the
+system indicators. One extension's icons stay together, in key order.
+Pressing it opens Quick Settings and reports nothing. It shows no
+tooltip, as in GNOME: its label, or else its tooltip, is its accessible
+name. An area the shell doesn't know becomes `panel`, and so does every
+area on a shell that predates `area`.
+
+### Icons
+
+Icon names resolve in the user's icon theme first. An extension can
+ship its own icons in a hicolor tree under `tuna/extensions/icons/` in
+any data dir (for example
+`/usr/share/tuna/extensions/icons/hicolor/scalable/status/tailscale-symbolic.svg`).
+The shell adds those directories to its icon search path after the
+theme's own, so such icons add names and never replace a theme's icon.
+Name `-symbolic` SVGs that way so they follow the panel's colour.
 
 ### Writing one in Rust
 
@@ -123,6 +151,7 @@ ext.send(&Request::SetIndicator {
     icon: "face-smile-symbolic".into(),
     label: "Hi".into(),
     tooltip: String::new(),
+    area: Default::default(),
 })?;
 while let Some(event) = ext.next_event()? {
     if let Event::Activate { key, .. } = event {
@@ -132,7 +161,8 @@ while let Some(event) = ext.next_event()? {
 ```
 
 `next_event_timeout` suits extensions that poll a service between
-events. `Extension::sender` returns a handle that other threads can send
+events. The shell's pings don't postpone its timeout: after answering one
+it re-arms the read with the time left. `Extension::sender` returns a handle that other threads can send
 from. An extension that stops reading its events misses the heartbeat
 and is restarted. The sample, `crates/extension/src/bin/hello.rs`
 (`tuna-extension-hello`), shows an indicator, a toggle with a menu and a

@@ -29,9 +29,10 @@ and plans under `.spektacular/` are historical records, not current state
 | How the parity ledger is checked against test results | [testing.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing.md#parity-ledger-check) and [parity-ledger.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/parity-ledger.md#how-to-update) |
 | The shell-control wire version and its rules | `ProtocolVersion::CURRENT` in [`crates/shell-control-schema/src/lib.rs`](https://github.com/tuna-os/tuna-desktop/blob/main/crates/shell-control-schema/src/lib.rs); rules in [api-stability.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/api-stability.md#shell-control-protocol-tuna-shell-control) |
 | Wayland globals Tuna Desktop advertises | [protocols.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/protocols.md) |
-| Every keyboard shortcut | [keymap.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/keymap.md) |
+| Every keyboard shortcut | [keymap.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/keymap.md), [keybinding-parity.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/keybinding-parity.md) |
 | Every environment variable | [environment.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/environment.md) |
 | Which GSettings keys are honoured | [settings-map.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/settings-map.md), [settings-desktop-inventory.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/settings-desktop-inventory.md) |
+| A dock (Dash to Dock) or shell blur (Blur my Shell) | [dock-and-blur.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/dock-and-blur.md) |
 | Cutting or recovering a release | [release.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/release.md), [release-rollback.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/release-rollback.md) |
 | Performance budgets and the regression gate | [perf/README.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/perf/README.md#regression-gate-315), [`perf/budgets.json`](https://github.com/tuna-os/tuna-desktop/blob/main/docs/perf/budgets.json) |
 | Trust boundaries and security release gates | [security-model.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/security-model.md); report vulnerabilities per [SECURITY.md](https://github.com/tuna-os/tuna-desktop/blob/main/SECURITY.md) |
@@ -67,6 +68,8 @@ and plans under `.spektacular/` are historical records, not current state
 - [suspend-resume-hardware.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/suspend-resume-hardware.md) — the real-hardware
   suspend/resume and locked-on-resume check for the daily-driver beta.
 - [keymap.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/keymap.md) — every keyboard chord in the session.
+- [keybinding-parity.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/keybinding-parity.md) — every GNOME 51 and Dakota
+  shortcut and what Tuna Desktop does with it.
 - [environment.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/environment.md) — every environment variable the code
   reads.
 - [walkthrough.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/walkthrough.md) — every feature as it looks today.
@@ -98,6 +101,8 @@ and plans under `.spektacular/` are historical records, not current state
 - [extension-ports.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extension-ports.md) — where each of Dakota's GNOME
   Shell extensions lives in Tuna (built-in, Tuna extension or elsewhere)
   and how its settings carry over.
+- [valent-parity.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/valent-parity.md) — Valent compared with GSConnect,
+  feature by feature, and what Tuna does about the gaps.
 - [ci-runners.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/ci-runners.md) — the self-hosted CI runners and fork
   isolation.
 - [ci-fast-iteration.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/ci-fast-iteration.md) — trying guest-side changes
@@ -124,6 +129,15 @@ and plans under `.spektacular/` are historical records, not current state
   element by element.
 - [settings-map.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/settings-map.md) — how GNOME 51 GSettings schemas map
   to Tuna Desktop behaviour.
+- [dock-and-blur.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/dock-and-blur.md) — the built-in Dash to Dock and
+  Blur my Shell: how to turn them on, which of the extensions' keys are
+  honoured, and how they work.
+- [color-filters.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/color-filters.md) — Tuna's colour-vision filters
+  (#1643), a Tuna extension beyond GNOME 51: keys, matrices and where the
+  compositor applies them.
+- [shake-to-find.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/shake-to-find.md) — shake to find the pointer
+  (#1647), a Tuna extension beyond GNOME 51: the key, KWin's detector
+  and how the compositor enlarges the cursor.
 - [settings-desktop-inventory.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/settings-desktop-inventory.md) — every
   `gsettings-desktop-schemas` 51 key and its status; checked by
   `scripts/tuna-settings-inventory-check`.
@@ -205,6 +219,8 @@ How one feature matches GNOME 51 and how it is proved. New notes go in
   frame cost and memory locally, and what the CI gates measure. Start here.
 - [perf/README.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/perf/README.md) — paired GNOME 51 resource samples, the
   regression gate and how budgets ratchet.
+- [hardware-qualification.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/hardware-qualification.md) — runbook and
+  recorder for physical-GPU lifecycle and paired performance runs (#1049).
 - [perf/budgets.json](https://github.com/tuna-os/tuna-desktop/blob/main/docs/perf/budgets.json) — enforced budgets
   ([ADR 0009](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0009-performance-regression-budgets.md)); only ratchet
   tighter.
@@ -281,6 +297,36 @@ Design proposals, not yet decisions:
   Matrix accounts beside GNOME Online Accounts, a p2panda identity bound
   to the Matrix ID, an accounts portal, and the TunaOS office suite in
   Ohio. Accepted.
+- [design/clipboard-history.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/design/clipboard-history.md) — GNOME's
+  clipboard feedback and history mockup in Tuna: compositor-owned
+  history, a top-bar indicator and popover, off by default. Proposed.
+- [design/session-restore.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/design/session-restore.md) — window
+  placement and app relaunch after logout and reboot: upstream state
+  (xdg-session-management, Mutter 51, GTK 4.24/4.26, gnome-session, the
+  SaveRestore portal) and Tuna's slices. Proposed.
+- [design/ahead-of-gnome.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/design/ahead-of-gnome.md) — GNOME's
+  experimental and backlog shell ideas Tuna could ship first, off by
+  default, ranked by value per effort. Proposed.
+- [design/search-result-composition.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/design/search-result-composition.md)
+  — how app results, SearchProvider2 provider sections and Compass
+  compose in the overview: sources, ordering, caps, deduplication,
+  timeout/failure, and which behaviours are emergent rather than chosen
+  (#1758).
+- [design/accounts-sso.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/design/accounts-sso.md) — single sign-on:
+  one sign-in at an identity provider, one "Add account" from an address
+  that creates a linked group of GOA accounts, and the self-hosted stack.
+  Proposed; Stalwart as the identity provider decided 2026-12-10.
+- [design/accounts-cloud-login.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/design/accounts-cloud-login.md) —
+  signing in to the computer with Google or a server account. Decided
+  2026-12-10: our own stack (tuna-os/tuna-auth); the authd, SSSD and
+  our-own comparison is kept as background.
+- [design/auth-primitives.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/design/auth-primitives.md) — every
+  authentication and authorization primitive of the Tuna login stack, the
+  components to reuse, the open standards we commit to, and coexistence
+  with SSSD for FreeIPA and Active Directory. Decided 2026-12-10.
+- [design/mdm.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/design/mdm.md) — device management, future: policy
+  surfaces, enrolment, compliance reporting and candidate servers.
+  Research.
 
 ## Releases
 

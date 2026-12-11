@@ -69,15 +69,9 @@ documentation before you decide.
   ([#693](https://github.com/tuna-os/spindle/issues/693)).
 - Most of your traffic is in very large public rooms that many servers
   share. Forks are frequent there, and the linear log then does the same
-  state resolution as each other server. Each open room also keeps its
-  index in memory ([#816](https://github.com/tuna-os/spindle/issues/816)).
-- You need open public registration. Spindle has registration tokens and
-  rate limits, but no CAPTCHA and no general storage quota for each account
-  ([#829](https://github.com/tuna-os/spindle/issues/829)).
-- You need message retention policies, LDAP or SAML, or third-party
-  invites. Spindle does not have them
-  ([#817](https://github.com/tuna-os/spindle/issues/817),
-  [docs/spec-gaps.md](https://github.com/tuna-os/spindle/blob/main/docs/spec-gaps.md)).
+  state resolution as each other server.
+- You need LDAP or SAML, or third-party invites. Spindle does not have
+  them ([docs/spec-gaps.md](https://github.com/tuna-os/spindle/blob/main/docs/spec-gaps.md)).
 - You need a long record of stable releases. Each Spindle release is a
   prerelease, and a format migration can need downtime.
 
@@ -207,7 +201,7 @@ cargo feature, which is off by default and is not in the release builds.
 | **M6** Differentiators | In progress | Hub mode is built behind the off-by-default `hub-mode` feature and tested between Spindle peers. MLS is a recorded no-go ([docs/mls.md](https://github.com/tuna-os/spindle/blob/main/docs/mls.md)) |
 | **M7** MatrixRTC | Server side served | **MSC4140 delayed events** — the dead-man's switch that stops calls accumulating ghost participants, which no other Rust homeserver served when Spindle added it — plus MSC4354 sticky events, MSC4143 transport discovery, a built-in LiveKit JWT service or the OpenID round trip for an external one, ringing and decline. Element Call's own Playwright suite runs with Spindle in Synapse's seat: thirteen specs pass, among them a two-party call with video through LiveKit and MatrixRTC 2.0 sticky-event membership with a rejoin after an improper leave. Spindle's own specs in the same rig add ringing, churn, a restart mid-call and a federated call |
 
-**336 routes** and a **424-test Complement ratchet** in CI, over a workspace of
+**348 routes** and a **410-test Complement ratchet** in CI, over a workspace of
 100+ test suites. The first two are gated — the [dashboard](https://github.com/tuna-os/spindle/blob/main/docs/dashboard.md)
 is parsed from the router and CI fails on drift, and the ratchet is a file every
 entry of which must pass — so what they say matches `main` rather than matching
@@ -279,13 +273,14 @@ Nine read endpoints served any room's contents to any account
 # 268 exists because the finding rate was "however much someone happened to
 look".
 
-**The rigour of the room log does not yet cover everything beside it.** A
-review in 2026-11 found that writes of one key do not sync
-([#810](https://github.com/tuna-os/spindle/issues/810)), that a restore is not
-atomic ([#811](https://github.com/tuna-os/spindle/issues/811)), that clients do
+**The rigour of the room log did not cover everything beside it.** A
+review in 2026-11 found that writes of one key did not sync
+([#810](https://github.com/tuna-os/spindle/issues/810)), that a restore was not
+atomic ([#811](https://github.com/tuna-os/spindle/issues/811)), that clients did
 not get the state that fork resolution changed
 ([#819](https://github.com/tuna-os/spindle/issues/819)), and that open rooms
-stay in memory ([#816](https://github.com/tuna-os/spindle/issues/816)). The
+stayed in memory ([#816](https://github.com/tuna-os/spindle/issues/816)). All
+issues from that review closed by 2026-12-07. The
 [roadmap](https://github.com/tuna-os/spindle/blob/main/ROADMAP.md#what-the-2026-11-review-found) has the full list.
 
 The risks that would invalidate the headline claim are enumerated in

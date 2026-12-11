@@ -60,7 +60,7 @@ The full list. The [README](https://github.com/tuna-os/lifafa/blob/main/README.m
   server has neither; custom colours, drag to reorder, and number-key
   shortcuts. Gmail's labels show beside them.
 - **Quick filters:** unread, starred, attachments, addressed to you, from
-  your contacts, high importance, tagged, today and a range of dates,
+  your contacts, high importance, tagged, untagged, today and a range of dates,
   combined, in one popover above the list with the sort orders. See [Message list layout](https://github.com/tuna-os/lifafa/blob/main/docs/DOCUMENTATION.md#message-list-layout).
 - **Browse by the year:** the list's scrollbar spans the whole folder, and
   dragging it names the month and year it is passing.
@@ -154,7 +154,8 @@ The full list. The [README](https://github.com/tuna-os/lifafa/blob/main/README.m
 - **Events and tasks from mail:** Create Event and Create Task in a
   message's menu fill in a title, a time and notes from the message, and
   write it to a calendar or task list of GNOME Online Accounts or
-  Evolution.
+  Evolution. Made from selected text, they take the date and times
+  written in it.
 - **Folding conversations:** a click on a message's header folds it to its
   sender and first lines, and earlier messages can start folded, so
   a long conversation opens on what is new.
@@ -175,6 +176,9 @@ The full list. The [README](https://github.com/tuna-os/lifafa/blob/main/README.m
 - **OpenPGP:** read encrypted and signed mail, sign and encrypt what you
   send, and manage keys from Settings, through the GnuPG already on your
   computer. See [OpenPGP](https://github.com/tuna-os/lifafa/blob/main/docs/DOCUMENTATION.md#openpgp-encrypted-and-signed-mail).
+- **S/MIME signing:** sign the mail an account sends with its S/MIME
+  certificate, through gpgsm. See
+  [S/MIME](https://github.com/tuna-os/lifafa/blob/main/docs/DOCUMENTATION.md#smime-signed-mail).
 - **Sender identity:** DKIM, SPF and DMARC checked on arrival, with BIMI
   logos where a domain publishes one.
 - **Message previews:** the first one to three lines of each message under
@@ -189,6 +193,10 @@ The full list. The [README](https://github.com/tuna-os/lifafa/blob/main/README.m
   mail. See [Configuration](https://github.com/tuna-os/lifafa/blob/main/docs/DOCUMENTATION.md#ai-agents).
 - **GNOME-native:** adaptive three-pane layout, per-account colours and
   emoji, picture or Gravatar avatars, light and dark following the system.
+- **Phones:** in a window too narrow for the panes side by side, as on a
+  Linux phone under Phosh, the sidebar becomes a drawer and the list and a
+  message take the screen in turn. See
+  [On a phone](https://github.com/tuna-os/lifafa/blob/main/docs/DOCUMENTATION.md#on-a-phone).
 - **Appearance themes:** five palettes (Rose, Forest, Tidal, Earth and
   Midnight), each with its own light and dark version, or the stock GNOME
   colours.
@@ -203,6 +211,9 @@ The full list. The [README](https://github.com/tuna-os/lifafa/blob/main/README.m
 - **Swipe actions** on message rows, with an adjustable sensitivity.
 - **Single-key shortcuts:** Gmail-style `j`/`k`, `r`, `a`, `d` and friends,
   without a modifier. See [Keyboard shortcuts](https://github.com/tuna-os/lifafa/blob/main/docs/KEYBOARD_SHORTCUTS.md).
+- **Updates from the app:** the Flatpak, AppImage and RPM and DEB packages
+  say when a newer version is out. The Flatpak and the AppImage install it
+  and restart. See [Updates](https://github.com/tuna-os/lifafa/blob/main/docs/DOCUMENTATION.md#updates).
 - **Runs in the background** (optional): closing the window keeps mail
   arriving; Hylki appears under *Background Apps* in the GNOME system menu,
   and can start at login without opening a window.
@@ -211,12 +222,25 @@ The full list. The [README](https://github.com/tuna-os/lifafa/blob/main/README.m
 - **Notifications** that open the message they are about, with up to three
   buttons of your choice: Mark as Read, Archive, Delete, Reply, Forward or
   Mark as Spam, and a sound if you want one: built in, or a file of your own.
+- **Verification codes:** a sign-in code in new mail is shown in its
+  notification with a Copy Code button, and in a banner above the message.
+  Recognized on your computer, in English, German, French, Spanish, Italian,
+  Dutch and Chinese mail. See [Verification codes](https://github.com/tuna-os/lifafa/blob/main/docs/DOCUMENTATION.md#verification-codes).
 - **GNOME Contacts:** names and photos from your address book, optional.
 - **Hylki address book:** a book of your own, beside the ones Evolution Data
-  Server keeps, with vCard (`.vcf`) import. It works without GNOME.
-- **CardDAV accounts:** the address books of Nextcloud, iCloud, Fastmail or
-  any CardDAV server, set up in Hylki, through Evolution Data Server. See
-  [CardDAV accounts](https://github.com/tuna-os/lifafa/blob/main/docs/DOCUMENTATION.md#carddav-accounts).
+  Server keeps, with vCard (`.vcf`) and CSV import, and import straight from
+  Thunderbird's address books. It works without GNOME.
+- **Calendar:** day, week, month, year and list views of every calendar on
+  the desktop, beside the mail. Events are made by dragging or by typing a
+  sentence, moved and stretched by dragging, and repeat by any rule; an
+  invitation is answered, and sent, by mail from your own account. See
+  [Calendar](https://github.com/tuna-os/lifafa/blob/main/docs/DOCUMENTATION.md#calendar).
+- **CalDAV and CardDAV accounts:** the calendars and address books of
+  Nextcloud, iCloud, Fastmail or any CalDAV and CardDAV server, set up in
+  Hylki, through Evolution Data Server, listed with the mail accounts in
+  Settings → Accounts. See
+  [CardDAV accounts](https://github.com/tuna-os/lifafa/blob/main/docs/DOCUMENTATION.md#carddav-accounts) and
+  [CalDAV accounts](https://github.com/tuna-os/lifafa/blob/main/docs/DOCUMENTATION.md#caldav-accounts).
 - **Contact groups:** a name for several people that the composer offers
   like a contact, optionally sent as Bcc; Evolution's contact lists work the
   same way. See [Contact groups](https://github.com/tuna-os/lifafa/blob/main/docs/DOCUMENTATION.md#contact-groups).

@@ -41,10 +41,15 @@ We credit reporters in release notes unless you prefer to remain anonymous.
 
 ## Supply Chain Security
 
-`build-ohio.yml` signs each published image digest with a keyless OIDC
-signature via Sigstore/cosign. `promote-stable.yml` moves `stable` only to a
-digest that carries that signature and copies it by digest, so the same
-signature covers `stable`.
+`build-ohio.yml` signs each published image digest twice with Sigstore/cosign:
+with a keyless OIDC signature, and with Ohio's key
+(`files/tuna/signing/tuna-os.pub`). Installed systems accept an update only
+when it has the key signature. `promote-stable.yml` moves `stable` only to a
+digest that carries both signatures and copies it by digest, so the same
+signatures cover `stable`.
+
+The commands below need cosign 3.0 or later. cosign 2.x does not find the
+keyless signature and reports `no matching signatures`.
 
 Verify the image signature:
 
@@ -52,6 +57,15 @@ Verify the image signature:
 cosign verify \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-identity https://github.com/tuna-os/ohio/.github/workflows/build-ohio.yml@refs/heads/testing \
+  ghcr.io/tuna-os/ohio:stable
+```
+
+Verify the key signature that installed systems require (from a checkout of
+this repository; an installed Ohio has the key at
+`/usr/lib/pki/containers/tuna-os.pub`):
+
+```bash
+cosign verify --key files/tuna/signing/tuna-os.pub --new-bundle-format=false \
   ghcr.io/tuna-os/ohio:stable
 ```
 

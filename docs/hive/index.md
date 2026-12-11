@@ -145,6 +145,41 @@ hand:
 
 Add `--enable-linger` to fix that last one during the install rather than after.
 
+#### What the script prints
+
+The script runs nine steps. Each step prints a heading (`N/9  <name>`) and then
+`PASS`, `WARN` or `FAIL` lines. It writes only to the terminal. To keep a log,
+run `bin/hive-podman-setup.sh --rootless 2>&1 | tee setup.log`.
+
+| Step | Good run | If it fails |
+|---|---|---|
+| 1/9 Runtime | no `FAIL` line | `HIVE_DEPLOY_RUNTIME` is not `podman` (exit 64), or `podman` is not in `PATH` |
+| 2/9 Host preflight | `PASS` lines | The failing check names the problem, for example cgroup v1 or no `aardvark-dns`. Fix it and run again |
+| 3/9 Configuration | files in `~/.config/hive` (rootless) or `/etc/hive` (rootful) | The script keeps existing files unless you use `--force` |
+| 4/9 `dashboard.port` | `PASS` | Add `dashboard.port` to `hive.yaml` |
+| 5/9 Secrets directory | mode 750, group 1002 | Check the owner of `secrets/` |
+| 6/9 Units | image pulled, four Quadlet units installed | A port in use is shown by the preflight. A pull failure stops the run. Use `--skip-pull` only if the image is local |
+| 7/9 Start | `hive.service` and `hive-gateway.service` are `active`, and the gateway answers | `activating` means the healthcheck has not passed. Read `journalctl -u hive.service` (add `--user` for rootless). If the gateway is silent for 60 seconds, check `netavark` and `aardvark-dns` |
+| 8/9 `hivectl` | `hivectl` copied to `~/.local/bin` or `/usr/local/bin` | `WARN` only. The install still works |
+| 9/9 Boot | `lingering is enabled` (rootless) | `WARN`. The hive will not start after a reboot. Run `loginctl enable-linger $USER` |
+
+A good run ends with a `Hive is running` block. It shows the dashboard URL and
+the config, secrets and token paths. If the reboot line does not say
+`will NOT survive`, the install is done.
+
+On failure, the script prints `FAILED at step: <step>` and exits with a code
+that is not 0. It does not undo the earlier steps.
+
+| Code | Meaning |
+|---|---|
+| 0 | installed and healthy |
+| 64 | wrong use: unknown flag, `--enable-linger` with `--rootful`, or another runtime |
+| 70 | a unit file or preflight is missing from the checkout |
+| 78 | a step failed |
+
+To retry, fix the cause and run the same command again. The script is safe to
+run more than once.
+
 ### Or, by hand
 
 Worth reading even if you use the script: the comments below are where the traps
@@ -583,6 +618,7 @@ The hub lists two official hives and their public contribution guide.
 | [reef.tunaos.org](https://reef.tunaos.org) | Reef — applications and distribution |
 
 `hive.tunaos.org` is an alias for School, not a third hive.
+[Deployment roles](https://github.com/tuna-os/hive/blob/v4/docs/tuna-os-deployment-topology.md) tells what each host does.
 Hive dashboards need authentication; the contribution guide is public.
 
 - Website: [tunaos.org](https://tunaos.org)
