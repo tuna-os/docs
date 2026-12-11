@@ -11,6 +11,7 @@ const sidebars: SidebarsConfig = {
       // /download or on these pages; nothing else repeats them.
       items: [
         'intro',
+        'getting-started',
         {type: 'link', label: 'Download and install', href: '/download'},
         {
           type: 'category',
