@@ -8,11 +8,12 @@ Each day, the sync copies pages from projects in `tuna-os` into this site.
 Fix copied content in its source repository. Direct edits to generated pages
 can be lost on the next sync.
 
-The implementation has three main parts:
+The implementation has five main parts:
 
 - [Workflow](https://github.com/tuna-os/docs/blob/main/.github/workflows/sync-org-docs.yml): schedule, build, and sync PR.
-- [Sync script](https://github.com/tuna-os/docs/blob/main/scripts/sync-org-docs.mjs): repository discovery, filters, copies, and removals.
+- [Sync script](https://github.com/tuna-os/docs/blob/main/scripts/sync-org-docs.mjs): filters, copies, and removals.
 - [Transform helpers](https://github.com/tuna-os/docs/blob/main/scripts/lib/org-doc-transform.mjs): changes to links, HTML cleanup, and page metadata.
+- [Source adapter](https://github.com/tuna-os/docs/blob/main/scripts/lib/org-doc-source.mjs): repository discovery, count checks, retry policy, and shallow clones.
 - [Sync configuration](https://github.com/tuna-os/docs/blob/main/scripts/sync-org-docs.config.json): protected directories, their rationale, and root-document filters.
 
 ## How sync works
