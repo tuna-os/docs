@@ -300,7 +300,7 @@ A standard variant page includes the following sections:
 
 The download catalog on `/download` reads metadata from `static/iso-index.json`.
 
-- Nothing regenerates the index: ISOs ship from GHCR, and the R2 index workflow (`update-iso-index.yml`) was removed.
+- Nothing regenerates the index. ISOs ship from GHCR, and this repository no longer has the R2 index workflow (`update-iso-index.yml`).
 
 ### 4. Checklist for Pull Requests
 
