@@ -5,7 +5,7 @@ description: Measure performance, set power profiles, check temperatures, and fi
 
 # Performance Tuning and Power Management
 
-This guide shows how to measure the performance of your TunaOS system and how to save power on a laptop. It uses standard Linux tools. TunaOS is an image-based system, so the root file system is read-only. Install extra tools in a [container](./layering.md), or layer them with `bootc` as the layering guide describes.
+This guide shows how to measure the performance of your TunaOS system and how to save power on a laptop. It uses standard Linux tools. TunaOS is an image-based system, so the root file system is read-only. Install extra tools in a [container](./layering.md), or add them as a layer with `bootc`.
 
 :::note
 This guide does not list TunaOS-specific tuning values. Which tools are in the base image can change between variants. Check that a command exists with `command -v <tool>` before you rely on it. If a tool is not there, install it in a container.
@@ -60,7 +60,7 @@ The governors you see depend on the CPU driver. Common names are `performance`, 
 
 ## Check temperatures
 
-A hot system slows its CPU to protect itself. This is thermal throttling.
+A hot system slows its CPU to protect itself. This is a thermal limit.
 
 - Install `lm_sensors` in a container, then run `sensors` to read temperatures.
 - Read the raw values from `/sys/class/thermal/thermal_zone*/temp`. Each value is in thousandths of a degree Celsius.
@@ -73,7 +73,7 @@ Suspend keeps the session in memory. Hibernate writes the memory to disk.
 - Use `systemctl suspend` to suspend.
 - Use `systemctl hibernate` to hibernate. Hibernate needs swap space that is large enough for your memory. It is not set up for you. TunaOS does not document a supported hibernate setup yet, so test it before you rely on it.
 
-To stop a long task from being interrupted by sleep, see the sleep settings in the [live ISO notes](./bootc-installer/live-iso.md).
+If sleep stops a long task, see the sleep settings in the [live ISO notes](./bootc-installer/live-iso.md).
 
 ## Find bottlenecks
 
@@ -96,7 +96,7 @@ Each desktop has its own power and effects settings. Open the system settings of
 - Turn off Bluetooth and Wi-Fi when you do not use them.
 - Close applications that you do not use.
 
-Compare desktops in the [desktop comparison](./desktop-comparison.md). The [Marlin](./marlin.md) variant offers a CachyOS kernel that is tuned for performance.
+Compare desktops in the [desktop comparison](./desktop-comparison.md). The [Marlin](./marlin.md) variant offers a CachyOS kernel that CachyOS tunes for performance.
 
 ## Limit containers
 
@@ -111,5 +111,5 @@ Use these limits to keep a build or a test from using all the resources of your 
 ## Related guides
 
 - [System requirements](./system-requirements.md)
-- [Layering](./layering.md)
+- [Layers and containers](./layering.md)
 - [GPU and CUDA setup](./gpu-cuda-setup-guide.md)
