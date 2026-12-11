@@ -1,10 +1,9 @@
 import {useEffect, useState} from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 
-// The live ISO index (static/iso-index.json) is built from a real
-// `rclone lsjson` of the release bucket by scripts/build-iso-index.mjs and
-// refreshed by update-iso-index.yml, so it is the closest thing the site has
-// to the pipeline's own record of what shipped and when. useIsoNames answers
+// The live ISO index (static/iso-index.json) is the site's record of which
+// ISOs shipped and when. Nothing regenerates it now: the workflow that listed
+// it from R2 was removed and ISOs ship via GHCR. useIsoNames answers
 // "does this ISO exist"; this hook keeps the rest — build time, size, the
 // arch- and edition-suffixed siblings — for surfaces that show build state.
 
