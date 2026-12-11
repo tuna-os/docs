@@ -1,0 +1,247 @@
+---
+sidebar_position: 5
+title: "Step 4: Install TunaOS"
+sidebar_label: "4. Install TunaOS"
+description: The TunaOS installer, page by page, with a picture of each page for each desktop. What to do on each page.
+---
+
+import {StepHeader, StepDone, DesktopPicker, InstallerShot, ForDesktop, Drawing} from '@site/src/components/Guide';
+
+<StepHeader n={4} />
+
+# Step 4: Install TunaOS
+
+The installer is on your screen. You answer a few questions, one page at a time.
+Then it installs TunaOS. Nothing on your computer changes until you tap the last
+**Install** button. You can stop before that. Take it one page at a time.
+
+First, tell us your desktop. The pictures below change to match.
+
+<DesktopPicker />
+
+:::note[Your pages may look a little different]
+The pictures show the new TunaOS installer that our tests use. We did not check
+which installer your stick has. An older one may be on it.
+
+Its pages can look different. The questions are the same: language, keyboard,
+drive, name and password. If a page does not look like our picture, read the text.
+:::
+
+The pictures come from tests on a pretend computer. The drive in them is a
+pretend drive. Yours shows its real name and size. The orange boxes and numbers
+are ours. They are not part of the installer.
+
+## 1. Welcome
+
+**What to do**
+
+1. Read the first page.
+2. Tap **Install**. Its label can differ a little on your desktop.
+
+<InstallerShot page="live" />
+<InstallerShot page="tryinstall" />
+
+:::tip[You should see]
+A page with the name of your system, and a button that starts the install.
+:::
+
+:::info[If not]
+The installer is not on the screen? Look in the dock or the app list for its icon.
+:::
+
+*Try or install?* **Try** lets you look around. It changes nothing on your
+drive. The live system is slower than the real one, because it runs from the stick.
+
+## 2. Language
+
+**What to do**
+
+1. Tap your language.
+2. Tap **Next**.
+
+<InstallerShot page="language" />
+
+:::tip[You should see]
+Your language has a tick or a dot.
+:::
+
+## 3. Keyboard
+
+**What to do**
+
+1. Tap the layout that matches the letters on your keys.
+2. If the page has a test box, type a few letters in it.
+3. Tap **Next**.
+
+<InstallerShot page="keyboard" />
+
+:::tip[You should see]
+The letters in the test box match the keys that you press.
+:::
+
+:::info[If not]
+Wrong letters? Pick another layout. A wrong layout makes your password come out wrong.
+:::
+
+## 4. Time zone
+
+**What to do**
+
+1. Type or tap the city where you live.
+2. Tap **Next**.
+
+<InstallerShot page="timezone" />
+<InstallerShot page="session" />
+<InstallerShot page="source" />
+
+:::tip[You should see]
+Your city has a tick or a dot. If your desktop has no such page, it asks later (Step 6).
+:::
+
+*Why?* The time zone sets your clock. Some desktops ask if apps may know your
+place. You can leave that switch off.
+
+## 5. Pick the drive
+
+This page matters most, so take a moment. It lists the drives of your computer.
+TunaOS goes on the drive that you pick, and replaces what is on it.
+
+<Drawing id="i-pick-by-size" caption="Pick the big drive inside your computer. Not the stick." />
+
+**What to do**
+
+1. Find the drive inside your computer. Use its size to tell.
+2. Do not pick the USB stick that you started from.
+3. Tap the drive.
+4. Tap **Next**.
+
+<InstallerShot page="disk" />
+
+:::tip[You should see]
+One row marked with a tick or a dot. Its name and size match your drive.
+:::
+
+:::info[If not]
+No drive in the list? Read [Something went wrong](./troubleshooting.mdx#the-installer-shows-no-drives).
+A drive that is too small shows in grey. You cannot pick it. TunaOS needs at least 20 GB free on the drive. 50 GB or more is better.
+:::
+
+*Want to keep one drive?* We did not test a computer with two drives. Unplug the
+drive that you want to keep. To keep Windows, read [Keep Windows](./keep-windows.mdx).
+
+## 6. Lock your drive
+
+TunaOS keeps your files private with a lock on the drive. Most of the time you do
+not need to do anything. The installer picks a good choice for you.
+
+<Drawing id="recovery-key-diagram" caption="Your computer unlocks the drive. Your key is the backup." />
+
+<details>
+<summary>Curious how this works?</summary>
+
+There are three ways to unlock the drive.
+
+- **TPM.** A small security chip in your computer unlocks the drive. You type nothing. Take this if you can.
+- **Passphrase.** You type a secret phrase each time the computer starts.
+- **TPM and passphrase.** The chip unlocks the drive. Your phrase is the backup.
+
+</details>
+
+**What to do**
+
+1. If you see these choices, tap **TPM**.
+2. If you see no choice, do nothing. The installer picks for you.
+3. Tap **Next**.
+
+<InstallerShot page="encryption" />
+
+<ForDesktop is={['niri']}>
+
+If you pick a passphrase, the page asks you to type it twice.
+
+<InstallerShot page="passphrase" />
+
+</ForDesktop>
+
+:::tip[You should see]
+One choice has a tick or a dot. The installer also makes a recovery key for you. You will save it in [Step 5](./recovery-key.mdx).
+:::
+
+*What if my computer has no TPM?* Then the installer asks for a passphrase. Pick
+a long one that you can remember. Write it down too.
+
+## 7. Your name and password
+
+Some desktops ask for these here. Others ask at the first start ([Step 6](./first-start.mdx)).
+
+**What to do**
+
+1. Type your name.
+2. Type a user name. Use small letters and no spaces, for example alex.
+3. Type a password that you can remember. Type it again.
+4. Leave the computer name as it is.
+5. Tap **Next**.
+
+<InstallerShot page="account" />
+
+:::tip[You should see]
+The Next button turns on when both passwords match.
+:::
+
+*Why the password?* You sign in with it. It also lets you change the system. Do not
+reuse your bank password.
+
+## 8. Check everything
+
+This is the last page before the installer writes anything. It repeats your choices: the
+drive with its name and size, and your user. It asks you once more. The page
+tells you that the install cannot be undone.
+
+**What to do**
+
+1. Read the name and size of the drive. They must match the drive that you chose.
+2. Wrong? Tap **Back**. Nothing has changed yet.
+3. Right? Tap **Install**. This is the last button.
+
+<InstallerShot page="confirm" />
+
+:::tip[You should see]
+The page changes to a bar. The install starts.
+:::
+
+## 9. Wait
+
+The install takes 10 to 20 minutes. A test on a pretend computer took a few
+minutes. A real computer is slower.
+
+<Drawing id="i-wait" caption="Do not turn off the computer." />
+
+**What to do**
+
+1. Wait.
+2. Do not turn off the computer.
+3. Do not press any key.
+
+<InstallerShot page="progress" />
+
+:::tip[You should see]
+A page with a step name and a bar.
+:::
+
+:::info[If the bar looks stuck]
+In recent tests the bar did not move during the copy. It jumped to full at the
+end ([tunaOS#5167](https://github.com/tuna-os/tunaOS/issues/5167)). Wait. If
+nothing changes for 30 minutes, read [Something went wrong](./troubleshooting.mdx#the-install-fails-or-stops).
+:::
+
+If the install fails, the page says in one sentence if your drive changed. It
+has a **Try again** button.
+
+## 10. The recovery key
+
+When the copy ends, the installer shows your recovery key. The next page is the
+most important page of the guide. Do not tap **Done** before you saved the key.
+The installer waits on this screen while you read the next page. It does not
+time out, so take your time.
+
+<StepDone id="installer" next={{to: '/docs/install-guide/recovery-key', label: 'Next: Step 5, save your recovery key'}} />

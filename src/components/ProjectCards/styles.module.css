@@ -10,12 +10,123 @@
 .card {
   display: flex;
   flex-direction: column;
-  padding: 1.5rem;
+  overflow: hidden;
   border-radius: 6px;
   border: none;
   background: var(--tu-panel);
   color: var(--tu-ink);
   transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.category {
+  margin-bottom: 3.5rem;
+}
+
+.category:last-child {
+  margin-bottom: 0;
+}
+
+.catTitle {
+  margin: 0 0 0.4rem;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--tu-ink);
+}
+
+.catBlurb {
+  margin: 0 0 1.5rem;
+  max-width: 65ch;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--tu-dim);
+}
+
+.visual {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--tu-bg);
+}
+
+.visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.visualFallback {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+}
+
+.visualIcon {
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.92);
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.35));
+}
+
+.visualMark {
+  max-width: 55%;
+  max-height: 70%;
+  object-fit: contain;
+}
+
+/* The plain-English subtitle: what the app is for, in the words a
+   first-time visitor already knows, directly under the name. */
+.plain {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--tu-ink);
+}
+
+.tagline {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--tu-ink);
+}
+
+/* When a card has a plain subtitle, the tagline steps down to a
+   supporting line instead of competing with it. */
+.plain + .tagline {
+  font-weight: 500;
+  color: var(--tu-dim);
+}
+
+.actions {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.aboutBtn {
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 0.6rem;
+}
+
+.ghostRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.ghostRow .button {
+  flex: 1;
+  justify-content: center;
 }
 
 .card:hover {
@@ -107,11 +218,14 @@
 }
 
 .desc {
-  flex: 1;
-  margin: 0 0 1rem;
+  margin: 0 0 0.5rem;
   font-size: 0.88rem;
   line-height: 1.65;
   color: var(--tu-dim);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .links {

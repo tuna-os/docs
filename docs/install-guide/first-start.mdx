@@ -1,0 +1,158 @@
+---
+sidebar_position: 7
+title: "Step 6: Your first start"
+sidebar_label: "6. First start"
+description: What you should see when TunaOS starts from your own drive for the first time. Pictures for each desktop.
+---
+
+import {StepHeader, StepDone, DesktopPicker, InstallerShot, ForDesktop, FirstStartNote, Shot, Drawing} from '@site/src/components/Guide';
+
+<StepHeader n={6} />
+
+# Step 6: Your first start
+
+The computer now starts TunaOS from its own drive. The stick is out. Tell us your
+desktop to see the right pictures.
+
+<DesktopPicker />
+<FirstStartNote />
+
+## 1. Wait for the first screen
+
+**What to do**
+
+1. Wait. The first start takes longer than the next ones.
+2. The screen can go dark for a moment. This is normal.
+3. If the computer asks for a passphrase, type it. If it asks for the recovery key, see [Something went wrong](./troubleshooting.mdx#the-computer-asks-for-the-recovery-key).
+
+<Drawing id="i-wait" caption="The first start takes a little longer." />
+
+:::tip[You should see]
+A setup window, or a login screen with your name.
+:::
+
+:::info[If not]
+A black screen for more than five minutes? Hold the power button to shut down, then start again.
+:::
+
+## 2. Set up or log in
+
+<ForDesktop is={['gnome']}>
+
+GNOME shows a short setup. It asks about privacy, your time zone, your name and
+your password.
+
+**What to do**
+
+1. Tap **Start Setup**.
+2. Choose your privacy options. Leave **Location Services** on if you want maps and weather.
+3. Check the time zone. Tap your city.
+4. Type your name.
+5. Type a password twice.
+6. Tap **Start Using Albacore** on the last page.
+
+<Shot id="gnome-fb-welcome" caption="The first page of the setup." />
+<Shot id="gnome-fb-privacy" caption="Privacy." />
+<Shot id="gnome-fb-timezone" caption="Time zone." />
+<Shot id="gnome-fb-account" caption="Your name." />
+<Shot id="gnome-fb-password" caption="Your password. Type it twice." />
+<Shot id="gnome-fb-done" caption="The last page of the setup." />
+
+</ForDesktop>
+
+<ForDesktop is={['tuna']}>
+
+Tuna is GNOME with the TunaOS look. Its setup has the same pages as GNOME:
+Welcome, Privacy, Time zone, your name, your password and a last page.
+
+<Shot id="tuna-fb-done" caption="The last page of the setup." />
+
+</ForDesktop>
+
+<ForDesktop is={['pantheon']}>
+
+Pantheon asks for your language, keyboard and account. The installer did not ask.
+
+**What to do**
+
+1. Tap your language.
+2. Tap your keyboard layout.
+3. Type your name, a user name and a password twice.
+
+<Shot id="pantheon-fb-language" caption="Your language." />
+<Shot id="pantheon-fb-keyboard" caption="Your keyboard layout." />
+<Shot id="pantheon-fb-account" caption="Your account." />
+<InstallerShot page="login" />
+
+</ForDesktop>
+
+<ForDesktop is={['kde', 'cosmic', 'xfce', 'niri']}>
+
+The installer already asked for your name and password. The first start is the login screen.
+
+**What to do**
+
+1. Find your user name on the screen.
+2. Type your password.
+3. Press Enter.
+
+<InstallerShot page="login" />
+
+</ForDesktop>
+
+:::tip[You should see]
+Your desktop opens after you log in.
+:::
+
+## 3. Your desktop
+
+After you log in, the desktop opens. Some desktops show a first-run window.
+
+<InstallerShot page="desktop" />
+
+<ForDesktop is={['kde']}>
+
+KDE Plasma shows a Welcome window. Tap **Skip** to close it, or **Next** for a short
+tour. This picture shows that window over the desktop.
+
+</ForDesktop>
+
+<ForDesktop is={['cosmic']}>
+
+COSMIC shows a window about accessibility. It has a screen reader, a magnifier
+and a display scale. Make your choices and tap **Next**. This picture shows the
+window over the desktop.
+
+</ForDesktop>
+
+<ForDesktop is={['niri']}>
+
+niri opens clean, with no Welcome window. You control niri with the keyboard. To
+see the key shortcuts, press Super, Shift and the slash key together. The Super
+key is the Windows key. Read [the niri quick start](/docs/niri-quickstart).
+
+</ForDesktop>
+
+<ForDesktop is={['gnome', 'tuna']}>
+
+GNOME starts in the Activities view. You see the wallpaper and a dock. Tap the
+grid of dots to see all apps. Press the Super key (the Windows key) to come back.
+
+</ForDesktop>
+
+## 4. Look around
+
+- **Apps.** TunaOS adds apps for you: Firefox, Bazaar (an app store) and the Office Suite. The suite has Letters for text, Tables for numbers and Decks for slides. They download when the computer has a network. This can take a few minutes. Look in your app list for them.
+- **Wi-Fi.** Use the network icon at the top or in the panel.
+- **Updates.** See [Step 7](./updates-and-undo.mdx).
+- **The stick.** You can use it for other things now.
+
+<ForDesktop is={['gnome', 'tuna', 'kde', 'cosmic', 'niri']}>
+
+Your desktop also gets Compass, a launcher. Open it from your app list.
+
+</ForDesktop>
+
+Next, tick the boxes in [Did it work?](./did-it-work.mdx).
+
+<StepDone id="first-start" next={{to: '/docs/install-guide/updates-and-undo', label: 'Next: Step 7, updates and going back'}} />

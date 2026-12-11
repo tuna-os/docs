@@ -51,7 +51,6 @@ export default function Matrix(): ReactNode {
       description="The TunaOS distro × desktop image grid with live ISO state, plus a separate catalog of independently built BuildStream images.">
       <header className={page.hero}>
         <div className={clsx(page.heroInner, page.heroWide)}>
-          <span className={page.eyebrow}>Build matrix</span>
           <Heading as="h1" className={page.heroTitle}>
             Every base, every desktop, as it stands right now
           </Heading>
@@ -74,7 +73,6 @@ export default function Matrix(): ReactNode {
           <div className={page.sectionInner}>
             <div className={page.sectionHead}>
               <Heading as="h2" className={page.sectionTitle}>
-                <span className={page.sectionMark}>01.</span>
                 The matrix
               </Heading>
               <p className={page.sectionSub}>
@@ -108,7 +106,6 @@ export default function Matrix(): ReactNode {
           <div className={page.sectionInner}>
             <div className={page.sectionHead}>
               <Heading as="h2" className={page.sectionTitle}>
-                <span className={page.sectionMark}>02.</span>
                 The desktops
               </Heading>
               <p className={page.sectionSub}>
@@ -124,7 +121,6 @@ export default function Matrix(): ReactNode {
           <div className={page.sectionInner}>
             <div className={page.sectionHead}>
               <Heading as="h2" className={page.sectionTitle}>
-                <span className={page.sectionMark}>03.</span>
                 BuildStream image variants
               </Heading>
               <p className={page.sectionSub}>

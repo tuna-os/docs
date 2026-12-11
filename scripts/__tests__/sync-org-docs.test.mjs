@@ -32,18 +32,23 @@ import {
   filesToRemove,
   isRootDoc,
   markUnparseable,
+  syncedPagePaths,
+  unwrapMdxCodeBlocks,
   rejectExpressions,
+  rejectUnlistedElements,
   withFormatMd,
   slugify,
+  findCaseCollisions,
+  docOutputNames,
+} from '../sync-org-docs.mjs';
+import {
   listOrgRepos,
   checkListing,
   discoverRepos,
-  findCaseCollisions,
-  docOutputNames,
   PER_PAGE,
   DEFAULT_PAGE_SIZE,
   RETRY_DELAY_MS,
-} from '../sync-org-docs.mjs';
+} from '../lib/org-doc-source.mjs';
 
 // ── Test helpers ──────────────────────────────────────────────────────────────
 let pass = 0;
@@ -176,6 +181,17 @@ test('escapes the placeholders that broke ten consecutive sync runs (#359)', () 
   assert.match(sanitizeHtml('run it on <your> machine\n'), /&lt;your>/);
 });
 
+test('turns a link with a placeholder host into text plus code (corral deployment-modes, #742)', () => {
+  // Docusaurus fails the build on "Can't parse URL https://corral.<tailnet>.ts.net",
+  // which kept the daily sync red from 2026-11-08.
+  assert.equal(
+    sanitizeHtml('Open [the MagicDNS address](https://corral.<tailnet>.ts.net) now.\n'),
+    'Open the MagicDNS address (`https://corral.<tailnet>.ts.net`) now.\n',
+  );
+  const real = 'See [docs](https://example.com/a?b=1) and `[x](https://a.<b>.c)`.\n';
+  assert.equal(sanitizeHtml(real), real);
+});
+
 test('escapes a < that cannot start a tag (paperwm: <<, <-)', () => {
   assert.equal(sanitizeHtml('Use Super+<< to move, a <- b\n'), 'Use Super+&lt;&lt; to move, a &lt;- b\n');
 });
@@ -266,7 +282,7 @@ test('leaves an already self-closed void tag alone', () => {
 });
 
 test('self-closes every void element', () => {
-  for (const tag of ['br', 'hr', 'input', 'meta', 'link', 'source']) {
+  for (const tag of ['br', 'hr', 'input', 'source']) {
     assert.match(sanitizeHtml(`<${tag}>\n`), new RegExp(`<${tag} />`), `${tag} not closed`);
   }
 });
@@ -280,6 +296,24 @@ test('does not treat a shell placeholder as a tag', () => {
   // `corral ct create <name> --image <img>` lives in a fenced block.
   const src = '```\ncorral ct create <name> --image <img>\n```\n';
   assert.equal(sanitizeHtml(src), src);
+});
+
+test('escapes an element that acts on the page instead of marking up text', () => {
+  // Each of these is live in a built page: a framed document with the site's
+  // origin, a new base for every relative URL, a redirect, a foreign
+  // stylesheet, a plugin document.
+  const sources = [
+    '<iframe srcdoc="x"></iframe>\n',
+    '<base href="https://example.com/">\n',
+    '<meta http-equiv="refresh" content="0;url=https://example.com/">\n',
+    '<link rel="stylesheet" href="https://example.com/x.css">\n',
+    '<embed src="https://example.com/x.html" type="text/html">\n',
+  ];
+  for (const src of sources) {
+    const out = sanitizeHtml(src);
+    assert.ok(!out.includes('<'), out);
+    assert.equal(out, src.replace(/</g, '&lt;'));
+  }
 });
 
 // ── fixRelativeLinks ──────────────────────────────────────────────────────────
@@ -348,6 +382,17 @@ test('rewrites a relative src on a raw HTML img tag', () => {
 
 test('leaves an absolute src on an img tag alone', () => {
   const src = '<img src="https://example.com/a.png" />\n';
+  assert.equal(fixRelativeLinks(src, 'corral'), src);
+});
+
+test('rewrites a relative href on a raw HTML a tag', () => {
+  const out = fixRelativeLinks('<a href="docs/guide.md#start">guide</a> <a href="LICENSE"><img src="https://x/y.svg"></a>\n', 'corral');
+  assert.match(out, /href="https:\/\/github\.com\/tuna-os\/corral\/blob\/main\/docs\/guide\.md#start"/);
+  assert.match(out, /href="https:\/\/github\.com\/tuna-os\/corral\/blob\/main\/LICENSE"/);
+});
+
+test('leaves absolute, site-absolute and anchor hrefs alone', () => {
+  const src = '<a href="https://example.com/">a</a> <a href="/docs/x">b</a> <a href="#top">c</a> <a href="mailto:a@b.c">d</a>\n';
   assert.equal(fixRelativeLinks(src, 'corral'), src);
 });
 
@@ -503,10 +548,12 @@ test('leaves absolute and footnote definitions alone', () => {
 
 console.log('\nfrontmatter');
 
-test('emits position, label and status', () => {
+test('emits position, label, title and status', () => {
   const fm = frontmatter('Corral', 101, 'corral', 'stable');
   assert.match(fm, /sidebar_position: 101/);
   assert.match(fm, /sidebar_label: "Corral"/);
+  // Without a title the page is named after its file id: "index".
+  assert.match(fm, /\ntitle: "Corral"\nhide_title: true\n/);
   assert.match(fm, /status: stable/);
 });
 
@@ -711,6 +758,170 @@ asyncTest('rejectExpressions fails a page whose prose MDX would read as JavaScri
   assert.ok(await rejects('<img src={logo} />\n'));
   assert.ok(await rejects('import x from "y"\n\nText\n'));
   assert.ok(!(await rejects('Plain text, `{code}` and <img src="a.png" />.\n\n```\n{fenced}\n```\n')));
+});
+
+asyncTest('markUnparseable marks a page that hides MDX in an mdx-code-block fence', async () => {
+  // Docusaurus unwraps a ```mdx-code-block fence before compiling, so a
+  // JavaScript expression or import inside one reaches the build even though it
+  // looks like fenced code in the synced file. markUnparseable must see the
+  // same unwrapped body the build does and downgrade the page to CommonMark,
+  // or the upstream README's code runs at build time. An ordinary code fence
+  // carrying the same braces must stay untouched.
+  const dir = mkdtempSync(join(tmpdir(), 'mdx-fence-'));
+  const smuggled = join(dir, 'smuggled.md');
+  const ordinary = join(dir, 'ordinary.md');
+  writeFileSync(
+    smuggled,
+    subFrontmatter('Smuggled', 1) +
+      'Intro.\n\n```mdx-code-block\n{process.env}\n```\n\nOutro.\n',
+  );
+  writeFileSync(
+    ordinary,
+    subFrontmatter('Ordinary', 2) + 'A sample:\n\n```\n{process.env}\n```\n',
+  );
+  const marked = await markUnparseable([smuggled, ordinary]);
+  assert.equal(marked, 1, 'only the mdx-code-block page should be downgraded');
+  assert.ok(readFileSync(smuggled, 'utf8').includes('mdx:\n  format: md\n'));
+  assert.ok(!readFileSync(ordinary, 'utf8').includes('format: md'));
+});
+
+// Writes a page the way the sync does (sanitizeHtml, then front matter), runs
+// markUnparseable on it and returns what is on disk afterwards.
+async function syncedPage(source) {
+  const dir = mkdtempSync(join(tmpdir(), 'mdx-guard-'));
+  const path = join(dir, 'page.md');
+  writeFileSync(path, subFrontmatter('Page', 1) + sanitizeHtml(source));
+  const marked = await markUnparseable([path]);
+  return {marked, page: readFileSync(path, 'utf8')};
+}
+
+asyncTest('markUnparseable marks an expression between two code spans that hold comment markers', async () => {
+  // `<!--` and `-->` inside code spans are code to the parser, so the text
+  // between them is prose and the expression in it compiles. A guard that
+  // removes `<!-- … -->` from the text first never sees that expression.
+  const inline = await syncedPage('Write `<!--` to open. {process.env} Close with `-->`.\n');
+  assert.equal(inline.marked, 1);
+  assert.ok(inline.page.includes('mdx:\n  format: md\n'), inline.page);
+  const fenced = await syncedPage('```html\n<!--\n```\n\n{process.env}\n\n```html\n-->\n```\n');
+  assert.equal(fenced.marked, 1);
+  assert.ok(fenced.page.includes('mdx:\n  format: md\n'), fenced.page);
+});
+
+asyncTest('markUnparseable leaves no tag in a page whose markup sanitizeHtml read as code', async () => {
+  // Each source closes or opens code in a way CommonMark accepts and the
+  // sanitizer's patterns do not, so sanitizeHtml escapes nothing after it. The
+  // parser reads the markup as markup; the page must not keep it.
+  const script = '<script>document.title = 1</script>';
+  const sources = {
+    'closing fence with trailing spaces': '```\ncode\n```  \n\n' + script + '\n\n```\n',
+    'indented closing fence': '```\ncode\n   ```\n\n' + script + '\n\n```\n',
+    'tilde fence closed by a longer run': '~~~\ncode\n~~~~\n\n' + script + '\n\n~~~\n',
+    'four-backtick fence around a three-backtick line': '````\n```\n````\n\n' + script + '\n\n```\nx\n```\n',
+    'backtick in the info string': 'text\n\n``` a`b\n' + script + '\n\n```\nend\n',
+    'double-backtick code span': 'a `` x ` y `` ' + script + ' ` z\n',
+    'escaped backticks': 'a \\` ' + script + ' \\` b\n',
+  };
+  for (const [name, source] of Object.entries(sources)) {
+    const {marked, page} = await syncedPage(source);
+    assert.equal(marked, 1, name);
+    assert.ok(page.includes('mdx:\n  format: md\n'), name);
+    assert.ok(!page.slice(page.indexOf('\n---\n')).includes('<'), `${name}: ${page}`);
+    assert.ok(page.includes('&lt;script>'), name);
+  }
+});
+
+asyncTest('markUnparseable keeps a page that uses only listed elements and real code', async () => {
+  const {marked, page} = await syncedPage(
+    '<details>\n<summary>More</summary>\n\nText with <kbd>Ctrl</kbd> and <img src="https://example.com/a.png">.\n\n</details>\n\n' +
+      '<!-- a comment -->\n\n```html\n<script>alert(1)</script>\n<!-- {process.env} -->\n```\n\nUse `<script>` and `{braces}` in code.\n',
+  );
+  assert.equal(marked, 0, page);
+  assert.ok(page.includes('<details>') && page.includes('<script>alert(1)</script>'), page);
+});
+
+asyncTest('a file name cannot add a key to the front matter of its page', async () => {
+  // The docs/ loop makes the title of a page from its file name.
+  const name = 'x"\nmdx:\n  format: md\nslug: "zz';
+  const fm = subFrontmatter(name, 2);
+  assert.equal(fm.split('\n').length, subFrontmatter('Plain', 2).split('\n').length, fm);
+  assert.equal(JSON.parse(fm.match(/^title: (.*)$/m)[1]), name);
+  // So the guard reads the page. This one is not MDX (`{`), and as CommonMark
+  // its fence is inside an HTML block: the markup in it does not stay.
+  const dir = mkdtempSync(join(tmpdir(), 'mdx-name-'));
+  const path = join(dir, 'page.md');
+  writeFileSync(path, fm + sanitizeHtml('Text {\n\n<div>\n```\n<script>document.title = 1</script>\n```\n</div>\n'));
+  assert.equal(await markUnparseable([path]), 1);
+  assert.ok(!readFileSync(path, 'utf8').includes('<script'), readFileSync(path, 'utf8'));
+});
+
+asyncTest('markUnparseable checks a CommonMark page again after a later step rewrote it', async () => {
+  // First pass: the tab makes `<div>` indented code, so the line below it is
+  // a paragraph and its code span is code. The page keeps that text.
+  const first = await syncedPage('Text {\n\n\t<div>\n`<script>document.title = 1</script>`\n</div>\n');
+  assert.equal(first.marked, 1);
+  assert.ok(first.page.includes('mdx:\n  format: md\n') && first.page.includes('<script>'), first.page);
+  // markdownlint --fix writes one space for a hard tab (MD010). `<div>` then
+  // opens an HTML block, and the build reads the next line as markup.
+  const dir = mkdtempSync(join(tmpdir(), 'mdx-recheck-'));
+  const path = join(dir, 'page.md');
+  writeFileSync(path, first.page.replace('\t<div>', ' <div>'));
+  assert.equal(await markUnparseable([path]), 1);
+  const page = readFileSync(path, 'utf8');
+  assert.ok(!page.slice(page.indexOf('\n---\n')).includes('<'), page);
+  assert.equal(page.match(/\nmdx:\n  format: md\n/g).length, 1, page);
+  // A CommonMark page that passes is left as it is.
+  assert.equal(await markUnparseable([path]), 0);
+  assert.equal(readFileSync(path, 'utf8'), page);
+});
+
+test('syncedPagePaths lists the pages of the snapshot that are on disk', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'synced-pages-'));
+  const docs = join(dir, 'docs');
+  mkdirSync(join(docs, 'one'), {recursive: true});
+  writeFileSync(join(docs, 'one', 'index.md'), 'a');
+  writeFileSync(join(docs, 'one', 'guide.rst'), 'b');
+  const snapshot = join(dir, 'synced-docs.json');
+  writeFileSync(snapshot, JSON.stringify({
+    one: {pages: {'one/index': 'README.md', 'one/guide': 'docs/guide.rst', 'one/gone': 'docs/gone.md'}},
+    stale: {status: 'stale'},
+  }));
+  assert.deepEqual(syncedPagePaths(snapshot, docs), [join(docs, 'one', 'index.md'), join(docs, 'one', 'guide.rst')]);
+});
+
+asyncTest('markUnparseable reads a directive the way the build does and keeps the page', async () => {
+  // The build parses `:name` as a directive. Its attributes are not a JSX
+  // attribute list, and `{key=value}` after it is not an expression.
+  const {marked, page} = await syncedPage('Ratio 3:x, done :tada: and :kbd[Ctrl]{key=value}.\n\n:::note\n\nBody\n\n:::\n');
+  assert.equal(marked, 0, page);
+});
+
+asyncTest('rejectUnlistedElements reads the element name from the tree in both formats', async () => {
+  const {compile} = await import('@mdx-js/mdx');
+  const rejects = async (body, format) => {
+    try {
+      await compile(body, {format, remarkPlugins: [rejectUnlistedElements]});
+      return false;
+    } catch {
+      return true;
+    }
+  };
+  assert.ok(await rejects('<script>x</script>\n', 'mdx'));
+  assert.ok(await rejects('Text <iframe></iframe> text\n', 'mdx'));
+  // A JSX name is case-sensitive: `IMG` is a component, not the `img` element.
+  assert.ok(await rejects('<IMG />\n', 'mdx'));
+  assert.ok(!(await rejects('<details>\n<summary>x</summary>\n\nBody\n\n</details>\n', 'mdx')));
+  assert.ok(await rejects('<ScRiPt>x</ScRiPt>\n', 'md'));
+  assert.ok(await rejects('Text <base href="https://example.com/"> text\n', 'md'));
+  assert.ok(!(await rejects('<div>\n<img src="a.png">\n</div>\n\n`<script>`\n', 'md')));
+});
+
+asyncTest('unwrapMdxCodeBlocks strips only the mdx-code-block fence', () => {
+  const unwrapped = unwrapMdxCodeBlocks('a\n\n```mdx-code-block\n{x}\n```\n\nb\n');
+  assert.ok(!unwrapped.includes('mdx-code-block'));
+  assert.ok(/^\{x\}$/m.test(unwrapped));
+  // An ordinary fence is left exactly as it was.
+  const plain = 'a\n\n```\n{x}\n```\n';
+  assert.equal(unwrapMdxCodeBlocks(plain), plain);
 });
 
 // ── getStatusBanner ───────────────────────────────────────────────────────────

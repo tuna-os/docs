@@ -1,0 +1,698 @@
+/*
+ * The first-time install guide (docs/install-guide/).
+ *
+ * Phone first. Every tap target is 44 pixels or more high. Nothing is wider than
+ * the screen: pictures scale, code wraps, and lists stack. Colors come from the
+ * Infima variables, so the pages follow the light and the dark theme.
+ */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.small {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+/* ── Pictures ─────────────────────────────────────────────────────────── */
+
+.figure {
+  margin: 1.25rem 0 1.75rem;
+  max-width: 100%;
+}
+
+.figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+}
+
+/* Pictures of an app window are small. Do not stretch them past their size. */
+.figureApp img {
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+/* Drawings are vectors with large text. A phone shows them at full width. A big
+   screen does not stretch them past a comfortable size. */
+.figureDrawing img {
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+  border: 0;
+}
+
+.figureLink {
+  display: block;
+}
+
+.figure figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.source {
+  color: var(--ifm-color-emphasis-700);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.badgeReal {
+  background: rgba(42, 157, 92, 0.16);
+  color: #14663a;
+}
+
+.badgeDrawing {
+  background: rgba(255, 122, 26, 0.18);
+  color: #8a3f00;
+}
+
+[data-theme='dark'] .badgeReal {
+  background: rgba(126, 224, 168, 0.16);
+  color: #8be3b2;
+}
+
+[data-theme='dark'] .badgeDrawing {
+  background: rgba(255, 178, 122, 0.16);
+  color: #ffbc8a;
+}
+
+.noShot {
+  margin: 1rem 0 1.5rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--ifm-color-emphasis-400);
+  background: var(--ifm-color-emphasis-100);
+  border-radius: 0 6px 6px 0;
+}
+
+.forDesktop {
+  margin: 1rem 0;
+}
+
+/* ── Ticks, steps and progress ────────────────────────────────────────── */
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.35rem 0;
+}
+
+.check input {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: 0.1rem 0 0;
+  accent-color: var(--ifm-color-primary-darkest);
+  cursor: pointer;
+}
+
+.check label {
+  flex: 1;
+  padding-top: 0.15rem;
+  cursor: pointer;
+}
+
+.checklist {
+  margin: 1.25rem 0;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 10px;
+  background: var(--ifm-background-surface-color);
+}
+
+.checklistTitle {
+  margin: 0 0 0.25rem;
+  font-weight: 700;
+}
+
+.stepDone {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 2rem 0 1rem;
+}
+
+.stepDone :global(.button) {
+  white-space: normal;
+  max-width: 100%;
+  min-height: 48px;
+  flex: 1 1 14rem;
+}
+
+.stepHeader {
+  margin: 0 0 1.25rem;
+}
+
+.stepKicker {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.segments {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.segments li {
+  flex: 1 1 0;
+  margin: 0;
+}
+
+.segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-color-emphasis-800);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.segment:hover {
+  color: var(--ifm-color-emphasis-900);
+  text-decoration: none;
+  background: var(--ifm-color-emphasis-100);
+}
+
+.segmentHere {
+  background: var(--ifm-color-primary-darkest);
+  border-color: var(--ifm-color-primary-darkest);
+  color: #fff;
+}
+
+.segmentHere:hover {
+  color: #fff;
+  background: var(--ifm-color-primary-darkest);
+}
+
+.segmentDone:not(.segmentHere) {
+  border-color: #2a9d5c;
+  color: #14663a;
+}
+
+[data-theme='dark'] .segmentDone:not(.segmentHere) {
+  color: #8be3b2;
+}
+
+.progress {
+  margin: 1.5rem 0;
+}
+
+.progressLine {
+  margin: 0 0 0.5rem;
+}
+
+.bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--ifm-color-emphasis-200);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: #2a9d5c;
+  transition: width 0.2s;
+}
+
+.stepList {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepList li {
+  margin: 0;
+}
+
+.stepCard {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 64px;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 10px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+}
+
+.stepCard:hover {
+  border-color: var(--ifm-color-primary-darker);
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+}
+
+.stepNum {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ifm-color-primary-darkest);
+  color: #fff;
+  font-weight: 700;
+}
+
+.stepListDone .stepNum {
+  background: #1b7f4b;
+}
+
+.stepText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.stepTime {
+  font-size: 0.875rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.progressActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.progressActions :global(.button--lg) {
+  min-height: 48px;
+}
+
+/* ── Choices ──────────────────────────────────────────────────────────── */
+
+.choice {
+  margin: 1rem 0;
+}
+
+.choiceLabel {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+}
+
+.choiceButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.choiceButton {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.4rem 1rem;
+  border: 2px solid var(--ifm-color-emphasis-400);
+  border-radius: 8px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.choiceButton:hover {
+  border-color: var(--ifm-color-primary-darker);
+}
+
+.choiceButton[aria-pressed='true'] {
+  /* White text needs 4.5:1. primary-darkest computes to a blue near #3d8ad0
+     (3.65:1), so the pressed choice gets its own blue (#2b6cb0 is 5.42:1). */
+  background: #2b6cb0;
+  border-color: #2b6cb0;
+  color: #fff;
+}
+
+.picker {
+  margin: 1.25rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 10px;
+  background: var(--ifm-background-surface-color);
+}
+
+.panel {
+  margin: 1rem 0;
+}
+
+.panelTitle {
+  margin: 1.25rem 0 0.25rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid var(--ifm-color-emphasis-300);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* ── Logos and icons ─────────────────────────────────────────────────── */
+
+.stepIcon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.stepTop {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.5rem;
+}
+
+.stepTop .stepKicker {
+  margin: 0;
+}
+
+.logoChip {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid var(--ifm-color-emphasis-300);
+}
+
+.logoChip img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.choiceButton .logoChip {
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+
+.credits img {
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
+}
+
+.credits ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 52px;
+  margin: 0;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 10px;
+  background: var(--ifm-background-surface-color);
+}
+
+.card .logoChip {
+  width: 36px;
+  height: 36px;
+}
+
+.card .logoChip img {
+  width: 26px;
+  height: 26px;
+}
+
+.helpLine {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.mark {
+  vertical-align: text-bottom;
+}
+
+/* ── Boot keys ────────────────────────────────────────────────────────── */
+
+.search {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  border: 2px solid var(--ifm-color-emphasis-400);
+  border-radius: 8px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  font: inherit;
+}
+
+.brandList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.6rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 10px;
+  background: var(--ifm-background-surface-color);
+}
+
+.brandName {
+  font-weight: 700;
+}
+
+.brandKey {
+  font-size: 1.05rem;
+}
+
+.brandNote {
+  font-size: 0.875rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+/* ── Continue on your phone ───────────────────────────────────────────── */
+
+.phone {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 12px;
+  background: var(--ifm-background-surface-color);
+}
+
+.phone p {
+  margin: 0 0 0.5rem;
+}
+
+.phoneTitle {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.phoneLink code {
+  overflow-wrap: anywhere;
+}
+
+.qr {
+  flex: none;
+  width: 132px;
+  height: 132px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+@media (max-width: 720px) {
+  .phone {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* A phone cannot scan its own screen. */
+  .qr {
+    display: none;
+  }
+
+  .brandList {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── The print sheet for the recovery key ─────────────────────────────── */
+
+.printSheet {
+  margin: 1.25rem 0;
+  padding: 1.25rem;
+  border: 2px dashed var(--ifm-color-emphasis-500);
+  border-radius: 10px;
+  background: #fff;
+  color: #111;
+}
+
+.printTitle {
+  margin: 0 0 0.75rem;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.printLine {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin: 0 0 0.6rem;
+}
+
+.blank {
+  flex: 1;
+  border-bottom: 1px solid #111;
+  height: 1.4rem;
+}
+
+.printHelp {
+  margin: 0.75rem 0;
+  font-size: 0.95rem;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.25rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.groups li {
+  margin: 0;
+}
+
+.groupNum {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.boxes {
+  display: flex;
+  gap: 3px;
+}
+
+.box {
+  flex: 1 1 0;
+  min-width: 0;
+  aspect-ratio: 1;
+  max-width: 2.1rem;
+  border: 1.5px solid #111;
+  border-radius: 3px;
+}
+
+@media (max-width: 480px) {
+  .groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  /* While the recovery key page shows, print the content and not the site. */
+  :global(body.guide-print) :global(.navbar),
+  :global(body.guide-print) :global(.footer),
+  :global(body.guide-print) :global(.theme-doc-sidebar-container),
+  :global(body.guide-print) :global(.pagination-nav),
+  :global(body.guide-print) :global(.theme-doc-toc-desktop),
+  :global(body.guide-print) :global(.theme-doc-breadcrumbs),
+  :global(body.guide-print) :global(.theme-doc-footer),
+  :global(body.guide-print) :global(.theme-edit-this-page),
+  :global(body.guide-print) .stepDone,
+  :global(body.guide-print) .segments,
+  :global(body.guide-print) .noPrint {
+    display: none !important;
+  }
+
+  :global(body.guide-print) :global(.theme-doc-markdown) {
+    max-width: none;
+  }
+
+  :global(body.guide-print) .figure,
+  :global(body.guide-print) .printSheet {
+    break-inside: avoid;
+  }
+
+  /* "Print this sheet" prints the sheet and nothing else. */
+  :global(body.guide-print-only) * {
+    visibility: hidden;
+  }
+
+  :global(body.guide-print-only) .printSheet,
+  :global(body.guide-print-only) .printSheet * {
+    visibility: visible;
+  }
+
+  :global(body.guide-print-only) .printSheet {
+    position: absolute;
+    inset: 0 0 auto 0;
+    border: 2px solid #111;
+  }
+
+  /* Open every choice, so a printed page has all of them. */
+  .panel {
+    display: block;
+  }
+}
+
+.noPrint {
+  display: block;
+}

@@ -4,31 +4,35 @@ sidebar_position: 1
 
 # Welcome to TunaOS
 
-## Modern Cloud-Native Enterprise Linux
+## An experiment: how little can the distribution matter?
 
-TunaOS is a set of desktop operating systems that use **Bootc**. Enterprise
-Linux 10 is the base: AlmaLinux and CentOS Stream. TunaOS is a fork of
-[Bluefin LTS](https://github.com/ublue-os/bluefin-lts) for the next generation
-of enterprise desktops.
+TunaOS is a set of desktop operating systems that use **Bootc**. It tests one
+idea. Once you use the desktop, the Linux distribution under it should not
+matter. You should get the same desktop, the same installer, the same update
+model, the same first boot and the same accessibility. The base can be
+AlmaLinux, CentOS Stream, Fedora, Ubuntu, Debian, Arch, openSUSE or GNOME OS.
 
-Enterprise Linux gives **stability and long-term support**. Developers and
-workstation users also need **new tools**. TunaOS supplies both.
+It is an act of AI hubris. AI agents build and test most of it, under human
+direction. So this site shows what we proved, with a link to each run. It also
+says what is not. Read [How we test the install](validation.mdx) for the grid,
+and the [FAQ](faq.md#is-it-really-the-same-on-every-distro) for the short answer.
 
-## Start here
-
-Follow the **[quick-start guide](getting-started.md)** to choose a variant and
-desktop, then install, rebase, or try TunaOS in a VM.
+TunaOS began as a fork of [Bluefin LTS](https://github.com/ublue-os/bluefin-lts)
+for enterprise desktops. The Enterprise Linux 10 images are still the
+flagship.
 
 ## Why TunaOS?
 
+- **One experience**: The same installer flow, the same encryption and the
+  same update model. It holds on each base that passes the test.
 - **Latest GNOME**: The newest GNOME on a stable base, with the
-  Enterprise Linux toolchain. You get new desktop features and a stable system.
+  Enterprise Linux toolchain.
 - **Baked-in Homebrew**: Homebrew is installed. You get immediate access to
   a large library of command-line tools and fonts.
 - **Bootc Technology**: Modern container technology makes the system
   immutable, reliable, and easy to reproduce.
-- **Enterprise DNA**: AlmaLinux 10 and CentOS 10 are the base. Support
-  continues for as many as 10 years.
+- **Choice of base**: AlmaLinux 10 and CentOS 10 give support for as many as
+  10 years. Fedora, Ubuntu, Debian, Arch and openSUSE give newer packages.
 - **Flathub Enabled**: Flathub is on at installation. A full set of desktop
   applications is available immediately.
 
@@ -39,7 +43,14 @@ desktop, then install, rebase, or try TunaOS in a VM.
 | **[Albacore](albacore)** | AlmaLinux 10 | **Flagship** Stable Enterprise Desktop |
 | **[Yellowfin](yellowfin)** | AlmaLinux Kitten | Developers / Daily Drivers |
 | **[Skipjack](skipjack)** | CentOS Stream 10 | Upstream Testing |
-| **[Bonito](bonito)** | Fedora 44 | Beta (published for testing) |
+| **[Bonito](bonito)** | Fedora 44 | Newest Fedora (published for testing) |
+| **[Grouper](grouper)** | Ubuntu 26.04 | Ubuntu on bootc (beta) |
+| **[Gurnard](gurnard-pantheon)** | Ubuntu 24.04 LTS | Retired 2026-12-04; Pantheon is on Marlin |
+| **[Marlin](marlin)** | Arch Linux | Rolling packages |
+
+The [variant guide](choosing-a-variant) lists the others: Redfin, Hummingbird,
+Flounder, Sailfin and Guppy. It also shows what the installer test found on
+each one.
 
 ## Specialized Editions
 
@@ -52,38 +63,41 @@ Albacore and Yellowfin are the primary variants. Each one has these editions:
 
 ### Desktop Flavors
 
-Six desktop environments are available:
+Seven desktop flavors are available. A base does not have all of them.
 
-- **GNOME**: The polished default — latest GNOME, backported to Enterprise Linux.
+- **Tuna**: The TunaOS-branded GNOME. Each variant has one.
+- **GNOME**: The default. Latest GNOME, backported to Enterprise Linux.
 - **KDE Plasma**: A desktop environment with many options, for power users.
 - **COSMIC**: The new desktop environment from System76. It uses Rust.
 - **Niri**: A scrollable tiling compositor. It manages windows differently.
 - **XFCE**: The classic lightweight desktop, on the new xfwl4 Wayland compositor.
-- **Pantheon**: elementary OS's simple, minimal desktop (Gurnard).
+- **Pantheon**: elementary OS's simple, minimal desktop (Marlin).
 
 ## Next Steps
 
 To start:
 
-1. **[Pick Your Variant](choosing-a-variant)** - Choose the right base and desktop for your needs.
-2. **[System Requirements](system-requirements)** - Make sure the system supports your hardware.
-3. **[Installation Guide](installation)** - Read how to install TunaOS.
-4. **[Download ISOs](/download)** - Get a pre-built image.
+1.  **[Pick Your Variant](choosing-a-variant)** - Choose the right base and desktop for your needs.
+2.  **[System Requirements](system-requirements)** - Make sure the system supports your hardware.
+    Then see [How we test the install](validation) for what is proven.
+3.  **[Download and install](/download)** - Make a USB installer, or try TunaOS from Windows.
 
 ## Beyond the OS
 
-TunaOS is more than its images. It is a set of tools that build the images,
-install them, and distribute them:
+TunaOS is also a set of tools. The tools build the images, install them,
+and distribute them:
 
-- **[Tacklebox](/docs/tacklebox)** — makes multi-boot USB drives, disk images,
+- **[Tacklebox](/docs/tacklebox)**: makes multi-boot USB drives, disk images,
   and deduplicated ISOs from OCI images.
-- **[Tromsø](/docs/tromso)** (KDE), **[XFCE Linux](/docs/xfce-linux)**, and
-  **[Dakota](https://github.com/tuna-os/tunaos)** (GNOME) — "distroless"
-  desktops. A declarative BuildStream pipeline makes them on top of the
-  [Freedesktop SDK](https://freedesktop-sdk.io/).
-- **[tunaos-packages](/docs/tunaos-packages)** — the RPM build system. It
+- **[Tromsø, Brussels and Athens](siblings)**: desktops (KDE, XFCE and
+  Pantheon) built with BuildStream. They are built on the
+  [Freedesktop SDK](https://freedesktop-sdk.io/) or GNOME OS, not on a distro.
+  **[Dakota](/dakota)** (GNOME) is the related Bluefin image.
+- **[Ubuntu Core Desktop](ubuntu-core-desktop)**: Canonical's snap-based
+  desktop. We build it and boot-test it in CI. We do not publish it.
+- **[tunaos-packages](/docs/tunaos-packages)**: the RPM build system. It
   adds GNOME 50 to EL10.
-- **[Tavern](/docs/tavern)** and **[bluefin-cli](/docs/bluefin-cli)** — tools
+- **[Tavern](/docs/tavern)** and **[bluefin-cli](/docs/bluefin-cli)**: tools
   for the desktop and the shell.
 
 The **[Projects page →](/projects)** has the full list.

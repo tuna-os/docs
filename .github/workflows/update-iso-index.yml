@@ -1,6 +1,9 @@
-# Regenerates static/iso-index.json from the live R2 bucket so the
-# /download page reflects whatever ISOs are actually published, with no
-# per-product code changes here.
+# Retired 2026-11-30: ISOs are no longer published to R2 (the bucket is
+# empty by design; images ship via GHCR and Media Writer, release ISOs via
+# GitHub Releases). The schedule below is disabled so the automation stops
+# refreshing an empty index. Kept on workflow_dispatch for manual use until
+# the index is re-sourced (GitHub Releases), then this file goes away.
+# See tuna-os/tunaOS#5209 and docs PR #831.
 #
 # Lists the bucket with rclone (org-wide R2 secrets, same as the ISO
 # repos), transforms the listing with scripts/build-iso-index.mjs, and
@@ -14,10 +17,9 @@
 name: update-iso-index
 
 on:
-  schedule:
-    # Every 6 hours — frequent enough to catch new nightly/weekly ISOs
-    # without spamming commits (the step only commits on a real diff).
-    - cron: '0 */6 * * *'
+  # Disabled: R2 no longer carries ISOs (see header). Manual runs only.
+  #  schedule:
+  #    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 concurrency:
@@ -27,6 +29,7 @@ concurrency:
 permissions:
   contents: write
   pull-requests: write
+  actions: write # dispatch lint.yml on the PR branch
 
 jobs:
   update-index:
@@ -36,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1 # zizmor: ignore[artipacked] create-pull-request pushes the branch from this checkout
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 26
 
@@ -71,6 +74,18 @@ jobs:
           body: |
             Automated refresh of the R2 ISO inventory for /download.
             Auto-merges after the required checks pass.
+
+      # A PR opened with GITHUB_TOKEN starts no pull_request workflow runs, so
+      # the required Lint checks never report on it. workflow_dispatch is the
+      # documented exception: the run it creates attaches its check runs to
+      # the head of this branch, which is the PR's head commit.
+      - name: Run Lint against the PR branch
+        if: steps.cpr.outputs.pull-request-operation == 'created' || steps.cpr.outputs.pull-request-operation == 'updated'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: automation/update-iso-index
+        run: gh workflow run lint.yml --ref "$BRANCH" --repo "$GITHUB_REPOSITORY"
 
       - name: Enable auto-merge
         if: steps.cpr.outputs.pull-request-number != ''

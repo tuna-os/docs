@@ -1,0 +1,65 @@
+{
+  "video": "usb-installed.mp4",
+  "fps": 10,
+  "frames": 2193,
+  "seconds": 219.3,
+  "grab_errors": 2,
+  "marks": [
+    {
+      "t": 16.9,
+      "shot": "5-first-boot-setup"
+    },
+    {
+      "t": 23.04,
+      "shot": "5-setup-01"
+    },
+    {
+      "t": 27.8,
+      "shot": "5-setup-02"
+    },
+    {
+      "t": 33.7,
+      "shot": "5-setup-city"
+    },
+    {
+      "t": 37.6,
+      "shot": "5-setup-city"
+    },
+    {
+      "t": 41.51,
+      "shot": "5-setup-city"
+    },
+    {
+      "t": 44.31,
+      "shot": "5-setup-06"
+    },
+    {
+      "t": 58.4,
+      "shot": "5-setup-07"
+    },
+    {
+      "t": 72.36,
+      "shot": "5-setup-08"
+    },
+    {
+      "t": 76.83,
+      "shot": "5-setup-last"
+    },
+    {
+      "t": 137.19,
+      "shot": "5-session"
+    },
+    {
+      "t": 138.4,
+      "shot": "6-desktop-status"
+    },
+    {
+      "t": 197.98,
+      "shot": "7-switch"
+    },
+    {
+      "t": 218.9,
+      "shot": "7-switch-rollback"
+    }
+  ]
+}

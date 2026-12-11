@@ -26,7 +26,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 26
           cache: npm
@@ -37,10 +37,31 @@ jobs:
       - name: Build the site
         run: npm run build
 
+      # Workers Builds deploys every push to main. This job can wait for a
+      # runner, and then finish after a newer commit is live. Its deploy would
+      # then put the older build back (on 2026-12-03 a run for 888f73fb
+      # replaced the deploy of #885 nine seconds after it went live). The
+      # newer commit has these index files too, so a push run whose commit is
+      # no longer the head of main does not deploy.
+      - name: Check that this commit is still the head of main
+        id: head
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          head=$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}" refs/heads/main | cut -f1)
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$head" != "$SHA" ]; then
+            echo "::notice::main moved on to ${head}; its Workers Build deploys the site, so this run does not."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install Wrangler
+        if: steps.head.outputs.deploy == 'true'
         run: npm install -g wrangler@4 # zizmor: ignore[adhoc-packages] major is pinned; a lockfile entry would change the deploy
 
       - name: Deploy to Cloudflare Workers
+        if: steps.head.outputs.deploy == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -64,7 +64,7 @@ Use this path to install on a physical machine.
    drive with Rufus or another image writer. Check the destination: the image writer erases that USB drive.
 4. Boot the USB from your firmware's boot menu. Review the
    [Secure Boot guide](secure-boot.md) if it does not boot.
-5. Follow the [installation guide](installation.md) and
+5. Follow the [installation guide](/download) and
    [installer walkthrough](installer.mdx). Check the target disk before
    you confirm installation, then reboot and remove the USB.
 

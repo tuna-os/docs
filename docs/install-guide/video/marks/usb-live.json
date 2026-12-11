@@ -1,0 +1,65 @@
+{
+  "video": "usb-live.mp4",
+  "fps": 10,
+  "frames": 2509,
+  "seconds": 250.9,
+  "grab_errors": 3,
+  "marks": [
+    {
+      "t": 41.75,
+      "shot": "1-live-boot"
+    },
+    {
+      "t": 56.83,
+      "shot": "2-page-01"
+    },
+    {
+      "t": 75.67,
+      "shot": "2-page-02"
+    },
+    {
+      "t": 82.95,
+      "shot": "2-page-03"
+    },
+    {
+      "t": 86.95,
+      "shot": "2-installer-pages"
+    },
+    {
+      "t": 96.02,
+      "shot": "3-step-01"
+    },
+    {
+      "t": 108.01,
+      "shot": "3-step-02"
+    },
+    {
+      "t": 119.78,
+      "shot": "3-step-03"
+    },
+    {
+      "t": 125.97,
+      "shot": "3-step-04"
+    },
+    {
+      "t": 129.55,
+      "shot": "3-progress"
+    },
+    {
+      "t": 226.84,
+      "shot": "3-install"
+    },
+    {
+      "t": 227.36,
+      "shot": "4-unlock"
+    },
+    {
+      "t": 240.87,
+      "shot": "4-after-key"
+    },
+    {
+      "t": 246.93,
+      "shot": "4-done"
+    }
+  ]
+}
