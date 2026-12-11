@@ -48,7 +48,7 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Use TunaOS',
       collapsed: false,
-      items: ['desktop-comparison', 'accessibility', 'plasma-shortcuts', 'layering', 'smart-card-login', 'bootc-rollback', 'user-data-backup-strategy', 'verifying-downloads', 'ublue-ecosystem', 'bootc-resources'],
+      items: ['desktop-comparison', 'accessibility', 'plasma-shortcuts', 'layering', 'smart-card-login', 'bootc-rollback', 'troubleshooting', 'user-data-backup-strategy', 'verifying-downloads', 'ublue-ecosystem', 'bootc-resources'],
     },
     {
       type: 'category',

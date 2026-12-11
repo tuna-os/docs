@@ -128,3 +128,6 @@ For the NVIDIA images, see [the variant guide](choosing-a-variant.md).
 - [Start your computer from the USB stick](install-guide/start-from-usb.mdx)
 - [LUKS & TPM 2.0 Reference](bootc-migrate/luks-testing.md)
 - [Runtime issues](tunaos/troubleshooting.md)
+
+For checks across desktops, hardware, and updates, see the
+[system diagnosis guide](troubleshooting.md).
