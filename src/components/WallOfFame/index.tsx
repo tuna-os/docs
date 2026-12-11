@@ -24,7 +24,6 @@ export default function WallOfFame(): ReactNode {
   return (
     <section className={styles.wall} aria-label="Wall of fame">
       <div className="container">
-        <span className={styles.eyebrow}>Wall of fame</span>
         <Heading as="h2" id="contributors" className={styles.title}>
           {contributors.length} contributors
         </Heading>

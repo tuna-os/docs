@@ -44,16 +44,13 @@ export default function IsoBuilderPage(): ReactNode {
       description="Pick a TunaOS image, then download its ISO or build a custom one in your browser.">
       <header className={styles.hero}>
         <div className={styles.heroInner}>
-          <span className={styles.eyebrow}>Find an image</span>
           <Heading as="h1" className={styles.heroTitle}>
             Pick an image, then take it or build it
           </Heading>
           <p className={styles.heroLede}>
-            Four questions land you on one image. From there you can download its live
-            ISO, copy the one-line rebase command, or hand it to the in-browser builder
-            for an ISO with your own flatpak set. Flavors that have qualified for
-            browser generation link here with a preset — variant, flavor, and
-            platform already filled in.
+            A few questions land you on one image. From there you can download its ISO,
+            copy the command that switches an existing system to it, or build an ISO with
+            your own apps in your browser.
           </p>
         </div>
       </header>
@@ -63,7 +60,6 @@ export default function IsoBuilderPage(): ReactNode {
           <div className={styles.sectionInner}>
             <div className={styles.sectionHead}>
               <Heading as="h2" className={styles.sectionTitle}>
-                <span className={styles.sectionMark}>01.</span>
                 Which image
               </Heading>
               <p className={styles.sectionSub}>
@@ -80,7 +76,6 @@ export default function IsoBuilderPage(): ReactNode {
           <div className={styles.sectionInner}>
             <div className={styles.sectionHead}>
               <Heading as="h2" className={styles.sectionTitle}>
-                <span className={styles.sectionMark}>02.</span>
                 Build a custom ISO
               </Heading>
               <p className={styles.sectionSub}>
@@ -105,16 +100,13 @@ export default function IsoBuilderPage(): ReactNode {
             <div className={clsx(styles.btnRow, styles.btnRowLeft)}>
               <Link
                 className={clsx('button', styles.btnPrimary)}
-                href={`${APP_URL}/?image=tuna-os/guppy:base`}>
+                href={`${APP_URL}/?image=tuna-os/bonito:tuna`}>
                 Open the builder
               </Link>
-              <Link className={clsx('button', styles.btnGhost)} to="/docs/iso-builder">
-                Read the guide
+              <Link className={clsx('button', styles.btnGhost)} to="/docs/install-guide/start-from-usb">
+                After the download: start from USB
               </Link>
             </div>
-            <p className={styles.note}>
-              Experimental preview — currently hosted at a test URL.
-            </p>
           </div>
         </section>
 
@@ -122,7 +114,6 @@ export default function IsoBuilderPage(): ReactNode {
           <div className={clsx(styles.sectionInner, styles.sectionNarrow)}>
             <div className={styles.sectionHead}>
               <Heading as="h2" className={styles.sectionTitle}>
-                <span className={styles.sectionMark}>03.</span>
                 How the build works
               </Heading>
             </div>

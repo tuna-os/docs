@@ -8,11 +8,12 @@ Each day, the sync copies pages from projects in `tuna-os` into this site.
 Fix copied content in its source repository. Direct edits to generated pages
 can be lost on the next sync.
 
-The implementation has three main parts:
+The implementation has five main parts:
 
 - [Workflow](https://github.com/tuna-os/docs/blob/main/.github/workflows/sync-org-docs.yml): schedule, build, and sync PR.
-- [Sync script](https://github.com/tuna-os/docs/blob/main/scripts/sync-org-docs.mjs): repository discovery, filters, copies, and removals.
+- [Sync script](https://github.com/tuna-os/docs/blob/main/scripts/sync-org-docs.mjs): filters, copies, and removals.
 - [Transform helpers](https://github.com/tuna-os/docs/blob/main/scripts/lib/org-doc-transform.mjs): changes to links, HTML cleanup, and page metadata.
+- [Source adapter](https://github.com/tuna-os/docs/blob/main/scripts/lib/org-doc-source.mjs): repository discovery, count checks, retry policy, and shallow clones.
 - [Sync configuration](https://github.com/tuna-os/docs/blob/main/scripts/sync-org-docs.config.json): protected directories, their rationale, and root-document filters.
 
 ## How sync works
@@ -21,7 +22,7 @@ The `sync-org-docs` workflow runs at **06:00 UTC each day** (`0 6 * * *`).
 Maintainers can also run it through `workflow_dispatch`. Its job runs only in
 `tuna-os/docs`, so a fork does not run the sync job.
 
-1. The workflow checks out the site, sets up Node.js 24, and runs `npm ci`.
+1. The workflow checks out the site, sets up Node.js 26, and runs `npm ci`.
 2. The script uses `gh api` to list repositories in the organization, across
    all pages. It excludes archived repositories and names in `SKIP`.
 3. It maps each remaining repository to a lowercase slug. `PROJECTS` can
@@ -30,18 +31,55 @@ Maintainers can also run it through `workflow_dispatch`. Its job runs only in
    The branch can be `dev` or `master`; it does not assume `main`.
 5. It writes selected documents into `docs/<slug>/`, then removes eligible
    files that the source no longer supplies. It removes each temporary clone
-   after it processes that repository.
+   after it processes that repository. It copies only regular files inside the
+   clone. It skips a symbolic link, because a link can name a file on the
+   machine that runs the sync.
 6. It reports coverage, fails if any repository failed, and checks all paths
    under `docs/` for names that differ only in case.
 7. It checks each page written by this run for MDX compatibility. A page that
    cannot compile gets `mdx: {format: md}` in its front matter. Docusaurus then
    reads it as CommonMark; raw HTML can appear as text.
-8. The workflow runs `npm run build`. Only after that succeeds does it create
-   or update a PR from `automation/sync-org-docs`, titled
-   `chore: sync org-wide project docs`. It opens no PR when nothing changed.
+8. The workflow applies the automatic markdownlint fixes to the changed and
+   new Markdown files under `docs/`. It uses the same `markdownlint-cli`
+   release as `lint.yml`. These fixes can change list markers and blank lines,
+   so a synced page can differ from its source file. The step skips the MD034
+   fix. That fix wraps a bare URL in `<...>`, and MDX cannot compile it.
+9. The workflow runs `node scripts/sync-org-docs.mjs --recheck`. The
+   markdownlint fixes can change how the parser reads a page. This step checks
+   each synced page in `src/data/synced-docs.json` again, as the build reads
+   it. It also checks pages that are CommonMark already. It adds the same
+   CommonMark front matter as step 7. If a page also fails the CommonMark
+   check, the step escapes each less-than sign in it.
+10. The workflow runs `npm run build`. Only after that succeeds does it create
+    or update a PR from `automation/sync-org-docs`, titled
+    `chore: sync org-wide project docs`. It opens no PR when nothing changed.
 
 A maintainer must review and merge the sync PR. A successful run alone does not
 publish content. A push to `main` starts the production build and deployment.
+
+### Source revision and freshness
+
+Synced pages show a compact source indicator after their first refresh with
+provenance enabled. Its link names the source file at the commit that
+the sync inspected. The timestamp is the last successful source fetch,
+not the time of a site build or a change to the source file. It does not
+claim that the source has no newer commits.
+
+The sync generates `src/data/synced-docs.json` from the files it copies,
+including renamed pages. This is a checked snapshot, not a project registry.
+Protected pages have no generated source entry. Existing pages gain entries
+on the next successful sync; the first snapshot is for rust-atomicwrites.
+
+If a refresh fails, the sync retains the prior revision, paths, content, and
+fetch time. It records a stale/error status. The indicator then reports the failed
+refresh. The command still exits nonzero, and the workflow still stops before
+it opens a publication PR. A failed run does not automatically publish its
+stale status. A successful retry replaces it with the new snapshot.
+
+`npm run build` reads checked pages and metadata. It does not run the sync,
+contact source repositories, or rewrite provenance. A build of an old or
+stale snapshot cannot give it a new fetch time. Run the sync explicitly
+to refresh sources, and review its content and metadata together.
 
 ### Which files become pages
 
@@ -177,6 +215,7 @@ Trace the change through these steps:
    branch. The sync excludes open source PRs and changes on other branches.
 2. Check the filters below and confirm the filename and source directory are
    eligible. Look for `hand-authored` or a repository failure in the sync log.
+   The sync does not copy a document that is a symbolic link in the source.
 3. Inspect the latest sync PR for the generated file. If the sync or build
    fails, the workflow skips the PR step. A no-change run creates no new PR.
 4. Confirm that the sync PR merged and the production deployment succeeded.
@@ -233,11 +272,16 @@ skip list.
 To reproduce a sync locally, follow the repository's
 [setup and validation instructions](https://github.com/tuna-os/docs/blob/main/CONTRIBUTING.md).
 Use a clean, disposable worktree with dependencies installed, GitHub CLI,
-Git, Node.js 24, and a configured `GH_TOKEN`. The command contacts GitHub,
-clones repositories, and **writes and removes files under `docs/`**:
+Git, Node.js 26, and a configured `GH_TOKEN`. The command contacts GitHub,
+clones repositories, and **writes and removes files under `docs/`**. The
+second and third lines apply the same markdownlint fixes as the workflow. The
+fourth line checks the synced pages again, as the workflow does after the fixes:
 
 ```bash
 node scripts/sync-org-docs.mjs
+mapfile -t synced < <( { git diff --name-only -- 'docs/**/*.md'; git ls-files --others --exclude-standard -- 'docs/**/*.md'; } | sort -u)
+[ "${#synced[@]}" -eq 0 ] || npx --yes markdownlint-cli@0.49.1 --fix "${synced[@]}" --disable MD034
+node scripts/sync-org-docs.mjs --recheck
 git diff --stat
 git diff -- docs/
 node scripts/__tests__/sync-org-docs.test.mjs

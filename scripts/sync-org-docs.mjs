@@ -10,11 +10,11 @@
 // Usage:
 //   node scripts/sync-org-docs.mjs
 
-import {execSync} from 'node:child_process';
-import {existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync} from 'node:fs';
-import {dirname, join} from 'node:path';
+import {existsSync, lstatSync, readFileSync, readdirSync, realpathSync, writeFileSync, mkdirSync, rmSync} from 'node:fs';
+import {dirname, join, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {
+  HTML_ELEMENTS,
   sanitizeHtml,
   fixRelativeLinks,
   onProse,
@@ -24,6 +24,11 @@ import {
   getStatusBanner,
   readmeIndex,
 } from './lib/org-doc-transform.mjs';
+import {
+  cloneRepo,
+  discoverRepos,
+  ORG,
+} from './lib/org-doc-source.mjs';
 
 // Projects that get their own doc section. Add a slug → label entry to
 // give a repo a human-readable name; repos not listed here still get
@@ -32,7 +37,14 @@ const PROJECTS = {
   tunaOS:      {label: 'TunaOS',           icon: '🐟', slug: 'tunaos',          status: 'stable'},
   tacklebox:   {label: 'Tacklebox',        icon: '🧰', slug: 'tacklebox',       status: 'stable'},
   tromso:      {label: 'Tromsø',           icon: '🏔️', slug: 'tromso',           status: 'alpha'},
-  'xfce-linux': {label: 'XFCE Linux',      icon: '🖥️', slug: 'xfce-linux',      status: 'alpha'},
+  // tuna-os/xfce-linux was renamed to tuna-os/brussels. The old docs/xfce-linux/
+  // tree was removed; static/_redirects sends its URLs to docs/brussels/.
+  brussels:    {label: 'Brussels',         icon: '🖥️', slug: 'brussels',        status: 'alpha'},
+  // tuna-os/bootc-installer was renamed to tuna-os/installer. The slug stays
+  // 'bootc-installer': the default slug 'installer' would write docs/installer/,
+  // whose index has the same route as docs/installer.mdx, and it would leave
+  // docs/bootc-installer/ behind with no source.
+  installer:   {label: 'TunaOS installer', icon: '💿', slug: 'bootc-installer'},
   // NOTE: 'github-copr' was renamed to 'tunaos-packages'; the listing picks
   // it up under its real name (default slug 'tunaos-packages'). The old
   // docs/copr/ tree was hand-maintained leftovers from before the rename
@@ -50,6 +62,7 @@ const SKIP = new Set([
   'demo-repository', '.github', 'docs',  // boilerplate / this repo
   'first-setup', 'thinkpad-x13s-gnome-build-meta',  // internal
   'tables', 'letters', 'decks',  // archived Python apps, superseded by gtk-office-suite
+  'icefish',  // moved into tunaOS (icefish/); see SUBDIR_READMES
 ]);
 
 // The sync config. Loaded once at startup from scripts/sync-org-docs.config.json, next
@@ -143,31 +156,25 @@ const SKIP_DOCS_DIR = new Set([
 // Per-repo subdirectory to sync instead of docs/ (for repos with nested doc structure).
 const DOCS_SUBDIR = {};
 
-const ORG = 'tuna-os';
+// A project that lives in a subdirectory of another repo: its README becomes
+// docs/<slug>/index.md, taken from the clone that repo already gets.
+// Icefish moved into tunaOS (tuna-os/tunaOS#5358).
+const SUBDIR_READMES = {
+  tunaOS: [{dir: 'icefish', slug: 'icefish', label: 'icefish'}],
+};
+
 const DOCS_DIR = 'docs';
 
-// GitHub's REST list endpoints page. 100 is the maximum per_page; 30 is the
-// default, and therefore the number this script used to stop at.
-const PER_PAGE = 100;
-const DEFAULT_PAGE_SIZE = 30;
-const RETRY_DELAY_MS = 5000;
-
-// Returns {dir, branch}. `git clone` with no --branch checks out the repo's
-// actual default branch (dev/master, not always main — see tuna-os/docs#263,
-// bootc-installer/changelog-action/kde-build-meta/mariner all use something
-// other than main), so read it back from the clone itself instead of
-// assuming or making a separate API call.
-function cloneRepo(repo) {
-  const tmp = execSync('mktemp -d', {encoding: 'utf8'}).trim();
-  execSync(`git clone --depth=1 https://github.com/${ORG}/${repo}.git ${tmp}`, {
-    stdio: 'pipe',
-    timeout: 60_000,
-  });
-  const branch = execSync('git rev-parse --abbrev-ref HEAD', {
-    cwd: tmp,
-    encoding: 'utf8',
-  }).trim();
-  return {dir: tmp, branch};
+// isSourceFile reports whether `path` is a regular file inside the clone at
+// `dir`. A symbolic link in a source repository names a path on the machine
+// that runs the sync. Reading through it would copy that file into a page, and
+// the page goes into a public pull request.
+function isSourceFile(dir, path) {
+  try {
+    return lstatSync(path).isFile() && realpathSync(path).startsWith(realpathSync(dir) + sep);
+  } catch {
+    return false;
+  }
 }
 
 function slugify(name) {
@@ -204,10 +211,10 @@ function slugify(name) {
 //
 // `existingFiles` must already exclude directory entries before it's passed
 // in — a synced repo's targetDir can hold a genuine subdirectory this script
-// never created (docs/iso-builder/img/, docs/tunaos/installer-walkthrough/ —
-// both real, both manually maintained), and this function has no way to
-// re-check that a name it's given isn't one; the caller does that filtering
-// (readdirSync with withFileTypes, keeping only isFile() entries) before ever
+// never created (docs/iso-builder/img/ — real, manually maintained), and this
+// function has no way to re-check that a name it's given isn't one; the
+// caller does that filtering (readdirSync with withFileTypes, keeping only
+// isFile() entries) before ever
 // calling this.
 //
 // `couldWrite(file)` says whether this run could have written `file` at all.
@@ -249,128 +256,6 @@ function isRootDoc(file, rootFilter = null) {
   return /\.(md|rst)$/.test(file) && ROOT_DOC_NAMES.includes(file.replace(/\.(md|rst)$/, ''));
 }
 
-
-// listOrgRepos returns every repo name in the org, across every page.
-//
-// The call this replaced was `gh api orgs/<org>/repos --jq '.[].name'` with no
-// --paginate, so GitHub answered with the default first page — 30 names — and
-// the loop below simply never reached the rest (#103). Nothing failed and
-// nothing was logged: a short list is indistinguishable from a small org,
-// which is the whole reason it went unnoticed.
-//
-// Two properties of `gh --paginate --jq` decide how this is written:
-//
-//   * gh applies the jq filter to each page separately and concatenates the
-//     results — it does not build one document out of the pages. So the filter
-//     has to be a per-page filter. `.[].name` is one, and yields one name per
-//     line across every page. A whole-document filter (`length`, `map(...)`,
-//     `.[0]`) would answer once per page and look like it had worked.
-//   * a repo can appear twice if the org list shifts between page requests, so
-//     the names are de-duplicated rather than trusted to be unique.
-//
-// Returns {names, archived}: `names` is the de-duplicated list of active
-// (non-archived) repos — what downstream actually syncs — and `archived` is
-// the count of archived repos in the same listing, kept so the truncation
-// cross-check can compare the *full* listing (active + archived) against
-// org.public_repos, which includes archived public repos. Counting only the
-// active names made a completed listing look truncated the first time twenty
-// repos were archived at once: 57 public repos became 37 active + 20 archived
-// and the guard read 37 < 57 as a --paginate regression (#278).
-function listOrgRepos(exec = execSync) {
-  // The archived flag rides along on each line (name<TAB>archived) so the
-  // listing needs only one gh call; archived/read-only repos are still
-  // dropped from `names` before anything downstream sees them. Without that
-  // an archived repo's stale README/docs keep re-landing on the live site on
-  // every sync run — SKIP only removes repos by name, so an archive after the
-  // fact (rather than a rename or a move) was invisible here (#154).
-  const out = exec(
-    `gh api "orgs/${ORG}/repos?per_page=${PER_PAGE}" --paginate --jq ` +
-      `'.[] | "\\(.name)\\t\\(.archived)"'`,
-    {encoding: 'utf8'},
-  );
-  const names = new Set();
-  let archived = 0;
-  for (const line of String(out).split('\n')) {
-    const [name, flag] = line.split('\t');
-    if (!name || !name.trim()) continue;
-    if (flag === 'true') {
-      archived += 1;
-      continue; // archived repos are counted but never synced (#154)
-    }
-    names.add(name.trim());
-  }
-  return {names: [...names], archived};
-}
-
-// orgPublicRepoCount reads how many public repos the org says it has.
-//
-// This is a second, independent source of truth for "how long should the
-// listing be". Any token can see every public repo of a public org, so a
-// listing shorter than this number was cut short — that is a fact about the
-// listing, not a heuristic. Returns null when the count cannot be read, so a
-// missing cross-check degrades to the weaker signals below instead of failing
-// the sync.
-function orgPublicRepoCount(exec = execSync) {
-  try {
-    const n = Number(
-      String(exec(`gh api orgs/${ORG} --jq '.public_repos'`, {encoding: 'utf8'})).trim(),
-    );
-    return Number.isFinite(n) && n > 0 ? n : null;
-  } catch {
-    return null;
-  }
-}
-
-// checkListing looks for the fingerprints of a truncated repo listing.
-//
-// Paginating the call fixes today's truncation. It does not make tomorrow's
-// visible: the failure mode of #103 is that the wrong answer is a well-formed
-// shorter list, so the only defence is to state out loud what a plausible
-// answer looks like and complain when the listing is not one.
-//
-// `count` is the raw listing length (active + archived), before SKIP is
-// applied — SKIP removes repos that do exist, so filtering first would mask
-// a real shortfall. `archived` is how many of those repos are archived:
-// org.public_repos counts archived public repos too, so an active-only count
-// under-reports a complete listing (#278).
-function checkListing(count, publicRepos = null, perPage = PER_PAGE, archived = 0) {
-  const fatal = [];
-  const warnings = [];
-
-  if (count === 0) {
-    fatal.push(
-      `the ${ORG} repo listing came back empty. An empty org is not a real ` +
-      'answer here, so treat this as a failed listing rather than as nothing to do.',
-    );
-  }
-  if (publicRepos !== null && count < publicRepos) {
-    fatal.push(
-      `the listing holds ${count} repos (${archived} archived, so ${count - archived} active) ` +
-      `but ${ORG} reports ${publicRepos} public ` +
-      'repos, and every token can see every public repo of a public org. The ' +
-      'listing is truncated — check that --paginate survived on the gh api call.',
-    );
-  }
-  if (archived > 0 && publicRepos !== null && count >= publicRepos) {
-    warnings.push(
-      `${archived} repos are archived and excluded from the sync; the listing is ` +
-      `complete (${count} repos total, org reports ${publicRepos} public).`,
-    );
-  }
-  if (count > 0 && count === DEFAULT_PAGE_SIZE) {
-    warnings.push(
-      `exactly ${DEFAULT_PAGE_SIZE} repos — GitHub's default page size, and the ` +
-      'exact signature of the bug in #103. Verify this is a coincidence.',
-    );
-  } else if (count > 0 && count % perPage === 0) {
-    warnings.push(
-      `exactly ${count} repos, a whole multiple of the ${perPage}-per-page size. ` +
-      'That is what a listing that stopped at a page boundary looks like.',
-    );
-  }
-  return {fatal, warnings};
-}
-
 // findCaseCollisions walks rootDir recursively and returns groups of file
 // paths (relative to rootDir, forward-slash separated) that are distinct but
 // become identical when lowercased.
@@ -384,48 +269,6 @@ function checkListing(count, publicRepos = null, perPage = PER_PAGE, archived = 
 // routes even where the filesystem itself tolerates it. A future sync run
 // can recreate this class of bug the same way the first one happened, so
 // this is a standing guard, not a one-off cleanup.
-// discoverRepos lists org repos and cross-checks the count, retrying once
-// before treating a fatal truncation as real. checkListing's job is to catch
-// a permanent regression (#103: --paginate silently dropped from the gh api
-// call) but a short listing can also come from something that clears itself
-// on the next call — GitHub secondary-rate-limiting the account mid-
-// pagination is the one that actually hit this script (#242: 37/57 repos,
-// no --paginate regression in sight). A single retry absorbs that without
-// masking a real regression: a structural bug produces the same short
-// listing on both attempts and still fails after the retry.
-function discoverRepos(exec = execSync, sleep = sleepSync) {
-  for (let attempt = 1; attempt <= 2; attempt += 1) {
-    const {names, archived} = listOrgRepos(exec);
-    const publicRepos = orgPublicRepoCount(exec);
-    const {fatal, warnings} = checkListing(
-      names.length + archived,
-      publicRepos,
-      PER_PAGE,
-      archived,
-    );
-    if (!fatal.length || attempt === 2) {
-      return {listed: names, archived, publicRepos, fatal, warnings, attempts: attempt};
-    }
-    console.warn(
-      `⚠️  repo listing looked truncated on attempt ${attempt} ` +
-      `(${names.length + archived} repos) — retrying once in case this is transient ` +
-      '(e.g. secondary rate limiting mid-pagination) rather than a real ' +
-      '--paginate regression.',
-    );
-    sleep(RETRY_DELAY_MS);
-  }
-  /* istanbul ignore next -- loop above always returns by attempt 2 */
-  return undefined;
-}
-
-// Synchronous sleep so main() (all execSync, no async) can back off between
-// discovery attempts without a rewrite to async/await. Atomics.wait blocks
-// the event loop on purpose — there is nothing else for this script to do
-// while it waits.
-function sleepSync(ms) {
-  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-}
-
 function findCaseCollisions(rootDir) {
   const byLower = new Map();
   const walk = (dir, prefix) => {
@@ -466,9 +309,17 @@ function docOutputNames(rootFiles, docFiles) {
   return outputs;
 }
 
-async function main() {
+async function main({
+  discover = discoverRepos, clone = cloneRepo,
+  docsDir: destination = DOCS_DIR, provenancePath = 'src/data/synced-docs.json',
+  now = () => new Date().toISOString(),
+} = {}) {
+  const provenance = existsSync(provenancePath)
+    ? JSON.parse(readFileSync(provenancePath, 'utf8')) : {};
+  // Only the sync writes this snapshot; site builds consume it unchanged.
+  const saveProvenance = () => writeFileSync(provenancePath, JSON.stringify(provenance, null, 2) + '\n');
   // Discover repos from the org.
-  const {listed, publicRepos, fatal, warnings, attempts} = discoverRepos();
+  const {listed, publicRepos, fatal, warnings, attempts} = discover();
 
   console.log(
     `🔎 ${listed.length} repos listed in ${ORG}` +
@@ -484,7 +335,7 @@ async function main() {
   // A slug in HAND_AUTHORED that matches nothing on disk protects nothing, and
   // does it quietly — the same shape of bug as the truncation above.
   for (const slug of HAND_AUTHORED) {
-    if (!existsSync(join(DOCS_DIR, slug))) {
+    if (!existsSync(join(destination, slug))) {
       console.warn(`⚠️  HAND_AUTHORED lists '${slug}', but docs/${slug}/ does not exist`);
     }
   }
@@ -514,15 +365,20 @@ async function main() {
 
     let dir;
     let branch;
+    let revision;
+    let fetchedAt;
     try {
-      ({dir, branch} = cloneRepo(repo));
-      const targetDir = join(DOCS_DIR, slug);
+      ({dir, branch, revision} = clone(repo));
+      if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error('Source revision is missing or invalid');
+      fetchedAt = now();
+      const pages = {};
+      const targetDir = join(destination, slug);
       mkdirSync(targetDir, {recursive: true});
 
       // Snapshot what's already there before writing anything, so removal
       // (below) can tell "was here before, not written this run" from "this
-      // run just created it". Directories are excluded up front — img/,
-      // installer-walkthrough/ and the like are never something this script
+      // run just created it". Directories are excluded up front — img/
+      // and the like are never something this script
       // wrote and must never be candidates for removal.
       const existingFiles = readdirSync(targetDir, {withFileTypes: true})
         .filter(e => e.isFile())
@@ -533,7 +389,7 @@ async function main() {
 
       // ── README.md → index page ──
       const readmePath = join(dir, 'README.md');
-      if (existsSync(readmePath)) {
+      if (isSourceFile(dir, readmePath)) {
         const content = await readmeIndex(readFileSync(readmePath, 'utf8'), {
           repo, branch, label: meta.label, position: localPos++, slug,
           status: meta.status || 'unknown',
@@ -541,6 +397,7 @@ async function main() {
         writeFileSync(join(targetDir, 'index.md'), content);
         WRITTEN.push(join(targetDir, 'index.md'));
         writtenFiles.push('index.md');
+        pages[`${slug}/index`] = 'README.md';
         console.log(`  ✓ README.md → index.md`);
       }
 
@@ -556,6 +413,7 @@ async function main() {
           // Default: only known doc files
           if (!ROOT_DOC_NAMES.includes(upper)) continue;
         }
+        if (!isSourceFile(dir, join(dir, file))) continue;
         let content = readFileSync(join(dir, file), 'utf8');
         content = sanitizeHtml(content);
         content = fixRelativeLinks(content, repo, '', branch);
@@ -565,6 +423,7 @@ async function main() {
         writeFileSync(join(targetDir, file), content);
         WRITTEN.push(join(targetDir, file));
         writtenFiles.push(file);
+        pages[`${slug}/${file.replace(/\.(md|rst)$/, '')}`] = file;
         console.log(`  ✓ ${file}`);
       }
 
@@ -574,7 +433,8 @@ async function main() {
       if (!SKIP_DOCS_DIR.has(repo) && existsSync(docsDir) && readdirSync(docsDir).length > 0) {
         const docFiles = readdirSync(docsDir, {withFileTypes: true})
           .filter(entry => entry.isFile() && entry.name !== 'SUMMARY.md' && /\.(md|rst)$/.test(entry.name))
-          .map(entry => entry.name);
+          .map(entry => entry.name)
+          .filter(name => isSourceFile(dir, join(docsDir, name)));
         const outputs = docOutputNames(writtenFiles, docFiles);
         for (const file of docFiles.sort()) {
           const output = outputs.get(file);
@@ -587,8 +447,25 @@ async function main() {
           writeFileSync(join(targetDir, output), content);
           WRITTEN.push(join(targetDir, output));
           writtenFiles.push(output);
+          pages[`${slug}/${output.replace(/\.(md|rst)$/, '')}`] = `${docsSubdir}/${file}`;
           console.log(`  ✓ ${docsSubdir}/${file} → ${output}`);
         }
+      }
+
+      // ── Subdirectory READMEs (projects that live inside this repo) ──
+      for (const sub of SUBDIR_READMES[repo] || []) {
+        const subReadme = join(dir, sub.dir, 'README.md');
+        if (!isSourceFile(dir, subReadme)) continue;
+        const subTarget = join(destination, sub.slug);
+        mkdirSync(subTarget, {recursive: true});
+        const content = await readmeIndex(readFileSync(subReadme, 'utf8'), {
+          repo, branch, label: sub.label, position: 1, slug: sub.slug,
+          status: 'unknown', srcDir: sub.dir,
+        });
+        writeFileSync(join(subTarget, 'index.md'), content);
+        WRITTEN.push(join(subTarget, 'index.md'));
+        pages[`${sub.slug}/index`] = `${sub.dir}/README.md`;
+        console.log(`  ✓ ${sub.dir}/README.md → ${sub.slug}/index.md`);
       }
 
       // ── Reconcile deletions ──
@@ -620,8 +497,15 @@ async function main() {
         );
       }
 
+      provenance[repo] = {revision, lastSuccessfulFetch: fetchedAt, status: 'ok', pages};
+      saveProvenance();
       synced++;
     } catch (e) {
+      if (provenance[repo]) {
+        provenance[repo].status = 'stale';
+        provenance[repo].error = 'Source refresh failed';
+        saveProvenance();
+      }
       failures.push(`${repo}: ${e.message}`);
       console.error(`  ✗ Failed: ${e.message}`);
     } finally {
@@ -648,13 +532,13 @@ async function main() {
       'Exiting non-zero: ' +
       'a run that covered part of the org must not report success.',
     );
-    process.exit(1);
+    throw new Error('Documentation sync failed');
   }
 
   // Case-collision guard (#154): run after every write, not just the ones
   // this invocation made, so a collision introduced by a hand edit sitting
   // next to synced content is still caught the next time sync runs.
-  const collisions = findCaseCollisions(DOCS_DIR);
+  const collisions = findCaseCollisions(destination);
   if (collisions.length) {
     console.error(`\n✗ ${collisions.length} case-insensitive path collision(s) under ${DOCS_DIR}/:`);
     for (const group of collisions) console.error(`  ✗ ${group.join('  ==  ')}`);
@@ -670,6 +554,24 @@ async function main() {
 // Every page this run wrote, for markUnparseable.
 const WRITTEN = [];
 
+// unwrapMdxCodeBlocks strips the ```mdx-code-block fence wrapper, leaving its
+// contents inline — exactly what Docusaurus's own MDX preprocessor does before
+// compiling any page (see @docusaurus/mdx-loader preprocessor.js, which calls
+// @docusaurus/utils unwrapMdxCodeBlocks). Copied verbatim from
+// @docusaurus/utils 3.10.2 lib/markdownUtils.js so the guard below compiles the
+// same text the site build will. Only the `mdx-code-block` info-string is
+// touched; an ordinary ``` code fence is left intact.
+function unwrapMdxCodeBlocks(content) {
+  // We only support 3/4 backticks on purpose, should be good enough
+  const regexp3 = /(?<begin>^|\r?\n)(?<indentStart>\x20*)```(?<spaces>\x20*)mdx-code-block\r?\n(?<children>.*?)\r?\n(?<indentEnd>\x20*)```(?<end>\r?\n|$)/gs;
+  const regexp4 = /(?<begin>^|\r?\n)(?<indentStart>\x20*)````(?<spaces>\x20*)mdx-code-block\r?\n(?<children>.*?)\r?\n(?<indentEnd>\x20*)````(?<end>\r?\n|$)/gs;
+  const replacer = (substring, ...args) => {
+    const groups = args.at(-1);
+    return `${groups.begin}${groups.children}${groups.end}`;
+  };
+  return content.replaceAll(regexp3, replacer).replaceAll(regexp4, replacer);
+}
+
 // markUnparseable compiles each synced page as MDX, the way the site build
 // will, and marks one that does not compile `mdx: {format: md}` (Docusaurus's
 // per-page front matter, `frontMatter.mdx.format`) so Docusaurus reads
@@ -679,27 +581,78 @@ const WRITTEN = [];
 // upstream README is free to contain anything GitHub renders, and one page MDX
 // cannot parse fails the whole site build: every synced update then waits
 // until someone teaches the sanitizer the new shape. As CommonMark the page
-// builds, and only its raw HTML is lost (it shows as text). The warning names
-// the page so the sanitizer can learn the shape later.
+// builds. Raw HTML is live in that format, so the page is compiled once more
+// as CommonMark with the element allowlist, and one that fails has every `<`
+// escaped. The warning names the page so the sanitizer can learn the shape
+// later.
+//
+// The body is run through unwrapMdxCodeBlocks first, because Docusaurus does
+// the same before it compiles. Without that, a ```mdx-code-block fence hid its
+// contents from this guard — rejectExpressions saw only a fenced code span and
+// passed — while the build unwrapped the fence and compiled (and prerendered)
+// the JavaScript expression or `import`/`export` inside it. The guard must see
+// what the build sees, or an upstream README smuggles executable MDX past it.
 async function markUnparseable(paths, compile = null) {
   const mdxCompile = compile ?? (await import('@mdx-js/mdx')).compile;
-  const remarkGfm = compile ? null : (await import('remark-gfm')).default;
+  const options = compile
+    ? {}
+    : {remarkPlugins: [...(await buildSyntax()), rejectExpressions, rejectUnlistedElements]};
   let marked = 0;
   for (const path of paths) {
     const content = readFileSync(path, 'utf8');
     const fm = content.match(/^---\n[\s\S]*?\n---\n/);
-    if (!fm || /\nmdx:\n  format: md\n/.test(fm[0])) continue;
-    try {
-      // HTML comments as the site's markdown.mdx1Compat.comments reads them.
-      const body = content.slice(fm[0].length).replace(/<!--[\s\S]*?-->/g, '');
-      await mdxCompile(body, remarkGfm ? {remarkPlugins: [remarkGfm, rejectExpressions]} : {});
-    } catch (e) {
-      writeFileSync(path, withFormatMd(content));
-      marked++;
-      console.warn(`  ⚠️  ${path} is not valid MDX (${String(e.message).split('\n')[0]}); built as CommonMark`);
+    if (!fm) continue;
+    // A page that is CommonMark already is not exempt. Its front matter says
+    // how the build reads it, not that its text was checked as it stands now:
+    // a step that rewrites a page after the first pass can change what the
+    // parser reads as markup.
+    const isMd = /\nmdx:\n  format: md\n/.test(fm[0]);
+    const body = unwrapMdxCodeBlocks(content.slice(fm[0].length));
+    let reason = 'marked CommonMark';
+    if (!isMd) {
+      try {
+        await mdxCompile(body, options);
+        continue;
+      } catch (e) {
+        reason = `not valid MDX (${String(e.message).split('\n')[0]})`;
+      }
     }
+    // CommonMark renders raw HTML as it is written, so a page that leaves MDX
+    // needs the element check again in the format it will be built in. A page
+    // that fails it keeps its text and loses every tag.
+    let page = content;
+    try {
+      await mdxCompile(body, {...options, format: 'md'});
+      if (isMd) continue;
+    } catch (e) {
+      page = fm[0] + content.slice(fm[0].length).replace(/</g, '&lt;');
+      reason += `; ${String(e.message).split('\n')[0]}, so every \`<\` is escaped`;
+    }
+    writeFileSync(path, isMd ? page : withFormatMd(page));
+    marked++;
+    console.warn(`  ⚠️  ${path} is ${reason}; built as CommonMark`);
   }
   return marked;
+}
+
+// buildSyntax returns the syntax extensions the site build parses a page with.
+//
+// The guard is only as good as its agreement with the build about what is
+// code, what is a comment and what is markup. A regular expression that removed
+// `<!-- … -->` from the page first did not agree: a comment marker inside a
+// code span is code to the parser, so the text between two such spans was
+// hidden from the guard and still compiled by the build. Parse with the build's
+// own extensions instead, loaded from the loader that builds the site, in the
+// order that loader applies them.
+async function buildSyntax() {
+  const {createRequire} = await import('node:module');
+  const loader = createRequire(createRequire(import.meta.url).resolve('@docusaurus/mdx-loader'));
+  const plugin = async (name) => (await import(pathToFileURL(loader.resolve(name)).href)).default;
+  return [
+    await plugin('remark-directive'),
+    await plugin('remark-gfm'),
+    await plugin('@slorber/remark-comment'),
+  ];
 }
 
 // rejectExpressions fails the compile on a JavaScript expression or import.
@@ -723,11 +676,65 @@ function findExpression(node) {
   if ((node.type === 'mdxFlowExpression' || node.type === 'mdxTextExpression') && node.value.trim()) {
     return `{${node.value.trim()}}`;
   }
-  for (const attr of node.attributes ?? []) {
+  // A directive node (`:name[label]{key=value}`) keeps its attributes in an
+  // object. Only a JSX element has the list this loop reads.
+  for (const attr of Array.isArray(node.attributes) ? node.attributes : []) {
     if (attr.type === 'mdxJsxExpressionAttribute') return `{${attr.value}}`;
     if (attr.value?.type === 'mdxJsxAttributeValueExpression') return `{${attr.value.value}}`;
   }
   return null;
+}
+
+// rejectUnlistedElements fails a page whose parsed tree holds an HTML element
+// outside the allowlist.
+//
+// sanitizeHtml escapes those elements in the text, but it finds code blocks
+// and code spans with regular expressions, and the parser does not always
+// agree with it: a fence closed by a line with trailing spaces is closed for
+// the parser and still open for the regular expression. Markup after such a
+// line reached the build as written. The tree is what the build renders, so
+// the allowlist is checked there too.
+function rejectUnlistedElements() {
+  return (tree) => {
+    const walk = (node) => {
+      const found = findUnlistedElement(node);
+      if (found) throw new Error(`Element \`<${found}>\` is outside the allowlist`);
+      node.children?.forEach(walk);
+    };
+    walk(tree);
+  };
+}
+
+function findUnlistedElement(node) {
+  // MDX: a tag is a JSX element. JSX names are case-sensitive, and a name that
+  // is not a listed HTML element is a component the site does not define.
+  if (node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') {
+    return node.name === null || HTML_ELEMENTS.has(node.name) ? null : node.name;
+  }
+  // CommonMark: raw HTML is one opaque node that the build parses as HTML.
+  if (node.type === 'html') {
+    for (const [, name] of node.value.matchAll(/<\/?([a-zA-Z][^\s/>]*)/g)) {
+      if (!HTML_ELEMENTS.has(name.toLowerCase())) return name;
+    }
+  }
+  return null;
+}
+
+// syncedPagePaths lists the pages the sync has written, from the snapshot the
+// sync keeps of them. `--recheck` reads the pages again after a later step of
+// the workflow has rewritten them.
+function syncedPagePaths(provenancePath = 'src/data/synced-docs.json', destination = DOCS_DIR) {
+  const provenance = JSON.parse(readFileSync(provenancePath, 'utf8'));
+  const paths = [];
+  for (const {pages = {}} of Object.values(provenance)) {
+    for (const id of Object.keys(pages)) {
+      for (const ext of ['md', 'rst']) {
+        const path = join(destination, `${id}.${ext}`);
+        if (existsSync(path)) paths.push(path);
+      }
+    }
+  }
+  return paths;
 }
 
 // withFormatMd adds `mdx: {format: md}` at the end of the front matter.
@@ -737,6 +744,8 @@ function withFormatMd(content) {
 
 export {
   loadProtectedRepos,
+  main,
+  cloneRepo,
   sanitizeHtml,
   fixRelativeLinks,
   onProse,
@@ -748,25 +757,25 @@ export {
   filesToRemove,
   isRootDoc,
   markUnparseable,
+  syncedPagePaths,
+  unwrapMdxCodeBlocks,
   rejectExpressions,
+  rejectUnlistedElements,
   withFormatMd,
   slugify,
-  listOrgRepos,
-  orgPublicRepoCount,
-  checkListing,
-  discoverRepos,
   findCaseCollisions,
   docOutputNames,
   HAND_AUTHORED,
   ROOT_DOC_FILTER,
-  PER_PAGE,
-  DEFAULT_PAGE_SIZE,
-  RETRY_DELAY_MS,
 };
 
 // The command module is imported by tests for orchestration and reconciliation
 // helpers; its guarded main() call keeps those imports network-free.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await main();
-  await markUnparseable(WRITTEN);
+  if (process.argv[2] === '--recheck') {
+    await markUnparseable(syncedPagePaths());
+  } else {
+    await main();
+    await markUnparseable(WRITTEN);
+  }
 }

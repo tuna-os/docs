@@ -121,7 +121,7 @@ function Cell({variant, desktop, status, now, onPeek}: CellProps): ReactNode {
           {body}
         </a>
       ) : (
-        <Link {...shared} to={`/${variant.id}`}>
+        <Link {...shared} to={`/variants#${variant.id}`}>
           {body}
         </Link>
       )}
@@ -219,7 +219,7 @@ export default function BuildMatrix({index}: {index: IsoIndex | null}): ReactNod
                       loading="lazy"
                     />
                     <span className={styles.variantNames}>
-                      <Link to={`/${variant.id}`} className={styles.variantLink}>
+                      <Link to={`/variants#${variant.id}`} className={styles.variantLink}>
                         {variant.name}
                       </Link>
                       <span className={styles.variantBase}>{variant.base}</span>
@@ -264,7 +264,7 @@ export default function BuildMatrix({index}: {index: IsoIndex | null}): ReactNod
                   loading="lazy"
                 />
                 <span className={styles.variantNames}>
-                  <Link to={`/${variant.id}`} className={styles.variantLink}>
+                  <Link to={`/variants#${variant.id}`} className={styles.variantLink}>
                     {variant.name}
                   </Link>
                   <span className={styles.variantBase}>{variant.base}</span>

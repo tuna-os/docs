@@ -8,7 +8,7 @@ explains storage for bootc, recovery, and host settings beyond that walkthrough.
 A container image is the input to bootc, not a bootable virtual disk. A
 `podman pull` does not test firmware, the kernel, or the installer. Download
 and [verify an ISO](verifying-downloads.md), then install it to a new virtual
-disk with the [installation guide](installation.md).
+disk with the [installation guide](/download).
 
 ## Hardware and firmware
 

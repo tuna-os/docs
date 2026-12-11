@@ -1,0 +1,44 @@
+{
+  "lanes": [
+    "cdrom",
+    "usb"
+  ],
+  "records": {
+    "usb": {
+      "boot": "usb",
+      "code": 1,
+      "stages": [
+        {
+          "id": "live-boot",
+          "status": "pass"
+        },
+        {
+          "id": "installer-pages",
+          "status": "pass"
+        },
+        {
+          "id": "install",
+          "status": "fail"
+        }
+      ]
+    },
+    "cdrom": {
+      "boot": "cdrom",
+      "code": 1,
+      "stages": [
+        {
+          "id": "live-boot",
+          "status": "pass"
+        },
+        {
+          "id": "installer-pages",
+          "status": "pass"
+        },
+        {
+          "id": "install",
+          "status": "fail"
+        }
+      ]
+    }
+  }
+}

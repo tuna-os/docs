@@ -1,6 +1,7 @@
 ---
 sidebar_position: 1
 sidebar_label: "Ghostty"
+title: "Ghostty"
 status: stable
 ---
 
@@ -34,14 +35,12 @@ TunaOS trackers.
 
 ## Installation
 
-### Flatpak (TunaOS remote)
+### Flatpak (FlatPark, pending)
 
-```bash
-flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo
-flatpak install tuna-os com.mitchellh.ghostty
-```
-
-Builds cover x86_64 and aarch64.
+The TunaOS build of Ghostty is not on FlatPark yet. Its listing request is
+[flatpark/flatpark#928](https://github.com/flatpark/flatpark/issues/928).
+TunaOS does not use its old `tuna-os` Flatpak remote, so until the listing
+lands, use one of the sources below. Builds cover x86_64 and aarch64.
 
 ### Other sources
 
@@ -64,8 +63,7 @@ with a ref, to build a given commit from upstream before the next run.
 
 ## Blueshell or Ghostty?
 
-The remote carries both, and the app IDs differ, so you can install one or
-both.
+The app IDs differ, so you can install one or both.
 
 * Pick **Ghostty** for the stock terminal, exactly as upstream ships it.
 * Pick **[Blueshell](/docs/blueshell)** for the same engine, with container tabs, profiles, and a preferences window on top.
