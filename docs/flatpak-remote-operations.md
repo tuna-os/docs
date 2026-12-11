@@ -3,16 +3,17 @@ title: Flatpak remote operations
 description: Publish, validate, and troubleshoot the TunaOS Flatpak remote.
 ---
 
-> **This remote is retired.** TunaOS publishes its apps on
+> **TunaOS retired this remote.** TunaOS publishes its apps on
 > [FlatPark](https://flatpark.org) only. TunaOS images, ISOs and docs do not
 > add the `tuna-os` remote or install from it. Since 2026-12-09 no app
 > repository and no workflow here updates its index
-> (`static/flatpak/index/static`): the entries are frozen at their last
-> publish. The index, the remote descriptor and the GHCR images it names are
-> still served, unchanged, for systems that added the remote earlier, and are
-> not deleted. Do not point new images, scripts or install instructions at
-> it, and do not add apps to it. Install instructions are in the
-> [app guide](./flatpak/guide.md).
+> (`static/flatpak/index/static`), so the entries stay at their last publish.
+> The index, the remote descriptor and the GHCR images it names stay online
+> for systems that added the remote earlier, and nobody deletes them. Do not
+> point new images, scripts or install instructions at it, and do not add
+> apps to it.
+
+Install instructions are in the [app guide](./flatpak/guide.md).
 
 The `tunaos-org` Cloudflare Worker serves the TunaOS Flatpak remote from
 `static/flatpak/` in **tuna-os/docs**. The remote descriptor is
@@ -47,7 +48,7 @@ See the [application lifecycle runbook](https://github.com/tuna-os/flatpak-index
 for steps to add, update, pause, or retire an app.
 
 This repository also has a [central builder](https://github.com/tuna-os/docs/blob/main/.github/workflows/build-flatpaks.yml).
-It is retired: it no longer runs on a schedule, only on manual dispatch, to
+TunaOS retired it: it no longer runs on a schedule, only on manual dispatch, to
 repair an existing entry. Its matrix selects the
 apps and source branches. It builds OCI artifacts, uploads them to GHCR,
 and uses this repository's `.github/scripts/update-index.py` to update the
