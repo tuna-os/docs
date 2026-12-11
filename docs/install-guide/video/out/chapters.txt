@@ -1,0 +1,8 @@
+00:00 Boot the USB stick
+00:14 Language and keyboard
+00:34 Choose the disk
+00:53 Copying the system
+01:05 Recovery key
+01:22 First start
+01:46 Create your account
+02:02 Your desktop

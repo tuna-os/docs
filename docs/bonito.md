@@ -5,12 +5,24 @@ sidebar_position: 5
 # Bonito (Fedora)
 
 :::tip[Visual overview]
-Prefer a visual tour? See the **[Bonito overview →](/bonito)** start page.
+Prefer a visual tour? See the **[Bonito overview →](/variants#bonito)** start page.
 :::
 
 **Based on:** [Fedora 44](https://fedoraproject.org/)
 
 Bonito is the most experimental variant of TunaOS, based on Fedora 44. It provides the latest packages, kernels, and desktop features ahead of any Enterprise Linux release.
+
+## Who it's for
+
+Bonito is for people who want the newest Fedora. It is a good pick for early adopters who like new software. Start here if you want the latest kernel and drivers. Do not use it for work that must stay stable.
+
+## Why choose this variant
+
+- Built on Fedora 44, the latest mainline Fedora.
+- The newest kernel, Mesa drivers, and desktop tools.
+- Choose this over stable variants when you want the newest software.
+
+To see every variant side by side, read [Choose a variant](./choosing-a-variant).
 
 ## Features
 
@@ -25,29 +37,44 @@ the most recent available.
 
 Bonito is **Experimental** now. We do not recommend it for production. It is good if you want to test the future of the Linux desktop.
 
-## Downloads
+## Images
 
-**Image:** `ghcr.io/tuna-os/bonito:latest`
+Each desktop is a separate image tag:
 
-**ISOs:**
-- [Experimental Builds](https://download.tunaos.org/experimental/)
+| Desktop | Image |
+| --- | --- |
+| GNOME | `ghcr.io/tuna-os/bonito:gnome` |
+| GNOME with the HWE (hardware enablement) kernel | `ghcr.io/tuna-os/bonito:gnome-hwe` |
+| KDE Plasma | `ghcr.io/tuna-os/bonito:kde` |
+| COSMIC | `ghcr.io/tuna-os/bonito:cosmic` |
+| Niri | `ghcr.io/tuna-os/bonito:niri` |
+| GNOME with NVIDIA drivers and CUDA | `ghcr.io/tuna-os/bonito:gnome-nvidia` |
+| XFCE | `ghcr.io/tuna-os/bonito:xfce` |
+| Tuna (TunaOS-branded GNOME) | `ghcr.io/tuna-os/bonito:tuna` |
 
-## Installation
+## Installer test status
 
-### Using Container Image
+The installer test has seven stages. The grid on
+[How we test the install](validation.mdx#current-status) shows the newest
+result for each Bonito desktop. Each mark links to its run.
+
+## Install
+
+To install Bonito on a PC, go to [Download TunaOS](/download). That page
+gives you the installer and the steps for your computer. For an Apple Silicon
+Mac, read [Apple Silicon Macs](apple-silicon.md) first.
+
+## Switch from another bootc system
+
+If your computer runs a bootc system now, for example Bluefin or a different
+TunaOS variant, use [bootc-migrate](/docs/bootc-migrate):
+
 ```bash
-podman pull ghcr.io/tuna-os/bonito:latest
+sudo bootc-migrate --target-image ghcr.io/tuna-os/bonito:gnome
 ```
 
-### Building ISO with Just
-```bash
-# Clone the repo
-git clone https://github.com/tuna-os/tunaOS.git
-cd tunaOS
-
-# Build Bonito ISO
-just build-iso bonito
-```
+Then restart the computer. For a different desktop, change the tag, for
+example to `:kde`. Do not use the `:latest` tag.
 
 ## Community Support
 

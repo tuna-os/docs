@@ -21,7 +21,7 @@ const DEFAULT_PATHS = [
   '/',
   '/download',
   '/iso-builder',
-  '/wootc',
+  '/from-windows',
   '/flatpak',
   '/office',
   '/variants',
@@ -29,8 +29,19 @@ const DEFAULT_PATHS = [
   '/metrics',
   '/projects',
   '/support',
-  '/albacore',
   '/tacklebox',
+  '/docs/install-guide',
+  '/docs/install-guide/get-media-writer',
+  '/docs/install-guide/write-usb-stick',
+  '/docs/install-guide/start-from-usb',
+  '/docs/install-guide/run-the-installer',
+  '/docs/install-guide/recovery-key',
+  '/docs/install-guide/first-start',
+  '/docs/install-guide/updates-and-undo',
+  '/docs/install-guide/did-it-work',
+  '/docs/install-guide/troubleshooting',
+  '/docs/install-guide/try-in-a-vm',
+  '/docs/install-guide/keep-windows',
   '/docs/intro',
 ];
 
@@ -41,7 +52,7 @@ const paths = process.argv.slice(2).length ? process.argv.slice(2) : DEFAULT_PAT
 async function serve() {
   const child = spawn(
     'npx',
-    ['docusaurus', 'serve', '--port', String(PORT), '--no-open'],
+    ['docusaurus', 'serve', '--host', '127.0.0.1', '--port', String(PORT), '--no-open'],
     {stdio: 'ignore'},
   );
   // Poll rather than parse the server's banner: the banner text changes

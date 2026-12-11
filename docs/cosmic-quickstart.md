@@ -9,10 +9,10 @@ description: "A quick-start guide to the COSMIC desktop environment on TunaOS, w
 
 [COSMIC](https://system76.com/cosmic) is an independent desktop environment from **System76**, written in Rust. It is built on Wayland, the `iced` toolkit, and the `cosmic-comp` compositor.
 
-TunaOS ships COSMIC flavors on several bases. These are **[Bonito](/bonito)** (Fedora 44), **[Yellowfin](/yellowfin)** (AlmaLinux Kitten 10), **[Albacore](/albacore)** (AlmaLinux 10), **[Skipjack](/skipjack)** (CentOS Stream 10), and **[Marlin](/marlin)** (Arch Linux).
+TunaOS ships COSMIC flavors on several bases. These are **[Bonito](/variants#bonito)** (Fedora 44), **[Yellowfin](/variants#yellowfin)** (AlmaLinux Kitten 10), **[Albacore](/variants#albacore)** (AlmaLinux 10), **[Skipjack](/variants#skipjack)** (CentOS Stream 10), and **[Marlin](/variants#marlin)** (Arch Linux).
 
 :::tip[Variant landing pages]
-Each base has its own overview page. Start with the **[Bonito overview →](/bonito)** page for the Fedora 44 base.
+Each base has its own overview page. Start with the **[Bonito overview →](/variants#bonito)** page for the Fedora 44 base.
 :::
 
 ---

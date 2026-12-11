@@ -1,12 +1,13 @@
 import {VARIANTS} from '@site/src/data/variants';
 import {ISO_BASE_URL} from '@site/src/utils/isoNaming';
-import {markFor} from '@site/src/data/marks';
+import {emojiMarkFor} from '@site/src/data/identity';
 import {
   DELIVERY_POLICY,
   BUILDER_PREREQUISITES,
   getBuilderPresetUrl,
   isCutOver,
   toDocsPlatform,
+  toUpstreamPlatform,
 } from '@site/src/data/delivery-policy.mjs';
 
 // Pure release-selection policy for the image picker: option catalogs, the
@@ -73,12 +74,12 @@ export const PRODUCT_OPTIONS: Option<Product>[] = [
   {
     value: 'tromso',
     label: 'Tromsø',
-    description: 'Aurora KDE Plasma 6 — built from source on freedesktop-sdk.',
+    description: 'KDE Plasma 6 — built from source on freedesktop-sdk.',
   },
   {
     value: 'xfce',
-    label: 'XFCE Linux',
-    description: 'Lightweight XFCE Wayland — built from source on freedesktop-sdk.',
+    label: 'Brussels',
+    description: 'Xfce Wayland — built from source on freedesktop-sdk.',
   },
 ];
 
@@ -89,7 +90,7 @@ export const PRODUCT_OPTIONS: Option<Product>[] = [
 // secondary choice under their parent's card instead.
 export const VARIANT_OPTIONS: Option<Variant>[] = VARIANTS.filter((v) => !(v.id in ROLLING_SIBLING_OF)).map((v) => ({
   value: v.id,
-  mark: markFor(v.id),
+  mark: emojiMarkFor(v.id),
   label: v.name,
   description: v.blurb,
   badge: v.recommended ? 'Recommended' : undefined,
@@ -99,13 +100,13 @@ export const DESKTOP_OPTIONS: Option<Desktop>[] = [
   {
     value: 'gnome',
     label: 'GNOME',
-    description: 'The polished default. GNOME 50 backported to Enterprise Linux.',
+    description: 'GNOME 50 backported to Enterprise Linux.',
     badge: 'Default',
   },
   {
     value: 'gnome50',
     label: 'GNOME 50',
-    description: 'Next-generation GNOME — if you want to live on the bleeding edge of the desktop.',
+    description: 'The newest GNOME. Newer than the default, and still being tested.',
   },
   {
     value: 'kde',
@@ -125,7 +126,7 @@ export const DESKTOP_OPTIONS: Option<Desktop>[] = [
   {
     value: 'pantheon',
     label: 'Pantheon',
-    description: 'The elegant, minimal elementary OS desktop.',
+    description: 'The minimal elementary OS desktop.',
   },
 ];
 
@@ -226,7 +227,16 @@ export function getPrevStep(step: StepId, sel: Selection): StepId | null {
   return null;
 }
 
+// The GHCR image of each non-tunaOS product; the builder makes its ISO.
+const PRODUCT_IMAGES: Partial<Record<Product, string>> = {
+  dakota: 'ghcr.io/projectbluefin/dakota:stable',
+  tromso: 'ghcr.io/tuna-os/tromso:latest',
+  xfce: 'ghcr.io/tuna-os/xfce-linux:latest',
+};
+
 export function buildImageName(sel: Selection): string {
+  const productImage = sel.product && PRODUCT_IMAGES[sel.product];
+  if (productImage) return productImage;
   const variant = sel.variant ?? 'albacore';
   // Base-only variants (e.g. Hummingbird) have no desktop step; fall back to
   // their sole published flavor tag instead of a desktop that doesn't exist.
@@ -235,10 +245,8 @@ export function buildImageName(sel: Selection): string {
 }
 
 export function getIsoUrl(sel: Selection, isoNames: Set<string> | null): string | null {
-  // Non-tunaOS products
-  if (sel.product === 'dakota') return 'https://download.tunaos.org/dakota/dakota-live-latest.iso';
-  if (sel.product === 'tromso') return 'https://download.tunaos.org/tromso/tromso-live-latest.iso';
-  if (sel.product === 'xfce') return 'https://download.tunaos.org/xfce-linux/xfce-linux-live-latest.iso';
+  // No prebuilt ISOs for the other products; they build from GHCR images.
+  if (sel.product && sel.product !== 'tunaos') return null;
   // TunaOS variants — validated against the live ISO index (static/iso-index.json)
   // rather than guessed, so this never wrongly claims an HWE/NVIDIA/GNOME 50
   // combo is or isn't downloadable. (HWE ISOs, for example, do exist for some
@@ -254,9 +262,13 @@ export function getIsoUrl(sel: Selection, isoNames: Set<string> | null): string 
 // be handed straight to the in-browser builder (see /iso-builder).
 export const BUILDER_URL = 'https://iso.tunaos.org';
 
-export function getBuilderUrl(imageName: string): string {
+// The builder ignores picker ids, so an optional picker platform is converted
+// to its upstream form (linux/arm64, ...) before it goes into the URL.
+export function getBuilderUrl(imageName: string, platform?: Platform): string {
   const short = imageName.replace(/^ghcr\.io\//, '');
-  return `${BUILDER_URL}/?image=${encodeURIComponent(short)}`;
+  const upstream = platform ? toUpstreamPlatform(platform) : null;
+  const base = `${BUILDER_URL}/?image=${encodeURIComponent(short)}`;
+  return upstream ? `${base}&platform=${encodeURIComponent(upstream)}` : base;
 }
 
 export const PLATFORM_OPTIONS: Option<Platform>[] = [
@@ -336,7 +348,7 @@ export function getDeliveryRoute(
 export function getDocsUrl(sel: Selection): string {
   if (sel.product === 'dakota') return '/dakota';
   if (sel.product === 'tromso') return '/tromso';
-  if (sel.product === 'xfce') return '/xfce-linux';
+  if (sel.product === 'xfce') return '/brussels';
   const variant = sel.variant ?? 'albacore';
   const desktop = sel.desktop ?? (getDesktopOptions(sel.variant)[0]?.value ?? 'base');
   return `/docs/${variant}#${desktop}${editionSuffix(sel.edition)}`;
