@@ -39,6 +39,7 @@ const sidebars: SidebarsConfig = {
         'system-requirements',
         'secure-boot',
         'tunaos/evaluating-in-a-vm',
+        'virtual-machines',
         'faq',
         'apple-silicon',
       ],
