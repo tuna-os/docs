@@ -9,10 +9,10 @@ description: "A quick-start guide to the Niri scrollable-tiling Wayland window m
 
 [Niri](https://github.com/YaLTeR/niri) is a modern, scrollable-tiling Wayland compositor written in Rust. It puts your windows on a single ribbon that runs sideways without end, not in fixed grid tiles and not in a stack that overlaps.
 
-TunaOS ships Niri on several bases. These are **[Bonito](/bonito)** (Fedora 44), **[Yellowfin](/yellowfin)** (AlmaLinux Kitten 10), **[Albacore](/albacore)** (AlmaLinux 10), **[Skipjack](/skipjack)** (CentOS Stream 10), **[Marlin](/marlin)** (Arch Linux), and **[Grouper](/grouper)** (Ubuntu 26.04).
+TunaOS ships Niri on several bases. These are **[Bonito](/variants#bonito)** (Fedora 44), **[Yellowfin](/variants#yellowfin)** (AlmaLinux Kitten 10), **[Albacore](/variants#albacore)** (AlmaLinux 10), **[Skipjack](/variants#skipjack)** (CentOS Stream 10), **[Marlin](/variants#marlin)** (Arch Linux), and **[Grouper](/variants#grouper)** (Ubuntu 26.04).
 
 :::tip[Visual overview]
-To explore the Fedora 44 base variant that ships Niri, see the **[Bonito overview →](/bonito)** page.
+To explore the Fedora 44 base variant that ships Niri, see the **[Bonito overview →](/variants#bonito)** page.
 :::
 
 ---

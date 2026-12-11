@@ -5,9 +5,19 @@ on:
   push:
     branches:
       - main
+    # The Flatpak index publisher (update-flatpak-index in each app repo)
+    # pushes static/flatpak/index/ straight to main about 100 times a week.
+    # flatpak-sanity.yml and deploy-flatpak.yml check and ship those pushes;
+    # this workflow reads none of those files, so an index-only push skips it.
+    paths-ignore:
+      - 'static/flatpak/index/**'
   workflow_dispatch:
 
 permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Fails when .github/workflows/actions.lock is out of sync with the
@@ -34,7 +44,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: zizmorcore/zizmor-action@v0.8.1
+      - uses: zizmorcore/zizmor-action@v0.9.2
         with:
           version: v1.32.0
           advanced-security: false

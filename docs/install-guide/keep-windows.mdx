@@ -1,0 +1,68 @@
+---
+sidebar_position: 12
+title: "Keep Windows"
+sidebar_label: "Keep Windows"
+description: The USB installer replaces the whole drive. This page says what works for keeping Windows, what is early, and what we have not tested on real hardware.
+---
+
+import {Drawing} from '@site/src/components/Guide';
+
+# Keep Windows
+
+The install stick in this guide replaces the whole drive. It does not make room next
+to Windows. If you want to keep Windows, you have two options. We have not
+tested either one on a real computer.
+
+## Option 1: a second drive
+
+If your PC has two inside drives, put Windows on one and TunaOS on the other.
+
+<Drawing id="i-two-drives" caption="One drive for Windows. One for TunaOS." />
+
+**What to do**
+
+1. Copy the files from both drives.
+2. If you can, unplug the drive that has Windows. Then the installer cannot pick it.
+3. Do [Step 4](./run-the-installer.mdx). On the drive page, pick the other drive.
+4. Plug the Windows drive in again after the install.
+5. Choose Windows or TunaOS in the start-up menu ([Step 3](./start-from-usb.mdx)).
+
+:::tip[You should see]
+At start-up you can pick Windows or TunaOS.
+:::
+
+:::info[If not]
+Only one system starts? Open the start-up menu with the key for your brand, and pick the other drive.
+:::
+
+We know this: the installer erases the drive that you pick, and it shows whole
+drives ([the installer page](../installer.mdx)). We do not know how a PC with two drives
+behaves, or how its menu shows Windows. We tested neither.
+
+## Option 2: Escape Hatch (early)
+
+Escape Hatch lets you put TunaOS next to Windows, with no USB stick. Windows stays on the
+computer. You choose at each start.
+
+Your photos and files stay where they are. TunaOS goes into one file of its
+own, next to your Windows files. Escape Hatch does not move them. It does not change
+them.
+
+- It needs Windows 10 or 11, and an administrator account.
+- It stops if drive C: has BitLocker encryption. Use the USB stick on those PCs. The stick will replace Windows.
+- It is early software. The project tested it in virtual machines. It did not pass its tests on real hardware ([Escape Hatch status](https://github.com/tuna-os/media-writer/blob/main/windows/docs/status.md)).
+- Get it from the [download page](/download#windows). Read [how to keep Windows, and how to remove it](/from-windows).
+
+## What does not work
+
+- **Shrink Windows and install in the free space.** The installer uses the whole drive. It has no page for this.
+- **Two systems on a Mac.** The installer replaces the drive of the Mac. TunaOS does not run on a Mac with an Apple chip.
+
+## Work in progress
+
+Version 0.3.0 of [media-writer](https://github.com/tuna-os/media-writer) has both modes. It writes a USB stick. On a computer that already runs the right kind of Linux, it moves that computer to TunaOS. The download page links it. Moving a Windows PC to TunaOS from the app is still ahead.
+
+## Go slowly
+
+Having two systems is the step where people most often lose data. Copy your files
+first. If you can, try it on a spare PC. If you want no risk, [use a window](./try-in-a-vm.mdx).

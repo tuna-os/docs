@@ -1,22 +1,20 @@
 ---
-sidebar_position: 11
+sidebar_position: 16
 title: "SANDOGASA ADAPTATIONS"
 ---
 
 [slopfest/sandogasa](https://github.com/slopfest/sandogasa) is a Rust
-workspace of Fedora/CentOS/Debian packaging tools (Apache-2.0 OR MIT).
-Several of its tools solve, in mature form, problems this factory had
-been hitting reactively — each of the adaptations below is pinned to a
-factory incident that predates it. The ideas and algorithms were
-reimplemented in this repository's Python, not linked as binaries: the
-algorithms are small, the factory already parses its own repo metadata,
-and a Rust toolchain dependency for CI-side checks would cost more than
-it saves.
+workspace of Fedora/CentOS/Debian tools for package work (Apache-2.0 OR MIT).
+Several of its tools solve, in mature form, problems that the factory
+met one by one. Each adaptation below ties to a factory incident that
+came before it. We rewrote the ideas and algorithms in this
+repository's Python and did not link binaries. The algorithms are
+small, and the factory already reads its own repo metadata. A Rust
+toolchain dependency for CI-side checks would cost more than it saves.
 
-Licensing: sandogasa is dual-licensed Apache-2.0 OR MIT, which permits
-reimplementation and adaptation here; the per-file docstrings record the
-origin. Test vectors for the version comparator are carried over
-verbatim.
+License: sandogasa has two licenses, Apache-2.0 OR MIT. Both let us
+rewrite and adapt it here. The per-file docstrings record the origin.
+We copied the test vectors for the version comparator verbatim.
 
 ## What was adapted, and from where
 
@@ -32,12 +30,11 @@ verbatim.
 
 ## One level of support across targets
 
-sandogasa itself is Fedora/CentOS-centric; adapting it naively would
-have produced an EL-focused toolset bolted onto a multi-target factory.
-The adaptations are therefore built on a format-neutral layer,
-`scripts/repo_index.py`: one index shape for every reader (rpm-md
-primary.xml, flat-APT Packages, pacman .db) and one version comparator
-per format — `rpm_vercmp`, `deb_version` (validated against real
+sandogasa itself centers on Fedora/CentOS, so a direct port would have
+bolted an EL-focused toolset onto a multi-target factory. We built the
+adaptations on a format-neutral layer, `scripts/repo_index.py`. It has one index shape for every reader
+(rpm-md primary.xml, flat-APT Packages, pacman .db). It also has one
+version comparator per format — `rpm_vercmp`, `deb_version` (validated against real
 `dpkg --compare-versions`, 900/900 pairs), and libalpm's variant in
 `pacman_db`. The comparators provably disagree on real versions, so no
 format is ever judged with another's ruler.
@@ -56,46 +53,47 @@ comparator, a publish gate, and a buildroot record is a red test.
 
 ## Where each runs
 
-- **Preflight** (`preflight-buildrequires.py`): manual gate before
-  dispatching a chain; now answers build-time satisfiability, version
-  constraints, and runtime installability in one run.
-- **Hygiene** (`check-published-hygiene.py`): ad hoc or scheduled;
-  reads the same `published_index` contract every buildroot reads —
-  every format, through `repo_index` — so a clean report covers the
-  *combination* of prefixes a buildroot sees. First live run: 8
-  findings on el10 (gtk-layer-shell and xfconf families served
-  identically from both prefixes), hummingbird and both deb targets
-  clean.
+- **Preflight** (`preflight-buildrequires.py`): a manual gate that you
+  run before you start a chain. One run answers build-time
+  satisfiability, version constraints, and runtime installability.
+- **Hygiene** (`check-published-hygiene.py`): run it ad hoc or on a
+  schedule. It reads the same `published_index` contract that every
+  buildroot reads, for every format, through `repo_index`. A clean
+  report therefore covers the *combination* of prefixes that a
+  buildroot sees. The first live run found 8 problems on el10: both
+  prefixes served the gtk-layer-shell and xfconf families. The
+  hummingbird and both deb targets were clean.
 - **Reverse-dep gates**: every publish path refuses a publish that
-  breaks what is already served, entirely locally. rpm gates inside
-  `publish-rpm-wave.sh` (staged repodata vs the synced-down tree); deb
-  and arch regenerate their whole index in place, so they gate
-  old-vs-new (`check-index-regression.py`) in their publishers, with
-  native semantics — apt's highest-version candidate and `|`
-  alternatives on deb, libalpm ordering on arch. All are differential
-  by design: only what a publish *newly* breaks counts, so
-  distro-archive dependencies outside the view are never noise, and
-  the blind spots all lean lenient (documented in each script).
-- **Buildroot manifests**: the rpm chains record mock's resolved
-  buildroot (opt-in via `BUILDROOT_MANIFESTS`, switched on by the cell
-  runner, into `artifacts/buildroots/`); the deb chain records a
-  dpkg-query snapshot after every `build-dep` into its uploaded
-  `buildroots/`. One differ reads both conventions.
-- **Throughput**: run by hand against a downloaded cell job log when
-  the 6-hour-ceiling work needs numbers.
+  breaks what the repo already serves. The check runs fully locally.
+  The rpm gate runs inside `publish-rpm-wave.sh` (staged repodata
+  against the synced-down tree). The deb and arch publishers rebuild
+  their whole index in place. They compare old and new
+  (`check-index-regression.py`) with native rules: apt's
+  highest-version candidate and `|` alternatives on deb, and libalpm
+  order on arch. All gates are differential by design. Only what a
+  publish *newly* breaks counts, so distro-archive dependencies
+  outside the view never add noise. The blind spots all lean lenient.
+  Each script documents them.
+- **Buildroot manifests**: the rpm chains record the buildroot that
+  mock resolved. You opt in with `BUILDROOT_MANIFESTS`, which the
+  cell runner sets. The chains write to `artifacts/buildroots/`. The
+  deb chain records a dpkg-query snapshot after every `build-dep`
+  into its uploaded `buildroots/`. One differ reads both conventions.
+- **Throughput**: run it by hand on the job log of a cell that you
+  downloaded. Use it when the 6-hour-ceiling work needs numbers.
 
 ## What was considered and NOT adapted
 
 Recorded so the next reader does not re-survey the same ground:
 
 - The forge/bureaucracy tooling (Bodhi, Bugzilla, FESCo, Pagure ACLs,
-  meetbot, activity reporting) has no counterpart in this factory's
+  meetbot, activity reports) has no counterpart in this factory's
   problem space.
 - `dbranch` assumes Debian's dist-git/PPA workflow; the deb side here
   is the backport chain (`backport-deb-chain.yml`), a different shape.
-- ebranch's `fedrq` shell-outs were not carried over: the factory
-  already parses primary.xml itself, and a run-time dependency on a
-  Fedora-packaged query tool would not work in the deb and arch legs.
+- We did not copy ebranch's `fedrq` shell-outs. The factory already
+  reads primary.xml itself. A run-time dependency on a Fedora-packaged
+  query tool would not work in the deb and arch legs.
 - koji-lag's SQLite store is the right shape if throughput collection
-  ever becomes scheduled; for on-demand use, stateless parsing of one
+  ever runs on a schedule. For on-demand use, a stateless read of one
   log is enough and simpler.
