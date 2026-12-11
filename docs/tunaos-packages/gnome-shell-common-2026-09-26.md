@@ -1,5 +1,5 @@
 ---
-sidebar_position: 27
+sidebar_position: 28
 title: "gnome shell common 2026 09 26"
 ---
 

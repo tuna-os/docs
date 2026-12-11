@@ -3,6 +3,12 @@ sidebar_position: 4
 title: "APP LIFECYCLE"
 ---
 
+> **Retired.** TunaOS no longer uses this Flatpak remote; it uses
+> [FlatPark](https://dl.flatpark.org/flatpark.flatpakrepo) only. The index at
+> `https://tunaos.org/flatpak/` stays online, frozen, for existing installs, and
+> TunaOS keeps its published data. TunaOS publishes nothing new to it. Do not add
+> the `tuna-os` remote on a new install.
+
 This repository contains index tooling and checks. The
 `tunaos-org` Cloudflare Worker serves the production remote from `tuna-os/docs`
 at `https://tunaos.org/flatpak/`. Follow this distinction for every lifecycle
@@ -24,9 +30,10 @@ change.
 1. Add the app's Flatpak manifest, metainfo, and icon in its application
    repository. Use the metadata and screenshot guides in this repository.
 2. Configure the application publisher to build an OCI layout, push the image
-   to GHCR, and update the production index. Prefer the shared
-   `tuna-os/.github/actions/update-flatpak-index` action. If using the vendored
-   script, pass:
+   to GHCR, and update the production index. Use the `update-flatpak-index`
+   action in this repository, pinned to a full commit SHA, as the README shows.
+   Do not vendor the script into a new repository. An existing consumer that
+   still has the vendored script passes:
 
    ```sh
    python3 .github/scripts/update-index.py \

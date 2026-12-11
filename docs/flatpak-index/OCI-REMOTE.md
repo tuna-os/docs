@@ -3,6 +3,12 @@ sidebar_position: 7
 title: "OCI REMOTE"
 ---
 
+> **Retired.** TunaOS no longer uses this Flatpak remote; it uses
+> [FlatPark](https://dl.flatpark.org/flatpark.flatpakrepo) only. The index at
+> `https://tunaos.org/flatpak/` stays online, frozen, for existing installs, and
+> TunaOS keeps its published data. TunaOS publishes nothing new to it. Do not add
+> the `tuna-os` remote on a new install.
+
 Do not point Flatpak at raw `ghcr.io`. A bare registry is not a remote.
 Push app images to GHCR. Serve a Flatpak OCI index from an HTTPS host.
 Add that host as an `oci+https://` remote. Flatpak reads the index, then

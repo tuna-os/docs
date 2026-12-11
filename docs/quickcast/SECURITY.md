@@ -20,8 +20,8 @@ No other contact channel is documented yet. The shared tuna-os process is in the
 
 ## Supported versions
 
-The repository has no tagged release yet. Response times and a supported
-version policy are not documented yet.
+The first tagged release is `v0.1.0` (2026-12-05). Response times and a
+supported version policy are not documented yet.
 
 ## Scope notes
 

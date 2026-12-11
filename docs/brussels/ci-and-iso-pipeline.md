@@ -1,5 +1,5 @@
 ---
-sidebar_position: 7
+sidebar_position: 8
 title: "ci and iso pipeline"
 ---
 
@@ -55,15 +55,21 @@ the CAS cache artifacts, not the published image. See
 Free GitHub runners can't hold the whole GNOME+XFCE build, so the workflow
 splits it:
 
-1. **plan** — The `scripts/ci-build-matrix.py` script from bst-ci runs
-   `bst show`. It splits uncached elements into a core set (first `CORE_SPLIT`)
-   and `NUM_CHUNKS` round-robin chunks. Each chunk has a composite cache key.
-   The job checks out the script from bst-ci at run time. This repository no
-   longer contains a copy.
+1. **plan** — The `scripts/ci-build-matrix.py` script from bst-ci plans the
+   build. The job checks out the script from bst-ci at run time. This
+   repository no longer contains a copy. With `plan_from_remotes`, the job
+   first runs `bst artifact show --deps all` with `buildstream-ci.conf`, and
+   plans only the elements that no remote cache has. With
+   `plan_strategy: single_owner`, core gets the elements that two or more
+   chunks need. Each other element goes to the one chunk that needs it. When
+   few elements are left, core can take all of them and no chunk runs. Each
+   chunk has a composite cache key.
 2. **build_core** — builds the bootstrap set, pushes the CAS as
    `ghcr.io/…/cache-xfce-linux-core:latest` (zstd tarball via oras).
 3. **build_deps** (matrix) — each chunk restores core + its own previous CAS,
-   builds, and pushes `cache-xfce-linux-<chunk>:{latest,<cache-key>}`. The job
+   builds, and pushes `cache-xfce-linux-<chunk>:{latest,<cache-key>}`. With
+   `delta_chunk_archives`, the pushed archive does not contain the objects
+   that the chunk restored from core. Restore core before a chunk. The job
    skips a chunk when GHCR already has its exact cache key.
 4. **build_final** — merges all chunk CAS tarballs, builds the final target,
    `just export` (squash + OCI labels + chunkify), `just lint`
@@ -92,8 +98,17 @@ They recover after they refresh the GHCR caches.
 3. `xfce-linux/src/build-iso.sh` assembles a systemd-boot UEFI ISO.
 
 The live session automatically logs in to XFCE on Wayland through xfwl4 as
-`liveuser`. It starts `org.tunaos.InstallerXfce` from the OCI flatpak remote
-for tuna-os. A symbolic link at `/usr/local/bin/fisherman` points to fisherman.
+`liveuser`. It starts `org.tunaos.InstallerXfce`.
+
+The ISO build installs this installer from the Flatpak OCI
+bundle `ghcr.io/tuna-os/bootc-installer:xfce-x86_64`. The manifest digest
+(`INSTALLER_OCI_DIGEST`) pins the bundle. The Containerfile stage
+`installer-flatpak` gets the bundle with skopeo and imports it with
+`flatpak build-import-bundle --oci`. Then `install-flatpaks.sh` installs
+it from a temporary `file://` remote and deletes the remote. The build
+uses no TunaOS Flatpak remote.
+
+A symbolic link at `/usr/local/bin/fisherman` points to fisherman.
 It uses the shared `org.tunaos.Installer.install` polkit action. See
 INSTALLER-FRONTENDS.md in the organization workspace.
 
@@ -147,17 +162,26 @@ build miss the cache.
 - **Renovate** (`renovate.json`) — GitHub Actions, container tags. Automerge
   on green CI, majors included.
 - **`track-bst-sources.yml`** — Renovate can't parse `.bst`; this runs
-  `bst source track` daily. Local elements (`elements/xfce-linux`,
-  `elements/core`) go into one automergeable PR; the
-  `freedesktop-sdk.bst` + `gnome-build-meta.bst` junctions get a separate review-required PR (a
-  junction bump can rebuild the world). PRs made with the default
-  `GITHUB_TOKEN` don't trigger CI — set a `BOT_TOKEN` secret to fix that.
+  `bst source track`. The daily schedule tracks only the local elements
+  (`elements/xfce-linux`, `elements/core`) into one automergeable PR. Its
+  `junctions` group (also part of `all`) runs only on manual dispatch. Do not
+  run it: it tracks upstream and moves the junctions off Dakota's pins. PRs
+  made with the default `GITHUB_TOKEN` don't trigger CI. Set the
+  `BST_BOT_TOKEN` org secret or a `BOT_TOKEN` repo secret to fix that.
+- **`follow-dakota.yml`** — runs daily at 06:30 UTC. It follows the newest
+  green `testing` build of projectbluefin/dakota. It sets the
+  `freedesktop-sdk.bst` and `gnome-build-meta.bst` junctions, their patch
+  queues and the plugin junctions to that build. Junction elements then keep
+  Dakota's cache keys and come from cache.projectbluefin.io. It keeps the
+  Brussels gnome-build-meta patches (`0100` and up). It opens or updates one PR on `auto/follow-dakota`
+  without automerge, because a junction bump can rebuild the world.
 
 ## Troubleshooting log (symptom → root cause → fix)
 
 | Date | Symptom | Root cause | Fix |
 |---|---|---|---|
 | 2026-11-18 | The documented `cosign verify-blob` command accepts an ISO signature made by `build-iso.yml` on any branch | The identity pattern in `README.md` stopped at `build-iso.yml@` and did not name a ref | The pattern ends in `@refs/heads/main$`. Automatic ISO builds run the workflow file on `main`, also for the stable channel. Invariant: `test_iso_verify_instructions_pin_the_signing_branch` |
+| 2026-12-04 | A stable ISO boots a nightly live session and installs a system that tracks `:latest` (#298) | Only the embedded OCI layout read `payload_ref`; the live `BASE_IMAGE`, `recipe.json` `imgref` and both installer catalogs stayed on `:latest` | `container` takes `payload_ref` as `BASE_IMAGE`; `embed-oci-payload.sh` rewrites the receipt target, recipe and catalogs to the payload ref. `test_embed_binds_installer_to_payload_ref` guards it. |
 | 2026-11-12 | zizmor `dangerous-triggers`: if the image build gets a `pull_request` trigger, a fork PR branch named `main` can start the Live ISO job with its R2 secrets | The `workflow_run` `branches:` filter checks only the branch name, not the repository or the event | The ISO job accepts only successful `schedule` or `workflow_dispatch` runs from this repository. `test_chained_iso_requires_successful_same_repo_image_build` guards it. |
 | 2026-10-25 | Failed Multi-Runner runs immediately launch failing Live ISO builds (#131) | `workflow_run: completed` includes failed and cancelled builds | Require a successful upstream conclusion at the ISO job boundary; push and manual triggers remain available. This suppresses failure cascades; it does not verify image publication or gate independent install E2E runs. |
 | 2026-07-19 | Every `just` call in CI fails: "multiple candidate justfiles" | `justfile` + `Justfile` both at root; just ≥1.30 hard-errors | ISO recipes moved to `iso.justfile`, imported from `Justfile` |
@@ -173,6 +197,7 @@ build miss the cache.
 | 2026-11-25 | Trivy scan and cosign get `MANIFEST_UNKNOWN` for the published image; a tag that fails to push leaves the job green (#308) | `podman inspect` gives the digest of the local copy, not of the manifest on the registry; the retry loop ends with `sleep 5` and returns 0 | Read the digest from `podman push --digestfile`, stop when a tag fails three times, and require one digest for all tags. The alias copy (`scripts/publish-alias.sh`) compares registry digests. Invariant: `test_publish_digest_comes_from_the_registry` |
 | 2026-11-25 | A cache restore in `build_core` or a chunk job stops with `stream error: stream ID 1; PROTOCOL_ERROR` and `tar: Error is not recoverable` (each nightly run since 2026-11-02, for example run 45344668715) | GHCR cuts the download of a large blob, and `oras blob fetch` cannot continue it | tuna-os/bst-ci#130: the restore continues with HTTP `Range` and checks the SHA-256 of the stream; the workflow pin moves to that commit |
 | 2026-11-25 | Chunk jobs fail at `xfce-linux/xfce4-screensaver.bst`: `meson.build:44:12: ERROR: Dependency "dbus-glib-1" not found, tried pkgconfig` (run 45344668715) | `dbus-glib.bst` ran a bare `./configure --prefix=/usr`, so the library and `dbus-glib-1.pc` went to `/usr/lib`; pkg-config in the SDK reads `%{libdir}` (`/usr/lib/<multiarch>`) | Remove the `configure-commands` override and pass the flags in `conf-local`, which keeps the project's configure arguments. Invariant: `test_dbus_glib_installs_into_the_project_libdir` |
+| 2026-12-04 | The build dashboard and the debug-ISO SSH forwards answer on every network interface (#291) | The dashboard bound `0.0.0.0` and accepted cross-site POSTs. `hostfwd=tcp::PORT-:22` has an empty address, and a debug ISO has published passwords. | The dashboard listens on `127.0.0.1` unless `--bind` or `BST_DASHBOARD_BIND` says otherwise, refuses a POST whose `Origin` matches neither `Host` nor `X-Forwarded-Host`, and compares log paths by whole components. Both QEMU forwards bind `127.0.0.1`. Invariant: `test_qemu_ssh_forwards_bind_loopback` |
 
 Add rows to this table as you change CI. See the organization `ci-fix-loop`
 skill. The
@@ -189,7 +214,11 @@ file in tuna-os/tunaos shows the format.
   verifies the newest nightly build and ISO. It force-pushes that commit to
   `stable` and starts the stable build. The build creates the `:stable` and
   `:stable-YYYYMMDD` tags. The stable ISO embeds the `:stable` payload. The
-  build-iso.yml workflow changes `payload_ref` for each channel.
+  build-iso.yml workflow changes `payload_ref` for each channel. It is the only
+  channel input. `iso.justfile` `container` uses it as the live `BASE_IMAGE`.
+  `embed-oci-payload.sh` writes it to `media-input.json` `targetImgref`,
+  `recipe.json` and both installer catalogs
+  ([#298](https://github.com/tuna-os/brussels/issues/298)).
 - **No R2.** `build-iso.yml` uploads nothing outside GitHub. Every run keeps
   the ISO and checksum as Actions artifacts. A manual dispatch on main with
   `sign=true` also signs it and keeps the signature as an artifact. User
@@ -216,10 +245,16 @@ The BuildStream graph gate runs `bst show --deps all` on the release target and
 resolves junctions. `Just Parse` is also a check. `pr-build-changed.yml`
 builds the elements that a PR changes against the core CAS from GHCR. It is
 not a required check, and it runs only when a PR changes a `.bst` element.
+`estimate-build.yml` builds nothing. When a PR changes `elements/`, `patches/`,
+`include/`, `files/` or `project.conf`, it comments with the elements that no
+cache has and the estimated time to build them.
 
 Post-merge: salvage-enabled nightly world build → ISO boot gate
 (ready-marker + screenshot artifact) → weekly LUKS install e2e
-(screenshots on the `ci-screenshots` branch + PR comments). A cloud
+(screenshots on the `ci-screenshots` branch + PR comments). After each
+multi-runner build, `run-report.yml` reports where the run spent its time.
+The report goes to the job summary, a run-metrics artifact and the PR of the
+branch, if one exists. A cloud
 routine ("tromso + brussels CI babysitter", every 3 h) diagnoses
 completed failures from logs and pushes fixes.
 
@@ -286,6 +321,7 @@ before the retag. An image from before the keyless signature has none.
 | Plain installed boot times out, then `tail` reports `Permission denied` (run 39399656661) | QEMU runs under sudo and can create root-owned 0600 serial logs; unprivileged grep hides the read error and never sees readiness or emergency markers | Read live and plain-installed serial logs with sudo, matching QEMU and the LUKS unlock helper; `test_qemu_serial_readers_use_qemu_privileges` guards both readiness and diagnostic reads. |
 | The ISO boot gate fails with "the XFCE session did not come up", and the screenshot shows GNOME Shell (run 45545036042) | `configure-live.sh` set `DefaultSession=xfwl4`. The ISO is built from the last published image, and that image (2026-11-02) names the session `xfce-wayland`. GDM does not find the name and uses the GNOME session of gnome-build-meta, with no error. | `configure-live.sh` takes the session name from the image and stops the build when the image has no XFCE Wayland session. `test_live_session_name_comes_from_the_payload_image` |
 | `just dashboard` prints "Dashboard starting" but nothing listens; the log says `can't open file` | The cleanup moved the dashboard to `tools/`; the recipe kept the old root path and runs backgrounded, so the failure is silent. The script also defaulted to `oci/aurora.bst` and to `tools/` as project dir | Recipe launches `tools/bst-dashboard.py`; defaults are `oci/xfce-linux.bst` and the repo root. `test_justfile_directory_paths_resolve` checks every `{{justfile_directory()}}/` path exists (generated outputs allow-listed); `test_dashboard_defaults_target_this_project` |
+| LUKS E2E fails in finalize with `mount: /var/mnt/fisherman-target: mount point is busy`, then `cryptsetup luksClose fisherman-root: Device or resource busy` (runs 47373883639, 47906031229; tracked by #283) | The fisherman bundled in the installer Flatpak predates tuna-os/fisherman#530: it bind-mounts the target scratch over the host `/var/tmp` for the whole install and ignores a failed restore. A host `PrivateTmp=yes` service that starts in that window pins the target btrfs and blocks `remount ro` (tuna-os/fisherman#505). | `scripts/fisherman-install.sh` runs fisherman under `unshare --mount --propagation private` when the namespace can be made, so the bind is private and gone at exit; it falls back to the old host-wide bind otherwise. `test_fisherman_var_tmp_redirect_is_contained` guards it. |
 
 The earlier missing `:latest` publication failure is distinct: merged #147
 unblocked the build and #241 restored scheduled publication. The October 20

@@ -117,8 +117,9 @@ including the OCI source in `brew-tarball.bst`. Architecture-specific ARM URLs a
 checksums stay pinned together, so the two architectures may have different
 versions. Shared sources and junctions still advance; this is not an ARM build
 validation or removal of ARM support. Core updates
-derive the freedesktop-sdk pin from GNOME Build Meta and run `just patch-sync`
-plus `just patch-drift-check`; never track the SDK independently.
+derive the freedesktop-sdk pin from GNOME Build Meta; never track the SDK
+independently. GNOME Build Meta applies no patches to that junction, and the
+update fails if it starts to, because Ohio must then apply the same ones.
 
 ### Kernels and the next stream
 

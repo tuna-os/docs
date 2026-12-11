@@ -1,5 +1,5 @@
 ---
-sidebar_position: 22
+sidebar_position: 24
 title: "greeter"
 ---
 
@@ -109,6 +109,7 @@ Before=gnome-session-initialized.target
 [Service]
 Slice=session.slice
 Type=notify
+NotifyAccess=main
 ExecStart=/usr/bin/tuna-compositor --greeter
 ExecStopPost=-systemctl --user unset-environment WAYLAND_DISPLAY DISPLAY
 Restart=no
@@ -117,7 +118,9 @@ TimeoutStopSec=5
 
 `Type=notify`: in greeter mode the compositor sends `READY=1` to
 `NOTIFY_SOCKET` once, when the greeter's layer first maps (`G-GREETER-READY`),
-so the settings daemon plugins start after the login screen is up.
+so the settings daemon plugins start after the login screen is up, when the
+compositor already owns `org.gnome.ScreenSaver` (gsd-usb-protection reads it
+once when it starts, #1624).
 
 ### GNOME Initial Setup (#1430, #1442)
 
@@ -192,12 +195,15 @@ compositor does not end the session, and does not cover gnome-initial-setup
 with its "shell absent" overlay. At the login screen, an exhausted greeter
 still ends the session so that GDM restarts it.
 
-Deviation: GNOME's `initial-setup` mode keeps the shell's on-screen keyboard
-(`keyboard.js` `KeyboardManager`), which types into gnome-initial-setup.
-The panel's Screen Keyboard toggle sets `screen-keyboard-enabled`, but no
-keyboard shows yet. The session keyboard is the user shell's
-(`crates/shell-gtk/src/osk.rs`). The login screen's keyboard types only into
-its own prompt.
+GNOME's `initial-setup` mode keeps the shell's on-screen keyboard
+(`keyboard.js` `KeyboardManager`), which types into gnome-initial-setup
+(#1503). The panel does the same with the shell's session keyboard
+(`tuna_osk::session::SessionKeyboard`): `screen-keyboard-enabled` (the
+menu's Screen Keyboard) or touch-mode auto-show enables it, it opens on
+the compositor's input-method focus (`OnScreenKeyboard`), and its keys
+type into gnome-initial-setup's fields, password fields included, through
+the compositor (`OskInput`), as a layer surface that never takes the
+keyboard. The login screen's keyboard types only into its own prompt.
 
 Other greeters: no other greeter in the wild uses GDM's greeter API (LightDM
 and greetd greeters speak their own daemons); GDM's only other client of
@@ -455,7 +461,8 @@ moved to `userVerifier.js` and the auth services):
   (`clear()` hides it until a question); the lock screen ignores them.
 - `crates/osk` (`tuna-osk`): GNOME's on-screen keyboard, shared with the
   shell; the login screen uses its `PromptKeyboard`, which edits only the
-  prompt. `tuna_shell_control::gsettings` (feature `gio`) and
+  prompt, and GNOME Initial Setup's panel its `SessionKeyboard`, the
+  shell's keyboard that types through the compositor. `tuna_shell_control::gsettings` (feature `gio`) and
   `tuna_magnifier::gsettings` (feature `gio`) read GNOME's input and
   magnifier settings for both the shell and the greeter.
 
@@ -639,6 +646,11 @@ and Super+L do nothing. G-INITIAL-SETUP-PANEL checks the panel's position,
 the maximized window below it, its three buttons in GNOME's order, and the
 indicator's visibility rule. G-INITIAL-SETUP-A11Y toggles each effect through
 AT-SPI and presses Super+Alt+S with the window focused.
+G-INITIAL-SETUP-OSK (#1503) clicks into a GTK 4 entry with Screen Keyboard
+off (no keyboard), turns Screen Keyboard on from the menu, clicks into the
+entry again and checks the session keyboard (`tuna-osk`) opens across the
+bottom without taking the focus, that its keys type into the entry and
+into a `GtkPasswordEntry`, and that turning the key off closes it.
 
 G-INITIAL-SETUP-NO-LAUNCH opens every menu and presses Alt+F2, Super+A,
 Super+S, Super+V, Ctrl+Alt+T and Super+Return. After that, no
@@ -715,7 +727,7 @@ Super+Alt+S then stops it and starts it again.
 | Multi-step (2FA after the password, Back at step 2 soft-resets) | yes | yes | G-GREETER-MULTISTEP; cargo: `a_second_query_after_the_password_is_the_next_step` |
 | Accessibility menu (bottom right, GNOME's ten toggles in order) and their effects: Orca, OSK, Zoom, Large Text, High Contrast, Visual Alerts, keyboard aids | yes | yes | G-GREETER-A11Y-MENU, G-GREETER-ORCA, G-GREETER-OSK, G-GREETER-LARGE-TEXT; cargo: `a11y::tests::*` (Screen Reader → `SetScreenReader`), `control::tests::*` (the control socket's frames and dial errors), `chrome::tests::*` (the prompt keyboard's focus and layout) |
 | Super+Alt+S (gsd-media-keys' `screenreader`) | yes | yes (a compositor grab the greeter asks for) | G-INITIAL-SETUP-A11Y, G-INITIAL-SETUP-ORCA (the same code in initial-setup mode); cargo: `the_screen_reader_key_grabs_super_alt_s_in_every_mode`, `a_grabbed_accelerator_reaches_its_handler` |
-| GNOME Initial Setup's session: the `initial-setup` mode's panel (accessibility, keyboard, quick settings), no launcher | yes | yes, except the session on-screen keyboard | G-INITIAL-SETUP, G-INITIAL-SETUP-PANEL, G-INITIAL-SETUP-A11Y, G-INITIAL-SETUP-NO-LAUNCH, G-INITIAL-SETUP-ORCA; cargo: `initial_setup::tests::*`, `initial_setup_supervises_the_greeter_as_a_panel_it_can_lose`, `a_session_without_an_overview_refuses_to_open_one` |
+| GNOME Initial Setup's session: the `initial-setup` mode's panel (accessibility, keyboard, quick settings), no launcher | yes | yes, with the session on-screen keyboard | G-INITIAL-SETUP, G-INITIAL-SETUP-PANEL, G-INITIAL-SETUP-A11Y, G-INITIAL-SETUP-NO-LAUNCH, G-INITIAL-SETUP-OSK, G-INITIAL-SETUP-ORCA; cargo: `initial_setup::tests::*`, `the_on_screen_keyboard_hears_the_compositor_and_types_through_it`, `session::tests::*`, `initial_setup_supervises_the_greeter_as_a_panel_it_can_lose`, `a_session_without_an_overview_refuses_to_open_one` |
 | Input sources before login (indicator, switching) | yes (localed) | yes (greeter user's sources, else localed's) | G-GREETER-INPUT-SOURCE; cargo: `input::tests::*`, `the_keyboard_follows_the_current_input_source` |
 | Quick settings: battery, network, Suspend/Restart…/Power Off…, end-session dialog | yes | yes (hardware only; primary connection only; no volume) | G-GREETER-POWER; cargo: `power::tests::*` (`disable-restart-buttons`, `TUNA_SESSION_KIND`), `quick::tests::*` |
 | Only the `gdm` mode's services | yes | yes | G-GREETER-SERVICES (every served and refused name); cargo: `login_services::tests::*` |

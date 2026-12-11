@@ -38,6 +38,12 @@ Dualcut is not on [FlatPark](https://flatpark.org) yet; its listing there is
 planned. TunaOS no longer uses its old `tuna-os` Flatpak remote
 (`tunaos.org/flatpak`), so this README no longer points at it.
 
+If you installed Dualcut from the old `tuna-os` remote, that install gets no more
+updates. Install the release bundle with the commands above.
+
+If you installed Dualcut from the old `tuna-os` remote, that install gets no more
+updates. Install the release bundle with the commands above.
+
 ## Contribute compute — no code needed
 
 **[Donate time with your AI CLI](https://hub.tunaos.org/#contribute).**

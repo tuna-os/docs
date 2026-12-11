@@ -36,7 +36,6 @@ Ohio follows `projectbluefin/dakota` and merges it regularly. Its own changes:
 - **First-boot setup is GNOME Initial Setup, hosted by Tuna.** A fresh install with no account starts it in Tuna's restricted `--initial-setup` mode.
 - **TunaOS wallpaper, fastfetch and accent, and Blueshell as the terminal.** No Bluefin art or fastfetch; Blueshell replaces Ghostty everywhere a terminal opens ([docs/branding.md](https://github.com/tuna-os/ohio/blob/testing/docs/branding.md)).
 - **TunaOS branding.** The mark is the Noto Emoji fish with Ohio's name (`files/tuna/branding/`), on the login screen, in the About dialog and on the boot splash.
-- **Kernel fix.** Ohio's kernel carries the mainline btrfs fs-verity fix that 7.3.7 lacks (`patches/linux/`).
 - **Tuna extensions in place of GNOME Shell extensions.** There is no GNOME Shell to run Dakota's extensions in, so they stay out of the image. Their behaviour comes from Tuna Desktop instead ([extension ports](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extension-ports.md)):
   - Caffeine, AppIndicator, fuzzy app search, Bazaar, Gradia and the audio device hider and renamer are built into Tuna's shell.
   - Dash to Dock, Blur my Shell and Tiling Shell are native Tuna features.
@@ -71,12 +70,19 @@ sudo bootc switch ghcr.io/tuna-os/ohio:stable
 
 Use `:testing` instead for the daily build.
 
-**Verify the image signature.** CI signs each digest with cosign and no key:
+**Verify the image signature.** CI signs each digest twice with cosign: once with no key, and once with Ohio's key, [`files/tuna/signing/tuna-os.pub`](https://github.com/tuna-os/ohio/blob/testing/files/tuna/signing/tuna-os.pub). An installed Ohio takes an update only when it has the key signature. Both checks need cosign 3.0 or later; cosign 2.x does not find the keyless signature and reports `no matching signatures`.
 
 ```sh
 cosign verify ghcr.io/tuna-os/ohio:testing \
   --certificate-identity-regexp '^https://github\.com/tuna-os/ohio/\.github/workflows/build-ohio\.yml@refs/heads/testing$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+The key signature, from a checkout of this repository (an installed Ohio has the same key at `/usr/lib/pki/containers/tuna-os.pub`):
+
+```sh
+cosign verify --key files/tuna/signing/tuna-os.pub --new-bundle-format=false \
+  ghcr.io/tuna-os/ohio:testing
 ```
 
 **Live ISO.** [build-iso](https://github.com/tuna-os/ohio/blob/testing/.github/workflows/build-iso.yml) builds `ohio-live-<date>-<sha>.iso`, signs the ISO bytes with Sigstore (a `.bundle` beside each ISO) and boot-tests it. The ISO is kept as a GitHub Actions artifact; nothing goes to R2. User media is moving to ghcr.io the TunaOS way ([tunaOS ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md)): a signed installer image that the browser builder and Escape Hatch fetch and write. An installed system follows the stream of the ISO it came from.

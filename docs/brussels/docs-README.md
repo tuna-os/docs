@@ -25,6 +25,8 @@ top-level docs instead:
   release tag.
 - **[`session-and-locking.md`](https://github.com/tuna-os/brussels/blob/main/docs/session-and-locking.md)** — how a session
   starts from GDM, and how the screen locks.
+- **[`branding.md`](https://github.com/tuna-os/brussels/blob/main/docs/branding.md)** — how the image takes its name, accent
+  and splash from `tunaos.toml`, and the check of them at boot.
 - **[`retro.md`](https://github.com/tuna-os/brussels/blob/main/docs/retro.md)** — the `brussels-retro` variant
   (a classic theme on the same image), and how CI builds it.
 - **[`auto-qa-tuning.md`](https://github.com/tuna-os/brussels/blob/main/docs/auto-qa-tuning.md)** — the policy for the timeouts

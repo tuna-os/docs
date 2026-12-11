@@ -1,5 +1,5 @@
 ---
-sidebar_position: 45
+sidebar_position: 49
 title: "security model"
 ---
 
@@ -181,6 +181,15 @@ their repeats and eventual releases for ordinary session clients and shortcuts
 until genuine key-up; a fresh press can then route normally. Physical pressed
 state and XKB state remain intact, without synthetic modifier releases.
 
+While locked, no focus change reaches the seat at all: window activation
+and mapping update the model only, and a popup grab from any client other
+than the lock owner's is dismissed. The focus chosen behind the lock
+applies at unlock, after the quarantine above, so no enter event behind
+the lock lists lock-held keys. Unlocked, a popup grab must be earned the
+way Mutter requires (`meta_wayland_seat_can_popup`): the requesting
+client holds input focus or presents the serial of a press delivered to
+it; anything else is dismissed without focus.
+
 Keys the IBus bridge returns from its input-method grab are bound by the
 same boundary. Each routed key records the lock generation it was routed
 in. A returned key from another generation is dropped and does not go to
@@ -301,6 +310,7 @@ Each interface checks its caller itself. The main policies:
 | `/org/gnome/Shell/Introspect` on `org.gnome.Shell` | GTK shell relays to the compositor | The shell holds no window data and decides nothing: it forwards each call to the compositor's `org.tuna.Introspect` with the original caller's unique name. The compositor answers only when the relay is a unique name the supervised shell declared and the original caller passes the `org.gnome.Shell.Introspect` rule above (`Authority::admit_forwarded`; `shell-gtk/src/introspect_forward.rs`). |
 | `org.gnome.Shell` (OSD, search, app grid) | GTK shell | Caller must own `org.gnome.Settings`, `org.gnome.SettingsDaemon.MediaKeys` or the GNOME portal name, as GNOME's `DBusSenderChecker`. `TUNA_SHELL_DBUS_UNRESTRICTED=1` disables this for harnesses (`shell-gtk/src/shell_dbus.rs:27-31`, `374-378`). |
 | `org.gnome.Shell.NetworkAgent` (system bus) | GTK shell | Only NetworkManager's current unique owner ([network agent](https://github.com/tuna-os/tuna-desktop/blob/main/docs/network-agent.md)). |
+| `org.gtk.MountOperationHandler` (`AskPassword`, `AskQuestion`, `ShowProcesses`, `Close`) | GTK shell | Same-user caller (ADR 0010). Open prompts are keyed by the caller's unique bus name and its object id, so a second caller using the same id gets its own prompt and never the answer to another's; `Close` ends only the calling sender's prompts; a sender's prompts close when it leaves the bus; at most 8 per sender and 32 in all, a call over the cap is answered ABORTED (`shell-gtk/src/mount_handler.rs`, `Prompts`; unit tests `a_second_caller_with_the_same_id_gets_its_own_prompt`, `close_and_a_vanished_sender_take_only_their_own_prompts`, `open_prompts_are_capped_per_sender_and_in_all`). |
 | `org.freedesktop.impl.portal.Access` | shell (`org.freedesktop.impl.portal.desktop.tuna`) | Always answers "cancelled", so the requester is refused (`shell-host/src/lockdown.rs:66-83`). |
 
 Neither `UNRESTRICTED` variable is set by the packaged session

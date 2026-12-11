@@ -589,8 +589,10 @@ and the key that replaced it is not pinned. This is where the table leaves
 Bridge, which would use the API's key, or the retired pinned one; Proton's
 web client refuses as well. To send again, the user trusts the new key (or
 removes the old one) in the contact. One exception: a card that says not to
-encrypt to keys it does not pin gets cleartext, as it asked, and `secure`
-delivery refuses that as usual.
+encrypt to keys it does not pin, and does not itself ask for encryption,
+gets cleartext, as it asked, and `secure` delivery refuses that as usual.
+That setting speaks only for keys the card does not pin: a pinned key the
+API offers is encrypted to whatever the setting says.
 
 Then a draft is created (body encrypted to the sender's key, Reply-To and
 the Message-ID set), attachments are uploaded encrypted, and the packages

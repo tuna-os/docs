@@ -1,5 +1,5 @@
 ---
-sidebar_position: 8
+sidebar_position: 9
 title: "migration brussels"
 ---
 
@@ -15,10 +15,6 @@ Each build publishes `ghcr.io/tuna-os/brussels` first. The build then copies
 each tag to `ghcr.io/tuna-os/xfce-linux` on the registry and compares the two
 digests. The earlier name is thus an alias of the same image, not a second
 build. The build fails if the two names differ.
-
-> **Not published yet:** `ghcr.io/tuna-os/brussels` has no public image yet.
-> Until it has, use the earlier name `ghcr.io/tuna-os/xfce-linux` with the
-> same tags. It gets the same image.
 
 Move to the new name when it is convenient:
 
@@ -83,21 +79,19 @@ later in one planned step, together with the download pages.
 
 ### os-release
 
-`files/etc/os-release` has the Brussels identity. The image does not install
-that file at this time. The published image has the os-release of the
-parent layer, which is GNOME OS. Thus no system in use matches on
-`ID=xfce-linux`, and the change of `ID` to `brussels` breaks nothing. When a
-later change installs the file, `DEFAULT_HOSTNAME=brussels` applies only to
-a system that has no static hostname.
+The image installs the os-release that `scripts/render-branding.sh`
+renders from `tunaos.toml` (see [the brand page](https://github.com/tuna-os/brussels/blob/main/docs/branding.md)). Before this, the
+published image had the os-release of the parent layer, which is GNOME OS
+(`ID=org.gnome.os`). The new file has `ID=brussels` and
+`ID_LIKE=org.gnome.os`, as Ohio has on the same base.
+`DEFAULT_HOSTNAME=brussels` applies only to a system that has no static
+hostname.
 
 ### Installer media
 
-The live ISO and its installer continue to install from
-`ghcr.io/tuna-os/xfce-linux` until the first image is public at the new
-name. Then one change moves `xfce-linux/payload_ref`, the `BASE_IMAGE`
-default in `xfce-linux/Containerfile`, and the installer `imgref` values to
-`ghcr.io/tuna-os/brussels`. A system that the ISO installs before that
-change tracks the alias and updates in the usual way.
+The live ISO and its installer install from `ghcr.io/tuna-os/brussels`. A
+system from an earlier ISO tracks the `xfce-linux` alias and updates in the
+usual way.
 
 ## Signatures
 

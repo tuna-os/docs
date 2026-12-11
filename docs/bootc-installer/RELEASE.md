@@ -248,6 +248,21 @@ digest. The lockfile does not cover a reusable workflow in another
 repository, so `tuna-os/*` reusable workflows are pinned to a full commit
 SHA with `# main` as a trailing comment. Renovate updates that SHA.
 
+## Packages that a job installs
+
+A `run:` step that installs from PyPI or npm follows one of two rules. A job
+that holds a write permission, or a secret other than `GITHUB_TOKEN`,
+installs only from a file with hashes: `pip install --require-hashes -r
+<file>` or `npm ci`. Each other job names an exact version, for example
+`pytest==9.2.0`.
+
+`shared/ci/job_installs.py` prints each install that does not follow its
+rule. The script is a report. It does not fail a check.
+`tests/unit/test_ci_job_installs.py` shows the report in the warnings of
+pytest.
+`frontends/niri/tests/gui/requirements.txt` is the file with hashes for
+`capture-screens.py` of the Niri frontend.
+
 ## Things the flow does not do
 
 - It does not run fisherman's full image matrix. `e2e.yml` installs and

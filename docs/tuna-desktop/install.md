@@ -1,5 +1,5 @@
 ---
-sidebar_position: 24
+sidebar_position: 27
 title: "install"
 ---
 
@@ -128,8 +128,11 @@ install -Dm0644 share/pam.d/tuna-lock-fingerprint /etc/pam.d/tuna-lock-fingerpri
 
 Smart-card unlock runs the `tuna-lock-smartcard` service (`pam_sss` plus your
 `login` account stack, like GDM's `gdm-smartcard`). The Arch package installs
-it; it needs sssd's smart-card support (`pam_cert_auth = True` in
-`sssd.conf`). The compositor serves the service from protocol 0.66, but the lock
+it; it needs sssd's smart-card support (`pam_cert_auth = True` and
+`pam_p11_allowed_services = +tuna-lock-smartcard` in `sssd.conf`; without
+the second line sssd does not offer the card to this service, and because
+the service sets `require_cert_auth` it is refused rather than asking for a
+password). The compositor serves the service from protocol 0.66, but the lock
 prompt does not begin it yet (no auth-method menu). Install it by hand like the others:
 
 ```sh

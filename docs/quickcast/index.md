@@ -43,8 +43,18 @@ flatpak run --user org.tunaos.Quickcast
 ```
 
 The initial release targets x86_64 and the GNOME 50 Flatpak runtime.
-Tagged releases also attach a `.flatpak` bundle to this repository's releases
-page; [ROADMAP.md](https://github.com/tuna-os/quickcast/blob/main/ROADMAP.md) tracks whether one has been tagged yet.
+Tagged releases also attach a `.flatpak` bundle to this repository's
+[releases page](https://github.com/tuna-os/quickcast/releases); `v0.1.0` is
+the first.
+
+If you installed Quickcast from the old `tuna-os` remote, that install gets no
+more updates: the remote still serves a build from September 2026. Remove it,
+then install a current build with the steps above or from the release bundle.
+Your recordings and settings stay in place:
+
+```sh
+flatpak uninstall --user org.tunaos.Quickcast
+```
 
 ## Record and paste
 
@@ -154,11 +164,9 @@ modules:
 
 ## Publishing
 
-Tag releases as `v0.1.0`, etc., or dispatch **Publish Quickcast Flatpak**. The
-workflow calls the shared `tuna-os/.github` publisher, pushes
-`ghcr.io/tuna-os/quickcast`, and updates the served TunaOS Flatpak index. It passes
-the `FLATPAK_INDEX_DEPLOY_KEY` organization secret (a write deploy key on the central
-index repository, tuna-os/docs) to the shared publisher. When it is unavailable, the same shared workflow
-builds the artifacts and the fallback publishes GHCR and the release bundle;
-an authorized maintainer must then update the central index from the OCI artifact.
+Tag releases as `v0.1.0`, etc. The **Publish Quickcast Flatpak** workflow
+calls the shared `tuna-os/.github` publisher, which builds Quickcast and
+attaches the `.flatpak` bundle and `quickcast-x86_64.tar.gz` (the built `/app`
+tree) to the tag's release. FlatPark repackages that tarball. Nothing is
+pushed to GHCR or to the tuna-os Flatpak remote.
 CI on `main` builds and tests without publishing.
