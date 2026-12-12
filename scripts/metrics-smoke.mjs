@@ -29,9 +29,12 @@ try {
   current.setUTCDate(current.getUTCDate() - (current.getUTCDay() + 6) % 7);
   const end = current.toISOString().slice(0, 10);
   const start = new Date(current.getTime() - 604800000).toISOString().slice(0, 10);
-  response = {...response, collection_started: `${start}T00:00:00Z`, weeks: [{week_start: start, week_end: end, status: 'degraded', total: {status: 'reported', count: 20}, dimensions: {variant: {status: 'reported', counts: {yellowfin: 20}}, flavor: {status: 'suppressed', counts: null}, arch: {status: 'reported', counts: {x86_64: 20}}, age_bucket: {status: 'reported', counts: {'2': 20}}}}]};
+  const siblings = ['athens', 'brussels', 'ohio', 'tromso'];
+  const counts = Object.fromEntries(siblings.map(id => [id, 20]));
+  response = {...response, collection_started: `${start}T00:00:00Z`, weeks: [{week_start: start, week_end: end, status: 'degraded', total: {status: 'reported', count: 80}, dimensions: {variant: {status: 'reported', counts}, flavor: {status: 'suppressed', counts: null}, arch: {status: 'reported', counts: {x86_64: 80}}, age_bucket: {status: 'reported', counts: {'2': 80}}}}]};
   await visit();
   assert.match(await page.locator('main').innerText(), /20–29/);
+  for (const id of siblings) await page.getByRole('rowheader', {name: id, exact: true}).waitFor();
   assert.equal(await page.getByRole('heading', {name: 'Age since first attempt'}).count(), 1);
   assert.match(await page.locator('main').innerText(), /whole category is suppressed/);
   assert.match(await page.locator('main').innerText(), /Collection was degraded/);
