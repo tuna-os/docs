@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "tracking_index_url": "https://github.com/tuna-os/tunaOS/issues/5697",
+  "opt_out_url": "https://github.com/tuna-os/docs/issues/new?title=Downstream%20listing%20opt-out",
+  "repos": [
+    "tunaOS",
+    "installer",
+    "fisherman",
+    "gtk-office-suite",
+    "tromso",
+    "brussels",
+    "bluefin-cli",
+    "tacklebox",
+    "media-writer",
+    "corral",
+    "blueshell",
+    "compass",
+    "bst-image-template",
+    "spindle",
+    "tuna-desktop",
+    "ohio",
+    "docs"
+  ],
+  "excluded_owners": [
+    "hanthor"
+  ],
+  "opt_out": [],
+  "featured": [
+    {
+      "id": "muddyfeather-tunaos",
+      "name": "muddyfeather / tunaOS",
+      "what_they_build": "Installable TunaOS variants with an installer offline-install fix (dynamic imgref interpolation and local_imgref sync) and a fast test-ISO CI workflow.",
+      "link": "https://github.com/muddyfeather/tunaOS",
+      "tracking_issue": "https://github.com/tuna-os/tunaOS/issues/5696",
+      "forks": [
+        {
+          "upstream_repo": "tunaOS",
+          "full_name": "muddyfeather/tunaOS"
+        }
+      ],
+      "own_repos": []
+    },
+    {
+      "id": "bopp-os",
+      "name": "BoppOS (bopp-os)",
+      "what_they_build": "Downstream operating system and archiso installer ISO built on the TunaOS bootc-installer and fisherman stack.",
+      "link": "https://github.com/bopp-os",
+      "tracking_issue": "https://github.com/tuna-os/installer/issues/550",
+      "forks": [
+        {
+          "upstream_repo": "installer",
+          "full_name": "bopp-os/bootc-installer",
+          "branch": "boppos"
+        },
+        {
+          "upstream_repo": "fisherman",
+          "full_name": "bopp-os/fisherman",
+          "branch": "boppos"
+        }
+      ],
+      "own_repos": [
+        {
+          "full_name": "bopp-os/boppos-installer",
+          "note": "BoppOS installer ISO: archiso profile shipping bootc-installer and fisherman"
+        },
+        {
+          "full_name": "bopp-os/boppos-tools",
+          "note": "BoppOS system tools"
+        }
+      ]
+    }
+  ]
+}

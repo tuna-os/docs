@@ -27,6 +27,7 @@ const DEFAULT_PATHS = [
   '/variants',
   '/matrix',
   '/metrics',
+  '/downstream',
   '/projects',
   '/support',
   '/tacklebox',

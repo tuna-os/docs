@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
+import DownstreamMetricsSection from '../components/DownstreamForks';
 import {validateAdoption, estimateText, adoptionWarnings} from '../data/adoption.mjs';
 import page from '../css/page.module.css';
 import styles from './metrics.module.css';
@@ -28,7 +29,7 @@ export default function Metrics() {
   return <Layout title="Adoption metrics" description="Public weekly estimates of participating TunaOS installations, with privacy thresholds and open data.">
     <header className={page.hero}><div className={page.heroInner}>
       <Heading as="h1" className={page.heroTitle}>TunaOS, week by week</Heading>
-      <p className={page.heroLede}>Weekly estimates of reporting installations across TunaOS images. Participation and privacy limits shape these numbers; they do not count unique people.</p>
+      <p className={page.heroLede}>Weekly estimates of reporting installations across TunaOS images. Participation and privacy limits shape these numbers; they do not count unique people. See also <a href="#downstream">downstream builders and forks</a>.</p>
     </div></header>
     <main>
       <section className={`${page.section} ${page.sectionFirst}`}><div className={page.sectionInner}>
@@ -61,7 +62,12 @@ export default function Metrics() {
         <p><a href="/api/adoption" download="tunaos-adoption.json">Download the public JSON feed</a></p>
         <noscript>Enable JavaScript to load the dashboard, or download the public JSON feed.</noscript>
       </div></section>
-      <section className={`${page.section} ${page.sectionAlt}`}><div className={`${page.sectionInner} ${page.sectionNarrow} ${page.prose}`}>
+      <section id="downstream" className={`${page.section} ${page.sectionAlt}`}><div className={page.sectionInner}>
+        <Heading as="h2">Downstream builders and forks</Heading>
+        <p className={page.sectionSub}>Downstream builders and forks of key repositories in the <code>tuna-os</code> organization.</p>
+        <DownstreamMetricsSection />
+      </div></section>
+      <section className={page.section}><div className={`${page.sectionInner} ${page.sectionNarrow} ${page.prose}`}>
         <Heading as="h2">How to read the numbers</Heading>
         <p>The client makes at most one reporting attempt per UTC week. Reports include base image, image flavor, architecture, and a broad age bucket since its first eligible attempt. Age starts at the first eligible attempt, not the installation date. A failed request also starts this clock. Live media and CI do not participate. Offline systems, disabled reporting, resets, reinstalls, and automated reports affect estimates.</p>
         <p>Only closed UTC weeks are published. Counts round down to multiples of ten: 120 means an estimate of 120–129 reports. Counts from one to nine are suppressed. If any group in a category is too small, the whole category is hidden. Categories are separate totals, never a cross-tabulation. Rounded category counts may not add up to the rounded total. Shares use the published rounded category counts.</p>
