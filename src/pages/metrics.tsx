@@ -1,7 +1,9 @@
 import {useEffect, useState} from 'react';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
+import ReleaseDownloads, {type ReleaseDownloadsFeed} from '../components/ReleaseDownloads';
 import {validateAdoption, estimateText, adoptionWarnings} from '../data/adoption.mjs';
+import releaseDownloadsData from '../data/release-downloads.json';
 import page from '../css/page.module.css';
 import styles from './metrics.module.css';
 
@@ -28,7 +30,7 @@ export default function Metrics() {
   return <Layout title="Adoption metrics" description="Public weekly estimates of participating TunaOS installations, with privacy thresholds and open data.">
     <header className={page.hero}><div className={page.heroInner}>
       <Heading as="h1" className={page.heroTitle}>TunaOS, week by week</Heading>
-      <p className={page.heroLede}>Weekly estimates of reporting installations across TunaOS images. Participation and privacy limits shape these numbers; they do not count unique people.</p>
+      <p className={page.heroLede}>Weekly estimates of reporting installations and GitHub release downloads across TunaOS. Participation and privacy limits shape the installation numbers; they do not count unique people.</p>
     </div></header>
     <main>
       <section className={`${page.section} ${page.sectionFirst}`}><div className={page.sectionInner}>
@@ -61,11 +63,19 @@ export default function Metrics() {
         <p><a href="/api/adoption" download="tunaos-adoption.json">Download the public JSON feed</a></p>
         <noscript>Enable JavaScript to load the dashboard, or download the public JSON feed.</noscript>
       </div></section>
-      <section className={`${page.section} ${page.sectionAlt}`}><div className={`${page.sectionInner} ${page.sectionNarrow} ${page.prose}`}>
+      <section className={`${page.section} ${page.sectionAlt}`}><div className={page.sectionInner}>
+        <ReleaseDownloads feed={releaseDownloadsData as ReleaseDownloadsFeed} />
+      </div></section>
+      <section className={page.section}><div className={`${page.sectionInner} ${page.sectionNarrow} ${page.prose}`}>
         <Heading as="h2">How to read the numbers</Heading>
         <p>The client makes at most one reporting attempt per UTC week. Reports include base image, image flavor, architecture, and a broad age bucket since its first eligible attempt. Age starts at the first eligible attempt, not the installation date. A failed request also starts this clock. Live media and CI do not participate. Offline systems, disabled reporting, resets, reinstalls, and automated reports affect estimates.</p>
         <p>Only closed UTC weeks are published. Counts round down to multiples of ten: 120 means an estimate of 120–129 reports. Counts from one to nine are suppressed. If any group in a category is too small, the whole category is hidden. Categories are separate totals, never a cross-tabulation. Rounded category counts may not add up to the rounded total. Shares use the published rounded category counts.</p>
         <p>These are reporting installation estimates, not exact installed systems, unique users, individual retention, or download counts. Degraded weeks can undercount; unavailable and suppressed values must not be read as zero.</p>
+        <Heading as="h2" id="download-methodology">How download counts are collected</Heading>
+        <p>Release download counts come from the public GitHub Releases API across five repositories that publish TunaOS installers or ISOs: <code>tuna-os/media-writer</code> (Escape Hatch), <code>tuna-os/installer</code> (native installer Flatpaks), <code>tuna-os/iso-builder</code> (earlier Media Writer releases), <code>tuna-os/tunaOS</code> (historical prebuilt ISOs), and <code>tuna-os/wootc</code> (archived Windows installer).</p>
+        <p>Only published, non-draft releases and assets matching each repository&apos;s explicit allowlist pattern are counted: <code>*.msi</code>, <code>*.msix</code>, <code>*.dmg</code>, <code>*.flatpak</code>, <code>*.iso</code>, and <code>*.exe</code> as shown in the table above. CI and verification artifacts such as <code>*.spdx.json</code> SPDX SBOMs, <code>SHA256SUMS</code> and <code>boot-SHA256SUMS*</code> checksums, <code>signing.json</code>, <code>artifact-public-key.hex</code>, <code>shim-authorities.json</code>, <code>deployer-*</code> and <code>*.efi</code> boot payloads, release card images, and provenance JSON files are excluded.</p>
+        <p>GHCR container image pulls are excluded because thousands of automated CI workflow runs each week make pull counts overwhelmingly CI noise. Custom ISOs built in the browser at <code>iso.tunaos.org</code> run locally in WebAssembly and are not counted. GitHub asset download counters include automated fetches or retries of user-facing files and do not measure unique people or completed installs.</p>
+        <p>The snapshot file <code>src/data/release-downloads.json</code> is generated at build or snapshot time by <code>scripts/build-release-downloads.mjs</code> with no GitHub API tokens in browser code. Automated refreshes run daily via <code>update-release-downloads.yml</code>. Snapshots older than 48 hours are labelled stale, and unavailable repositories are labelled <code>Unavailable</code> instead of zero.</p>
         <Heading as="h2">Privacy and participation</Heading>
         <p>The client sends no device identifier, account, hardware inventory, or identifier hash. Cloudflare necessarily processes source IP addresses to deliver requests. The collector stores aggregate counters; database history can allow operators to reconstruct a report category tuple. Cloudflare automatically retains database recovery history for up to 30 days. Deletion does not immediately erase that history. This is not a promise of absolute anonymity.</p>
         <p>This dashboard requests only the public feed from this site. It adds no analytics, cookies, or external tracking scripts. The proxy copies no visitor cookies or headers. Cloudflare may add transport headers; the collector does not read or store them.</p>

@@ -40,6 +40,10 @@ workflows:
     '.github/workflows/update-grid.yml':
         - 'actions/checkout@v7.0.1'
         - 'peter-evans/create-pull-request@v8.1.3'
+    '.github/workflows/update-release-downloads.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-node@v7.2.0'
+        - 'peter-evans/create-pull-request@v8.1.3'
     '.github/workflows/workers-build.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
