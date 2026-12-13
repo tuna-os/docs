@@ -346,6 +346,145 @@ async function readmeIndex(content, {repo, branch, label, position, slug, status
     (banner ? banner + '\n\n' : '') + body;
 }
 
+// slugify normalizes a repository name to a URL-safe doc directory slug.
+function slugify(name) {
+  return name.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
+}
+
+// Root docs keep their public routes. Flattened docs/ pages receive a prefix
+// only when their name would overwrite another import, including index.md.
+// Reserve natural names first so a generated prefix cannot steal a later page.
+function docOutputNames(rootFiles, docFiles) {
+  // Docusaurus maps README.md and index.md to the same directory route.
+  const routeKey = (name) => name.toLowerCase().replace(/^readme\.md$/, 'index.md');
+  const used = new Set(['index.md', ...rootFiles].map(routeKey));
+  const reserved = new Set([...used, ...docFiles.map(routeKey)]);
+  const outputs = new Map();
+  for (const file of [...docFiles].sort()) {
+    let output = file;
+    if (used.has(routeKey(output))) {
+      output = `docs-${file}`;
+      while (reserved.has(routeKey(output))) output = `docs-${output}`;
+    }
+    used.add(routeKey(output));
+    reserved.add(routeKey(output));
+    outputs.set(file, output);
+  }
+  return outputs;
+}
+
+// transformSubpage applies HTML sanitization, link rewriting, title stripping,
+// and generated subpage front matter to a non-README markdown/rst document.
+function transformSubpage(raw, {repo, branch, srcDir, title, position}) {
+  let content = sanitizeHtml(raw);
+  content = fixRelativeLinks(content, repo, srcDir, branch);
+  content = content.replace(/^# .*\n\n?/, '');
+  return subFrontmatter(title, position) + content;
+}
+
+// transformRepoDocs maps a repository's source snapshot to destination-relative
+// documents without touching the filesystem.
+async function transformRepoDocs(sourceSnapshot, {
+  repo,
+  branch,
+  slug,
+  label,
+  status = 'unknown',
+  docsSubdir = sourceSnapshot.docsSubdir || 'docs',
+}) {
+  const desiredFiles = [];
+  const writtenNames = [];
+  let localPos = 1;
+
+  if (sourceSnapshot.readme !== null && sourceSnapshot.readme !== undefined) {
+    const content = await readmeIndex(sourceSnapshot.readme, {
+      repo,
+      branch,
+      label,
+      position: localPos++,
+      slug,
+      status,
+    });
+    desiredFiles.push({
+      file: 'index.md',
+      content,
+      source: 'README.md',
+      pageId: `${slug}/index`,
+      logLabel: 'README.md → index.md',
+    });
+    writtenNames.push('index.md');
+  }
+
+  for (const {file, upper, content: raw} of sourceSnapshot.rootDocs || []) {
+    const title = upper.charAt(0) + upper.slice(1).toLowerCase();
+    const content = transformSubpage(raw, {
+      repo,
+      branch,
+      srcDir: '',
+      title,
+      position: localPos++,
+    });
+    desiredFiles.push({
+      file,
+      content,
+      source: file,
+      pageId: `${slug}/${file.replace(/\.(md|rst)$/, '')}`,
+      logLabel: file,
+    });
+    writtenNames.push(file);
+  }
+
+  const docsFiles = sourceSnapshot.docsFiles || [];
+  if (docsFiles.length > 0) {
+    const outputs = docOutputNames(
+      writtenNames,
+      docsFiles.map((entry) => entry.file),
+    );
+    for (const {file, content: raw} of [...docsFiles].sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0))) {
+      const output = outputs.get(file);
+      const title = file.replace(/\.(md|rst)$/, '').replace(/[-_]/g, ' ');
+      const content = transformSubpage(raw, {
+        repo,
+        branch,
+        srcDir: docsSubdir,
+        title,
+        position: localPos++,
+      });
+      desiredFiles.push({
+        file: output,
+        content,
+        source: `${docsSubdir}/${file}`,
+        pageId: `${slug}/${output.replace(/\.(md|rst)$/, '')}`,
+        logLabel: `${docsSubdir}/${file} → ${output}`,
+      });
+      writtenNames.push(output);
+    }
+  }
+
+  const subdirWrites = [];
+  for (const sub of sourceSnapshot.subdirReadmes || []) {
+    const content = await readmeIndex(sub.content, {
+      repo,
+      branch,
+      label: sub.label,
+      position: 1,
+      slug: sub.slug,
+      status: 'unknown',
+      srcDir: sub.dir,
+    });
+    subdirWrites.push({
+      slug: sub.slug,
+      file: 'index.md',
+      content,
+      source: `${sub.dir}/README.md`,
+      pageId: `${sub.slug}/index`,
+      logLabel: `${sub.dir}/README.md → ${sub.slug}/index.md`,
+    });
+  }
+
+  return {desiredFiles, subdirWrites};
+}
+
 export {
   HTML_ELEMENTS,
   readmeIndex,
@@ -356,4 +495,7 @@ export {
   subFrontmatter,
   isSyncedIndex,
   getStatusBanner,
+  slugify,
+  docOutputNames,
+  transformRepoDocs,
 };
