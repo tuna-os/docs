@@ -1,6 +1,9 @@
 // Derives the variant x desktop build matrix purely from VARIANTS[].flavors —
 // the same data that already drives each variant's landing page — so the
-// matrix can never drift out of sync with what those pages claim.
+// matrix cannot drift out of sync with what those pages claim. The rows
+// themselves are gated against the pinned coverage contract by
+// scripts/__tests__/variant-platforms.test.mjs; only reviewed legacy or
+// local-only tags may sit outside it.
 //
 // The static half answers "is this combination built at all". The live half
 // (buildStatus) layers the release bucket's own record on top: which cells
@@ -40,7 +43,7 @@ export const MATRIX_VARIANTS = VARIANTS;
 
 /** What the pipeline has actually produced for one variant + desktop pair. */
 export type BuildStatus = {
-  /** A flavor for this pair exists in the build config. */
+  /** A row for this pair is on /variants: published per the pinned contract, or an allow-listed legacy tag. */
   built: boolean;
   /** The OCI image ref, for the rebase command. */
   image: string | null;
