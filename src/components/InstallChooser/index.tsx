@@ -14,6 +14,9 @@ import {
   type Platform,
 } from '@site/src/data/media-writer';
 import {X13S_BUILDER_URL, X13S_GUIDE_URL, X13S_REPORT_URL} from '@site/src/data/x13s';
+const OHIO_BUILDER_URL = 'https://iso.tunaos.org/?image=ghcr.io/tuna-os/ohio:stable';
+const OHIO_SWITCH_COMMAND = 'sudo bootc switch ghcr.io/tuna-os/ohio:stable';
+const ESCAPE_HATCH_URL = 'https://github.com/tuna-os/escape-hatch';
 import FactoryHealth from '@site/src/components/FactoryHealth';
 import page from '@site/src/css/page.module.css';
 import styles from './styles.module.css';
@@ -363,11 +366,46 @@ function X13sDownload(): ReactNode {
   );
 }
 
+function OhioDownload(): ReactNode {
+  return (
+    <>
+      <h3 id="ohio" className={styles.subTitle}>
+        Ohio (preview)
+      </h3>
+      <p className={styles.text}>
+        Ohio is Dakota with Tuna Desktop instead of GNOME Shell. It is pre-alpha: use a
+        virtual machine or a computer you can reinstall.
+      </p>
+      <div className={clsx(page.btnRow, page.btnRowLeft, styles.actions)}>
+        <a className={clsx('button', page.btnGhost, page.btnSmall)} href={OHIO_BUILDER_URL}>
+          Build the Ohio ISO
+        </a>
+      </div>
+      <p className={styles.text}>
+        The builder does not list Ohio yet, so this link fills in the image for you. The
+        builder calls it a custom image. Or switch a bootc system to Ohio and keep your files:
+      </p>
+      <pre className={page.code}>
+        <code>{OHIO_SWITCH_COMMAND}</code>
+      </pre>
+      <p className={styles.meta}>Use ohio:testing for the daily build.</p>
+      <p className={styles.text}>
+        On Linux, <a href={ESCAPE_HATCH_URL}>Escape Hatch</a> can also move this computer to
+        Ohio. You cannot write an Ohio USB stick with Escape Hatch yet. Build the ISO in your
+        browser and write it with <a href={ETCHER_URL}>balenaEtcher</a>.
+      </p>
+      <p className={styles.meta}>
+        <Link to="/ohio">About Ohio</Link>
+      </p>
+    </>
+  );
+}
+
 function LinuxCard(): ReactNode {
   // Links to /download#linux (the FAQ, the home page) land on this card open.
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    if (window.location.hash === '#linux') setOpen(true);
+    if (window.location.hash === '#linux' || window.location.hash === '#ohio') setOpen(true);
   }, []);
   return (
     <section id="linux" className={styles.option} aria-labelledby="linux-title">
@@ -403,6 +441,8 @@ function LinuxCard(): ReactNode {
 
         <X13sDownload />
 
+        <OhioDownload />
+
         <h3 className={styles.subTitle}>Build your own ISO</h3>
         <p className={styles.text}>
           Pick an image and your apps, and your browser builds the ISO. Nothing is uploaded.
@@ -431,7 +471,7 @@ export default function InstallChooser(): ReactNode {
   // The home page links to /download#usb, #windows and #linux. The cards are
   // <section>s, not Headings, so register their ids for the link checker.
   const brokenLinks = useBrokenLinks();
-  for (const id of ['usb', 'windows', 'linux']) brokenLinks.collectAnchor(id);
+  for (const id of ['usb', 'windows', 'linux', 'ohio']) brokenLinks.collectAnchor(id);
   return (
     <div className={styles.chooser}>
       <aside className={styles.notice} role="note">
