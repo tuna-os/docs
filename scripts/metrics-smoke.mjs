@@ -25,6 +25,19 @@ try {
   assert.match(await page.locator('main').innerText(), /A failed request also starts this clock/);
   assert.match(await page.locator('main').innerText(), /at most one reporting attempt per UTC week/);
   assert.match(await page.locator('main').innerText(), /Cloudflare may add transport headers; the collector does not read or store them/);
+  assert.equal(await page.getByRole('heading', {name: /Human contributors/}).count(), 1);
+  assert.match(await page.locator('#contributors').innerText(), /Unique human contributors/);
+  assert.match(await page.locator('#contributors').innerText(), /Bot & agent PRs \(excluded\)/);
+  assert.match(await page.locator('#contributors').innerText(), /Contributor methodology and refresh cadence/);
+  assert.match(await page.locator('#contributors').innerText(), /Refreshed weekly on Mondays at 06:00 UTC/);
+  assert.equal(
+    await page.getByRole('table', {name: 'Monthly unique human contributors and excluded bot activity (UTC)'}).count(),
+    1,
+  );
+  assert.equal(
+    await page.getByRole('table', {name: 'Excluded bot and AI-agent pull request accounts'}).count(),
+    1,
+  );
   const current = new Date(); current.setUTCHours(0, 0, 0, 0);
   current.setUTCDate(current.getUTCDate() - (current.getUTCDay() + 6) % 7);
   const end = current.toISOString().slice(0, 10);

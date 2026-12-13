@@ -1,0 +1,333 @@
+{
+  "schema": 1,
+  "org": "tuna-os",
+  "methodology": "merged-prs-utc-month-v1",
+  "refresh_cadence": "weekly",
+  "generated_at": "2026-12-13T06:54:21.450Z",
+  "status": "available",
+  "repo_scope": {
+    "total_repos": 64,
+    "scanned_repos": 64,
+    "failed_repos": []
+  },
+  "totals": {
+    "unique_humans": 14,
+    "human_merged_prs": 8956,
+    "unique_bots": 7,
+    "bot_merged_prs": 6160,
+    "repos_with_human_prs": 54
+  },
+  "months": [
+    {
+      "month": "2025-08",
+      "unique_humans": 1,
+      "cumulative_humans": 1,
+      "human_merged_prs": 1,
+      "unique_bots": 1,
+      "bot_merged_prs": 5
+    },
+    {
+      "month": "2025-09",
+      "unique_humans": 1,
+      "cumulative_humans": 1,
+      "human_merged_prs": 4,
+      "unique_bots": 1,
+      "bot_merged_prs": 10
+    },
+    {
+      "month": "2025-10",
+      "unique_humans": 1,
+      "cumulative_humans": 2,
+      "human_merged_prs": 1,
+      "unique_bots": 1,
+      "bot_merged_prs": 1
+    },
+    {
+      "month": "2025-11",
+      "unique_humans": 1,
+      "cumulative_humans": 2,
+      "human_merged_prs": 1,
+      "unique_bots": 1,
+      "bot_merged_prs": 9
+    },
+    {
+      "month": "2025-12",
+      "unique_humans": 1,
+      "cumulative_humans": 2,
+      "human_merged_prs": 3,
+      "unique_bots": 1,
+      "bot_merged_prs": 2
+    },
+    {
+      "month": "2026-01",
+      "unique_humans": 0,
+      "cumulative_humans": 2,
+      "human_merged_prs": 0,
+      "unique_bots": 1,
+      "bot_merged_prs": 5
+    },
+    {
+      "month": "2026-02",
+      "unique_humans": 0,
+      "cumulative_humans": 2,
+      "human_merged_prs": 0,
+      "unique_bots": 0,
+      "bot_merged_prs": 0
+    },
+    {
+      "month": "2026-03",
+      "unique_humans": 1,
+      "cumulative_humans": 2,
+      "human_merged_prs": 29,
+      "unique_bots": 1,
+      "bot_merged_prs": 18
+    },
+    {
+      "month": "2026-04",
+      "unique_humans": 1,
+      "cumulative_humans": 2,
+      "human_merged_prs": 15,
+      "unique_bots": 1,
+      "bot_merged_prs": 1
+    },
+    {
+      "month": "2026-05",
+      "unique_humans": 1,
+      "cumulative_humans": 2,
+      "human_merged_prs": 14,
+      "unique_bots": 2,
+      "bot_merged_prs": 2
+    },
+    {
+      "month": "2026-06",
+      "unique_humans": 1,
+      "cumulative_humans": 2,
+      "human_merged_prs": 105,
+      "unique_bots": 3,
+      "bot_merged_prs": 78
+    },
+    {
+      "month": "2026-07",
+      "unique_humans": 2,
+      "cumulative_humans": 3,
+      "human_merged_prs": 576,
+      "unique_bots": 4,
+      "bot_merged_prs": 369
+    },
+    {
+      "month": "2026-08",
+      "unique_humans": 6,
+      "cumulative_humans": 7,
+      "human_merged_prs": 1246,
+      "unique_bots": 6,
+      "bot_merged_prs": 1384
+    },
+    {
+      "month": "2026-09",
+      "unique_humans": 5,
+      "cumulative_humans": 9,
+      "human_merged_prs": 1200,
+      "unique_bots": 4,
+      "bot_merged_prs": 736
+    },
+    {
+      "month": "2026-10",
+      "unique_humans": 7,
+      "cumulative_humans": 13,
+      "human_merged_prs": 1901,
+      "unique_bots": 5,
+      "bot_merged_prs": 1455
+    },
+    {
+      "month": "2026-11",
+      "unique_humans": 6,
+      "cumulative_humans": 13,
+      "human_merged_prs": 2398,
+      "unique_bots": 5,
+      "bot_merged_prs": 1462
+    },
+    {
+      "month": "2026-12",
+      "unique_humans": 5,
+      "cumulative_humans": 14,
+      "human_merged_prs": 1462,
+      "unique_bots": 5,
+      "bot_merged_prs": 623
+    }
+  ],
+  "bot_accounts": [
+    {
+      "login": "renovate[bot]",
+      "type": "Bot",
+      "merged_prs": 3358,
+      "repos": [
+        ".github",
+        "Tavern",
+        "bluefin-cli",
+        "blueshell",
+        "bootc-migrate",
+        "bootsahi",
+        "branding",
+        "brussels",
+        "bst-ci",
+        "ccleft",
+        "corral",
+        "docs",
+        "dualcut",
+        "finupdate",
+        "fisherman",
+        "flatpak-index",
+        "gnome-hive-monitor",
+        "gtk-office-suite",
+        "hive-operator",
+        "homebrew-tap",
+        "iso-builder",
+        "mandelbrot",
+        "proton-unofficial-sdk",
+        "protota",
+        "remora",
+        "scoop-bucket",
+        "tacklebox",
+        "tromso",
+        "tuna-desktop",
+        "tuna-system",
+        "tunaOS",
+        "tunaos-packages",
+        "tuta-unofficial-sdk",
+        "wootc"
+      ]
+    },
+    {
+      "login": "hanthor-hive-agent[bot]",
+      "type": "Bot",
+      "merged_prs": 1968,
+      "repos": [
+        ".github",
+        "Tavern",
+        "athens",
+        "bluefin-cli",
+        "blueshell",
+        "bootc-migrate",
+        "bootsahi",
+        "branding",
+        "brussels",
+        "bst-ci",
+        "ccleft",
+        "changelog-action",
+        "compass",
+        "corral",
+        "docs",
+        "dualcut",
+        "finupdate",
+        "fisherman",
+        "flatpak-index",
+        "gnome-hive-monitor",
+        "gtk-office-suite",
+        "hive",
+        "hive-operator",
+        "homebrew-tap",
+        "iced",
+        "installer",
+        "iso-builder",
+        "libcosmic",
+        "mandelbrot",
+        "protota",
+        "quickcast",
+        "rdocx",
+        "remora",
+        "rust-atomicwrites",
+        "scoop-bucket",
+        "spindle",
+        "tacklebox",
+        "tromso",
+        "tuna-desktop",
+        "tunaOS",
+        "tunaos-packages",
+        "wootc"
+      ]
+    },
+    {
+      "login": "tuna-reef-hive[bot]",
+      "type": "Bot",
+      "merged_prs": 439,
+      "repos": [
+        ".github",
+        "Tavern",
+        "bluefin-cli",
+        "blueshell",
+        "ccleft",
+        "compass",
+        "corral",
+        "docs",
+        "dualcut",
+        "escape-hatch",
+        "flatpak-index",
+        "gnome-hive-monitor",
+        "gtk-office-suite",
+        "hive",
+        "hive-operator",
+        "icefish",
+        "lifafa",
+        "mandelbrot",
+        "ohio",
+        "proton-unofficial-sdk",
+        "protota",
+        "quickcast",
+        "spindle",
+        "tuna-mail",
+        "tuta-unofficial-sdk"
+      ]
+    },
+    {
+      "login": "github-actions[bot]",
+      "type": "Bot",
+      "merged_prs": 268,
+      "repos": [
+        ".github",
+        "bluefin-cli",
+        "compass",
+        "docs",
+        "gtk-office-suite",
+        "installer",
+        "ohio",
+        "remora",
+        "tacklebox",
+        "tunaOS",
+        "tunaos-packages"
+      ]
+    },
+    {
+      "login": "dependabot[bot]",
+      "type": "Bot",
+      "merged_prs": 102,
+      "repos": [
+        "blueshell",
+        "bst-image-template",
+        "fisherman",
+        "gtk-office-suite",
+        "proton-unofficial-sdk",
+        "spindle",
+        "tuna-desktop",
+        "tunaOS"
+      ]
+    },
+    {
+      "login": "Copilot",
+      "type": "Bot",
+      "merged_prs": 24,
+      "repos": [
+        "bluefin-cli",
+        "docs",
+        "tunaOS"
+      ]
+    },
+    {
+      "login": "blacksmith-sh[bot]",
+      "type": "Bot",
+      "merged_prs": 1,
+      "repos": [
+        "bluefin-cli"
+      ]
+    }
+  ]
+}
