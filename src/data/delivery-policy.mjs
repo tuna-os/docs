@@ -71,6 +71,26 @@ export const BUILDER_PREREQUISITES = {
 
 export const BUILDER_URL = 'https://iso.tunaos.org';
 
+// Reviewed copy of the platforms iso.tunaos.org accepts
+// (tuna-os/iso-builder app/public/app.js:806, VALID_PLATFORMS).
+//
+// Source pin: tuna-os/iso-builder a443af0757055705ce1a4d3fa146f5da2358c8fc
+// (a443af0). Update BUILDER_SOURCE and BUILDER_VALID_PLATFORMS together
+// whenever iso-builder changes VALID_PLATFORMS.
+export const BUILDER_SOURCE = {
+  repository: 'tuna-os/iso-builder',
+  path: 'app/public/app.js',
+  line: 806,
+  revision: 'a443af0757055705ce1a4d3fa146f5da2358c8fc',
+};
+
+export const BUILDER_VALID_PLATFORMS = new Set([
+  'linux/amd64',
+  'linux/amd64/v2',
+  'linux/amd64/v3',
+  'linux/arm64',
+]);
+
 // Builder-preset deep link carrying the full delivery target
 // (variant/flavor/platform). The builder reads every option from URL
 // parameters, so the link reproduces the same build for someone else.

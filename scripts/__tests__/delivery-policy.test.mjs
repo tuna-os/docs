@@ -12,7 +12,9 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {
   BUILDER_PREREQUISITES,
+  BUILDER_SOURCE,
   BUILDER_URL,
+  BUILDER_VALID_PLATFORMS,
   DELIVERY_POLICY,
   PICKER_PLATFORMS,
   POLICY_SOURCE,
@@ -144,4 +146,42 @@ test('rollback: removing the entry restores prebuilt routing', () => {
   assert.equal(getDeliveryRoute(target, cutoverPolicy()).kind, 'builder-preset');
   assert.deepEqual(getDeliveryRoute(target, EMPTY_POLICY), getDeliveryRoute(target, DELIVERY_POLICY));
   assert.equal(getDeliveryRoute(target, EMPTY_POLICY).kind, 'prebuilt');
+});
+
+test('builder accepted-platform source pin and contract check', () => {
+  assert.equal(BUILDER_SOURCE.repository, 'tuna-os/iso-builder');
+  assert.equal(BUILDER_SOURCE.path, 'app/public/app.js');
+  assert.equal(BUILDER_SOURCE.line, 806);
+  assert.match(BUILDER_SOURCE.revision, /^[0-9a-f]{40}$/, 'pin is a full commit SHA, never a mutable ref');
+  assert.ok(BUILDER_SOURCE.revision.startsWith('a443af0'), 'pin matches the reviewed iso-builder revision');
+  assert.deepEqual(
+    [...BUILDER_VALID_PLATFORMS].sort(),
+    ['linux/amd64', 'linux/amd64/v2', 'linux/amd64/v3', 'linux/arm64'],
+  );
+
+  for (const platform of [...PICKER_PLATFORMS, ...BUILDER_VALID_PLATFORMS]) {
+    const presetUrl = new URL(getBuilderPresetUrl({variant: VARIANT, flavor: FLAVOR, platform}));
+    const emitted = presetUrl.searchParams.get('platform');
+    assert.ok(
+      emitted && BUILDER_VALID_PLATFORMS.has(emitted),
+      `getBuilderPresetUrl(${platform}) emitted unsupported platform ${emitted}`,
+    );
+  }
+
+  for (const platform of PICKER_PLATFORMS) {
+    for (const isoUrl of [ISO_URL, null]) {
+      for (const policy of [EMPTY_POLICY, cutoverPolicy(toUpstreamPlatform(platform))]) {
+        const route = getDeliveryRoute({variant: VARIANT, flavor: FLAVOR, platform, isoUrl}, policy);
+        for (const candidate of [route.url, route.builderUrl].filter(Boolean)) {
+          const parsed = new URL(candidate);
+          if (parsed.origin !== BUILDER_URL) continue;
+          const emitted = parsed.searchParams.get('platform');
+          assert.ok(
+            emitted && BUILDER_VALID_PLATFORMS.has(emitted),
+            `route builder URL emitted unsupported platform ${emitted}: ${candidate}`,
+          );
+        }
+      }
+    }
+  }
 });
