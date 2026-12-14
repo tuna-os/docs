@@ -58,7 +58,7 @@ const SPONSOR_SECTIONS = [
         name: 'XFCE',
         desktop: 'Desktop',
         links: [
-          { label: 'Donate to XFCE', href: 'https://xfce.org/donate' },
+          { label: 'Donate to XFCE', href: 'https://opencollective.com/xfce/donate' },
         ],
       },
       {
@@ -108,7 +108,6 @@ export default function Support(): ReactNode {
     >
       <header className={styles.hero}>
         <div className={styles.heroInner}>
-          <span className={styles.eyebrow}>Support upstream</span>
           <Heading as="h1" className={styles.heroTitle}>
             Support the upstream projects
           </Heading>
@@ -133,9 +132,6 @@ export default function Support(): ReactNode {
             <div className={styles.sectionInner}>
               <div className={styles.sectionHead}>
                 <Heading as="h2" className={styles.sectionTitle}>
-                  <span className={styles.sectionMark}>
-                    {String(index + 1).padStart(2, '0')}.
-                  </span>
                   {section.title}
                 </Heading>
                 <p className={styles.sectionSub}>{section.description}</p>

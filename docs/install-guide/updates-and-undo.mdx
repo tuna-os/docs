@@ -1,0 +1,102 @@
+---
+sidebar_position: 8
+title: "Step 7: Updates, and going back"
+sidebar_label: "7. Updates"
+description: How TunaOS updates, and how to go back to the old system if an update ever causes a problem.
+---
+
+import {StepHeader, StepDone, Drawing} from '@site/src/components/Guide';
+
+<StepHeader n={7} />
+
+# Step 7: Updates, and going back
+
+You are almost done. TunaOS gets better with updates. This page tells you
+what to expect. There is nothing you must do now.
+
+<Drawing id="i-update" caption="After an update, your old system is still there." />
+
+## Updates are gentle
+
+TunaOS updates the whole system as one piece, not file by file. The computer
+keeps your old system next to the new one. So if an update ever goes wrong, you
+can go back to how things were. Your files stay where they are.
+
+Updates run by themselves in the background, so you do not need to start them.
+If one fails, a small message tells you and offers a **Try again** button. We know
+this from the project files. We have not seen it on a built image yet.
+
+:::note[A TunaOS System app is coming]
+We are making an app for this. Its name is TunaOS System. It will show which
+version you run, if an update is ready, and a way to go back. All with buttons and no typing.
+It is not in any image yet, and we cannot say when it will be. Nothing is wrong if
+you do not see it.
+:::
+
+<details>
+<summary>Which version do I run? (not checked on a built image yet)</summary>
+
+We read the projects of each desktop. Nobody has opened these pages on a built
+image yet, so the names may differ a little.
+
+- **GNOME and Tuna:** Settings, then System, then About.
+- **KDE Plasma:** System Settings, then About this System.
+- **COSMIC:** Settings, then System, then About.
+- **Pantheon:** Settings, then System, then Operating System.
+- **XFCE and niri:** no page shows the TunaOS name and version today.
+
+No desktop has a page that checks for updates or shows that one is ready. That is
+why we are making the TunaOS System app.
+
+</details>
+
+<details>
+<summary>Curious how this works?</summary>
+
+Today the system updates start with a tool that you type commands into. We left
+those steps out of this guide on purpose. If you are curious, read the
+[advanced page on updates](../bootc-rollback.md). It is for experienced users.
+
+We did not check which updates install by themselves on a new install. Ask us in
+the [community chat](https://matrix.to/#/%23tunaos:reilly.asia) if you are not sure.
+
+</details>
+
+## If you ever want to go back
+
+This is optional. Most people never need it.
+
+**What to do**
+
+1. Restart the computer.
+2. Right after the logo, tap the Space bar. A menu shows.
+3. Use the arrow keys to pick the old system.
+4. Press Enter.
+
+:::tip[You should see]
+A menu with two TunaOS lines. One is the new system. One is the old one.
+:::
+
+:::info[If not]
+No menu? Try again, and tap Space several times right after the logo. We did not try
+this on a real computer, so tell us how it goes.
+:::
+
+<details>
+<summary>Curious how this works?</summary>
+
+Our test installs TunaOS on a pretend computer. It switches to a second system,
+restarts, and goes back. Then it checks that the computer starts. This shows that
+going back works on a pretend computer. Read [How we test the install](../validation.mdx).
+The Space bar is how the boot loader (systemd-boot) shows its menu.
+
+</details>
+
+## Need help?
+
+<Drawing id="i-chat-help" caption="Ask us. Tell us what you saw." />
+
+Ask in the [community chat](https://matrix.to/#/%23tunaos:reilly.asia). Send a photo of the
+screen and the model of your computer. That helps us a lot.
+
+<StepDone id="updates" next={{to: '/docs/install-guide/did-it-work', label: 'Did it work? The checklist'}} />

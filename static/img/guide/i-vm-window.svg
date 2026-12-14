@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 230" role="img" aria-labelledby="t d"><title id="t">A computer in a window</title><desc id="d">Icons: a screen, an arrow, and an app window. Text: a computer in a window.</desc><style>text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:#1d1f21}.t{font-size:22px;font-weight:700}.l{font-size:17px;font-weight:600}</style><rect width="420" height="230" rx="16" fill="#eef4fb"/><g transform="translate(90.0,34.0) scale(3.667)" fill="none" stroke="#1d1f21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2" />
+  <line x1="8" x2="16" y1="21" y2="21" />
+  <line x1="12" x2="12" y1="17" y2="21" /></g><g transform="translate(190.0,58.0) scale(1.667)" fill="none" stroke="#6b7a8a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" /></g><g transform="translate(242.0,34.0) scale(3.667)" fill="none" stroke="#1f6fd1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" />
+  <path d="M10 4v4" />
+  <path d="M2 8h20" />
+  <path d="M6 4v4" /></g><text x="210.0" y="196" text-anchor="middle" class="t">A computer in a window</text></svg>

@@ -1,0 +1,255 @@
+---
+sidebar_position: 3
+title: "Step 2: Make the install stick"
+sidebar_label: "2. Make the stick"
+description: Use Escape Hatch to put TunaOS on a USB stick. Choose a desktop, pick the right stick and wait.
+---
+
+import {StepHeader, StepDone, OsChoice, OsPanel, Shot, Drawing, Check, Checklist} from '@site/src/components/Guide';
+
+<StepHeader n={2} />
+
+# Step 2: Make the install stick
+
+The app now downloads TunaOS and puts it on your USB stick. This takes about
+20 to 45 minutes. Most of that is time to wait. Your own part takes about two minutes.
+
+<Drawing id="i-plug" caption="Plug the stick into the computer that has the app." />
+
+:::note[This replaces what is on the stick]
+Use an empty stick, or one with nothing you need. Unplug other USB drives, such
+as external hard disks. Then you cannot pick the wrong one.
+:::
+
+<Checklist title="Before you open the app">
+  <Check id="s2-stick">The stick has 16 GB or more. I do not need what is on it.</Check>
+
+  <Check id="s2-space">The computer has plenty of free space. The app checks before it starts.</Check>
+
+  <Check id="s2-power">The computer has power and stays awake.</Check>
+</Checklist>
+
+The app checks these again before it starts. You can continue either way.
+
+:::note[The first page has two choices]
+The first page also offers **Move this computer to TunaOS**. That choice
+replaces the system on the computer you run it on. This guide makes a USB
+stick instead. Choose **Write a USB installer**. Choose Move only if you
+want to replace the system on this computer.
+:::
+
+*How much space?* The app needs free space on this computer to download TunaOS and make the file. For GNOME that is about 40 GB. The app checks before it starts and tells you what it needs.
+
+<OsChoice>
+<OsPanel os="windows">
+
+<h3>0. What to do</h3>
+
+1. Plug in the USB stick.
+2. Open **Escape Hatch**.
+3. The first page asks what you want to do. Tap **Write a USB installer**.
+
+<Shot id="app-windows-start" caption="The first page asks what you want to do." />
+
+<h3>1. Choose your desktop</h3>
+
+1. Tap the desktop that you want. The app starts on GNOME.
+2. Leave **System base** as it is.
+3. Tap **Continue**.
+
+<Shot id="app-windows-choose" caption="Box 1: your desktop. Box 2: leave this. Box 3: Continue." />
+
+:::tip[You should see]
+A list of your USB sticks, with the title **Choose your USB stick**.
+:::
+
+<h3>2. Choose your stick</h3>
+
+1. Find your stick in the list. Look at its name and its size.
+2. Tap your stick.
+3. Tap **Write to USB stick**.
+4. Read the question. It names the stick. Check the name again.
+5. Tap the red button **Erase and write**.
+
+<Shot id="app-windows-destination" caption="Box 1: your stick. Box 2: the button turns blue when you tap a stick." />
+<Shot id="app-windows-confirm" caption="The last question. Red erases. Blue cancels." />
+
+:::info[If not]
+No stick in the list? Unplug it, wait, and plug it in again. Use another USB port.
+:::
+
+<h3>3. Wait</h3>
+
+1. Do not unplug the stick.
+2. Do not close the app.
+3. If Windows asks for permission, tap **Yes**.
+
+<Drawing id="i-wait" caption="Two stages. The app makes the file, then writes the stick." />
+<Shot id="app-windows-building" caption="Stage 1: the app makes the file." />
+<Shot id="app-windows-writing" caption="Stage 2: the app writes the stick and checks it." />
+
+<h3>4. Done</h3>
+
+When you see **All done**, close the app and unplug the stick.
+
+<Shot id="app-windows-done" caption="The last page. Your stick is ready." />
+
+</OsPanel>
+<OsPanel os="macos">
+
+<h3>0. What to do</h3>
+
+1. Plug in the USB stick.
+2. Open **Escape Hatch**.
+3. The first page asks what you want to do. Click **Write a USB installer**.
+
+<h3>1. Choose your desktop</h3>
+
+1. Click the desktop that you want. The app starts on GNOME.
+2. Leave **Base system** as it is.
+3. Click **Continue**.
+
+<Shot id="app-macos-choose" caption="Box 1: your desktop. Box 2: leave this. Box 3: Continue." />
+
+:::tip[You should see]
+A list of your USB sticks, with the title **Choose a USB stick**.
+:::
+
+<h3>2. Choose your stick</h3>
+
+1. Check the line above the list. It must say **Intel or AMD PC**.
+2. Find your stick in the list. Look at its name and its size.
+3. Click your stick.
+4. Click **Write to USB stick**.
+5. Read the question. Check the name of the stick.
+6. Click **Erase and Write**.
+
+<Shot id="app-macos-destination" caption="Box 1: your stick. Box 2: Write to USB stick." />
+<Shot id="app-macos-confirm" caption="The last question before the erase." />
+
+:::info[If not]
+No stick in the list? Unplug it, wait, and plug it in again. A new Mac may need an adapter.
+:::
+
+<h3>3. Wait</h3>
+
+1. Keep the stick in.
+2. Keep the Mac awake.
+3. When your Mac asks for your password, type it. This is normal.
+
+<Drawing id="i-wait" caption="Two stages. The app makes the file, then writes the stick." />
+<Shot id="app-macos-building" caption="Stage 1: the app makes the file." />
+<Shot id="app-macos-writing" caption="Stage 2: the app writes the stick." />
+
+<h3>4. Done</h3>
+
+When you see **Your USB stick is ready**, click **Quit** and unplug the stick.
+
+<Shot id="app-macos-done" caption="The last page." />
+
+</OsPanel>
+<OsPanel os="linux">
+
+<h3>0. What to do</h3>
+
+1. Plug in the USB stick.
+2. Open **Escape Hatch**.
+3. The first page asks what you want to do. Tap **Write a USB installer**.
+
+<Shot id="app-linux-start" caption="The first page asks what you want to do." />
+
+<h3>1. Choose your desktop</h3>
+
+1. Tap the desktop that you want. The app starts on GNOME.
+2. Leave **Based on** as it is.
+3. Tap **Continue**.
+
+<Shot id="app-linux-choose" caption="Pick a desktop. The list below it names the system under it." />
+
+:::tip[You should see]
+A list of your USB sticks, with the title **Choose a USB stick**.
+:::
+
+<h3>2. Choose your stick</h3>
+
+1. Find your stick under **USB sticks**. Look at its name and its size. The row can also tell you what is on the stick.
+2. Tap your stick.
+3. Read the question. It names the stick and what is on it.
+4. Tap **Erase**.
+
+<Shot id="app-linux-destination" caption="The stick page. The other row saves a file and does not touch a stick." />
+<Shot id="app-linux-confirm" caption="The last question before the erase." />
+
+:::info[If not]
+No stick in the list? Unplug it, wait, and plug it in again. Use another USB port.
+:::
+
+1. Keep the stick plugged in.
+2. If your system asks for permission, say yes.
+3. The page shows four stages: Download, Build, Write and Check. The dot marks the one it is on.
+
+<Drawing id="i-wait" caption="The app downloads, makes the file, then writes the stick." />
+<Shot id="app-linux-downloading" caption="First the app downloads TunaOS." />
+<Shot id="app-linux-building" caption="Then it makes the installer." />
+<Shot id="app-linux-writing" caption="Then it writes the stick." />
+
+<h3>4. Done</h3>
+
+When you see **Your USB stick is ready**, close the app and unplug the stick.
+
+<Shot id="app-linux-done" caption="The last page. It also offers to make another stick." />
+
+</OsPanel>
+</OsChoice>
+
+## Which stick is mine?
+
+Your list shows the name and the size of each stick. The row can also tell you what is on the stick. A 32 GB stick shows as
+about 32 GB. If you are not sure, do the unplug test.
+
+<Drawing id="i-unplug-test" caption="The row that goes away is your stick." />
+
+1. Unplug the stick. Wait a few seconds.
+2. Look at the list. One row goes away.
+3. Plug the stick in again. The row comes back.
+4. That row is your stick.
+
+## Which base should I take?
+
+The app shows a list called **System base**. It is the system under your
+desktop. You do not need to change it. The app starts on Fedora. Your desktop
+looks the same on every base.
+
+## How long will it take?
+
+- **Download:** 15 to 35 minutes on a home line. This is what the app team measured.
+- **Make the file:** a few minutes. The page names each stage as it goes.
+- **Write and check:** a few minutes.
+
+## If something goes wrong
+
+<Drawing id="i-chat-help" caption="Stuck? Ask us in the community chat." />
+
+- **Not enough space.** Make room on the computer, or use another computer. Your download is kept, so trying again is quick.
+- **Could not download TunaOS.** Check your internet. Tap **Try again**.
+- **The installer does not fit yet.** The app says the installer does not fit this system yet. Pick another desktop, or try again in a few days.
+- **The USB stick did not verify.** The write was not exact. Try again. If it fails again, use another stick.
+- **The USB stick changed.** You unplugged it. Plug it in and start again.
+- **Your computer offers to format the stick.** Choose **Cancel**. A format removes the files that start TunaOS.
+
+**What to do now:** Make room on the computer. Then tap **Try again** in the app.
+
+<Shot id="app-linux-error-storage" caption="Not enough space. The app says what it needs and what you have." />
+
+**What to do now:** Pick another desktop in the app. Or wait a few days and try again.
+
+<Shot id="app-linux-error-mismatch" caption="The installer does not fit this system yet. It offers another desktop." />
+
+More in [Something went wrong](./troubleshooting.mdx).
+
+## Only save a file
+
+The stick page has a row called **Save ISO file only**. It saves the file and
+does not touch a stick. You need this for a [virtual machine](./try-in-a-vm.mdx).
+
+<StepDone id="write-usb" next={{to: '/docs/install-guide/start-from-usb', label: 'Next: Step 3, start from the stick'}} />

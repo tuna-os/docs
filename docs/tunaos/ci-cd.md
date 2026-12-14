@@ -40,7 +40,7 @@ ISOs are built through two paths:
    - Schedule (weekly, Sunday 22:00 UTC)
    - Manual dispatch
 
-Downloads the published container image from GHCR, runs tacklebox to produce an ISO, and uploads to Cloudflare R2 (`download.tunaos.org`).
+Downloads the published container image from GHCR and runs tacklebox to produce an ISO. No ISO is uploaded to Cloudflare R2; there is no scheduled R2 ISO publish.
 
 ### ISO E2E Testing
 
@@ -128,11 +128,6 @@ There is no monolithic `latest` tag — each flavor has its own independent tag.
 
 ### ISOs
 
-Published weekly to Cloudflare R2 (`download.tunaos.org`). Currently published variants:
-
-| Variant | Flavors |
-|---------|---------|
-| Yellowfin | gnome, gnome-hwe |
-| Albacore | gnome, gnome-hwe |
+ISOs are not published to Cloudflare R2. Get them from the GHCR image through the browser builder or the Escape Hatch.
 
 ISO expansion to all `build_iso: true` flavors is tracked in the improvement plan.

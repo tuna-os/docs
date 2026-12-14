@@ -1,5 +1,5 @@
 ---
-sidebar_position: 19
+sidebar_position: 26
 title: "gnome parity gap"
 ---
 

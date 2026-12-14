@@ -1,6 +1,8 @@
 ---
 sidebar_position: 1
 sidebar_label: "Tromsø"
+title: "Tromsø"
+hide_title: true
 
 status: alpha
 ---
@@ -13,13 +15,28 @@ status: alpha
 [`projectbluefin/dakota`](https://github.com/projectbluefin/dakota). It builds KDE Plasma 6 on top
 of freedesktop-sdk and publishes a bootable OCI image to `ghcr.io/tuna-os/tromso`.
 
-**Status: Builds successfully and boots to a functional KDE Plasma 6 Wayland desktop.**
+**Status: Alpha — maintainers have not yet verified release readiness.** See the
+[roadmap release gates](https://github.com/tuna-os/tromso/blob/main/ROADMAP.md#alpha--beta) and
+[Release readiness](https://github.com/tuna-os/tromso/blob/main/ROADMAP.md#release-readiness) for dated CI evidence and
+remaining blockers.
 
 > **Attribution.** Tromso reuses configuration and helper scripts derived from
 > [`ublue-os/aurora`](https://github.com/ublue-os/aurora) and the former
 > `get-aurora-dev` org, under their original licenses. Tromso is **not affiliated
 > with Aurora**, and Aurora does not endorse it. The image ships none of Aurora's
 > artwork, logos, wallpapers or trademarks. The desktop uses stock KDE Breeze.
+
+## Contribute compute — no code needed
+
+**[Donate time with your AI CLI](https://hub.tunaos.org/#contribute).**
+
+Your machine runs one task at a time using your signed-in AI coding CLI.
+The relay alternates between eligible **School** (OS) and **Reef** (apps)
+hives after each task. If one hive has no work, the other can continue.
+
+The guide covers prerequisites, verified `just` setup, credentials, provider
+costs, and how to stop with Ctrl+C. Your subscription quota or API charges apply.
+Never post account credentials or API keys in issues or pull requests.
 
 ## Architecture
 
@@ -42,6 +59,9 @@ tuna-os/tromso
 └── Justfile
 ```
 
+For detailed technical documentation on the BuildStream build graph, sandbox policies,
+and OCI image composition, see [Tromso Architecture](https://github.com/tuna-os/tromso/blob/main/docs/ARCHITECTURE.md).
+
 ## Quick Start
 
 ### Prerequisites
@@ -63,6 +83,29 @@ just bst-build
 just build
 ```
 
+### Start from the CI cache
+
+A build from an empty cache takes many hours. CI publishes its BuildStream
+cache on GHCR, and you can copy it to your machine first:
+
+```bash
+# Download, verify and extract the core cache (about 14 GB to download)
+just bootstrap-cache
+
+# Show how many elements of the image are now in the local cache
+just cache-status
+
+# Build a target and print what the cache saved
+just build-local kde/frameworks/kio.bst
+```
+
+`just bootstrap-cache` needs no login. It continues a download that stopped,
+checks the SHA-256 of the archive before it extracts it, and skips a stage
+that it already copied. It only reads the registry. After that, BuildStream
+rebuilds only the elements that you changed and the elements that depend on
+them. [The pipeline guide](https://github.com/tuna-os/tromso/blob/main/docs/ci-and-iso-pipeline.md#local-builds-from-the-ci-cache)
+has the details and the sizes.
+
 ### Boot a VM for testing
 
 ```bash
@@ -72,22 +115,26 @@ just generate-bootable-image
 # Boot the image in QEMU
 just boot-vm
 
-# SSH in (password: tromso)
-ssh -p 2222 root@localhost
+# SSH in with the key used to build the disk image
+ssh -p 2222 -i ~/.ssh/id_ed25519 root@localhost
 ```
 
 ### Useful Justfile recipes
 
 | Recipe | Description |
 |---|---|
-| `just bst-build` | Background build, logs to `/var/tmp/tromso-build.log` |
+| `just bst-build` | Background build, logs to `/tmp/tromso-build.log` |
 | `just build` | Foreground build + OCI export |
 | `just log` | Tail the build log |
 | `just generate-bootable-image` | Create a bootable raw disk image via bootc |
 | `just boot-vm` | Boot the raw image in QEMU (SSH on port 2222, serial on 4444) |
 | `just test` | Run local BATS and Pytest unit test suites |
 | `just lint` | Run bootc container lint on the built OCI image |
+| `just verify-image` | Run every check CI runs on the built OCI image before a push |
 | `just bst <args>` | Run any arbitrary `bst` command inside the build container |
+| `just bootstrap-cache [stages]` | Copy the published CI cache to the local BuildStream cache |
+| `just cache-status [target]` | Count the elements of a target that are in the local cache |
+| `just build-local [target]` | Build a target and print what the cache saved |
 
 ## CI/CD — multi-runner BuildStream
 
@@ -97,14 +144,16 @@ the final target, and pushes the result to GHCR:
 
 ```
 ghcr.io/tuna-os/tromso:latest
-ghcr.io/tuna-os/tromso:<date>
+ghcr.io/tuna-os/tromso:nightly
+ghcr.io/tuna-os/tromso:nightly-<YYYYMMDD>
 ghcr.io/tuna-os/tromso:<git-sha>
 ```
 
 **How it works:** the plan, core, and dependency chunks run through the shared
 `tuna-os/bst-ci` reusable workflow. The `build_final` job merges the chunk CAS
-archives, exports the OCI image, adds a signature, and publishes the nightly or
-stable tags. Scheduled and manual triggers start this workflow. It is the only
+archives, exports the OCI image, and publishes the nightly or stable tags. The
+`sign_final` job of this workflow then adds a signature to the pushed digest.
+Scheduled and manual triggers start this workflow. It is the only
 BuildStream publication path, so each successful image uses the same convergent
 cache and signer identity.
 
@@ -119,27 +168,52 @@ See `AGENTS.md` for full conventions and workflows.
 ## Verifying Signatures
 
 GitHub Actions OIDC uses [cosign](https://github.com/sigstore/cosign) to sign OCI
-images and live ISOs without a key. Thus, no long-lived signer key can leak or
-need rotation.
+images and live ISOs without a key. The commands below check these keyless
+signatures.
+
+The `sign_final` jobs also sign each OCI image with the private key that
+matches `cosign.pub`, when the `COSIGN_PRIVATE_KEY` secret is set. The jobs get
+that secret from the `release` environment. Installed machines do not check
+this signature yet; #478 tracks a container policy that checks it.
+
+Each identity pattern ends with `@refs/heads/main$`. The certificate records
+the branch that ran the workflow, and `main` is the only protected branch. A
+signature from a different branch does not pass.
 
 **OCI images:**
 
 ```bash
 cosign verify ghcr.io/tuna-os/tromso:latest \
-  --certificate-identity-regexp 'https://github.com/tuna-os/tromso/\.github/workflows/build-tromso-multirunner\.yml@.*' \
+  --certificate-identity-regexp '^https://github\.com/tuna-os/tromso/\.github/workflows/build-tromso-multirunner\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-**Live ISOs** (the workflow publishes `.sig` and `.cert` beside each dated ISO,
-for example `tromso-live-<date>-<sha>.iso.sig`):
+**Live ISOs** (a manual run on `main` keeps `.sig` and `.cert` beside the ISO
+in its run artifacts, for example `tromso-live-<date>-<sha>.iso.sig`):
 
 ```bash
 cosign verify-blob tromso-live-<date>-<sha>.iso \
   --certificate tromso-live-<date>-<sha>.iso.cert \
   --signature tromso-live-<date>-<sha>.iso.sig \
-  --certificate-identity-regexp 'https://github.com/tuna-os/tromso/\.github/workflows/build-iso\.yml@.*' \
+  --certificate-identity-regexp '^https://github\.com/tuna-os/tromso/\.github/workflows/build-iso\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
+
+## Community outreach
+
+The [KDE announcement kit](https://github.com/tuna-os/tromso/blob/main/docs/outreach/kde-community-announcement.md)
+contains reviewable announcement drafts, source evidence, and the publication
+checklist. Track external publication in [#365](https://github.com/tuna-os/tromso/issues/365).
+
+The [KDE partnership kit](https://github.com/tuna-os/tromso/blob/main/docs/outreach/kde-community-partnership.md)
+contains reviewable outreach proposals, drafts of joint articles, Akademy and
+FOSDEM conference abstracts, and a framework for collaboration with KDE VDG. Track external
+outreach and partnership execution in [#372](https://github.com/tuna-os/tromso/issues/372).
+
+The [case study kit for BuildStream](https://github.com/tuna-os/tromso/blob/main/docs/outreach/buildstream-community-reference.md)
+contains drafts of technical case studies, architecture documentation, freedesktop-sdk
+alignment notes, and upstream coordination checklists. Track upstream visibility and
+coordination in [#374](https://github.com/tuna-os/tromso/issues/374).
 
 ## References
 
@@ -169,10 +243,3 @@ release, follow
 ---
 
 Part of the [TunaOS](https://tunaos.org) ecosystem. [Docs](https://tunaos.org) · [Contribution guide](https://github.com/tuna-os/tromso/blob/main/CONTRIBUTING.md)
-
-
-## Contribute compute — no code needed
-
-No time to write code? You can still push this project's backlog forward. A TunaOS AI-agent hive works on this repository. Lend the hive your AI subscription or API tokens, and your machine runs tasks from this project's backlog.
-
-- 🏫 [Contribute compute to the school hive](https://school.tunaos.org/contribute)

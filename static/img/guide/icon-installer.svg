@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Installer"><rect width="64" height="64" rx="14" fill="#e8f1fb"/><g transform="translate(14.0,14.0) scale(1.500)" fill="none" stroke="#1f6fd1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13V7" />
+  <path d="m15 10-3 3-3-3" />
+  <rect width="20" height="14" x="2" y="3" rx="2" />
+  <path d="M12 17v4" />
+  <path d="M8 21h8" /></g></svg>

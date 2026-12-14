@@ -1,0 +1,126 @@
+---
+sidebar_position: 6
+title: How we test the install
+sidebar_label: How we test it
+description: The seven-stage standard that every desktop must pass, the current status of each base and desktop, and what the tests do not show.
+---
+
+import OneExperience from '@site/src/components/OneExperience';
+import {AS_OF, STAGES} from '@site/src/data/experience';
+
+# How we test the install
+
+TunaOS makes one claim: the Linux distribution under the desktop should not
+matter. This page says how we check that claim. It also says what we have not
+checked.
+
+:::note[Read this first]
+AI agents wrote most of the code and the tests. AI agents also read the test
+pictures. A person sets the direction and decides what ships. A green mark on
+this page means a run passed. It does not mean that a person tried the install
+on real hardware.
+:::
+
+## The standard
+
+A desktop counts as done when a real install passes all seven stages. The
+install must pass from a USB stick and from a CD. Each run is a virtual
+machine. The run takes screenshots. Someone opens and reads the pictures.
+
+<ol>
+  {STAGES.map((s) => (
+    <li key={s.n}>
+      <strong>{s.name}.</strong> {s.text}
+    </li>
+  ))}
+</ol>
+
+The tests run in the `image-installer.yml` workflow of
+[tuna-os/tunaOS](https://github.com/tuna-os/tunaOS). Each run uses one cell,
+for example `bonito:tuna`. A cell is one base with one desktop.
+
+Other lines of the standard:
+
+- **Installer screens.** All desktops use one flow. Each screen has the
+  look of its own toolkit. It shows names, not ids or locale codes.
+- **Disk page.** It shows a friendly name, the size and the bus. It lists a
+  disk that is too small, but you cannot select it. The Confirm page repeats
+  the disk and the erase warning.
+- **Encryption.** It is on by default. A TPM unlocks the disk. The recovery
+  key page keeps the Done button off until you tick the box. A computer with
+  no TPM asks for a passphrase.
+- **Install and failure pages.** The install page shows a percentage. The
+  failure page says in one sentence whether the disk changed.
+- **Accessibility.** You can walk the installer with the keyboard. The image
+  ships a screen reader. The setting carries to the installed system. The
+  text does not clip at 200 % or on a 1024 by 600 screen.
+- **Medium.** CI builds it. The set of Flatpak apps on it works offline. The
+  live session runs SELinux in enforce mode, where the base has SELinux.
+- **Release.** CI signs the installer image. A nightly run covers the cell.
+  The decision record, [ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md),
+  asks for 14 green nightly runs before the old installer goes away.
+
+The full text of the standard is in the notes of the installer program. We
+have not published it as a file. This page is its public summary.
+
+## Current status
+
+These are the results on {AS_OF}.
+
+<OneExperience />
+
+Each mark links to the newest run for that cell. These facts are in
+`src/data/experience.ts` of the [docs repository](https://github.com/tuna-os/docs).
+They come from the program log, not from a live feed. A newer run can change a
+cell before this page does.
+
+## What the marks do not show
+
+- **Virtual machines only.** Every run uses QEMU. No run here used real
+  hardware.
+- **Agents read the pictures.** A person did not read each one.
+- **Test branches.** Most green runs used a temporary branch. It holds
+  `main` and the fishermand pin from
+  [tunaOS#5135](https://github.com/tuna-os/tunaOS/pull/5135). That pull
+  request is still open.
+- **Unmerged installer screens.** The KDE, COSMIC, XFCE and niri runs use
+  screens from commits that [tuna-os/installer](https://github.com/tuna-os/installer)
+  has not merged. CI built them for the test. The screens that `main` pins can
+  differ. With the niri screens that `main` pins, stage 4 fails.
+- **Known gaps.** The install progress bar does not move during the copy
+  ([tunaOS#5167](https://github.com/tuna-os/tunaOS/issues/5167)). No run
+  has shown the fix on a medium.
+- **No nightly yet.** The nightly schedule is off in the workflow. It stays
+  off until the cells pass.
+- **Release path.** CI publishes the new medium only when someone sets
+  `publish`. All the runs above set it to false. The ISO that you download
+  today may still use the older installer. See [Install TunaOS](installer.mdx).
+
+## The siblings and Ubuntu Core Desktop
+
+[Brussels, Tromsø and Athens](siblings.md) must meet the same standard. A
+check with no bootc equivalent has its own equivalent. A skipped check is
+never silent. The table says `unproven` or names the issue.
+[Ubuntu Core Desktop](ubuntu-core-desktop.md) is a disk image with no installer
+medium. Its test is the first boot of the built image.
+
+## How CI gates the images
+
+- **Boot gate.** Every bootc cell boots in a VM in the Gate job of
+  `reusable-build-image.yml` before CI promotes the image. The Corral boot
+  gate also runs on each pull request. The BuildStream siblings do not have
+  this gate yet ([tunaOS#5087](https://github.com/tuna-os/tunaOS/issues/5087)).
+- **Merge queue.** `lint.yml`, `test.yml`, `ratchet.yml` and the gnome-setup
+  series run in the merge queue. A change merges only when they pass.
+- **Hosted runners.** The installer test runs on GitHub-hosted runners with
+  KVM. Most desktops need no GPU there. niri and the xfwl4 compositor of
+  Brussels need a render node. The workflow passes the render node of the
+  runner to the guest with virgl
+  ([tunaOS#5113](https://github.com/tuna-os/tunaOS/pull/5113)). A GPU pod was
+  the fallback before that fix. The image build gate for COSMIC, niri and
+  xfwl4 flavors uses a GPU runner.
+
+See [CI_SPEC.md](https://github.com/tuna-os/tunaOS/blob/main/docs/CI_SPEC.md)
+for every workflow, and
+[retire-path.md](https://github.com/tuna-os/tunaOS/blob/main/installer-medium/docs/retire-path.md)
+for the status of each sibling.
