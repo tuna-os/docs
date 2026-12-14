@@ -268,8 +268,7 @@ title: "${title}"
 hide_title: true
 
 status: ${status || 'unknown'}
-source_repo: ${repo ? `${ORG}/${repo}` : ''}
----
+${repo ? `source_repo: ${ORG}/${repo}\n` : ''}---
 
 `;
 }

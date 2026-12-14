@@ -581,6 +581,8 @@ console.log('\nisSyncedIndex');
 test('matches what frontmatter() writes', () => {
   assert.ok(isSyncedIndex(frontmatter('Corral', 101, 'corral', 'stable')));
   assert.ok(isSyncedIndex(frontmatter('X', 1, 'x', null)), 'including the unknown-status default');
+  assert.ok(!/^source_repo:/m.test(frontmatter('Corral', 101, 'corral', 'stable')),
+    'omitting repo drops the source_repo line instead of writing an empty YAML null');
 });
 
 test('emits source_repo from its repo, and an index carrying it still matches', () => {
