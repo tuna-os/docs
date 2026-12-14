@@ -125,6 +125,12 @@ the sync can overwrite or remove it. The script skips archived and excluded
 repositories, so this step leaves their existing pages in place. Review those
 pages separately when you retire a project.
 
+The sync overwrites a hand-written page without protection. It names the slug
+and file name in the overwrite summary. It does this when the page differs
+from the new content and its front matter differs from a generated index or
+subpage. A page that the sync marked `mdx: {format: md}` still counts as a
+generated page. This check sees such an edit as a normal generated page.
+
 ## Pipeline resilience
 
 Discovery requests `per_page=100` and uses `--paginate`. It removes duplicates

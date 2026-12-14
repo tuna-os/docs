@@ -308,6 +308,22 @@ function isSyncedIndex(content) {
   return SYNCED_INDEX.test(content);
 }
 
+// SYNCED_SUBPAGE matches the front matter subFrontmatter() writes for a synced
+// subpage (a root doc or docs/ file synced out of a repo). It is distinct from
+// SYNCED_INDEX: a subpage carries `title:` and no `status:`, so a page a person
+// typed (either key, neither, or different values) does not match it. Like
+// SYNCED_INDEX, it allows the `mdx: {format: md}` markUnparseable adds to a
+// subpage MDX cannot compile; that page is still one this script wrote.
+const SYNCED_SUBPAGE = /^---\nsidebar_position: \d+\ntitle: "[^"]*"\n(?:mdx:\n  format: md\n)?---\n/;
+
+// isSyncedPage reports whether content is a page this script's front matter
+// helpers wrote — an index page (isSyncedIndex) or a synced subpage
+// (SYNCED_SUBPAGE). The sync uses it to tell a synced page it may overwrite on
+// purpose from a hand-authored page it must not silently clobber (docs#525).
+function isSyncedPage(content) {
+  return isSyncedIndex(content) || SYNCED_SUBPAGE.test(content);
+}
+
 // The title of a page from docs/ is its file name, which the source repository
 // chooses. JSON.stringify writes it as one double-quoted YAML scalar: a quote
 // or a line break in the name stays inside the title and cannot add a key to
@@ -361,5 +377,6 @@ export {
   frontmatter,
   subFrontmatter,
   isSyncedIndex,
+  isSyncedPage,
   getStatusBanner,
 };
