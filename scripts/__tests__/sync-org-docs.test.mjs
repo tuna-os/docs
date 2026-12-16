@@ -1290,8 +1290,8 @@ console.log('\nsync config');
 
 test("loadProtectedRepos loads all expected slugs and fails closed on empty or missing entries", async () => {
   const { HAND_AUTHORED, loadProtectedRepos } = await import("../sync-org-docs.mjs");
-  assert.equal(HAND_AUTHORED.size, 7);
-  for (const slug of ["mariner", "gtk-office-suite", "mandelbrot", "remora", "dakota", "blueshell", "ghostty"]) {
+  assert.equal(HAND_AUTHORED.size, 8);
+  for (const slug of ["mariner", "gtk-office-suite", "mandelbrot", "remora", "dakota", "blueshell", "ghostty", "tuna-mail"]) {
     assert.equal(HAND_AUTHORED.has(slug), true);
   }
   assert.throws(() => loadProtectedRepos({ protected_repos: [] }), /hand-authored protection is empty/);
