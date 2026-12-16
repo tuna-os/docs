@@ -25,7 +25,7 @@ Fedora or Debian. A flavor is one desktop on that base, such as `gnome` or
 `kde`. The same scripts run on all of them.
 
 Six package managers are in use: `dnf`, `apt`, `zypper`, `pacman`, `emerge`
-and the tunaos package factory. This is the main source of complexity in the
+and the TunaOS package factory. This is the main source of complexity in the
 repository, and most of the code that looks odd exists to hold those six
 paths together.
 
@@ -33,11 +33,11 @@ paths together.
                         upstream base image
                                 │
                     ┌───────────┴───────────┐
-                    │   variant (9 of them) │   flounder = Debian 13
+                    │   variant (15 of them)│   flounder = Debian 13
                     └───────────┬───────────┘
                                 │
                     ┌───────────┴───────────┐
-                    │   flavor / desktop    │   gnome kde xfce niri cosmic
+                    │   flavor / desktop    │   tuna gnome kde xfce niri cosmic pantheon
                     └───────────┬───────────┘
                                 │
                     ┌───────────┴───────────┐
@@ -58,6 +58,10 @@ paths together.
 | redfin | RHEL 10 | dnf (el10) |
 | bonito | Fedora 44 | dnf (fedora) |
 | bonito-rawhide | Fedora Rawhide | dnf (fedora) |
+| wahoo | Fedora ELN | dnf (eln) |
+| hummingbird | Fedora Hummingbird | dnf (hummingbird) |
+| gurnard (retired 2026-12-04) | Ubuntu 24.04 | apt |
+| stingray | Ubuntu current interim release | apt |
 | grouper | Ubuntu 26.04 | apt |
 | flounder | Debian 13 Trixie | apt |
 | flounder-sid | Debian Sid | apt |
@@ -66,8 +70,18 @@ paths together.
 | guppy | Gentoo Linux | emerge |
 
 The authority for this table is
-[`.github/build-config.yml`](https://github.com/tuna-os/tunaOS/blob/main/.github/build-config.yml).
-If the two disagree, the file is right.
+[`tunaos.toml`](https://github.com/tuna-os/tunaOS/blob/main/tunaos.toml).
+If the two disagree, the file is right. Redfin (RHEL 10) is not in the file:
+you can only build it locally.
+
+Each variant has a `tuna` flavor in the matrix. It is the TunaOS-branded
+GNOME. It is the flavor that is the same on every base, so it is the one that
+tests the claim of the project. See [How we test the install](validation.mdx).
+
+Three more images are not in this table. Brussels, Tromsø and Athens come
+from BuildStream. See [sibling images](siblings.md). Ubuntu Core Desktop is a
+snap-based disk image that we build and boot-test. See
+[Ubuntu Core Desktop](ubuntu-core-desktop.md).
 
 ---
 
@@ -93,7 +107,7 @@ tuna-os/docs .............. this documentation site.
 
 ## 3. How an image is made
 
-CI reads the matrix from `.github/build-config.yml`. It then runs a
+CI reads the matrix from `tunaos.toml`. It then runs a
 `Containerfile` for the package family of that variant. There is one per
 family: `Containerfile.el10`, `Containerfile.debian`, `Containerfile.ubuntu`,
 `Containerfile.arch`, `Containerfile.opensuse` and `Containerfile.gentoo`.
@@ -147,7 +161,10 @@ covers the check that is.
 ## 4. How an ISO is made
 
 Two paths make an ISO. Both call the same Go packages in `tacklebox`, so both
-produce the same media.
+produce the same media. This is the older path. The native installer medium,
+in the next subsection, is the new one. As of 2026-11-29 the older path is
+still the default. [ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md)
+says when it goes away.
 
 ```
                     ┌──────────────────────────┐
@@ -198,6 +215,30 @@ the inode table only.
 See [tacklebox `docs/opfs-streaming-handoff.md`](https://github.com/tuna-os/tacklebox/blob/main/docs/opfs-streaming-handoff.md)
 for the measurements behind that design.
 
+### The native installer medium
+
+CI builds a hybrid medium for each cell. A cell is one base with one desktop.
+`installer-medium/build-medium.sh` runs these steps:
+
+1. Build a live layer on top of the cell image. The layer adds the live
+   session, the installer daemon `fishermand` and the frontend of the desktop.
+2. Write that image to a blank disk with `bootc install to-disk`.
+3. Add the live boot entry, and a `systemd` extension with a pinned build.
+4. Use `systemd-repart --el-torito=yes` to write one file. It boots as a CD
+   and, when you write it with `dd`, as a USB stick.
+5. Bake a fixed set of Flatpak apps into the medium, and check them.
+6. Chunk the result into an OCI image for the builders to fetch.
+
+CI then boots the exact bytes. The seven-stage test of
+[How we test the install](validation.mdx) runs against this medium. Nobody
+builds the medium on a personal computer.
+
+`fishermand` is a daemon with four Varlink sockets. It does the work on the
+disk, with `systemd-repart` and `systemd-cryptenroll`. A native frontend for
+each desktop talks to it: gnome-setup for GNOME, Tuna and Pantheon, and
+separate KDE, COSMIC, XFCE and niri frontends. See
+[Install TunaOS](installer.mdx).
+
 ---
 
 ## 5. The live boot chain
@@ -241,8 +282,10 @@ fail here.
 
 ## 6. Install and day two
 
-The live ISO runs an installer. After the install, the machine boots the same
-image from disk, and `bootc` handles updates.
+The live medium runs an installer. After the install, the machine boots the
+same image from disk, and `bootc` handles updates. The installer encrypts the
+disk by default, with the TPM and a recovery key. Stages 4 to 7 of the test
+check the key, the first boot, the desktop and a switch with a rollback.
 
 `remora` carries user choices across that boundary. The ISO holds a manifest
 at `/LiveOS/remora/remora.yaml` with extra packages and repositories. On the
@@ -264,6 +307,9 @@ in 2026 were faults where a check passed and the artifact was still broken.
 | ISO format | iso-builder `@full` Playwright test | size and the CD001 magic |
 | Live boot | tacklebox `scripts/test-live-boot.sh` | the chain in section 5 reaches a login |
 | Install and LUKS | `scripts/iso-e2e.sh`, `scripts/e2e-luks-checks.sh` | an encrypted install boots |
+| Installer, end to end | `image-installer.yml` | seven stages from USB and CD for one cell |
+| Boot gate | Gate job of `reusable-build-image.yml`, `corral-boot-gate.yml` | the image boots in a VM before promotion |
+| Merge queue | `lint.yml`, `test.yml`, `ratchet.yml` | a change merges only when these pass |
 
 ### Two rules that came from real faults
 
@@ -296,9 +342,9 @@ EL10.
 
 ## 9. Reference
 
-### In the tunaOS repository
+### In the TunaOS repository
 
-- [`.github/build-config.yml`](https://github.com/tuna-os/tunaOS/blob/main/.github/build-config.yml) — the matrix. It is the authority for every variant.
+- [`tunaos.toml`](https://github.com/tuna-os/tunaOS/blob/main/tunaos.toml) — the matrix. It is the authority for every variant.
 - [`manifests/desktops/`](https://github.com/tuna-os/tunaOS/tree/main/manifests/desktops) — one package list per desktop, per package manager.
 - [`build_scripts/README.md`](https://github.com/tuna-os/tunaOS/blob/main/build_scripts/README.md) — a guide to the script tree.
 - [`docs/PIPELINE.md`](https://github.com/tuna-os/tunaOS/blob/main/docs/PIPELINE.md) — the build matrix and the stage DAG, in detail.

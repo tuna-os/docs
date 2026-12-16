@@ -64,4 +64,4 @@ image.
 
 Sources: [elementary OS
 basics](https://elementary.io/docs/learning-the-basics) and the
-[Gurnard variant page](/gurnard).
+[Gurnard variant page](/variants#gurnard).

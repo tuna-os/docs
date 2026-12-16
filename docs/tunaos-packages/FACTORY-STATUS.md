@@ -1,11 +1,14 @@
 ---
-sidebar_position: 6
+sidebar_position: 9
 title: "FACTORY STATUS"
+mdx:
+  format: md
 ---
 
 
 
-Measured 2026-09-05T09:11:39+00:00 from the live published indexes;
+
+Measured 2026-12-03T05:51:32+00:00 from the live published indexes;
 provenance (repomd revision, primary.xml sha256) is in
 `docs/factory-status.json`, which also carries the full built and
 needed lists this page truncates.
@@ -17,50 +20,79 @@ needs catalog version pins, which most entries do not carry yet.
 
 ## Progress since the last measurement
 
-Compared against 2026-09-02T09:47:13+00:00, the last measurement
+Compared against 2026-11-30T17:14:50+00:00, the last measurement
 that actually MERGED — so a large gap here means the daily
 refresh is not landing, which is its own defect:
 
 | target/arch | built Δ | needed Δ | no movement for | newly built |
 |---|---|---|---|---|
-| debian/amd64 | +0 | +0 | 11 days | — |
-| debian/arm64 | +0 | +0 | 11 days | — |
-| el10/aarch64 | +0 | +0 | 11 days | — |
-| el10/x86_64 | +0 | +0 | 2 days | — |
-| fedora/x86_64 | +0 | +0 | ≥ 15 days | — |
-| hummingbird/aarch64 | -9 | -104 | — | SwayNotificationCenter, Thunar, appstream, at-spi2-core, atkmm, blueman, … (77 total) |
-| hummingbird/x86_64 | -93 | -20 | — | SwayNotificationCenter, gnome-disk-utility, gtksourceview4, libdbusmenu, libhandy, python-aiohappyeyeballs, … (15 total) |
-| opensuse-tumbleweed/aarch64 | +0 | +0 | 2 days | — |
-| opensuse-tumbleweed/x86_64 | +0 | +0 | 2 days | — |
-| ubuntu/amd64 | +0 | +0 | 11 days | — |
-| ubuntu/arm64 | +0 | +0 | 11 days | — |
+| debian/amd64 | +0 | +0 | 47 days | — |
+| debian/arm64 | +0 | +0 | 47 days | — |
+| el10/aarch64 | +0 | +0 | 47 days | — |
+| el10/x86_64 | +0 | +0 | 14 days | — |
+| eln/aarch64 | +0 | +0 | 14 days | — |
+| eln/x86_64 | +0 | +0 | 14 days | — |
+| fedora/x86_64 | +0 | +0 | 47 days | — |
+| gentoo/amd64 | +0 | +0 | 14 days | — |
+| hummingbird/aarch64 | +0 | +4 | 14 days | — |
+| hummingbird/x86_64 | +0 | +4 | 14 days | — |
+| noble/amd64 | +0 | +0 | 14 days | — |
+| noble/arm64 | +0 | +0 | 14 days | — |
+| opensuse-tumbleweed/aarch64 | +0 | +0 | 47 days | — |
+| opensuse-tumbleweed/x86_64 | +0 | +0 | 47 days | — |
+| rawhide/aarch64 | +0 | +0 | 14 days | — |
+| rawhide/x86_64 | +0 | +0 | 14 days | — |
+| trixie/amd64 | +0 | +0 | 14 days | — |
+| trixie/arm64 | +0 | +0 | 14 days | — |
+| ubuntu/amd64 | +0 | +0 | 47 days | — |
+| ubuntu/arm64 | +0 | +0 | 47 days | — |
 
-**Retired — built by the previous measurement, no longer in the catalog.** The target adopted them, so the factory stopped owing them; this is work REMOVED (RFC 011 criterion 2), and it is why `built` can fall without anything being lost:
+## Reproducibility verification
 
-- hummingbird/aarch64: accountsservice, adw-gtk3-theme, adwaita-fonts, alsa-firmware, alsa-tools, augeas, chrony, containerd, ddcutil, distrobox, evtest, fastfetch, … (86 total)
-- hummingbird/x86_64: accountsservice, adw-gtk3-theme, adwaita-fonts, alsa-firmware, alsa-tools, augeas, chrony, containerd, ddcutil, distrobox, evtest, fastfetch, … (108 total)
+Sampled rebuilds against recorded ActionResults to monitor determinism
+and cache-reuse guarantees (#486):
+
+Overall: **100.0%** reproducible (1/1 sampled rebuilds verified; 1 quarantined).
+
+| Engine | Format | Sampled | Reproducible | Divergent | Rate |
+|---|---|---|---|---|---|
+| tideforge (x86_64) | pkg.tar.zst | 1 | 1 | 0 | 100.0% |
+
+**Quarantined recipes (divergent artifact digests detected upon rebuild):**
+
+- `tuna-desktop` (gentoo/amd64) — Artifact digest divergence between independent builds: [{'actual_digest': 'sha256:7317c8c391b866d3c1011de223c0e9b8d6a2ae256fcb84e01255179dc20838a4', 'actual_size': 19548160, 'expected_digest': 'sha256:f828551416b3ca0c7a7a03e8c9514c4f227c5c983540f5a16214d603227b9603', 'expected_size': 19548160, 'name': 'tuna-desktop-1.0.0_beta3-1.gpkg.tar'}]
 
 ## debian
 
 | arch | catalog entries | built | needed | index packages |
 |---|---|---|---|---|
-| amd64 | 45 | 5 | 40 | 16 |
-| arm64 | 45 | 5 | 40 | 16 |
+| amd64 | 57 | 6 | 51 | 30 |
+| arm64 | 57 | 6 | 51 | 30 |
 
-Needed on amd64 (40):
+Needed on amd64 (51; first 40, full list in the JSON):
 
 ```
 bazaar
 cli11-devel
+cosmic-app-library
+cosmic-applets
 cosmic-bg
 cosmic-comp
+cosmic-files
 cosmic-greeter
 cosmic-idle
+cosmic-initial-setup
+cosmic-launcher
 cosmic-notifications
 cosmic-osd
+cosmic-osk
+cosmic-screenshot
 cosmic-session
 cosmic-settings
 cosmic-settings-daemon
+cosmic-term
+cosmic-wallpapers
+cosmic-workspaces
 danksearch
 dgop
 dms
@@ -80,32 +112,32 @@ libadwaita
 libseat
 libunwind-devel
 libxfce4ui
-mutter
-ninja-build
-niri
-oversteer-udev
-quickshell
-uupd
-wayland-protocols
-xdg-desktop-portal-cosmic
-xfconf
-xfwl4
 ```
 
-Needed on arm64 (40):
+Needed on arm64 (51; first 40, full list in the JSON):
 
 ```
 bazaar
 cli11-devel
+cosmic-app-library
+cosmic-applets
 cosmic-bg
 cosmic-comp
+cosmic-files
 cosmic-greeter
 cosmic-idle
+cosmic-initial-setup
+cosmic-launcher
 cosmic-notifications
 cosmic-osd
+cosmic-osk
+cosmic-screenshot
 cosmic-session
 cosmic-settings
 cosmic-settings-daemon
+cosmic-term
+cosmic-wallpapers
+cosmic-workspaces
 danksearch
 dgop
 dms
@@ -125,42 +157,23 @@ libadwaita
 libseat
 libunwind-devel
 libxfce4ui
-mutter
-ninja-build
-niri
-oversteer-udev
-quickshell
-uupd
-wayland-protocols
-xdg-desktop-portal-cosmic
-xfconf
-xfwl4
 ```
 
 ## el10
 
 | arch | catalog entries | built | needed | index packages |
 |---|---|---|---|---|
-| aarch64 | 132 | 20 | 112 | 39 |
-| x86_64 | 132 | 98 | 34 | 421 |
+| aarch64 | 144 | 44 | 100 | 64 |
+| x86_64 | 144 | 117 | 27 | 439 |
 
-Needed on aarch64 (112; first 40, full list in the JSON):
+Needed on aarch64 (100; first 40, full list in the JSON):
 
 ```
 autoconf
 avahi
 cairo
 cli11-devel
-cosmic-bg
-cosmic-comp
-cosmic-greeter
-cosmic-icon-theme
-cosmic-idle
-cosmic-notifications
-cosmic-osd
-cosmic-session
-cosmic-settings
-cosmic-settings-daemon
+colord-gtk
 dms
 dms-cli
 dms-greeter
@@ -182,21 +195,26 @@ gnome-settings-daemon
 gnome-shell
 gnome50-el10-compat
 gobject-introspection
-graphviz
 gsettings-desktop-schemas
+gsound
 gtk4
 gtkgreet
 harfbuzz
+iio-niri
+input-remapper
+krunner-bazaar
+labwc
+libadwaita
+libei
+libfprint
+libgda
+libgexiv2
 ```
 
-Needed on x86_64 (34):
+Needed on x86_64 (27):
 
 ```
 cli11-devel
-cosmic-greeter
-cosmic-session
-cosmic-settings
-cosmic-settings-daemon
 dms
 dms-cli
 dms-greeter
@@ -204,16 +222,13 @@ fprintd
 gdk-pixbuf2
 gnome-desktop3
 gnome-initial-setup
-graphviz
 harfbuzz
-highway
 iio-niri
 input-remapper
 krunner-bazaar
 labwc
 libfprint
 libgda
-libgee
 libglib-testing
 libsoup
 libzip
@@ -222,41 +237,144 @@ ptyxis
 quickshell
 simdutf
 sqlcipher
-vala
 vte291
 xdg-desktop-portal
 xdg-desktop-portal-gnome
+yq
+```
+
+## eln
+
+| arch | catalog entries | built | needed | index packages |
+|---|---|---|---|---|
+| aarch64 | 38 | 2 | 36 | 4 |
+| x86_64 | 38 | 2 | 36 | 4 |
+
+Needed on aarch64 (36):
+
+```
+exo
+garcon
+gtk-layer-shell
+libxfce4ui
+libxfce4util
+libxfce4windowing
+mousepad
+ristretto
+thunar
+tumbler
+uupd
+wayland-protocols
+wlr-protocols
+xfce4-appfinder
+xfce4-clipman-plugin
+xfce4-cpugraph-plugin
+xfce4-datetime-plugin
+xfce4-dev-tools
+xfce4-genmon-plugin
+xfce4-netload-plugin
+xfce4-notifyd
+xfce4-panel
+xfce4-power-manager
+xfce4-pulseaudio-plugin
+xfce4-screenshooter
+xfce4-sensors-plugin
+xfce4-session
+xfce4-settings
+xfce4-taskmanager
+xfce4-terminal
+xfce4-wayland
+xfce4-weather-plugin
+xfce4-whiskermenu-plugin
+xfconf
+xfdesktop
+xfwl4
+```
+
+Needed on x86_64 (36):
+
+```
+exo
+garcon
+gtk-layer-shell
+libxfce4ui
+libxfce4util
+libxfce4windowing
+mousepad
+ristretto
+thunar
+tumbler
+uupd
+wayland-protocols
+wlr-protocols
+xfce4-appfinder
+xfce4-clipman-plugin
+xfce4-cpugraph-plugin
+xfce4-datetime-plugin
+xfce4-dev-tools
+xfce4-genmon-plugin
+xfce4-netload-plugin
+xfce4-notifyd
+xfce4-panel
+xfce4-power-manager
+xfce4-pulseaudio-plugin
+xfce4-screenshooter
+xfce4-sensors-plugin
+xfce4-session
+xfce4-settings
+xfce4-taskmanager
+xfce4-terminal
+xfce4-wayland
+xfce4-weather-plugin
+xfce4-whiskermenu-plugin
+xfconf
+xfdesktop
+xfwl4
 ```
 
 ## fedora
 
 | arch | catalog entries | built | needed | index packages |
 |---|---|---|---|---|
-| x86_64 | 3 | 3 | 0 | 10 |
+| x86_64 | 4 | 4 | 0 | 11 |
+
+## gentoo
+
+| arch | catalog entries | built | needed | index packages |
+|---|---|---|---|---|
+| amd64 | 1 | 1 | 0 | 1 |
 
 ## hummingbird
 
 | arch | catalog entries | built | needed | index packages |
 |---|---|---|---|---|
-| aarch64 | 665 | 624 | 41 | 3905 |
-| x86_64 | 665 | 643 | 22 | 8811 |
+| aarch64 | 681 | 617 | 64 | 3916 |
+| x86_64 | 681 | 639 | 42 | 8791 |
 
-Needed on aarch64 (41; first 40, full list in the JSON):
+Needed on aarch64 (64; first 40, full list in the JSON):
 
 ```
+brltty
 cockpit
+cosmic-osk
+cxx-rust-cssparser
+dotconf
+espeak-ng
 evolution-data-server
 evolution-ews
 firefox
 fprintd
 fwupd
+ghc-pandoc
 glycin
 gnome-initial-setup
 gnome-user-share
 gpsd
+granite
 grub2
 gstreamer1-plugins-bad-free
 intel-media-driver-free
+iw
 kf6-kcoreaddons
 kf6-kguiaddons
 kf6-kjobwidgets
@@ -265,60 +383,77 @@ kf6-kstatusnotifieritem
 kf6-kunitconversion
 kf6-kwidgetsaddons
 kf6-kxmlgui
+libao
 libayatana-ido
 libcanberra
-libosinfo
+liblouis
 libphonenumber
 librist
 libsoup3
 libvorbis
 libvpl
 libxfce4util
-nautilus
-pavucontrol
-plasma-desktop
-plasma-workspace
-qt6-qtmultimedia
-qt6-qtwebengine
-samba
-stoken
-vdirsyncer
-xfce4-settings
+libxml2_2.13
 ```
 
-Needed on x86_64 (22):
+Needed on x86_64 (42; first 40, full list in the JSON):
 
 ```
+brltty
 cockpit
+cosmic-osk
+cxx-rust-cssparser
+dotconf
+espeak-ng
 evolution-data-server
 evolution-ews
 firefox
 fprintd
 gnome-user-share
 gpsd
+granite
 grub2
 gstreamer1-plugins-bad-free
+iw
 libcanberra
-libosinfo
+liblouis
 libphonenumber
 librist
 libvorbis
 libxfce4util
+libxml2_2.13
+oo7
+orca
+papirus-icon-theme
+pcaudiolib
+plasma-union
+plymouth
+pyatspi
+qca
 qt6-qtwebengine
+rpm-ostree
+rust-pathrs
 samba
+speech-dispatcher
 stoken
 vdirsyncer
 webkitgtk
 xfce4-settings
-xfdesktop
 ```
+
+## noble
+
+| arch | catalog entries | built | needed | index packages |
+|---|---|---|---|---|
+| amd64 | 2 | 2 | 0 | 6 |
+| arm64 | 2 | 2 | 0 | 6 |
 
 ## opensuse-tumbleweed
 
 | arch | catalog entries | built | needed | index packages |
 |---|---|---|---|---|
-| aarch64 | 19 | 10 | 9 | 21 |
-| x86_64 | 19 | 10 | 9 | 21 |
+| aarch64 | 20 | 11 | 9 | 22 |
+| x86_64 | 20 | 11 | 9 | 22 |
 
 Needed on aarch64 (9):
 
@@ -348,27 +483,51 @@ uupd
 wayland-protocols
 ```
 
+## rawhide
+
+| arch | catalog entries | built | needed | index packages |
+|---|---|---|---|---|
+| aarch64 | 1 | 1 | 0 | 1 |
+| x86_64 | 1 | 1 | 0 | 1 |
+
+## trixie
+
+| arch | catalog entries | built | needed | index packages |
+|---|---|---|---|---|
+| amd64 | 1 | 1 | 0 | 14 |
+| arm64 | 1 | 1 | 0 | 14 |
+
 ## ubuntu
 
 | arch | catalog entries | built | needed | index packages |
 |---|---|---|---|---|
-| amd64 | 44 | 5 | 39 | 10 |
-| arm64 | 44 | 5 | 39 | 10 |
+| amd64 | 57 | 6 | 51 | 17 |
+| arm64 | 57 | 6 | 51 | 17 |
 
-Needed on amd64 (39):
+Needed on amd64 (51; first 40, full list in the JSON):
 
 ```
 bazaar
 cli11-devel
+cosmic-app-library
+cosmic-applets
 cosmic-bg
 cosmic-comp
+cosmic-files
 cosmic-greeter
 cosmic-idle
+cosmic-initial-setup
+cosmic-launcher
 cosmic-notifications
 cosmic-osd
+cosmic-osk
+cosmic-screenshot
 cosmic-session
 cosmic-settings
 cosmic-settings-daemon
+cosmic-term
+cosmic-wallpapers
+cosmic-workspaces
 danksearch
 dgop
 dms
@@ -388,31 +547,32 @@ libadwaita
 libseat
 libunwind-devel
 mutter
-ninja-build
-niri
-oversteer-udev
-quickshell
-uupd
-wayland-protocols
-xdg-desktop-portal-cosmic
-xfconf
-xfwl4
 ```
 
-Needed on arm64 (39):
+Needed on arm64 (51; first 40, full list in the JSON):
 
 ```
 bazaar
 cli11-devel
+cosmic-app-library
+cosmic-applets
 cosmic-bg
 cosmic-comp
+cosmic-files
 cosmic-greeter
 cosmic-idle
+cosmic-initial-setup
+cosmic-launcher
 cosmic-notifications
 cosmic-osd
+cosmic-osk
+cosmic-screenshot
 cosmic-session
 cosmic-settings
 cosmic-settings-daemon
+cosmic-term
+cosmic-wallpapers
+cosmic-workspaces
 danksearch
 dgop
 dms
@@ -432,15 +592,6 @@ libadwaita
 libseat
 libunwind-devel
 mutter
-ninja-build
-niri
-oversteer-udev
-quickshell
-uupd
-wayland-protocols
-xdg-desktop-portal-cosmic
-xfconf
-xfwl4
 ```
 
 ## fedora desktop coverage (x86_64)
@@ -466,6 +617,7 @@ desktops tunaOS can wire (tunaOS#1755).
 | gnome | 1/10 | gdm, gnome-control-center, gnome-initial-setup, gnome-session, gnome-settings-daemon, gnome-shell, … (9 total) |
 | kde | 3/5 | plasma-desktop, plasma-workspace |
 | niri | 3/6 | dms, dms-cli, dms-greeter |
+| tuna | 1/3 | libcanberra, rpm-ostree |
 | xfce | 5/6 | xfwl4 |
 
 ## hummingbird desktop coverage (x86_64)
@@ -476,11 +628,12 @@ desktops tunaOS can wire (tunaOS#1755).
 
 | desktop | roots present | missing |
 |---|---|---|
-| bluefin | 59/77 | anaconda-live, bootc, bootupd, dracut-live, evolution-ews-core, firefox, … (18 total) |
+| bluefin | 58/77 | anaconda-live, bootc, bootupd, dracut-live, evolution-ews-core, firefox, … (19 total) |
 | cosmic | 5/5 | — |
 | gnome | 10/10 | — |
 | kde | 5/5 | — |
 | niri | 3/6 | dms, dms-cli, dms-greeter |
+| tuna | 1/3 | libcanberra, rpm-ostree |
 | xfce | 5/6 | xfwl4 |
 
 ## Not yet measured
@@ -490,4 +643,7 @@ absence of a gap:
 
 | target | format | catalog entries | why |
 |---|---|---|---|
-| arch | pkg.tar.zst | 26 | no published_index declared in package-factory.yaml |
+| alma10 | rpm | 142 | no published_index declared in package-factory.yaml |
+| alma10-kitten | rpm | 142 | no published_index declared in package-factory.yaml |
+| arch | pkg.tar.zst | 30 | no published_index declared in package-factory.yaml |
+| ubuntu-rolling | deb | 1 | no published_index declared in package-factory.yaml |

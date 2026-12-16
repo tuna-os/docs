@@ -83,7 +83,8 @@ test('non-tunaOS products jump straight to the result', () => {
     assert.equal(sel.getNextStep('product', s), 'result');
     assert.equal(sel.getPrevStep('result', s), 'product');
     assert.deepEqual(sel.getVisibleSteps(s), ['product', 'result']);
-    assert.match(sel.getIsoUrl(s, null), /^https:\/\/download\.tunaos\.org\/.+-live-latest\.iso$/);
+    assert.equal(sel.getIsoUrl(s, null), null, 'no prebuilt ISO');
+    assert.doesNotMatch(sel.buildImageName(s), /albacore/, 'builder gets the product image');
   }
 });
 
@@ -138,8 +139,12 @@ test('builder and docs URLs', () => {
     sel.getBuilderUrl('ghcr.io/tuna-os/albacore:gnome-hwe'),
     'https://iso.tunaos.org/?image=tuna-os%2Falbacore%3Agnome-hwe',
   );
+  assert.equal(
+    sel.getBuilderUrl('ghcr.io/tuna-os/albacore:gnome-hwe', 'aarch64'),
+    'https://iso.tunaos.org/?image=tuna-os%2Falbacore%3Agnome-hwe&platform=linux%2Farm64',
+  );
   assert.equal(sel.getDocsUrl({product: 'tunaos', variant: 'bonito', desktop: 'kde', edition: 'nvidia'}), '/docs/bonito#kde-nvidia');
-  assert.equal(sel.getDocsUrl({product: 'xfce'}), '/xfce-linux');
+  assert.equal(sel.getDocsUrl({product: 'xfce'}), '/brussels');
 });
 
 // --- Delivery routing: public downloads vs qualified builder presets ---
@@ -202,7 +207,7 @@ test('qualified target routes browser-first with the retained R2 ISO secondary',
   assert.equal(route.kind, 'builder-preset');
   assert.equal(
     route.url,
-    'https://iso.tunaos.org/?image=tuna-os%2Falbacore%3Agnome-hwe&platform=x86_64-v2',
+    'https://iso.tunaos.org/?image=tuna-os%2Falbacore%3Agnome-hwe&platform=linux%2Famd64%2Fv2',
   );
   assert.equal(route.retainedUrl, ISO_URL, 'retained R2 download exposed as the fallback');
   assert.ok(route.prerequisites?.browsers, 'browser prerequisites travel with the builder action');
@@ -225,7 +230,7 @@ test('ARM64 without a prebuilt is unsupported, never an x86_64 download', () => 
   assert.equal(route.kind, 'unsupported');
   assert.equal(route.reason, 'no-prebuilt');
   assert.ok(!('url' in route && route.url), 'no mismatched-arch download offered');
-  assert.ok(route.builderUrl.includes('platform=aarch64'), 'fallback keeps the requested platform');
+  assert.ok(route.builderUrl.includes('platform=linux%2Farm64'), 'fallback keeps the requested platform');
 });
 
 test('local-build-only stays blocked even with a matching cut-over entry', () => {
@@ -274,8 +279,8 @@ test('rollback: removing the cut-over entry restores prebuilt routing', () => {
   assert.equal(rolledBack.url, ISO_URL);
 });
 
-test('non-tunaOS products stay on prebuilt even with a cut-over policy', () => {
+test('non-tunaOS products build their own image', () => {
   const route = sel.getDeliveryRoute({product: 'dakota'}, null, cutoverPolicy());
-  assert.equal(route.kind, 'prebuilt');
-  assert.match(route.url, /^https:\/\/download\.tunaos\.org\/dakota\//);
+  assert.equal(route.kind, 'unsupported');
+  assert.ok(route.builderUrl.includes(encodeURIComponent('projectbluefin/dakota:stable')));
 });

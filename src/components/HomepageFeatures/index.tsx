@@ -15,8 +15,8 @@ const FeatureList: FeatureItem[] = [
     title: 'BuildStream desktops',
     description: (
       <>
-        Tromsø, XFCE Linux and Dakota are built from source on freedesktop-sdk{' '}
-        with BuildStream, rather than assembled from prebuilt packages.
+        Athens, Tromsø, Brussels and Dakota use BuildStream for their desktop
+        image recipes.
       </>
     ),
   },
@@ -52,11 +52,11 @@ const FeatureList: FeatureItem[] = [
   },
   {
     icon: 'shield',
-    title: 'Enterprise Linux bases',
+    title: 'Many bases, one experience',
     description: (
       <>
-        GNOME, KDE and other desktops on AlmaLinux, CentOS Stream and Fedora,{' '}
-        with current desktop versions backported onto long-support bases.
+        GNOME, KDE and other desktops on AlmaLinux, CentOS Stream, Fedora, Ubuntu,{' '}
+        Debian, Arch and openSUSE. Newer desktop versions are backported onto long-support bases.
       </>
     ),
   },

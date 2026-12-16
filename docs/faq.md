@@ -9,33 +9,69 @@ title: "FAQ"
 
 **What is TunaOS?**
 
-TunaOS is a collection of bootc-based, immutable desktop operating system images built on Enterprise Linux (AlmaLinux, CentOS Stream, Fedora). It brings modern desktops (GNOME, KDE, COSMIC, XFCE, Niri) to a stable, enterprise-grade foundation.
+TunaOS is a set of bootc-based, immutable desktop operating system images. The bases are AlmaLinux, CentOS Stream, Fedora, Ubuntu, Debian, Arch and openSUSE, and BuildStream builds on GNOME OS. The desktops are GNOME, the Tuna flavor, KDE, COSMIC, XFCE, niri and Pantheon. The goal is one experience on every base.
 
 **Is TunaOS a Linux distribution?**
 
-Yes — but not in the traditional sense. TunaOS images are bootable OCI containers, not traditional packages. You pull images and switch between them like containers to receive a full desktop experience.
+Yes, but not in the traditional sense. TunaOS images are bootable OCI containers, not traditional packages. You pull images and switch between them like containers. The project also tries to make the distribution under the desktop matter as little as it can.
 
 **Is TunaOS free?**
 
 Yes. Apache 2.0 licenses TunaOS as open source.
 
+## About this project
+
+### Why does TunaOS exist?
+
+It is an experiment. Most people who use a desktop do not care which distribution is under it. They care about the desktop, the installer, how updates work, and whether the screen reader works. We want to find out how little the distribution has to matter, if you build everything else the same way on each base. It is also an act of AI hubris: AI agents build and test most of it, under human direction. We publish the evidence, good and bad.
+
+### Is it really the same on every distro?
+
+Not yet. Here is what is true on 2026-11-29:
+
+- **The same on the cells that pass.** Ten cells pass the seven-stage installer test from USB and CD. They are on Fedora, AlmaLinux, CentOS Stream and Ubuntu. They show the same installer flow, the same encryption and recovery key, the same update model and a desktop.
+- **Not the same everywhere.** On Arch, openSUSE and Hummingbird the test fails. On Yellowfin, Flounder and most other cells nobody has run it. No run proves those cells.
+- **Different on purpose.** The desktops differ. The first-boot screens differ by desktop. The bases differ in package versions and in support time.
+- **Not tested on real hardware.** Every run uses a virtual machine.
+
+See [How we test the install](validation.mdx) for the grid and the limits.
+
+### What is not done?
+
+- Most cells have no installer run. The grid on [How we test the install](validation.mdx) shows which.
+- The new installer is not the default download. [ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md) sets 14 green nightly runs as one exit criterion. The nightly run is off.
+- The install progress bar does not move during the copy ([tunaOS#5167](https://github.com/tuna-os/tunaOS/issues/5167)).
+- Tromsø has an old image and no installer run. Athens has no public image. Brussels has no second image for the rollback stage. See [sibling images](siblings.md).
+- [Ubuntu Core Desktop](ubuntu-core-desktop.md) builds and boots in CI. We do not publish it.
+- We do not support Apple Silicon Macs. We do not support laptops that use the Snapdragon X Elite.
+
+### Who builds it?
+
+AI agents write most of the code, the docs and the tests, under the direction of the project owner. The owner decides what ships and approves every build that publishes an image. An agent, not a person, reads most test pictures. You can [lend your AI CLI](https://hub.tunaos.org/#contribute) to the effort.
+
+### What is the Tuna flavor?
+
+The `tuna` flavor is the TunaOS-branded GNOME-style desktop. Its session is `tuna`. It comes from [tuna-desktop](/docs/tuna-desktop). Each variant has a `tuna` flavor in the build matrix, for example `ghcr.io/tuna-os/bonito:tuna`.
+
+It is the flavor with the most installer evidence: it passes on Bonito, Albacore, Skipjack and Grouper. It fails on Marlin, Sailfin and Hummingbird, and it has no run on the others. Some `:tuna` images are old. They need a rebuild.
+
 ## Installation
 
 **How do I install TunaOS?**
 
-Two ways:
+Three ways. The [download page](https://tunaos.org/download) shows all three:
 
-1. **Fresh install** — Download an ISO from [tunaos.org/download](https://tunaos.org/download) and write it to USB
-2. **Move from an existing bootc system** — use [bootc-migrate](/docs/bootc-migrate), a smarter `bootc switch`: `sudo bootc-migrate --target-image ghcr.io/tuna-os/yellowfin:gnome`, then reboot. It takes the same target, checks it first, carries `/home`, `/var` and `/etc` across, and keeps your old deployment bootable until you `commit`.
+1. **Make a USB installer**: Escape Hatch writes TunaOS to a USB stick (16 GB or more). The [first-time install guide](install-guide/index.mdx) shows each step with pictures, from the download to the first start. This replaces the system on the computer.
+2. **Try it from Windows and keep Windows**: [Escape Hatch](https://tunaos.org/from-windows) installs TunaOS next to Windows, with no USB stick.
+3. **Move from an existing bootc system**: use [bootc-migrate](/docs/bootc-migrate): `sudo bootc-migrate --target-image ghcr.io/tuna-os/yellowfin:gnome`, then reboot. It takes the same target as `bootc switch` and checks it first. It carries `/home`, `/var` and `/etc` across, and keeps your old deployment bootable until you `commit`.
 
 **Where do I download the ISOs?**
 
-[tunaos.org/download](https://tunaos.org/download) — pick a variant and desktop flavor from the picker. If a specific ISO won't download, use this link instead:
-`https://download.tunaos.org/live-isos/<variant>-<flavor>-latest.iso` (for example, `albacore-gnome-latest.iso` or `yellowfin-gnome-latest.iso`). [tuna-os/tunaOS discussion #652](https://github.com/tuna-os/tunaOS/discussions/652) and [#561](https://github.com/tuna-os/tunaOS/issues/561) cover a real download-page outage and its fix.
+TunaOS has no prebuilt ISOs. The ISO is built for you from the current image: use Escape Hatch from [tunaos.org/download](https://tunaos.org/download), or [build it in your browser](https://iso.tunaos.org). CI also builds a hybrid medium for the new installer. It is one file that boots as a CD and as a USB stick. CI does not publish it by default. See [Install TunaOS](installer.mdx).
 
-**Can I dual-boot TunaOS?**
+**Can I keep Windows?**
 
-TunaOS uses bootc which manages the bootloader. Dual-boot is possible but not the primary use case. For multi-OS on one machine, use [Tacklebox](/docs/tacklebox/getting-started) to create a multi-boot USB.
+Yes, with [Escape Hatch](https://tunaos.org/from-windows). It installs TunaOS next to Windows, and Windows stays on the boot menu. The USB installer is different: it erases the full drive. For multi-OS on one USB stick, use [Tacklebox](/docs/tacklebox/USER-GUIDE).
 
 **Which variant should I choose?**
 
@@ -45,18 +81,19 @@ TunaOS uses bootc which manages the bootloader. Dual-boot is possible but not th
 | Stable EL | Albacore | AlmaLinux 10 |
 | Upstream EL | Skipjack | CentOS Stream 10 |
 | Fedora | Bonito | Fedora 44 |
-| Ubuntu + Pantheon | Gurnard | Ubuntu 24.04 LTS |
+| Ubuntu + Pantheon | Gurnard (retired 2026-12-04) | Ubuntu 24.04 LTS |
 | Ubuntu | Grouper | Ubuntu 26.04 |
 | Arch (Rolling) | Marlin | Arch Linux |
 | Debian | Flounder | Debian 13 (Trixie) |
 | openSUSE | Sailfin | openSUSE Tumbleweed |
 | Gentoo | Guppy | Gentoo Linux |
-| GNOME | Any `:gnome` tag | — |
-| KDE Plasma | Any `:kde` or Tromsø | — |
-| COSMIC | Any `:cosmic` tag | — |
-| Pantheon | Any `:pantheon` tag (Gurnard) | — |
-| Lightweight | XFCE Linux | freedesktop-sdk |
-| Tiling WM | Any `:niri` tag | — |
+| GNOME, branded for TunaOS | Any `:tuna` tag | any |
+| GNOME | Any `:gnome` tag | any |
+| KDE Plasma | Any `:kde` tag, or Tromsø (old image) | any |
+| COSMIC | Any `:cosmic` tag | any |
+| Pantheon | `marlin:pantheon` | any |
+| Lightweight | Brussels | GNOME OS (XFCE only) |
+| Tiling WM | Any `:niri` tag | any |
 | RHEL (local build) | Redfin | RHEL 10 |
 
 > The full, current variant matrix (including experimental variants such as
@@ -65,13 +102,15 @@ TunaOS uses bootc which manages the bootloader. Dual-boot is possible but not th
 
 **Does TunaOS run on Apple Silicon Macs?**
 
-Yes, on M1 and M2 Macs, with [bootc-installer-asahi](https://github.com/tuna-os/bootc-installer-asahi). The installer runs on macOS, then hands off to [Asahi Linux](https://asahilinux.org/) recoveryOS, which boots a TunaOS bootc image. This install path is **experimental**: it offers only the images that pass a golden-manifest check, which now means Bonito and Grouper. M3 and newer Macs are not supported yet, because Asahi upstream does not support them yet. For hardware tiers and test status, see [docs/ASAHI-HARDWARE-TIERS.md](https://github.com/tuna-os/tunaOS/blob/main/docs/ASAHI-HARDWARE-TIERS.md).
+Not yet. An installer for M1 and M2 Macs is in development, but it has no release. M3 and newer Macs need support in [Asahi Linux](https://asahilinux.org/) first. See [Apple Silicon Macs](apple-silicon.md).
 
 **Does TunaOS run on laptops with Snapdragon X Elite? (Does TunaOS run on a "Copilot+ PC"?)**
 
-Yes, on X13s-class devices such as the Lenovo ThinkPad X13s (Snapdragon X Elite, SC8380) — the ARM64 hardware inside most "Copilot+ PC" laptops. Use the [Bonito](/bonito) variant (the ARM64 image). The dedicated guide pages for [Bonito X13s](/docs/bonito-x13s) and [Dakota X13s](/docs/dakota-x13s) are **archived**. Their source repos (`tuna-os/bonito-x13s`, `tuna-os/dakota-x13s`) are read-only and no longer publish new builds, so treat the hardware-status tables there as historical. Other laptops with Snapdragon X Elite have no confirmed status yet: the Dell XPS 13, the Surface Pro 11, and the Yoga Slim 7x. The X13s is the only device with a published guide today.
+No. TunaOS has no support for laptops with Snapdragon X Elite. The ThinkPad X13s from Lenovo is a different laptop. It has a Snapdragon 8cx Gen 3 (SC8280XP). TunaOS has a preview image for it, `bonito:gnome-x13s`, and nobody has started that image on an X13s yet. See [ThinkPad X13s in the User Guide](https://github.com/tuna-os/tunaOS/blob/main/docs/USER-GUIDE.md#thinkpad-x13s-preview-unverified-on-hardware). The [download page](/download#linux) links to the ISO builder for it.
 
-That guide does not cover the NPU (the "AI" accelerator behind the Copilot+ name). No page here documents NPU access from Linux on this hardware yet. Treat NPU support as unconfirmed until a page for the variant says otherwise. See [tuna-os/tunaOS discussion #93](https://github.com/tuna-os/tunaOS/discussions/93) for the original question.
+The guide pages for [Bonito X13s](/docs/bonito-x13s) and [Dakota X13s](/docs/dakota-x13s) are **archived**. They have no ISOs now.
+
+The X13s guide does not cover the NPU (the "AI" accelerator behind the Copilot+ name). No page here documents NPU access from Linux on this hardware yet. Treat NPU support as unconfirmed until a page for the variant says otherwise. See [tuna-os/tunaOS discussion #93](https://github.com/tuna-os/tunaOS/discussions/93) for the original question.
 
 ## Variants
 
@@ -79,14 +118,15 @@ That guide does not cover the NPU (the "AI" accelerator behind the Copilot+ name
 
 They differ by base OS:
 
-- **Yellowfin** — AlmaLinux Kitten 10 (closest to upstream CentOS Stream)
-- **Albacore** — AlmaLinux 10 (stable Enterprise Linux)
-- **Skipjack** — CentOS Stream 10 (RHEL upstream)
-- **Bonito** — Fedora 44 (latest packages, ARM64 support)
+- **Yellowfin**: AlmaLinux Kitten 10 (closest to upstream CentOS Stream)
+- **Albacore**: AlmaLinux 10 (stable Enterprise Linux)
+- **Skipjack**: CentOS Stream 10 (RHEL upstream)
+- **Bonito**: Fedora 44 (latest packages, ARM64 support)
 
-All four support the same desktop environments and hardware variants. Desktop
-availability differs across the wider variant family, though. Gurnard ships
-**Base + Pantheon** (elementary OS's desktop). Grouper, Flounder, and Marlin add
+Most desktops and hardware variants are on all four. Skipjack has no XFCE flavor.
+Desktop availability differs across the wider variant family, too. Marlin also
+ships **Pantheon** (elementary OS's desktop); Gurnard carried it until it retired
+on 2026-12-04. Grouper, Flounder, and Marlin add
 XFCE to the core GNOME/KDE/COSMIC/Niri set. See the variant page for the exact
 desktop × architecture matrix.
 
@@ -94,13 +134,13 @@ desktop × architecture matrix.
 
 | Suffix | Meaning |
 | --- | --- |
-| `-hwe` | Hardware Enablement — newer kernel for newer hardware |
+| `-hwe` | Hardware Enablement: newer kernel for newer hardware |
 | `-nvidia` | NVIDIA drivers + CUDA for GPU/AI workloads |
 | `-nvidia-hwe` | NVIDIA/CUDA on the HWE kernel |
 
 Example: `ghcr.io/tuna-os/yellowfin:gnome-nvidia-hwe`
 
-> The `-nvidia` suffix replaced the legacy `-gdx` suffix — `-gdx` tags no
+> The `-nvidia` suffix replaced the legacy `-gdx` suffix. The `-gdx` tags no
 > longer exist.
 
 ## Desktop Environments
@@ -129,12 +169,13 @@ sudo systemctl reboot
 
 **Can I use apt/dnf on TunaOS?**
 
-TunaOS images are immutable — `/usr` is read-only at runtime. However:
+TunaOS images are immutable. The `/usr` folder is read-only at runtime. However:
 
 - **Homebrew** is pre-installed for user-space tools
-- **Flatpak** is pre-enabled for GUI apps
+- **Flatpak** is pre-enabled for GUI apps. Flathub and the TunaOS remote are both set up
+- **Apps in every image** are Firefox, Bazaar, Letters, Tables and Decks
 - **Toolbox/Distrobox** provides a mutable container for `dnf`/`apt`
-- **Custom images** — use `bootc usr-overlay` for a temporary change, or build a derived image (see the [customization guide](layering.md))
+- **Custom images**: use `bootc usr-overlay` for a temporary change, or build a derived image (see the [customization guide](layering.md))
 
 ```bash
 # Use Toolbox for traditional package management

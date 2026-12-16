@@ -1,6 +1,8 @@
 ---
 sidebar_position: 1
 sidebar_label: "compass"
+title: "compass"
+hide_title: true
 
 status: unknown
 ---
@@ -12,7 +14,7 @@ status: unknown
   <p>
     <a href="https://github.com/tuna-os/compass/actions/workflows/rust.yaml"><img src="https://github.com/tuna-os/compass/actions/workflows/rust.yaml/badge.svg" alt="Rust CI" /></a>
     <a href="https://github.com/tuna-os/compass/actions/workflows/flatpak.yaml"><img src="https://github.com/tuna-os/compass/actions/workflows/flatpak.yaml/badge.svg" alt="Flatpak CI" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/github/license/tuna-os/compass" alt="GPL-3.0 license" /></a>
+    <a href="https://github.com/tuna-os/compass/blob/main/LICENSE"><img src="https://img.shields.io/github/license/tuna-os/compass" alt="GPL-3.0 license" /></a>
   </p>
   <p><a href="https://tunaos.org/compass">tunaos.org/compass</a></p>
 </div>
@@ -29,6 +31,18 @@ UI have been rewritten in Rust, with an [Iced](https://iced.rs) interface in pla
 |---|---|
 | ![Calculator](https://raw.githubusercontent.com/tuna-os/compass/main/packaging/screenshots/calculator.png) | ![Emoji picker](https://raw.githubusercontent.com/tuna-os/compass/main/packaging/screenshots/emoji.png) |
 | ![Settings](https://raw.githubusercontent.com/tuna-os/compass/main/packaging/screenshots/settings.png) | |
+
+## Contribute compute — no code needed
+
+**[Donate time with your AI CLI](https://hub.tunaos.org/#contribute).**
+
+Your machine runs one task at a time using your signed-in AI coding CLI.
+The relay alternates between eligible **School** (OS) and **Reef** (apps)
+hives after each task. If one hive has no work, the other can continue.
+
+The guide covers prerequisites, verified `just` setup, credentials, provider
+costs, and how to stop with Ctrl+C. Your subscription quota or API charges apply.
+Never post account credentials or API keys in issues or pull requests.
 
 ## Why Compass over Vicinae
 
@@ -96,12 +110,22 @@ tier boots GNOME, installs the Flatpak and drives the real launcher on every nig
 
 ### Flatpak (recommended)
 
-Compass is published in the TunaOS Flatpak remote:
+Compass is published on [FlatPark](https://flatpark.org/apps/org.tunaos.compass). Its runtime
+comes from Flathub, so add both remotes:
 
 ```sh
-flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo
-flatpak install tuna-os org.tunaos.compass
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo
+flatpak install flatpark org.tunaos.compass
 ```
+
+TunaOS no longer uses its old `tuna-os` remote (`tunaos.org/flatpak`). If you installed Compass
+from it, install it again from FlatPark (`flatpak install --reinstall flatpark org.tunaos.compass`).
+
+TunaOS images install Compass for you on the Wayland desktops (GNOME, KDE, COSMIC, niri and
+Tuna Desktop; not XFCE or Pantheon, which start X11 sessions), from FlatPark, on the first
+start with a network. The declaration is `[flatpak_preinstall]` in
+[tuna-os/tunaOS](https://github.com/tuna-os/tunaOS).
 
 The runtime, `org.freedesktop.Platform//26.08`, comes from Flathub. Add Flathub too if you have
 not already:
@@ -182,19 +206,27 @@ Compass.
 
 ## Development
 
+For a complete setup guide including prerequisites, toolchain installation, and running tests, see
+[DEVELOPMENT.md](https://github.com/tuna-os/compass/blob/main/docs/DEVELOPMENT.md).
+
+Quick start:
+
 ```sh
+make dev                 # build and run the launcher
 make check-rust          # what Rust CI runs: fmt, clippy -D warnings, tests
 just bench-compare       # the Compass-versus-Vicinae benchmarks
 ```
 
-The workspace is split into `compass-*` crates: desktop entries, search, IPC, platform services,
+The workspace is split into `compass-*` crates for desktop entries, search, IPC, platform services,
 Wayland and portals, GNOME Shell, the UI, the extension host and the sandbox. The `compass` crate
 is the binary. Start with [CONTRIBUTING.md](https://github.com/tuna-os/compass/blob/main/CONTRIBUTING.md), the
+[crate architecture guide](https://github.com/tuna-os/compass/blob/main/docs/crates.md), the
 [architecture decisions](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/adr/README.md) and the
 [render harnesses](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/RENDER-HARNESSES.md).
 
-The original C++/Qt engine is still in `src/` as a behavioural reference. It is not built into
-any Compass package.
+The original C++/Qt engine has been removed
+([ADR-0021](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/adr/0021-remove-the-cpp-engine.md)). The pinned upstream Vicinae
+release is now the behavioural and benchmark reference.
 
 ## Credits
 

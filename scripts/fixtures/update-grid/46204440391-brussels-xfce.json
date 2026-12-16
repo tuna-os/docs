@@ -1,0 +1,60 @@
+{
+  "lanes": [
+    "cdrom",
+    "usb"
+  ],
+  "records": {
+    "usb": {
+      "boot": "usb",
+      "code": 1,
+      "stages": [
+        {
+          "id": "live-boot",
+          "status": "pass"
+        },
+        {
+          "id": "installer-pages",
+          "status": "pass"
+        },
+        {
+          "id": "install",
+          "status": "pass"
+        },
+        {
+          "id": "unlock",
+          "status": "unverified"
+        },
+        {
+          "id": "first-boot-setup",
+          "status": "fail"
+        }
+      ]
+    },
+    "cdrom": {
+      "boot": "cdrom",
+      "code": 1,
+      "stages": [
+        {
+          "id": "live-boot",
+          "status": "pass"
+        },
+        {
+          "id": "installer-pages",
+          "status": "pass"
+        },
+        {
+          "id": "install",
+          "status": "pass"
+        },
+        {
+          "id": "unlock",
+          "status": "unverified"
+        },
+        {
+          "id": "first-boot-setup",
+          "status": "fail"
+        }
+      ]
+    }
+  }
+}

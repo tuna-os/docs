@@ -34,31 +34,46 @@ check: typecheck
 
 # ── Checks (mirror .github/workflows/lint.yml) ─────────────────────────
 
-# Run the Node.js unit tests for scripts/
+# Run frontend and script unit tests
 test:
     #!/usr/bin/env bash
     set -euo pipefail
     FAILED=0
-    for f in scripts/__tests__/*.test.mjs scripts/*.test.mjs; do
+    for f in scripts/__tests__/*.test.mjs; do
         [[ -f "$f" ]] || continue
         echo "  Running: $f"
         node "$f" || FAILED=1
     done
+    npm run test:unit || FAILED=1
     exit $FAILED
+
+# Run standalone repository checks.
+checks:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for f in scripts/checks/*.mjs; do
+        [[ -f "$f" ]] || continue
+        node "$f"
+    done
+
+# Run the Flatpak Python unit tests (install .github/scripts/tests/requirements.txt first)
+test-python:
+    python3 -m pytest .github/scripts/tests/ -v
 
 # Lint markdown and Node.js scripts, and enforce the STE budget.
 # Needs markdownlint-cli (npm install -g markdownlint-cli), like lint.yml.
 lint:
     #!/usr/bin/env bash
     set -euo pipefail
-    markdownlint 'docs/**/*.md' '*.md' \
-        --ignore docs/docs/tacklebox \
+    # Synced docs/<slug>/ trees are skipped, as in lint.yml.
+    ignores=(--ignore docs/docs/tacklebox)
+    while IFS= read -r tree; do ignores+=(--ignore "$tree"); done < <(node scripts/synced-trees.mjs)
+    markdownlint 'docs/**/*.md' '*.md' "${ignores[@]}" \
         --disable MD013 MD033 MD041 || \
         echo "NOTE: markdownlint found issues — review and fix"
     FAILED=0
-    for f in scripts/*.mjs scripts/*.js; do
+    for f in scripts/*.mjs scripts/*.js scripts/lib/*.mjs scripts/checks/*.mjs scripts/__tests__/*.test.mjs; do
         [[ -f "$f" ]] || continue
-        [[ "$f" == *.test.mjs ]] && continue
         echo "  Checking: $f"
         node --check "$f" 2>/dev/null || FAILED=1
     done
@@ -86,4 +101,4 @@ check-install-commands:
     node scripts/check-install-commands.mjs
 
 # Run the checks CI runs on PRs
-preflight: check lint test check-install-commands
+preflight: check lint test checks test-python check-install-commands

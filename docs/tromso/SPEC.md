@@ -51,8 +51,6 @@ tuna-os/tromso (this repo)
     ├── kde-linux-system/         # KDE Linux system config/initramfs (consolidated in)
     ├── core/                     # Core freedesktop-sdk-facing elements
     ├── core-deps/                # Core dependency elements
-    ├── gnomeos-deps/
-    │   └── bootc.bst             # bootc compiled from source (Rust)
     ├── sdk/                      # SDK-facing elements
     ├── sdk-deps/
     ├── plugins/                  # BuildStream plugins (junctions)
@@ -112,8 +110,12 @@ freedesktop-sdk (base SDK, via elements/freedesktop-sdk.bst junction)
 ```
 
 The build is fully reproducible: all sources are pinned by git ref or tarball SHA256.
-BuildGrid is used for distributed compilation — build jobs run on the home cluster
-over Tailscale and results are cached as content-addressable artifacts.
+CI has no remote executor. Builds run on GitHub-hosted runners, split into
+plan, core, chunk and final jobs that hand their CAS to each other as tarballs
+on GHCR. BuildStream pulls artifacts and sources from
+`cache.freedesktop-sdk.io` (`project.conf`). Remote execution through
+`cache.projectbluefin.io` stays off until a CASD client certificate exists.
+See [docs/ci-and-iso-pipeline.md](https://github.com/tuna-os/tromso/blob/main/docs/ci-and-iso-pipeline.md).
 
 ---
 
@@ -127,7 +129,7 @@ over Tailscale and results are cached as content-addressable artifacts.
 | Bootloader | systemd-boot | Via bootc install |
 | Image format | OCI/bootc | Enables atomic upgrades via `bootc upgrade` |
 | Build system | BuildStream 2 | Same as GNOME OS and dakota; hermetic builds |
-| Artifact cache | BuildGrid (gRPC) | Home cluster via Tailscale; survives runner restarts |
+| Artifact cache | freedesktop-sdk CAS + per-chunk CAS tarballs on GHCR | Free runners cannot hold the whole KDE build; chunks restore their own previous CAS |
 
 ---
 
@@ -184,7 +186,7 @@ GitHub Actions runners
   → sign and push ghcr.io/tuna-os/tromso tags
 ```
 
-Triggers: push to `main` (elements/**, project.conf, include/**), daily at 06:00 UTC, manual dispatch.
+Triggers: a daily schedule at 00:30 UTC and manual dispatch. No push trigger exists; #93 removed it.
 
 The multi-runner workflow splits the build into parallel chunks across GitHub
 runners using the shared [tuna-os/bst-ci](https://github.com/tuna-os/bst-ci)

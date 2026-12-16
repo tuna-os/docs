@@ -11,9 +11,9 @@ we distribute them as Flatpaks.
 
 | App | Description | Install |
 |---|---|---|
-| [**Letters**](./letters.md) 📝 | Word processor — open DOCX/ODT/Markdown/HTML, save DOCX/ODT/Markdown, PDF export | `flatpak install tuna-os org.tunaos.letters` |
-| [**Tables**](./tables.md) 📊 | Spreadsheet — XLSX/XLS/ODS/CSV, IronCalc formula engine, PDF export | `flatpak install tuna-os org.tunaos.tables` |
-| [**Decks**](./decks.md) 📽️ | Presentations — PPTX/ODP, present mode, per-slide speaker notes | `flatpak install tuna-os org.tunaos.decks` |
+| [**Letters**](./letters.md) 📝 | Word processor — open DOCX/ODT/Markdown/HTML, save DOCX/ODT/Markdown, PDF export | `flatpak install flatpark org.tunaos.letters` |
+| [**Tables**](./tables.md) 📊 | Spreadsheet — XLSX/XLS/ODS/CSV, IronCalc formula engine, PDF export | `flatpak install flatpark org.tunaos.tables` |
+| [**Decks**](./decks.md) 📽️ | Presentations — PPTX/ODP, present mode, per-slide speaker notes | `flatpak install flatpark org.tunaos.decks` |
 
 ## Which one do I want?
 
@@ -30,12 +30,16 @@ file-format details.
 ## 🚀 Quick install
 
 ```bash
-flatpak remote-add --if-not-exists tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo
 
-flatpak install tuna-os org.tunaos.letters
-flatpak install tuna-os org.tunaos.tables
-flatpak install tuna-os org.tunaos.decks
+flatpak install flatpark org.tunaos.letters
+flatpak install flatpark org.tunaos.tables
+flatpak install flatpark org.tunaos.decks
 ```
+
+The three apps are on [FlatPark](https://flatpark.org). FlatPark apps use
+Flathub runtimes, so add both remotes.
 
 Installable `.flatpak` bundles are also attached to each
 [GitHub release](https://github.com/tuna-os/gtk-office-suite/releases).

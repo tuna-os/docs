@@ -1,0 +1,76 @@
+{
+  "lanes": [
+    "cdrom",
+    "usb"
+  ],
+  "records": {
+    "usb": {
+      "boot": "usb",
+      "code": 3,
+      "stages": [
+        {
+          "id": "live-boot",
+          "status": "pass"
+        },
+        {
+          "id": "installer-pages",
+          "status": "pass"
+        },
+        {
+          "id": "install",
+          "status": "pass"
+        },
+        {
+          "id": "unlock",
+          "status": "pass"
+        },
+        {
+          "id": "first-boot-setup",
+          "status": "pass"
+        },
+        {
+          "id": "desktop-status",
+          "status": "pass"
+        },
+        {
+          "id": "switch-rollback",
+          "status": "todo"
+        }
+      ]
+    },
+    "cdrom": {
+      "boot": "cdrom",
+      "code": 3,
+      "stages": [
+        {
+          "id": "live-boot",
+          "status": "pass"
+        },
+        {
+          "id": "installer-pages",
+          "status": "pass"
+        },
+        {
+          "id": "install",
+          "status": "pass"
+        },
+        {
+          "id": "unlock",
+          "status": "pass"
+        },
+        {
+          "id": "first-boot-setup",
+          "status": "pass"
+        },
+        {
+          "id": "desktop-status",
+          "status": "pass"
+        },
+        {
+          "id": "switch-rollback",
+          "status": "todo"
+        }
+      ]
+    }
+  }
+}
