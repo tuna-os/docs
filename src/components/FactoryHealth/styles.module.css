@@ -1,7 +1,6 @@
 .health {
   margin-bottom: 2.5rem;
   padding: 1.25rem 1.5rem;
-  border-left: 2px solid var(--tu-accent);
   border-radius: 6px;
   background: var(--tu-panel);
 }

@@ -13,17 +13,15 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const mod = await import(
   pathToFileURL(join(ROOT, 'src/components/ShotImg/screenshot-urls.ts')).href
 );
-const {desktopShotPath, installerShotPath, releaseUrl, r2Url, screenshotSources} = mod;
+const {desktopShotPath, installerShotPath, releaseUrl, screenshotSources} = mod;
 
 const REL = 'https://github.com/tuna-os/tunaos/releases/download/screenshots';
-const R2 = 'https://download.tunaos.org/screenshots';
 
 // These rows are the table in tuna-os/tunaOS docs/SCREENSHOT-RELEASE.md.
 test('desktop shots map to the root release assets', () => {
   const p = desktopShotPath('yellowfin', 'gnome');
   assert.equal(p, 'yellowfin-gnome-latest.png');
   assert.equal(releaseUrl(p), `${REL}/yellowfin-gnome-latest.png`);
-  assert.equal(r2Url(p), `${R2}/yellowfin-gnome-latest.png`);
 });
 
 test('installer shots map `installer/` to `installer__`', () => {
@@ -35,14 +33,10 @@ test('installer shots map `installer/` to `installer__`', () => {
     releaseUrl(installerShotPath('smoke-kde_', '03')),
     `${REL}/installer__smoke-kde_03-latest.png`,
   );
-  assert.equal(
-    r2Url(installerShotPath('smoke-kde_', '03')),
-    `${R2}/installer/smoke-kde_03-latest.png`,
-  );
 });
 
-test('the release is tried first and R2 second', () => {
-  const [first, second] = screenshotSources('yellowfin-gnome-latest.png');
-  assert.ok(first.startsWith(REL));
-  assert.ok(second.startsWith(R2));
+test('the release is the only source', () => {
+  assert.deepEqual(screenshotSources('yellowfin-gnome-latest.png'), [
+    `${REL}/yellowfin-gnome-latest.png`,
+  ]);
 });

@@ -1,6 +1,8 @@
 ---
 sidebar_position: 1
 sidebar_label: "ubuntu"
+title: "ubuntu"
+hide_title: true
 
 status: archived
 ---
@@ -11,7 +13,7 @@ The `tuna-os/ubuntu` repository was **archived on 2026-08-12**.
 This page is kept for historical reference only; no new builds are
 published from this repo. Ubuntu 26.04 images are now built and published
 from the main [tunaOS](https://github.com/tuna-os/tunaOS) pipeline as the
-[Grouper](/grouper) variant — see [tunaos.org/download](https://tunaos.org/download)
+[Grouper](/variants#grouper) variant — see [tunaos.org/download](https://tunaos.org/download)
 for current builds.
 :::
 
@@ -26,8 +28,8 @@ need:
 
 | Ubuntu base | TunaOS variant | Start here |
 | --- | --- | --- |
-| Ubuntu 26.04 | Grouper | [Grouper overview](/grouper) and [technical guide](/docs/grouper) |
-| Ubuntu 24.04 LTS | Gurnard | [Gurnard overview](/gurnard) |
+| Ubuntu 26.04 | Grouper | [Grouper overview](/variants#grouper) and [technical guide](/docs/grouper) |
+| Ubuntu 24.04 LTS | Gurnard | [Gurnard overview](/variants#gurnard) |
 
 Use the [download page](/download) for published ISOs. It is the canonical
 source for current artifacts; a missing variant there should not be inferred

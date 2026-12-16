@@ -1,219 +1,232 @@
 ---
 sidebar_position: 7
+title: How the TunaOS installer works
+sidebar_label: How the installer works
+description: What the native TunaOS installer does, screen by screen, and what to expect at first boot.
 ---
 
-# Installer
+# How the TunaOS installer works
 
-import InstallerWalkthrough, {numberedSteps} from '@site/src/components/InstallerWalkthrough';
+import InstallerWalkthrough from '@site/src/components/InstallerWalkthrough';
+
+:::tip[First time? Start with the guide]
+This page is a reference for the installer. If you have never installed Linux,
+follow the [first-time install guide](install-guide/index.mdx). It has one page for each step,
+with pictures.
+:::
+
+The computer started from the USB stick, and TunaOS shows its desktop. The
+installer opens automatically. (Did the computer start Windows or macOS
+again? Read [Start your computer from the USB stick](install-guide/start-from-usb.mdx).)
+
+:::warning[The installer erases the drive]
+The installer erases all data on the drive that you select, with Windows or
+macOS and all files on it. Back up your files first. To keep Windows, use
+[Escape Hatch](https://tunaos.org/from-windows) instead.
+:::
+
+:::note[Which installer do you see?]
+TunaOS has a new, native installer. This page describes it. CI builds its
+medium and tests it ([How we test the install](validation.mdx)).
+
+The decision record [ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md)
+keeps the older ISO and installer as the default until the new one meets its
+exit criteria. CI publishes the new medium only on request. We did not check which installer
+the ISO from the download page uses today. Its screens can differ from this
+page.
+:::
+
+## What the native installer is
+
+- **One medium file.** It boots as a CD or ISO. The same file boots from a USB
+  stick that you write with `dd` or with Escape Hatch.
+- **CI builds it.** CI builds the medium once for each cell, which is one
+  base with one desktop. It boots the result in a virtual machine.
+  Nobody builds the medium on a personal computer.
+- **One daemon.** `fishermand` does the work on the disk. It speaks Varlink on
+  a local socket. It uses `systemd-repart` and `systemd-cryptenroll`.
+- **A native screen set for each desktop.** GNOME, Tuna and Pantheon use
+  gnome-setup. KDE uses Qt and Kirigami. COSMIC uses Iced. XFCE uses GTK.
+  niri uses Quickshell. They all use one flow.
+- **Apps on the medium.** The medium carries a fixed set of Flatpak apps. They
+  work in the live session without a network.
 
 <InstallerWalkthrough
   title="See it before you run it"
-  subtitle="These are real captures. Each week a workflow boots a new live ISO in QEMU, moves through the installer, and publishes each step."
-/>
-
-<InstallerWalkthrough
-  title="COSMIC flow"
-  subtitle="The same journey on the COSMIC desktop variant."
+  subtitle="These captures come from CI test runs on the COSMIC desktop. They can lag behind the installer. The other desktops have the same steps."
   prefix="cosmic_"
 />
 
-There are four independent frontends: KDE, COSMIC, Niri and XFCE. A smoke
-test captures each one every week. The test boots the frontend, then moves
-through it. It makes a screenshot at each step and reads the screen with OCR
-to make sure the step is correct.
+## Part 1: Install to the drive
 
-<InstallerWalkthrough
-  title="KDE frontend"
-  subtitle="Automated launch-and-navigate capture on the KDE variant."
-  prefix="smoke-kde_"
-  steps={numberedSteps(9)}
-/>
+### Welcome
 
-<InstallerWalkthrough
-  title="Niri frontend"
-  subtitle="Automated launch-and-navigate capture on the Niri variant."
-  prefix="smoke-niri_"
-  steps={numberedSteps(9)}
-/>
+The welcome screen shows the name of your image. You start the install from
+it. A screen reader switch is on this screen on some desktops. On the others,
+the shortcut of the desktop works in the live session.
 
-<InstallerWalkthrough
-  title="XFCE frontend"
-  subtitle="Automated launch-and-navigate capture on the XFCE variant."
-  prefix="smoke-xfce_"
-  steps={numberedSteps(9)}
-/>
+### Language, keyboard and time zone
 
-TunaOS installs with **bootc-installer**. This is no longer one GTK4 and
-Libadwaita application. There is now one frontend for each desktop: KDE,
-COSMIC, Niri and XFCE.
+The lists use names, not codes. The row that you see selected is the value
+that the installer sends. The live session starts with English (US). On the
+GNOME and Tuna desktops, CI checks that the installed system keeps the language
+and layout that you pick. The first-boot setup does not ask for them again.
+We did not check this on the other desktops.
 
-Each frontend uses the toolkit of its desktop. KDE uses Qt Widgets, COSMIC
-uses Iced, Niri uses a TUI, and XFCE uses GTK3. Thus the installer agrees
-with the session that it runs in. Before, each desktop received the same
-application, in the GNOME style. All frontends use the same `fisherman` bootc install
-backend.
+### Select the drive
 
-> The steps that follow are the same for each frontend. But the position of
-> the controls is different in each one. The captures above show you the
-> appearance of each frontend.
+Select the drive for TunaOS. The installer uses the full drive. Each drive
+shows a name, a size and a bus type. A drive that is too small is in the list,
+but you cannot select it.
 
----
+### Account
 
-## Part 1: Installing to Disk
+Some desktops ask for your name, a user name and a password in the
+installer. Pantheon asks for the account at first boot.
 
-When you boot from a live ISO, the installer starts automatically. It finds
-the live environment with the `tunaos.live=1` kernel parameter.
+### Confirm
 
-### Step 1 — Welcome
+The page repeats the drive name, its path and its size. It repeats the erase
+warning. The Install button has a warning style. This is the last step where
+you can go back.
 
-The welcome screen shows your variant's name and emoji and gives you three options:
+### Install
 
-- **Install** — begin the installation wizard
-- **Try** — close the installer and examine the live desktop first
-- **Accessibility** — open GNOME accessibility settings
+The page shows a step name and a percentage. The log is behind "details". The
+medium holds the system, so the install copies it from the medium. We did not
+test an install with the network blocked.
 
-### Step 2 — Disk Selection
+:::caution[Known issue]
+In recent tests the progress bar did not move during the copy. It then
+jumped to full at the boot loader step. The install itself was fine. See
+[tunaOS#5167](https://github.com/tuna-os/tunaOS/issues/5167).
+:::
 
-Choose the disk for the installation, then set the partition options.
+If the install fails, the page says in one sentence whether your drive
+changed. It has a way to see the log and a Try again button.
 
-#### Filesystem
+### Recovery key
 
-| Variant | Available filesystems | Default |
-|---|---|---|
-| Albacore, Skipjack | XFS, ext4 | XFS |
-| Yellowfin, Bonito | XFS, Btrfs, Btrfs (subvolumes), ext4 | Btrfs (subvolumes) |
-
-> Btrfs is not available on the EL-based variants, Albacore and Skipjack.
-> Their kernel gives only limited support for it.
-
-#### Full Disk Encryption (FDE)
-
-Set **Encrypt this disk** to on. This starts LUKS encryption of the full
-disk. The installer then asks you for a passphrase two times.
-
-#### TPM Unlock
-
-If your system has a TPM 2.0 chip, you can set **TPM unlock** to on. The
-system then decrypts the disk automatically at each boot, and you do not
-give the passphrase each time. This option needs FDE.
-
-> ⚠️ The installer erases all data on the target disk. Make a backup first.
-
-### Step 3 — Confirm
-
-Examine your choices of disk, filesystem and encryption, then confirm. This
-is the last point where you can go back. After this, the installer writes to
-the disk.
-
-### Step 4 — Installation
-
-The installer runs `bootc install to-disk`. Experimental unified storage is
-on. The screen shows the progress. This usually needs 5 to 15 minutes. The
-speed of your hardware and your network changes this time.
-
-### Step 5 — Done
-
-When the installation is complete, the installer asks you to reboot. Remove
-the USB drive before the system starts again.
-
----
-
-## Part 2: First Boot Setup
-
-Boot your new installation. First Setup then runs one time and configures
-your system.
-
-### Language
-
-Select the language that you want. This sets the system locale.
-
-### Keyboard Layout
-
-Choose your keyboard layout.
-
-### Timezone & Location
-
-Set your timezone. The system clock uses it.
-
-### Hostname
-
-Set a name for your machine on the network (e.g. `james-laptop`).
-
-### User Account
-
-Create your primary user account:
-- Full name
-- Username
-- Password
-
-### Theme
-
-Choose between light and dark mode for the GNOME desktop.
-
-### Applications
-
-Select more Flatpak applications from Flathub. The image already contains
-the core applications.
-
-### Setup Progress
-
-First Setup installs the applications that you selected and applies the
-system configuration. This can need some minutes.
+See [Encryption and the recovery key](#encryption-and-the-recovery-key).
 
 ### Done
 
-Your system is ready. First Setup does not run again at the next boots.
+The installer asks you to restart. Remove the USB stick when the screen goes
+dark.
 
----
+## Encryption and the recovery key
 
-## Recovery Key
+The installer encrypts the disk by default. It does not offer an unencrypted
+install.
 
-If you set Full Disk Encryption to on, the installer makes a **recovery
-key**. It shows the key after the installation. Keep the key in a safe
-place. The key unlocks your disk if you forget the passphrase, or if TPM
-unlock does not operate.
+- **With a TPM 2.0 chip.** The TPM unlocks the disk at each start. You do not
+  type a passphrase.
+- **Without a TPM.** The installer asks for a passphrase. You type it at each
+  start.
+- **The recovery key.** The installer shows a key. It offers Copy and a QR
+  code. The Done button stays off until you tick the box that says you saved
+  the key. The key unlocks the disk without the TPM, and if you forget the
+  passphrase. Keep it in a safe place.
 
----
+CI checks all of this in stage 4. The key must open the disk with the TPM
+token turned off. More cells have a run of the TPM path than of the
+passphrase path. See the status table in
+[How we test the install](validation.mdx).
 
-## Troubleshooting
+## File system
 
-### Installer doesn't launch on boot
+You do not choose it. The installer reads the choice for each image from the
+build:
 
-Make sure that you boot from the ISO in UEFI mode. The live environment
-needs UEFI. It does not support a legacy BIOS boot.
+- AlmaLinux, CentOS Stream and the other Enterprise Linux bases use XFS.
+- Fedora and the other bases use Btrfs.
+- A base on composefs with a kernel older than 7.4 uses ext4.
 
-### No disks shown in disk selection
+[cells.md](https://github.com/tuna-os/tunaOS/blob/main/installer-medium/docs/cells.md)
+lists the choice for each cell.
 
-The installer shows only full block devices. In a VM, attach a virtual
-disk first. The installer does not show the partitions of a
-disk one by one. It selects the full disk and makes new partitions on it.
+## Part 2: First setup
 
-### Installation fails or stalls
+TunaOS starts from the drive. The first-boot setup opens one time. On the
+GNOME and Tuna desktops it is `gnome-initial-setup`. It asks for the items
+that the installer did not ask for. The language and keyboard are not on the
+list, because you chose them in the installer. Other desktops have their own
+first-boot screens.
 
-- Make sure that your network connection operates. The installer gets the
-  container image during the installation
-- Make sure that the target disk has 20 GB or more of free space
-- Examine [GitHub Issues](https://github.com/tuna-os/tunaOS/issues) for
-  known problems
+After the setup, your desktop opens. CI checks that a session of your user
+exists, that `bootc status` works and that SELinux runs in enforce mode.
 
-### TPM unlock not working after install
+Known gaps:
 
-TPM unlock uses the secure boot state at the time of the installation. If
-you change the secure boot settings later, enroll again:
+- On COSMIC, a second wizard can still show after the installer
+  ([tunaOS#5012](https://github.com/tuna-os/tunaOS/pull/5012)).
+- On Ubuntu bases, the Typing page of the first-boot setup needed a fix. A
+  fix landed. Grouper with the Tuna desktop passes with it.
+
+## After the installation
+
+- Get more applications from the **Software** application (Flathub).
+- TunaOS gets each update as a full new system. The computer keeps the
+  previous version too. If an update causes a problem, see
+  [Rollback and updates](bootc-rollback.md).
+- To change the desktop or the image later, see the [FAQ](faq.md).
+
+## Problems
+
+### The installer does not open
+
+Make sure that the computer started from the **UEFI** entry of the USB
+stick. TunaOS does not start in the old "Legacy" or "CSM" mode. See
+[Start your computer from the USB stick](install-guide/start-from-usb.mdx).
+
+### The live session shows a black screen in a virtual machine
+
+niri and the Brussels desktop need a render node. Give the virtual machine a
+virtual GPU with 3D, such as `virtio-gpu` with `virgl`.
+
+### The installer shows no drives
+
+The installer shows full drives only, not partitions. In a virtual machine,
+add a virtual disk first.
+
+### The installation stops or fails
+
+- Read the one-sentence reason on the failure page. Open the log from there.
+- Make sure that the drive has 20 GB or more.
+- Look for your problem in
+  [GitHub Issues](https://github.com/tuna-os/tunaOS/issues), or ask in the
+  [Matrix chat](https://matrix.to/#/%23tunaos:reilly.asia).
+
+### TPM unlock stops after a Secure Boot change
+
+TPM unlock uses the Secure Boot settings from the time of the installation.
+If you change the Secure Boot settings, enroll the TPM again:
 
 ```bash
 sudo systemd-cryptenroll --tpm2-device=auto --wipe-slot=tpm2 /dev/your-disk
 ```
 
----
+Use the recovery key to unlock the disk first.
 
-## Source
+## For developers
 
-Each frontend has its own repository. All of them use the same `fisherman`
-bootc install backend:
+The medium and its tests are in the `installer-medium/` folder of
+[tuna-os/tunaOS](https://github.com/tuna-os/tunaOS/tree/main/installer-medium).
+[retire-path.md](https://github.com/tuna-os/tunaOS/blob/main/installer-medium/docs/retire-path.md)
+lists each old part, the part that replaces it and what is still missing.
+[cells.md](https://github.com/tuna-os/tunaOS/blob/main/installer-medium/docs/cells.md)
+lists every cell.
 
-- [tuna-os/bootc-installer](https://github.com/tuna-os/bootc-installer) — GNOME/Libadwaita, the default flow captured above
-- [tuna-os/tuna-installer-kde](https://github.com/tuna-os/tuna-installer-kde) — Qt6 Widgets
-- [tuna-os/tuna-installer-cosmic](https://github.com/tuna-os/tuna-installer-cosmic) — Iced/Rust
-- [tuna-os/tuna-installer-niri](https://github.com/tuna-os/tuna-installer-niri) — TUI
-- [tuna-os/tuna-installer-xfce](https://github.com/tuna-os/tuna-installer-xfce) — GTK3
+The live session sets the `tunaos.live=1` kernel argument. The installer
+starts when it finds it. The daemon has four Varlink sockets. Each frontend
+calls them. A mock daemon lets each frontend run a walkthrough in CI without
+a disk.
+
+The source of each frontend:
+
+- [gnome-setup](https://gitlab.gnome.org/Teams/STF/setup): GNOME, Tuna and Pantheon, with the TunaOS patch series
+- [tuna-os/installer](https://github.com/tuna-os/installer): the daemon and the native frontends
+- [KDE frontend](https://github.com/tuna-os/installer/tree/dev/frontends/kde): Qt 6 and Kirigami
+- [COSMIC frontend](https://github.com/tuna-os/installer/tree/dev/frontends/cosmic): Iced and Rust
+- [niri frontend](https://github.com/tuna-os/installer/tree/dev/frontends/niri): Quickshell and Go
+- [XFCE frontend](https://github.com/tuna-os/installer/tree/dev/frontends/xfce): GTK

@@ -14,7 +14,7 @@
   /* Type system. Three jobs, three faces:
        body + UI   Geist — a neutral, highly legible sans for reading;
        display     Bricolage Grotesque — headings, where the site gets its voice;
-       code + data JetBrains Mono — code, eyebrows, chips, figures.
+       code + data JetBrains Mono — code, chips, figures.
      All three are variable fonts served from this site (see customCss in
      docusaurus.config.ts), so nothing here calls a third-party host. The site
      used to set everything in monospace, which is right for code and wrong for
@@ -256,8 +256,6 @@ samp {
 
 /* Dropdown styling */
 .navbar__item.dropdown .dropdown__menu {
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
   background: rgba(29, 31, 33, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 6px;
@@ -403,12 +401,6 @@ article.markdown .theme-code-block {
     radial-gradient(ellipse 60% 40% at 80% 50%, rgba(93, 171, 240, 0.05) 0%, transparent 50%),
     radial-gradient(ellipse 50% 60% at 50% 80%, rgba(123, 189, 245, 0.07) 0%, transparent 50%),
     radial-gradient(ellipse 70% 30% at 40% 65%, rgba(93, 171, 240, 0.04) 0%, transparent 40%);
-  animation: auroraShift 20s ease-in-out infinite alternate;
-}
-
-@keyframes auroraShift {
-  0%   { opacity: 0.5; transform: translateY(-1%); }
-  100% { opacity: 0.9; transform: translateY(1%); }
 }
 
 .aurora-page > main {
@@ -442,10 +434,6 @@ article.markdown .theme-code-block {
   }
 
   .navbar__item.dropdown .dropdown__menu {
-    animation: none;
-  }
-
-  .aurora-page::before {
     animation: none;
   }
 }

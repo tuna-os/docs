@@ -1,0 +1,127 @@
+---
+sidebar_position: 6
+title: "Step 5: Save your recovery key"
+sidebar_label: "5. Save the key"
+description: Why the recovery key matters, what its page looks like, and how to save it on paper, in a password manager or with your phone. Includes a sheet to print.
+---
+
+import {StepHeader, StepDone, DesktopPicker, InstallerShot, Drawing, PrintSheet, Check, Checklist} from '@site/src/components/Guide';
+
+<StepHeader n={5} />
+
+# Step 5: Save your recovery key
+
+This is the one step to take your time on. It takes about five minutes.
+
+:::note[Keep your recovery key]
+The installer shows your recovery key once. It is a long secret code that can
+unlock your drive if the computer ever cannot do it by itself. So save it in
+two places before you tap **Done**. Then you are all set.
+:::
+
+## What the page looks like
+
+The page has the words **recovery key**. It shows the key as letters in groups,
+with a dash between the groups. It has a box that says you saved the key. The
+**Done** button stays grey until you tick the box.
+
+<DesktopPicker />
+<InstallerShot page="key" />
+
+:::tip[You should see]
+A key of 64 small letters in 8 groups of 8. It has no digits. Your key is not the
+same as the one in the picture. That key belongs to a test computer that we deleted.
+:::
+
+Some desktops also show a **Copy to clipboard** button and a button for a QR
+code. A QR code is a square picture that your phone camera can read.
+
+## Save it in two places
+
+<Drawing id="i-two-copies" caption="Two places. Not only on this computer." />
+
+Pick two of these.
+
+- **Password manager. Best.** Tap **Copy to clipboard**. Make a new entry in your password manager. Name it after your computer. Paste the key.
+- **Paper.** Write the key by hand, or print the sheet below. Keep the paper with your important papers. Do not keep it in the laptop bag.
+- **A photo.** Hold your phone close to the screen and take a photo. Zoom in. Check that every letter is easy to read.
+- **The QR code.** Tap the QR button. Scan the code with your phone. Copy the text into your password manager.
+
+Do not save the key only on this computer. If the drive stays locked, you cannot open that copy.
+
+<Drawing id="i-photo-key" caption="A photo is a good quick copy. Make a second copy that is not a photo." />
+
+## What to do
+
+<Checklist title="In the installer">
+  <Check id="s5-copy1">I saved copy 1: a password manager, or paper.</Check>
+
+  <Check id="s5-copy2">I saved copy 2, in another place.</Check>
+
+  <Check id="s5-read">I read my copy against the screen, group by group. Every letter is right.</Check>
+
+  <Check id="s5-tick">I ticked the box in the installer. The Done button turned on.</Check>
+
+  <Check id="s5-done">I tapped Done.</Check>
+</Checklist>
+
+1. Do not tick the box yet.
+2. Save copy 1. Then save copy 2.
+3. Read each group on the screen. Read the same group on your copy. Do this 8 times.
+4. Tick **I have saved my recovery key**.
+5. Tap **Done**.
+
+<InstallerShot page="keyticked" />
+
+:::tip[You should see]
+The box has a tick and the **Done** button is on.
+:::
+
+:::info[If not]
+**Done** is still grey? Tick the box first. Then the button turns on.
+:::
+
+## Restart
+
+Next the installer asks you to restart.
+
+**What to do**
+
+1. Tap **Reboot** or **Continue**.
+2. When the screen goes dark, pull out the USB stick.
+3. Wait. The computer starts TunaOS from its own drive.
+
+<Drawing id="i-pull-stick" caption="Pull out the stick when the screen goes dark." />
+<InstallerShot page="restart" />
+
+:::tip[You should see]
+A page that says the install is done, and a button to restart.
+:::
+
+*Why pull out the stick?* If it stays in, the computer may start the installer again.
+
+## Print a sheet
+
+This sheet has boxes for the key. Print it, or copy the key onto plain paper.
+
+<PrintSheet />
+
+## Check your copy
+
+A key that you copied wrongly is as bad as no key. So check it twice.
+
+1. Read your copy aloud, one group at a time, while a friend looks at the screen. Or look yourself.
+2. Check the groups that have letters that look alike. These are **i** and **l**, and **u** and **v**.
+3. Do this before you tap **Done**. After that you cannot see the key again.
+
+<Drawing id="i-chat-help" caption="Lost the key? Ask us in the community chat. Do not wait." />
+
+## If you lose the key
+
+Nobody can give the key back. Your computer still starts while the TPM works. If
+you are in this spot, ask us in the
+[community chat](https://matrix.to/#/%23tunaos:reilly.asia). People there can
+help you make a new key. Without any key, you could not open the drive again, and
+you would start over with a new install.
+
+<StepDone id="key" next={{to: '/docs/install-guide/first-start', label: 'Next: Step 6, your first start'}} />

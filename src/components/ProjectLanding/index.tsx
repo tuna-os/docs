@@ -74,6 +74,7 @@ function Hero({project}: {project: Project}): ReactNode {
             </a>
           )}
         </div>
+        {project.ctaNote && <p className={styles.ctaNote}>{project.ctaNote}</p>}
       </div>
     </header>
   );
@@ -131,7 +132,7 @@ function Highlights({project}: {project: Project}): ReactNode {
           ))}
         </div>
         <div className={styles.alphaNote}>
-          <span>⚠️</span> Alpha. Take appropriate precautions.
+          Alpha. Take appropriate precautions.
         </div>
       </div>
     </section>
@@ -246,9 +247,9 @@ function Install({project}: {project: Project}): ReactNode {
 // seventeen others; six, chosen by what the reader is already looking at, is a
 // next step rather than a directory (the full list is one click away).
 const KINDS: Record<string, string[]> = {
-  apps: ['tables', 'letters', 'decks', 'mariner', 'blueshell', 'ghostty', 'tavern', 'mandelbrot'],
-  images: ['tunaos', 'tromso', 'xfce-linux', 'dakota', 'wootc'],
-  tools: ['tacklebox', 'bootc-migrate', 'bluefin-cli', 'corral', 'wootc'],
+  apps: ['tables', 'letters', 'decks', 'mariner', 'blueshell', 'tavern', 'mandelbrot'],
+  images: ['tunaos', 'tromso', 'brussels', 'dakota'],
+  tools: ['tacklebox', 'bluefin-cli', 'corral', 'media-writer'],
 };
 
 function MoreProjects({project}: {project: Project}): ReactNode {
@@ -286,7 +287,9 @@ function MoreProjects({project}: {project: Project}): ReactNode {
   );
 }
 
-export default function ProjectLanding({project}: {project: Project}): ReactNode {
+// `children` renders right under the hero: a project-specific "get started"
+// section that needs more than the generic install commands.
+export default function ProjectLanding({project, children}: {project: Project; children?: ReactNode}): ReactNode {
   return (
     <Layout title={project.name} description={project.tagline}>
       <Head>
@@ -302,6 +305,7 @@ export default function ProjectLanding({project}: {project: Project}): ReactNode
       </Head>
       <Hero project={project} />
       <main className={project.id === 'tromso' ? 'aurora-page' : undefined}>
+        {children}
         <Highlights project={project} />
         <Screenshots project={project} />
         <BrandArtwork project={project} />

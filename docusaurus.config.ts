@@ -1,6 +1,7 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import {readdirSync} from 'node:fs';
 import {MAIN_VARIANTS} from './src/data/variants';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
@@ -10,6 +11,15 @@ import {MAIN_VARIANTS} from './src/data/variants';
 // also sets `noindex, nofollow` and is named in static/_headers.
 // /switch-to-bazzite waits for Universal Blue's approval of the Bazzite mark.
 const UNLISTED_ROUTES = ['/switch-to-bazzite'];
+
+// One search index per top-level docs section. A single index for the whole
+// site outgrew the 25 MiB Cloudflare Workers asset limit (search-index.json
+// reached 25.5 MiB), so each docs/<section> gets its own search context and
+// file. Pages outside every section (home, landing pages) keep the ROOT index.
+const SEARCH_CONTEXTS = readdirSync('docs', {withFileTypes: true})
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => `docs/${entry.name}`)
+  .sort();
 
 const config: Config = {
   title: 'TunaOS',
@@ -61,6 +71,21 @@ const config: Config = {
             editUrl:
               'https://github.com/tuna-os/docs/tree/main/',
           },
+          blog: {
+            routeBasePath: 'blog',
+            showReadingTime: true,
+            blogTitle: 'TunaOS Blog',
+            blogDescription: 'Announcements and engineering updates from the TunaOS project.',
+            blogSidebarTitle: 'Recent posts',
+            blogSidebarCount: 10,
+            editUrl: 'https://github.com/tuna-os/docs/tree/main/',
+            feedOptions: {
+              type: ['rss', 'atom'],
+              title: 'TunaOS Blog',
+              description: 'Announcements and engineering updates from the TunaOS project.',
+              copyright: `Copyright © ${new Date().getFullYear()} TunaOS Project.`,
+            },
+          },
           theme: {
             customCss: './src/css/custom.css',
           },
@@ -83,6 +108,7 @@ const config: Config = {
         indexDocs: true,
         indexPages: true,
         docsRouteBasePath: '/docs',
+        searchContextByPaths: SEARCH_CONTEXTS,
         // Unlisted previews stay out of the search index too.
         ignoreFiles: UNLISTED_ROUTES.map((r) => new RegExp(`^${r.slice(1)}(/|$)`)),
       },
@@ -107,28 +133,16 @@ const config: Config = {
         height: 32,
       },
       items: [
-        {
-          type: 'dropdown',
-          label: 'AI',
-          position: 'left',
-          items: [
-            {type: 'html', value: '<div style="padding:0.5rem 1rem;max-width:280px;font-size:0.875rem;line-height:1.5;color:var(--ifm-dropdown-link-color)">All the projects here are made primarily with LLMs. They span the range of slop to not. Some are very useful and usable while others are definitely not.</div>'},
-            {type: 'html', value: '<hr style="margin:0.3rem 0;opacity:0.3">'},
-            {href: 'https://hub.tunaos.org/#contribute', label: 'Donate AI CLI time'},
-          ],
-        },
         {to: '/download', label: 'Download', position: 'left'},
-        {to: '/wootc', label: 'From Windows', position: 'left'},
-        {to: '/flatpak', label: 'Flatpaks', position: 'left'},
+        {to: '/from-windows', label: 'From Windows', position: 'left'},
         {to: '/projects', label: 'Projects', position: 'left'},
-        {to: '/metrics', label: 'Metrics', position: 'left'},
-        {to: '/build-health', label: 'Build health', position: 'left'},
         {
           type: 'docSidebar',
           sidebarId: 'tutorialSidebar',
           position: 'left',
           label: 'Docs',
         },
+        {to: '/blog', label: 'Blog', position: 'left'},
         {
           href: 'https://github.com/tuna-os/tunaOS',
           position: 'right',
@@ -149,7 +163,7 @@ const config: Config = {
             },
             {
               label: 'Try from Windows',
-              to: '/wootc',
+              to: '/from-windows',
             },
             {
               label: 'Documentation',
@@ -159,12 +173,16 @@ const config: Config = {
               label: 'System Requirements',
               to: 'docs/system-requirements',
             },
+            {
+              label: 'Blog',
+              to: '/blog',
+            },
           ],
         },
         {
           title: 'Images',
           items: [
-            ...MAIN_VARIANTS.map((v) => ({label: `${v.name} (${v.base})`, to: `/${v.id}`})),
+            ...MAIN_VARIANTS.map((v) => ({label: `${v.name} (${v.base})`, to: `/variants#${v.id}`})),
             {label: 'All variants', to: '/variants'},
             {label: 'Build matrix', to: '/matrix'},
             {label: 'Build health', to: '/build-health'},
@@ -177,14 +195,6 @@ const config: Config = {
             {
               label: 'Matrix Chat',
               href: 'https://matrix.to/#/%23tunaos:reilly.asia',
-            },
-            {
-              label: 'Discord',
-              href: 'https://discord.gg/MXSTqB8Nv',
-            },
-            {
-              label: 'Universal Blue Discord',
-              href: 'https://discord.gg/WEu6BdFEtp',
             },
             {
               label: 'AlmaLinux Atomic SIG',

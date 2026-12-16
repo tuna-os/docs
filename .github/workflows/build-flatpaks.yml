@@ -1,14 +1,14 @@
-# Centralized flatpak builder for the tunaos.org remote.
-# Builds apps that don't publish their own OCI, or as a fallback
-# for any app. Runs daily and on workflow_dispatch.
-#
-# To add an app: add a build matrix entry and matching download/index steps below.
+# RETIRED. Centralized flatpak builder for the tuna-os Flatpak remote
+# (tunaos.org/flatpak). TunaOS does not use that remote any more: its apps
+# ship on FlatPark (https://flatpark.org). The daily schedule is removed, so
+# nothing writes static/flatpak/index/static on a timer. The index and the
+# images it names stay as they are, frozen, for systems that added the remote
+# earlier. Do not add apps here, and do not dispatch it except to repair an
+# existing entry.
 
 name: Build Flatpaks
 
 on:
-  schedule:
-    - cron: '0 6 * * *'  # daily at 06:00 UTC
   workflow_dispatch:
 
 concurrency:
@@ -38,26 +38,24 @@ jobs:
             id: org.tunaos.tavern
             repo: tuna-os/Tavern
             manifest: org.tunaos.tavern.json
-          - name: bootc-installer
-            id: org.bootcinstaller.Installer
-            repo: projectbluefin/bootc-installer
-            manifest: flatpak/org.bootcinstaller.Installer.json
-            branch: prod
-          - name: mariner
-            id: org.tunaos.mariner
-            repo: tuna-os/mariner
-            manifest: org.tunaos.mariner.json
-            branch: master
     steps:
       - name: Checkout ${{ matrix.app.repo }}
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@v7.0.1
         with:
           repository: ${{ matrix.app.repo }}
           ref: ${{ matrix.app.branch || 'main' }}
           submodules: recursive
+          persist-credentials: false
+
+      # flatpak-builder updates the runtimes baked into the image. Some
+      # runner hosts' overlayfs cannot rename image-layer directories, and
+      # that update fails with "Invalid cross-device link". The action
+      # copies the installation up only on those hosts (tuna-os/.github#380).
+      - name: Make the image's Flatpak installations updatable
+        uses: tuna-os/.github/.github/actions/flatpak-copy-up@main
 
       - name: Build Flatpak
-        uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6
+        uses: flatpak/flatpak-github-actions/flatpak-builder@v6.8
         with:
           manifest-path: ${{ matrix.app.manifest }}
           cache-key: flatpak-builder-${{ matrix.app.name }}-${{ github.sha }}
@@ -69,7 +67,7 @@ jobs:
           flatpak build-bundle --oci --arch=x86_64 repo ${{ matrix.app.name }}.oci ${{ matrix.app.id }}
 
       - name: Upload OCI artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: oci-${{ matrix.app.name }}
           path: ${{ matrix.app.name }}.oci/
@@ -83,85 +81,83 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Download tavern OCI artifact
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/checkout@v7.0.1
         with:
-          name: oci-tavern
-          path: artifacts/tavern
+          persist-credentials: false
 
-      - name: Download bootc-installer OCI artifact
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - name: Download all OCI artifacts
+        uses: actions/download-artifact@v8.0.2
         with:
-          name: oci-bootc-installer
-          path: artifacts/bootc-installer
+          pattern: oci-*
+          path: artifacts
 
-      - name: Download mariner OCI artifact
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/setup-node@v7.2.0
         with:
-          name: oci-mariner
-          path: artifacts/mariner
+          node-version: 26
 
-      - name: Prepare index checkout and push images to GHCR
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          FLATPAK_INDEX_TOKEN: ${{ secrets.FLATPAK_INDEX_TOKEN }}
+      - name: Check out candidate index
         run: |
-          echo "${{ env.GITHUB_TOKEN }}" | skopeo login ghcr.io -u "${{ github.actor }}" --password-stdin
-          git clone --depth 1 \
+          git clone --depth 1 --branch main \
             https://github.com/tuna-os/docs.git \
             index-repo
-          # Use header-based auth so the token never lands in the remote URL
-          # (avoids leaks via .git/config, `git remote -v`, and process listings).
-          git -C index-repo config --local http.extraheader \
-            "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$FLATPAK_INDEX_TOKEN" | base64 -w0)"
 
-          for dir in artifacts/*/; do
-            app=$(basename "$dir")
-            echo "=== Publishing $app ==="
-            skopeo copy "oci:${dir}" "docker://${REGISTRY}/${app}:latest" || true
-          done
-
-      # Keep updates sequential: each app merges into the same index file.
-      # Match the previous per-app `|| true` policy so one failure does not
-      # prevent other apps from updating the index.
-      - name: Update tavern index
+      - name: Update Tavern candidate index
         uses: tuna-os/.github/.github/actions/update-flatpak-index@main
-        continue-on-error: true
         with:
-          oci-dir: artifacts/tavern/
+          oci-dir: artifacts/oci-tavern/
           index-file: index-repo/static/flatpak/index/static
           repo-name: tuna-os/tavern
           tags: latest
           require-appstream: 'false'
 
-      - name: Update bootc-installer index
-        uses: tuna-os/.github/.github/actions/update-flatpak-index@main
-        continue-on-error: true
-        with:
-          oci-dir: artifacts/bootc-installer/
-          index-file: index-repo/static/flatpak/index/static
-          repo-name: tuna-os/bootc-installer
-          tags: latest
-          require-appstream: 'false'
-
-      - name: Update mariner index
-        uses: tuna-os/.github/.github/actions/update-flatpak-index@main
-        continue-on-error: true
-        with:
-          oci-dir: artifacts/mariner/
-          index-file: index-repo/static/flatpak/index/static
-          repo-name: tuna-os/mariner
-          tags: latest
-          require-appstream: 'false'
-
-      - name: Commit and push index
+      # Check the mutated clone, including the icon enrichment used by the
+      # site build, before changing registry tags or publishing the index.
+      - name: Validate candidate index
+        working-directory: index-repo
         run: |
-          cd index-repo
+          node scripts/prepare-flatpak-icons.mjs
+          python3 .github/scripts/check-flatpak-remote.py
+
+      - name: Push to GHCR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GITHUB_TOKEN" | skopeo login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for dir in artifacts/oci-*/; do
+            app=$(basename "$dir")
+            app=${app#oci-}
+            echo "=== Publishing $app ==="
+            skopeo copy "oci:${dir}" "docker://${REGISTRY}/${app}:latest"
+          done
+
+      # A failed validation, index update, or registry upload skips this step.
+      # A concurrent main update makes the push fail; never force the candidate.
+      - name: Publish validated index
+        working-directory: index-repo
+        env:
+          FLATPAK_INDEX_DEPLOY_KEY: ${{ secrets.FLATPAK_INDEX_DEPLOY_KEY }}
+          FLATPAK_INDEX_TOKEN: ${{ secrets.FLATPAK_INDEX_TOKEN }}
+        run: |
+          # Push with the docs write deploy key, which the "required checks
+          # (deploy-key publisher bypass)" ruleset lets through. The legacy
+          # token is the fallback; neither ever lands in the remote URL.
+          if [ -n "$FLATPAK_INDEX_DEPLOY_KEY" ]; then
+            key="$RUNNER_TEMP/index-deploy-key"
+            known="$RUNNER_TEMP/github-known-hosts"
+            (umask 077 && printf '%s\n' "$FLATPAK_INDEX_DEPLOY_KEY" > "$key")
+            # GitHub's published SSH host key, pinned rather than scanned.
+            echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$known"
+            git config --local core.sshCommand \
+              "ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
+            git remote set-url --push origin git@github.com:tuna-os/docs.git
+          else
+            git config --local http.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$FLATPAK_INDEX_TOKEN" | base64 -w0)"
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add static/flatpak/index/static
+
+          git add static/flatpak/index/static static/flatpak/icons
           if git diff --cached --quiet; then
             echo "No index changes"
           else

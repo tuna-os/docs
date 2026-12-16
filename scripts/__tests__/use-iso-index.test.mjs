@@ -41,8 +41,8 @@ const {hookState, resetHookState} = await import(join(STUBS, 'react.mjs'));
 const {baseUrlCalls, resetBaseUrlCalls} = await import(join(STUBS, 'use-base-url.mjs'));
 const useIsoIndex = (await import(join(ROOT, 'src/hooks/useIsoIndex.ts'))).default;
 
-// Entries shaped like the real static/iso-index.json (built by
-// scripts/build-iso-index.mjs), trimmed to two categories.
+// Entries shaped like the real static/iso-index.json, trimmed to two
+// categories.
 const ISO_A = {
   name: 'albacore-gnome-latest',
   url: 'https://download.tunaos.org/live-isos/albacore-gnome-latest.iso',

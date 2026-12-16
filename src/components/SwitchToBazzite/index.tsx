@@ -8,13 +8,13 @@ import styles from './styles.module.css';
 
 /*
  * Unlisted preview. Universal Blue has not approved the use of the Bazzite
- * mark and name yet (wootc app/branding/bazzite/blessing.json: pending).
+ * mark and name yet (media-writer windows/app/branding/bazzite/blessing.json: pending).
  * See README.md in this directory before you link this page from anywhere.
  */
 
 /*
  * Test status. Change to 'proven' when Bazzite has a green branded E2E cell
- * in wootc docs/status.md, and put that run's link in the 'proven' text.
+ * in media-writer windows/docs/status.md, and put that run's link in the 'proven' text.
  */
 const BAZZITE_STATUS: 'testing' | 'proven' = 'testing';
 
@@ -22,10 +22,11 @@ const STATUS_COPY = {
   testing: {
     label: 'In testing',
     text:
-      'Bazzite on this installer is in testing. One automated test install of ' +
-      'Bazzite on a Windows 11 test machine passed in August 2026. The full ' +
-      'test set for Bazzite and Bazzite Deck is not complete. Bazzite Deck has ' +
-      'no passed test install yet.',
+      'Bazzite in Escape Hatch is in testing. A full automated test install ' +
+      'of Bazzite on a Windows 11 test machine passed in October 2026. The ' +
+      'last step of the move, Bazzite taking the whole disk, has no test run ' +
+      'yet. Bazzite Deck passed a first test install. Its other tests have ' +
+      'not run, and a fresh Bazzite run on the current app is still owed.',
   },
   proven: {
     label: 'Tested',
@@ -35,38 +36,41 @@ const STATUS_COPY = {
   },
 } as const;
 
-const RELEASES = 'https://github.com/tuna-os/wootc/releases/latest';
-const DOWNLOAD = `${RELEASES}/download/Bazzite-Installer.exe`;
-const VIDEO = 'https://tuna-os.github.io/wootc/e2e/bazzite/';
+const RELEASES = 'https://github.com/tuna-os/media-writer/releases/latest';
+const STATUS_RECORD =
+  'https://github.com/tuna-os/media-writer/blob/main/windows/docs/status.md';
 const BAZZITE_SITE = 'https://bazzite.gg';
-const SOURCE = 'https://github.com/tuna-os/wootc';
+const SOURCE = 'https://github.com/tuna-os/media-writer';
 
 const STEPS: {title: string; body: ReactNode}[] = [
   {
-    title: 'Download the installer on Windows',
+    title: 'Back up your files',
     body: (
       <>
-        Get <code>Bazzite-Installer.exe</code> and run it as Administrator. You
-        do not need a USB stick.
+        The move is the point of this page: Bazzite ends up as the system on
+        this PC. Back up anything you cannot lose before you start.
       </>
     ),
   },
   {
-    title: 'Pick Bazzite or Bazzite Deck',
+    title: 'Download Escape Hatch and open it',
     body: (
       <>
-        Set a password. The installer suggests your user name, the computer
-        name and the disk size. You can change them under Advanced.
+        <Link to="/download">Download Escape Hatch</Link> and open it. The app
+        has no signature yet, so if Windows says it protected your PC, choose
+        More info, then Run anyway. Choose Yes when it asks for administrator
+        rights. You do not need a USB stick.
       </>
     ),
   },
   {
-    title: 'Let it prepare on Windows',
+    title: 'Choose Move this computer, then Bazzite',
     body: (
       <>
-        The installer downloads Bazzite while you are still on Windows, so
-        Wi-Fi is not necessary after the restart. It makes a Linux disk file on
-        your Windows drive and adds a one-time boot entry.
+        The first page asks what you want to do. Choose{' '}
+        <strong>Move this computer</strong>. Then pick Bazzite or Bazzite Deck
+        and set a password. The app suggests your user name, the computer name
+        and the disk size. You can change them under Advanced.
       </>
     ),
   },
@@ -74,9 +78,10 @@ const STEPS: {title: string; body: ReactNode}[] = [
     title: 'Restart into Bazzite',
     body: (
       <>
-        Bazzite installs into the disk file. Windows then starts again. Open
-        the installer and choose <strong>Restart into Bazzite</strong>. Windows
-        stays in the boot menu.
+        The app downloads Bazzite while you are still on Windows, so Wi-Fi is
+        not necessary after the restart. It sets up Bazzite next to Windows
+        and restarts the PC. Bazzite then finishes its first start. Windows
+        stays in the boot menu while you check that Bazzite works.
       </>
     ),
   },
@@ -86,10 +91,10 @@ const IMAGES = [
   {
     name: 'Bazzite',
     desktop: 'KDE Plasma',
-    tag: 'Default',
+    tag: 'Passed a test install',
     ref: 'ghcr.io/ublue-os/bazzite:stable',
     description:
-      'The next generation of Linux gaming — Steam and game-ready drivers out of the box.',
+      'A Linux image built for gaming. Steam and game-ready drivers are included.',
     fit: 'For a desktop or laptop that you also use for other work.',
   },
   {
@@ -97,7 +102,7 @@ const IMAGES = [
     desktop: 'Game Mode (KDE)',
     tag: 'Experimental',
     ref: 'ghcr.io/ublue-os/bazzite-deck:stable',
-    description: "Bazzite's console-like experience — boots straight into Steam.",
+    description: "Bazzite's console-like experience. It boots straight into Steam.",
     fit: 'For a PC that you use like a games console, for example under a TV.',
   },
 ];
@@ -111,7 +116,7 @@ const SHOTS = [
   {
     file: '02-progress.png',
     alt: 'Bazzite Installer, step 2 of 3. A progress bar at 60 percent and a list of steps from "Checking your PC" to "Saving your settings".',
-    caption: 'Step 2. The installer prepares everything on Windows and shows each step.',
+    caption: 'Step 2. The app prepares everything on Windows and shows each step.',
   },
   {
     file: '03-done.png',
@@ -121,28 +126,24 @@ const SHOTS = [
   {
     file: '04-manage.png',
     alt: 'Manage Bazzite screen. It shows the disk file C:\\wootc\\disks\\root.disk, a "Restart into Bazzite" button, an "Also delete my Linux data" check box, and Reinstall, Uninstall Bazzite and Close buttons.',
-    caption: 'Later. Open the installer again to restart into Bazzite or to uninstall it.',
+    caption: 'Later. Open the app again to restart into Bazzite or to uninstall it.',
   },
 ];
 
 const REQUIREMENTS: ReactNode[] = [
   <>Windows 10 or Windows 11, 64-bit, with UEFI firmware.</>,
   <>
-    At least 35 GB of free space on <code>C:</code>. Linux uses 20 GB and the
-    installer keeps 15 GB free for Windows.
+    Free space on the Windows drive. Linux needs at least 20 GB, and the app
+    keeps room free for Windows. The app checks your space before it starts.
   </>,
   <>Administrator rights on the PC.</>,
   <>
-    The WebView2 runtime. If it is not installed, Windows can ask you to
-    install it.
+    Secure Boot can stay on. The app checks that your firmware trusts its
+    signed loader. If it cannot confirm this, it stops.
   </>,
   <>
-    Secure Boot can stay on. The installer checks that your firmware trusts
-    its signed loader. If it cannot confirm this, it stops.
-  </>,
-  <>
-    BitLocker must be off on the Windows drive for now. The installer stops on
-    an encrypted drive. It does not decrypt Windows for you.
+    BitLocker must be off on the Windows drive for now. The app stops on an
+    encrypted drive. It does not decrypt Windows for you.
   </>,
 ];
 
@@ -152,23 +153,36 @@ const FAQ: {q: string; a: ReactNode}[] = [
     a: (
       <>
         No. The TunaOS project made it with{' '}
-        <a href={SOURCE}>wootc</a>, its open-source installer engine. The
-        Bazzite name and logo belong to Universal Blue. We have not received
-        their approval yet. For official Bazzite downloads, go to{' '}
+        <a href={SOURCE}>Escape Hatch</a>, its open-source app. The Bazzite
+        name and logo belong to Universal Blue. We have not received their
+        approval yet. For official Bazzite downloads, go to{' '}
         <a href={BAZZITE_SITE}>bazzite.gg</a>.
       </>
     ),
   },
   {
+    q: 'Where is the Bazzite Installer download?',
+    a: (
+      <>
+        There is none yet. A build of Escape Hatch with the Bazzite name and
+        logo exists in the project, and its screens are on this page. It is
+        not published as a download. Today, download Escape Hatch and pick
+        Bazzite in the app. It is the same move.
+      </>
+    ),
+  },
+  {
     q: 'Do I need a USB stick?',
-    a: <>No. You run the installer on Windows, and it does the rest after a restart.</>,
+    a: <>No. You run the app on Windows, and it does the rest after a restart.</>,
   },
   {
     q: 'Does it remove Windows?',
     a: (
       <>
-        No. Bazzite goes into a disk file on your Windows drive. Windows stays
-        in the boot menu, and Windows stays the default.
+        That is the end of the move, and that step is still in testing. Today
+        the app puts Bazzite next to Windows first, so you can check your
+        games and files and go back. The app cannot remove Windows for normal
+        use yet.
       </>
     ),
   },
@@ -180,6 +194,30 @@ const FAQ: {q: string; a: ReactNode}[] = [
         library bridge. It can use your games in place, without a new download.
         It also helps with your files, Wi-Fi networks and browser data. Check
         each item on Bazzite before you delete anything on Windows.
+      </>
+    ),
+  },
+  {
+    q: 'What about Fortnite?',
+    a: (
+      <>
+        Epic opened a Fortnite beta for Linux in December 2026. Bazzite is one
+        of the systems Epic names as tested. It is a beta, and tournament play
+        is not in it. Epic&apos;s anti-cheat asks your PC to meet a set of
+        requirements, and Bazzite 45 ships a checker for them. Nobody has run
+        that checker on a Bazzite that Escape Hatch installed yet. That check
+        is still owed.
+      </>
+    ),
+  },
+  {
+    q: 'Which games do not work on Linux?',
+    a: (
+      <>
+        Games whose anti-cheat blocks Linux. The big ones are Valorant, Apex
+        Legends, Destiny 2, GTA Online and recent Call of Duty games. PC Game
+        Pass installs do not work either. Game Pass cloud streaming in a
+        browser does.
       </>
     ),
   },
@@ -198,7 +236,7 @@ const FAQ: {q: string; a: ReactNode}[] = [
     q: 'Why does Windows warn me about the download?',
     a: (
       <>
-        The installer does not have a code signature yet. SmartScreen can show
+        Escape Hatch does not have a code signature yet. SmartScreen can show
         &ldquo;Windows protected your PC&rdquo;. If you trust the source, click{' '}
         <strong>More info</strong>, then <strong>Run anyway</strong>. You can
         compare the file with the <code>SHA256SUMS</code> file on the release
@@ -207,12 +245,13 @@ const FAQ: {q: string; a: ReactNode}[] = [
     ),
   },
   {
-    q: 'Can I try Bazzite in a window first?',
+    q: 'Can I keep Windows and Bazzite both?',
     a: (
       <>
-        Not yet. The plan is to run Linux inside Windows before the first
-        restart, but that part is not complete. Today the installer restarts
-        the PC to install Bazzite.
+        Yes. That is how the app installs Bazzite today: next to Windows, with
+        Windows in the boot menu. The <Link to="/from-windows">move from
+        Windows page</Link> walks through keeping Windows. If you want Bazzite
+        only, that last step is still in testing.
       </>
     ),
   },
@@ -237,7 +276,7 @@ export default function SwitchToBazzite(): ReactNode {
   return (
     <Layout
       title="Switch to Bazzite (preview)"
-      description="Preview: a Windows installer for Bazzite that keeps your Windows files. Pending approval from the Bazzite project."
+      description="Preview: move a Windows gaming PC to Bazzite with Escape Hatch. Pending approval from the Bazzite project."
       noFooter
       wrapperClassName={styles.wrapper}>
       <Head>
@@ -246,7 +285,7 @@ export default function SwitchToBazzite(): ReactNode {
       </Head>
 
       <div className={styles.preview} role="note" aria-label="Preview notice">
-        <strong>Preview</strong> — pending approval from the Bazzite project.
+        <strong>Preview:</strong> pending approval from the Bazzite project.
         Not an official Bazzite page.{' '}
         <Link to="/" className={styles.previewLink}>
           Made by TunaOS
@@ -259,31 +298,32 @@ export default function SwitchToBazzite(): ReactNode {
             <div className={styles.brandRow}>
               <img src={logo} alt="" className={styles.brandMark} width={40} height={40} />
               <span className={styles.brandName}>Bazzite Installer</span>
-              <span className={styles.brandFor}>for Windows</span>
+              <span className={styles.brandFor}>a build of Escape Hatch for Windows</span>
             </div>
             <h1 className={styles.heroTitle}>
-              Switch to Bazzite — keep your Windows files
+              Switch to Bazzite: Escape Hatch moves this computer
             </h1>
             <p className={styles.tagline}>
-              The next generation of Linux gaming — your Windows files come along.
+              Linux gaming on the PC you already own. Your Windows files and
+              your Steam library come along.
             </p>
             <div className={styles.ctaRow}>
-              <a className={styles.btnPrimary} href={DOWNLOAD}>
-                Download Bazzite-Installer.exe
-              </a>
+              <Link className={styles.btnPrimary} to="/download">
+                Download Escape Hatch
+              </Link>
               <a className={styles.btnGhost} href={RELEASES}>
                 All release files
               </a>
             </div>
             <p className={styles.ctaNote}>
-              Windows 10 or 11, 64-bit. Alpha software: keep a backup of your
-              files.
+              Windows 10 or 11, 64-bit. Alpha software: Escape Hatch is not
+              signed yet. Keep a backup of your files.
             </p>
             <div className={styles.status} role="status">
               <StatusPill />
               <span>
                 {status.text}{' '}
-                <a href={VIDEO}>Watch the recorded test install</a>.
+                <a href={STATUS_RECORD}>Read the test record</a>.
               </span>
             </div>
           </div>
@@ -301,11 +341,17 @@ export default function SwitchToBazzite(): ReactNode {
           <div className={styles.inner}>
             <h2 id="bz-who">For Windows gamers</h2>
             <p className={styles.lede}>
-              You play on Windows and you want to try Bazzite. You do not want
-              to lose your files, and you do not want to make a USB stick. This
-              installer runs on Windows. It puts Bazzite next to Windows and
-              helps you bring your files, Wi-Fi networks and Steam library
-              across.
+              You play games on Windows and you want this PC on Bazzite. Not
+              next to Windows for a trial. On Bazzite, for good. Escape Hatch
+              is the app that makes the move. It runs on Windows. It needs no
+              USB stick and no partitioning by hand. It brings your files and
+              your Steam library across.
+            </p>
+            <p className={styles.lede}>
+              This page previews a build of Escape Hatch with the Bazzite name
+              and logo. That build is not published yet. The app you can
+              download today is Escape Hatch itself, and Bazzite is in its
+              list of systems. The steps below use Escape Hatch.
             </p>
           </div>
         </section>
@@ -324,6 +370,36 @@ export default function SwitchToBazzite(): ReactNode {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        <section className={styles.section} aria-labelledby="bz-games">
+          <div className={styles.inner}>
+            <h2 id="bz-games">Your games</h2>
+            <ul className={styles.list}>
+              <li>
+                Most Steam games run on Bazzite. The app has a Steam library
+                bridge. It uses the games on your disk in place, so you do not
+                download them again.
+              </li>
+              <li>
+                Fortnite is in beta on Linux. Epic opened the beta in December
+                2026 and names Bazzite as one of the systems it tested.
+                Bazzite 45 carries a signing key that Epic accepts, and it
+                ships a checker for the PC requirements. The beta has no
+                tournament play.
+              </li>
+              <li>
+                Some games stay on Windows. Valorant, Apex Legends, Destiny 2,
+                GTA Online and recent Call of Duty games block Linux in their
+                anti-cheat. If you finish the move, you give those games up
+                on this PC.
+              </li>
+              <li>
+                PC Game Pass installs do not work on Linux. Game Pass cloud
+                streaming in a browser does.
+              </li>
+            </ul>
           </div>
         </section>
 
@@ -347,6 +423,11 @@ export default function SwitchToBazzite(): ReactNode {
                 </article>
               ))}
             </div>
+            <p className={styles.lede}>
+              The Bazzite in the app today is the build for AMD and Intel
+              graphics. Builds for NVIDIA graphics cards are not in the app
+              yet.
+            </p>
           </div>
         </section>
 
@@ -354,8 +435,8 @@ export default function SwitchToBazzite(): ReactNode {
           <div className={styles.inner}>
             <h2 id="bz-look">What you see</h2>
             <p className={styles.lede}>
-              These are the real installer screens. An automated test makes
-              them from the Bazzite build.
+              These are the real screens of the Bazzite build. An automated
+              test of the current app makes them.
             </p>
             <div className={styles.shots}>
               {shots.map((s) => (
@@ -382,18 +463,22 @@ export default function SwitchToBazzite(): ReactNode {
               <div>
                 <h2 id="bz-safe">What happens to Windows</h2>
                 <ul className={styles.list}>
-                  <li>Windows stays. Bazzite does not replace it.</li>
                   <li>
-                    The installer changes boot entries and boot files. It also
-                    turns off Fast Startup and hibernation.
+                    The app first puts Bazzite next to Windows, in a disk file
+                    on your Windows drive. Windows stays in the boot menu.
                   </li>
                   <li>
-                    After the install, Windows stays the default. You choose
-                    when to start Bazzite.
+                    You can start Bazzite, check your games and files, and go
+                    back to Windows at any point in this phase.
                   </li>
                   <li>
-                    If setup stops, open the installer again. Its recovery
-                    screen can keep Windows only or repair the boot files.
+                    The last step of the move takes the whole disk and removes
+                    Windows. That step is still in testing. The app cannot do
+                    it for normal use yet.
+                  </li>
+                  <li>
+                    If setup stops, open the app again. Its recovery screen
+                    can keep Windows only or repair the boot files.
                   </li>
                   <li>Keep your own backup. A failed install can need recovery.</li>
                 </ul>
@@ -408,12 +493,12 @@ export default function SwitchToBazzite(): ReactNode {
             <ul className={styles.list}>
               <li>
                 To use Windows, choose <strong>Windows Boot Manager</strong> in
-                the boot menu. Windows is the default after the install.
+                the boot menu.
               </li>
               <li>
-                To uninstall, run <code>Bazzite-Installer.exe</code> again as
-                Administrator and choose <strong>Uninstall Bazzite</strong>. You
-                can also use <strong>Settings → Apps → Installed apps</strong>.
+                To uninstall, open the app again and choose{' '}
+                <strong>Uninstall</strong> on its manage screen. You can also
+                use <strong>Settings → Apps → Installed apps</strong>.
               </li>
               <li>
                 Uninstall keeps your Linux disk file. Select{' '}
@@ -447,19 +532,23 @@ export default function SwitchToBazzite(): ReactNode {
             <h2 id="bz-links">Links</h2>
             <ul className={styles.links}>
               <li>
-                <a href={DOWNLOAD}>Download Bazzite-Installer.exe</a> — from
-                the latest wootc release
+                <Link to="/download">Download Escape Hatch</Link>: the app that
+                makes the move
               </li>
               <li>
-                <a href={BAZZITE_SITE}>bazzite.gg</a> — the Bazzite project
+                <Link to="/from-windows">Moving from Windows</Link>: both paths
+                on one page, keep Windows or replace it
               </li>
               <li>
-                <a href={VIDEO}>Recorded test install of Bazzite</a> — a sped-up
-                video of an automated run
+                <a href={BAZZITE_SITE}>bazzite.gg</a>: the Bazzite project
               </li>
               <li>
-                <Link to="/docs/wootc/user-guide">wootc user guide</Link> — the
-                engine behind this installer, in full detail
+                <a href={STATUS_RECORD}>Test record</a>: the project&apos;s
+                install test results, Bazzite included
+              </li>
+              <li>
+                <Link to="/docs/media-writer">Escape Hatch documentation</Link>:
+                the app in full detail
               </li>
               <li>
                 <a href={SOURCE}>Source code on GitHub</a>
@@ -474,7 +563,7 @@ export default function SwitchToBazzite(): ReactNode {
               Bazzite and the Bazzite logo belong to Universal Blue. This page
               uses them as a preview, pending their approval. Made by the{' '}
               <Link to="/">TunaOS</Link> project with{' '}
-              <a href={SOURCE}>wootc</a>.
+              <a href={SOURCE}>Escape Hatch</a>.
             </p>
           </div>
         </footer>

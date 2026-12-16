@@ -1,0 +1,42 @@
+{
+  "lanes": [
+    "usb"
+  ],
+  "records": {
+    "usb": {
+      "boot": "usb",
+      "code": 0,
+      "stages": [
+        {
+          "id": "live-boot",
+          "status": "pass"
+        },
+        {
+          "id": "installer-pages",
+          "status": "pass"
+        },
+        {
+          "id": "install",
+          "status": "pass"
+        },
+        {
+          "id": "unlock",
+          "status": "pass"
+        },
+        {
+          "id": "first-boot-setup",
+          "status": "pass"
+        },
+        {
+          "id": "desktop-status",
+          "status": "pass"
+        },
+        {
+          "id": "switch-rollback",
+          "status": "pass"
+        }
+      ]
+    },
+    "cdrom": null
+  }
+}
