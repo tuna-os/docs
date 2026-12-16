@@ -21,7 +21,6 @@ on:
       - '.github/scripts/check-flatpak-remote.py'
       - '.github/workflows/flatpak-sanity.yml'
       - '.github/workflows/build-flatpaks.yml'
-      - 'scripts/__tests__/flatpak-publication.test.mjs'
   pull_request:
     paths:
       - 'static/flatpak/**'
@@ -29,7 +28,6 @@ on:
       - '.github/scripts/check-flatpak-remote.py'
       - '.github/workflows/flatpak-sanity.yml'
       - '.github/workflows/build-flatpaks.yml'
-      - 'scripts/__tests__/flatpak-publication.test.mjs'
   schedule:
     - cron: '0 12 * * *'  # daily at 12:00 UTC, well after any overnight publish jobs
   workflow_dispatch:
@@ -69,7 +67,7 @@ jobs:
           persist-credentials: false
 
       - name: Test publication gate
-        run: node scripts/__tests__/flatpak-publication.test.mjs
+        run: node --test scripts/flatpak-publication.test.mjs
         env:
           FLATPAK_INDEX_ACTION_DIR: flatpak-updater/.github/actions/update-flatpak-index
 

@@ -10,7 +10,7 @@ import {spawnSync} from 'node:child_process';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 
-const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const workflow = readFileSync(join(repo, '.github/workflows/build-flatpaks.yml'), 'utf8');
 assert.ok(process.env.FLATPAK_INDEX_ACTION_DIR, 'Set FLATPAK_INDEX_ACTION_DIR to the pinned action directory');
 const updater = resolve(process.env.FLATPAK_INDEX_ACTION_DIR, 'run-update-index.sh');

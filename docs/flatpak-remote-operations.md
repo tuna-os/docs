@@ -239,14 +239,14 @@ The shared [update-flatpak-index action](https://github.com/tuna-os/.github/tree
 uses a copy of `tuna-os/flatpak-index/scripts/update-index.py`. Put updater
 fixes in the canonical source. After the action incorporates a fix, review
 the action revision, update the full commit SHA in `build-flatpaks.yml`, and
-regenerate the dependency lock with `gh actions-lock`. The Flatpak sanity
-workflow tests the action at the same revision, including cases that must
-stop publication before any registry upload or index push.
+regenerate the dependency lock with `gh actions-lock`. The sanity check for
+Flatpak tests the action at the same revision. It covers cases that must stop
+publication before any registry upload or index push.
 
-To run the publication gate test locally, set `FLATPAK_INDEX_ACTION_DIR`
-to the action directory checked out at the workflow's pinned revision:
+To test the publication gate locally, set `FLATPAK_INDEX_ACTION_DIR` to the
+action directory at the revision pinned in the workflow:
 
 ```bash
 FLATPAK_INDEX_ACTION_DIR=/path/to/checkout/.github/actions/update-flatpak-index \
-  node --test scripts/__tests__/flatpak-publication.test.mjs
+  node --test scripts/flatpak-publication.test.mjs
 ```
