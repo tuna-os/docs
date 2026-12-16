@@ -33,7 +33,7 @@ installed, tap this on the device:
 
 ## Verify the download
 
-Release APKs are signed with a certificate whose SHA-256 is:
+The release certificate has this SHA-256 fingerprint:
 
 ```
 41:47:22:60:29:05:33:43:2A:BF:DB:7D:80:11:FE:A8:25:67:9D:74:FB:36:03:6D:32:C6:31:D7:5B:F1:E8:AD
@@ -48,8 +48,9 @@ apksigner verify --print-certs tuna-mail-<version>-arm64-v8a.apk
 
 - **Tuta** and **Proton Mail** are native; Proton needs no Bridge.
 - **IMAP and POP3** work with any provider.
-- **Gmail and Microsoft 365** OAuth sign-in is not set up yet, and their password sign-in is
-  refused for most accounts.
+- **Gmail and Microsoft 365** have no OAuth sign-in in Tuna Mail yet.
+- Most Gmail and Microsoft 365 accounts do not accept password sign-in.
 
-Tuna Mail is not affiliated with or endorsed by Mozilla, Tuta or Proton. It is distributed under
+Tuna Mail has no affiliation with Mozilla, Tuta or Proton, and those organizations do not endorse
+it. It is distributed under
 GPL-3.0-or-later. Report problems on [its issue tracker](https://github.com/tuna-os/tuna-mail/issues).
