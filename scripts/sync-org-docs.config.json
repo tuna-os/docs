@@ -35,6 +35,11 @@
       "slug": "ghostty",
       "reason": "Not a tuna-os repo at all: the page documents what the TunaOS remote republishes. Listed so it stays safe if a repo of that name ever appears in the org.",
       "protected_since": "2026-09-06"
+    },
+    {
+      "slug": "tuna-mail",
+      "reason": "Soft fork of Thunderbird for Android: the root README and docs are upstream's and advertise Thunderbird's downloads. The page here carries Tuna Mail's own install steps.",
+      "protected_since": "2026-12-16"
     }
   ],
   "sync_filters": {
