@@ -83,8 +83,9 @@ More: [Athens docs](/docs/athens).
 Icefish is NixOS as a bootc image. Nix builds one image for each desktop. It
 is experimental.
 
-- **Image.** `ghcr.io/tuna-os/icefish:<desktop>`, for `gnome`, `kde`,
-  `cosmic`, `niri`, `xfce` and `base`. CI signs each image.
+- **Image.** `ghcr.io/tuna-os/icefish:<desktop>`. CI builds and signs images
+  for 64-bit Intel and AMD PCs only. See the [image tags](/docs/icefish)
+  and the [platform coverage matrix](https://github.com/tuna-os/tunaOS/blob/main/ROADMAP.md#platform-coverage-matrix).
 - **Do not install the images from 2026-12-01.** They do not boot in a
   virtual machine with a virtio disk. The fix is in
   [tunaOS#5358](https://github.com/tuna-os/tunaOS/pull/5358). The next build
