@@ -19,7 +19,6 @@ on:
       - 'static/flatpak/**'
       - 'scripts/*flatpak*'
       - '.github/scripts/check-flatpak-remote.py'
-      - '.github/scripts/update-index.py'
       - '.github/workflows/flatpak-sanity.yml'
       - '.github/workflows/build-flatpaks.yml'
       - 'scripts/__tests__/flatpak-publication.test.mjs'
@@ -28,7 +27,6 @@ on:
       - 'static/flatpak/**'
       - 'scripts/*flatpak*'
       - '.github/scripts/check-flatpak-remote.py'
-      - '.github/scripts/update-index.py'
       - '.github/workflows/flatpak-sanity.yml'
       - '.github/workflows/build-flatpaks.yml'
       - 'scripts/__tests__/flatpak-publication.test.mjs'
@@ -53,8 +51,27 @@ jobs:
         with:
           node-version: 26
 
+      - name: Read the publisher's updater pin
+        id: updater
+        shell: bash
+        run: |
+          ref=$(sed -nE 's|^ +uses: tuna-os/\.github/\.github/actions/update-flatpak-index@([[:xdigit:]]{40})( +#.*)?$|\1|p' .github/workflows/build-flatpaks.yml)
+          [[ $ref =~ ^[0-9a-f]{40}$ ]]
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the pinned updater
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: tuna-os/.github
+          ref: ${{ steps.updater.outputs.ref }}
+          path: flatpak-updater
+          sparse-checkout: .github/actions/update-flatpak-index
+          persist-credentials: false
+
       - name: Test publication gate
         run: node scripts/__tests__/flatpak-publication.test.mjs
+        env:
+          FLATPAK_INDEX_ACTION_DIR: flatpak-updater/.github/actions/update-flatpak-index
 
       - name: Check working tree
         if: github.event_name != 'schedule'

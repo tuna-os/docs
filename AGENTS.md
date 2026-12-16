@@ -43,8 +43,8 @@ deleted. Do not add apps, publishers or install instructions for it
 a correct index over there can still be stale in production until it lands
 here. `deploy-flatpak.yml` deploys on any push touching `static/flatpak/**`.
 
-`.github/scripts/update-index.py` is a **vendored copy** of flatpak-index's
-script; the two have drifted before and nothing checks that they agree.
+The manual repair workflow uses the pinned shared `update-flatpak-index`
+action. Modify the canonical updater in `tuna-os/flatpak-index`, not here.
 
 ## What the lint gates actually enforce
 

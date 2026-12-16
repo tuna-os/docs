@@ -15,6 +15,7 @@ workflows:
         - 'actions/setup-node@v7.2.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'flatpak/flatpak-github-actions@v6.8'
+        - 'tuna-os/.github@c64274b86a43efc59fe29e86de073fd0b7659e8b'
         - 'tuna-os/.github@main'
     '.github/workflows/deploy-flatpak.yml':
         - 'actions/checkout@v7.0.1'
@@ -84,6 +85,11 @@ dependencies:
         commit: 'sha1-3ffccacd46053766916f087ce41d627c0b8cf2d1'
         owner_id: 18365890
         repo_id: 197176365
+    'tuna-os/.github@c64274b86a43efc59fe29e86de073fd0b7659e8b':
+        ref: 'main'
+        commit: 'sha1-c64274b86a43efc59fe29e86de073fd0b7659e8b'
+        owner_id: 223733964
+        repo_id: 1187761922
     'tuna-os/.github@main':
         ref: 'main'
         commit: 'sha1-6c76230bdd69e19634d9c74d5e3edbd8eacadd9f'

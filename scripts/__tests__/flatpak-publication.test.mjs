@@ -1,6 +1,6 @@
-// Exercise the publish job's shell blocks with local Git repos and OCI layouts.
-// Prepare the candidate with the vendored repair CLI instead of the remote
-// Actions step. Registry operations and the GitHub clone are isolated.
+// Exercise the publish job's shell blocks and the pinned action's actual
+// updater with local Git repos and OCI layouts. Registry operations and the
+// GitHub clone are isolated.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
@@ -12,6 +12,8 @@ import {fileURLToPath} from 'node:url';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const workflow = readFileSync(join(repo, '.github/workflows/build-flatpaks.yml'), 'utf8');
+assert.ok(process.env.FLATPAK_INDEX_ACTION_DIR, 'Set FLATPAK_INDEX_ACTION_DIR to the pinned action directory');
+const updater = resolve(process.env.FLATPAK_INDEX_ACTION_DIR, 'run-update-index.sh');
 // Read literal run blocks and working-directory values without a YAML package.
 const steps = workflow.slice(workflow.indexOf('\n  publish:')).split(/(?=^      - )/m)
   .filter(step => /^        run: \|$/m.test(step))
@@ -80,7 +82,6 @@ function publish(options = {}) {
       mkdirSync(dirname(join(source, file)), {recursive: true});
       copyFileSync(join(repo, file), join(source, file));
     }
-    const updater = join(repo, '.github/scripts/update-index.py');
     const apps = ['alpha', 'beta'].map(name => ({
       name: `tuna-os/${name}`, id: `org.tunaos.${name}`, archs: options.archs ?? ['amd64'],
     }));
@@ -137,11 +138,15 @@ if [ "$1" = copy ] && [ "$TEST_FAIL_COPY" = 1 ]; then exit 1; fi
     let result = runStep(checkout);
     if (result.status === 0) {
       for (const app of apps) {
-        result = command('python3', [
-          updater, '--oci-dir', join(work, 'artifacts', `oci-${app.name.split('/')[1]}`),
-          '--index-file', join(work, 'index-repo/static/flatpak/index/static'),
-          '--repo-name', app.name, '--tags', 'latest',
-        ], work, env);
+        result = command('bash', [updater], work, {
+          PATH: process.env.PATH,
+          OCI_DIR: join(work, 'artifacts', `oci-${app.name.split('/')[1]}`),
+          INDEX_FILE: join(work, 'index-repo/static/flatpak/index/static'),
+          REPO_NAME: app.name,
+          REGISTRY: 'ghcr.io',
+          TAGS: 'latest',
+          REQUIRE_APPSTREAM: 'false',
+        });
         if (result.status !== 0) break;
       }
     }

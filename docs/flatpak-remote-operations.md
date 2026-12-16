@@ -49,8 +49,7 @@ for steps to add, update, pause, or retire an app.
 This repository also has a [central builder](https://github.com/tuna-os/docs/blob/main/.github/workflows/build-flatpaks.yml).
 We retired it: it no longer runs on a schedule, only on manual dispatch, to
 repair the existing Tavern entry. It builds an OCI artifact and updates
-the candidate index with the shared `update-flatpak-index` action. The
-vendored `.github/scripts/update-index.py` remains available for local repairs.
+the candidate index with the pinned shared `update-flatpak-index` action.
 
 The publish job validates the candidate index before it changes GHCR or the
 production index. It uploads images to GHCR only after validation passes, and
@@ -99,12 +98,13 @@ must resolve missing secrets or account permissions.
 
 ### Review the candidate index
 
-Work on a branch based on current docs `main`. To generate an entry from
-a local OCI export, replace the example path and registry repository below.
-Use the artifact and image you intend to publish:
+Work on a branch based on current docs `main`. Use the canonical updater
+from a local checkout of [`tuna-os/flatpak-index`](https://github.com/tuna-os/flatpak-index),
+and replace the example paths and registry repository below. Use the artifact
+and image you intend to publish:
 
 ```bash
-python3 .github/scripts/update-index.py \
+python3 /path/to/flatpak-index/scripts/update-index.py \
   --oci-dir /path/to/app.oci \
   --index-file static/flatpak/index/static \
   --repo-name tuna-os/example \
@@ -235,39 +235,18 @@ docs commit, workflow run URLs, and failed check output in the incident.
 
 ## Maintain the index tooling
 
-This repository vendors `.github/scripts/update-index.py` from
-`tuna-os/flatpak-index/scripts/update-index.py`. Do not assume the copies
-match. The shared [update-flatpak-index action](https://github.com/tuna-os/.github/tree/main/.github/actions/update-flatpak-index)
-also contains a copy. The [weekly drift workflow](https://github.com/tuna-os/.github/blob/main/.github/workflows/flatpak-tooling-drift-check.yml)
-uses flatpak-index as canonical, checks the action copy, and includes docs
-in its publisher list. Check that workflow's current coverage and results
-when you change tooling. Some
-repository notes describe the previous coverage.
+The shared [update-flatpak-index action](https://github.com/tuna-os/.github/tree/main/.github/actions/update-flatpak-index)
+uses a copy of `tuna-os/flatpak-index/scripts/update-index.py`. Put updater
+fixes in the canonical source. After the action incorporates a fix, review
+the action revision, update the full commit SHA in `build-flatpaks.yml`, and
+regenerate the dependency lock with `gh actions-lock`. The Flatpak sanity
+workflow tests the action at the same revision, including cases that must
+stop publication before any registry upload or index push.
 
-Before you sync the vendored file, fetch the companion repository's current
-`main` and compare the files:
-
-```bash
-git -C ../flatpak-index fetch origin main
-git -C ../flatpak-index show origin/main:scripts/update-index.py > /tmp/tuna-update-index.py
-diff -u /tmp/tuna-update-index.py .github/scripts/update-index.py
-```
-
-Review differences before you copy the file. Port any needed local fixes to the source
-and coordinate the action copy and affected application publishers. Preserve
-both label prefixes and replacement by architecture **and Flatpak ref** so
-apps that share a registry repository do not erase each other. A byte comparison
-can flag a change to the script description as well as its behavior. Inspect both.
-
-For a reviewed sync, run the docs Python tests (needs `pytest`):
+To run the publication gate test locally, set `FLATPAK_INDEX_ACTION_DIR`
+to the action directory checked out at the workflow's pinned revision:
 
 ```bash
-python3 -m pytest .github/scripts/tests
-just preflight
-just build
+FLATPAK_INDEX_ACTION_DIR=/path/to/checkout/.github/actions/update-flatpak-index \
+  node --test scripts/__tests__/flatpak-publication.test.mjs
 ```
-
-If the canonical script changes, also run its upstream unittest and Ruff
-checks as described in flatpak-index's contributor instructions. New
-publishers should prefer the shared tooling. A migration must update the
-workflow caller before it deletes its vendored script.
