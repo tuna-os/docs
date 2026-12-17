@@ -67,7 +67,7 @@ sudo bootc-migrate --target-image ghcr.io/tuna-os/yellowfin:cosmic
 sudo systemctl reboot
 ```
 
-The TunaOS live ISO also offers **COSMIC Desktop** in its desktop picker.
+For a fresh install, choose **COSMIC** in Escape Hatch on the [download page](/download). It writes the COSMIC installer image. Its installer has its own COSMIC screens.
 
 ---
 

@@ -48,8 +48,9 @@ See the [desktop comparison](desktop-comparison.md) for more detail.
 Check the [system requirements](system-requirements.md) before you start:
 plan for at least 4 GB RAM and 20 GB of disk space on physical hardware.
 Confirm that your selected variant publishes the architecture and desktop
-you need. GNOME and GNOME-HWE have pre-built ISOs; other flavors can need
-an image switch after installation or a custom ISO.
+you need. Each supported desktop and base gets its own installer image. A
+combination with no installer image yet can use the older ISO, or an image
+switch after installation.
 
 ## 2. Choose your start path
 
@@ -58,10 +59,17 @@ an image switch after installation or a custom ISO.
 Use this path to install on a physical machine.
 
 1. Back up your files. The installer can erase the selected disk.
-2. Open [Downloads](/download) and select your ISO. For the default choice,
-   get [Albacore GNOME](https://download.tunaos.org/live-isos/albacore-gnome-latest.iso).
-3. [Verify the download](verifying-downloads.md), then write the ISO to a USB
-   drive with Rufus or another image writer. Check the destination: the image writer erases that USB drive.
+2. Open [Downloads](/download) and get Escape Hatch. It fetches the
+   installer image for your desktop and base, checks its digest, writes it
+   to a USB drive and reads it back. Check the destination: the writer
+   erases that USB drive.
+3. Experienced users can write the installer image without the app:
+   [`tacklebox write-medium`](tacklebox/write-medium.md) verifies the
+   signature, or pull the layers and write them with `dd`. See
+   [Verify TunaOS downloads](verifying-downloads.md). The
+   [TunaOS user guide](https://github.com/tuna-os/tunaOS/blob/main/docs/USER-GUIDE.md#3-installing)
+   names the published images. No installer image for your choice yet? The
+   app makes the [older ISO](installer.mdx#the-older-iso-fallback).
 4. Boot the USB from your firmware's boot menu. Review the
    [Secure Boot guide](secure-boot.md) if it does not boot.
 5. Follow the [installation guide](/download) and
@@ -99,12 +107,14 @@ the two systems' `/var` trees do not stay in sync.
 
 Use this path to try the desktop on a virtual disk, separate from your host OS.
 
-1. Download and [verify](verifying-downloads.md) the Albacore ISO with regular GNOME.
+1. Save the installer image for Albacore with regular GNOME as a file:
+   choose **Save ISO file only** in Escape Hatch, or use the
+   [browser builder](https://iso.tunaos.org).
 2. Create a VM in virt-manager or your hypervisor. Set **UEFI firmware**,
    **2 CPU cores**, **8 GB RAM**, and a **50 GB virtual disk**. The minimum
    VM size is 4 GB RAM and 25 GB disk.
-3. Attach the ISO as the VM's boot media, boot it, and install onto the virtual
-   disk. Disconnect the ISO after installation and boot from that disk.
+3. Attach the file as the VM's CD boot media, boot it, and install onto the
+   virtual disk. Disconnect it after installation and boot from that disk.
 4. Complete initial setup, then take a snapshot before you experiment.
 
 The [VM walkthrough](tunaos/evaluating-in-a-vm.md) has QEMU commands and
@@ -115,8 +125,8 @@ podman pull ghcr.io/tuna-os/albacore:gnome
 podman image inspect ghcr.io/tuna-os/albacore:gnome
 ```
 
-A container image pull does not boot a desktop or create a VM. Use the ISO
-path above to test the full desktop.
+A container image pull does not boot a desktop or create a VM. Use the
+installer image path above to test the full desktop.
 
 ## 3. After your first boot
 

@@ -14,7 +14,7 @@ import {StepHeader, StepDone, OsChoice, OsPanel, Drawing, Shot} from '@site/src/
 You need a small app. Its name is Escape Hatch. Its old name is
 Media Writer.
 
-It downloads TunaOS and puts it on your USB stick. Put the app on the
+It downloads the TunaOS installer that our tests passed, and puts it on your USB stick. Put the app on the
 computer that you will use to make the stick. This can be any computer.
 It does not have to be the one that gets TunaOS.
 
@@ -112,15 +112,16 @@ can find the setup steps on the [download page](/download).
 
 ## Does the app check its work?
 
-Yes. The app checks the pieces that it downloads. At the end it reads the stick
-back and compares it with the original. You do not need to check anything
+Yes. The app checks that the installer is the one that our tests passed. It
+checks each piece that it downloads. At the end it reads the stick back and
+compares it with the original. You do not need to check anything
 yourself. If the check fails, the app says so and you can try again.
 
 ## Another way, with no app
 
-You can also build the file in your web browser at
+You can also save the installer as a file in your web browser at
 [iso.tunaos.org](https://iso.tunaos.org/). Then you write it to the stick with a
-free app such as balenaEtcher. The builder page shows the steps. Escape Hatch is
+free app such as balenaEtcher. The page shows the steps. Escape Hatch is
 simpler for a first time.
 
 Experienced users who want to check signatures can read
@@ -130,7 +131,7 @@ Experienced users who want to check signatures can read
 
 These parts have no release yet. Do not count on them.
 
-- **A tested installer on the stick.** Escape Hatch will fetch the installer that our tests passed. See [iso-builder#665](https://github.com/tuna-os/iso-builder/issues/665).
+- **The new installer for every desktop.** Some desktops do not have the new installer yet. For those, the app makes the older installer on your computer. It takes longer, and its pages look different from the pictures in this guide. The older installer goes away after two more releases.
 - **One app for everything.** Version 0.3.0 of [media-writer](https://github.com/tuna-os/media-writer) joins the stick maker and a move-this-computer mode. The download page links it.
 
 <StepDone id="get-app" next={{to: '/docs/install-guide/write-usb-stick', label: 'Next: Step 2, make the install stick'}} />
