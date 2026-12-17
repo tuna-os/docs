@@ -131,8 +131,7 @@ but does not fail on them, so compare the count with the budget yourself.
 
 The count does not include the `docs/<slug>/` trees that the org sync writes.
 Their text comes from other repositories, and the next sync replaces a fix
-that you make here. `scripts/synced-trees.mjs` lists these trees. The STE
-check skips the same trees.
+that you make here. `scripts/synced-trees.mjs` lists these trees.
 
 Run all local pre-submission checks:
 
@@ -140,9 +139,8 @@ Run all local pre-submission checks:
 just preflight
 ```
 
-This command type-checks the site, checks Markdown and JavaScript, and enforces the
-prose budget for Simplified Technical English. It also tests documentation
-scripts and frontend data. Run `npm run test:unit` for the Vitest data-layer
+This command type-checks the site and checks Markdown and JavaScript. It also
+tests documentation scripts and frontend data. Run `npm run test:unit` for the Vitest data-layer
 tests under `src/`. Also run `just build` when the change can affect the generated site.
 
 `just test-python` runs only the Flatpak Python tests. These tests use local
@@ -150,35 +148,6 @@ fixtures and mocks; they do not need Flatpak, a display server, or credentials.
 
 Use `just --list` to see individual setup, preview, build, and validation
 recipes.
-
-### Simplified Technical English (STE)
-
-STE is a set of rules for clear technical English. It favors common words,
-short sentences, and active voice. These rules help readers whose first
-language is not English and readers who use assistive technology.
-TunaOS checks prose to keep its documentation clear and easy to follow.
-
-If the STE check fails, run:
-
-```bash
-just ste
-```
-
-This prints counts per file and fails when the total exceeds
-[`.ste-budget`](./.ste-budget). To see details with the file, line,
-rule number, and text, run the cached linter after `just ste`:
-
-```bash
-node "${XDG_CACHE_HOME:-$HOME/.cache}/tuna-os/ste-lint/ste-lint.mjs"
-```
-
-Read the rule and revise the affected prose. Split long sentences, choose
-simple words, and say who does the action. For example, replace
-`The system will be updated` with `We will update the system`.
-Run `just ste` again to check the total. The shared
-[STE linter and rules](https://github.com/tuna-os/.github/tree/main/.github/actions/ste-lint)
-live in `tuna-os/.github`. Fix findings in synced pages in their source
-repository; see [Content Ownership](#content-ownership).
 
 ### Markdown lint findings
 

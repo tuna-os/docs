@@ -8,8 +8,6 @@ draft: false
 description: "Wahoo is TunaOS on Fedora ELN, a preview of Enterprise Linux 11, as an atomic bootc image for x86_64 and arm64."
 ---
 
-<!-- ste-disable-file: announcement post for a new variant; first-person maintainer voice intended. -->
-
 Want to see the next generation of Enterprise Linux before it exists? Meet
 **Wahoo** (🎏): TunaOS built on **Fedora ELN**, the rolling build of Fedora
 that becomes the base of CentOS Stream 11 and, after that, RHEL 11 and its

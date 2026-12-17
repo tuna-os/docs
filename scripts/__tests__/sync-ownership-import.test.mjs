@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-// The shared STE job has no npm install step. Reproduce that environment
+// The Markdown Lint job has no npm install step. Reproduce that environment
 // outside the checkout so an installed node_modules cannot hide import errors.
 const root = mkdtempSync(join(tmpdir(), 'sync-ownership-'));
 try {

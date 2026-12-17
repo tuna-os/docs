@@ -83,20 +83,7 @@ gh actions-lock
 
 Then commit the new lockfile in the same pull request. `gh actions-lock --verify-local` is an offline check. It makes sure that each `uses:` line has an entry in the lockfile. It does not verify the source of the pin.
 
-If zizmor reports a problem that you accept, add a `# zizmor: ignore[<rule>] <reason>` comment to that line. The `uses:` line in `.github/workflows/ste.yml` has an example.
-
-### 5. Check the Prose
-
-`.github/workflows/ste.yml` checks Markdown prose against Simplified Technical English (ASD-STE100). It runs when a pull request changes a Markdown file, `.ste-budget` or `ste.yml`. It checks `README.md`, `CONTRIBUTING.md`, and the Markdown files in `docs/` and `blog/`. The linter and its rules are in `tuna-os/.github`.
-
-`.ste-budget` holds the maximum number of findings. The value is `0`, thus one new problem fails the check. The log shows each problem with its file, line and rule. Do not increase the budget to make a pull request pass.
-
-To run the check on your machine, you need Node.js 24 or later and a clone of `tuna-os/.github`. Run the linter from the root of this repository:
-
-```bash
-git clone https://github.com/tuna-os/.github ../tuna-os-dotgithub
-node ../tuna-os-dotgithub/.github/actions/ste-lint/ste-lint.mjs --max 0
-```
+If zizmor reports a problem that you accept, add a `# zizmor: ignore[<rule>] <reason>` comment to that line.
 
 ## Guidelines for Changes
 
