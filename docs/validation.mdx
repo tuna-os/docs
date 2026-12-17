@@ -58,7 +58,10 @@ Other lines of the standard:
   live session runs SELinux in enforce mode, where the base has SELinux.
 - **Release.** CI signs the installer image. A nightly run covers the cell.
   The decision record, [ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md),
-  asks for 14 green nightly runs before the old installer goes away.
+  asked for 14 green nightly runs before the switch. The owner made the
+  installer image the default on 2026-12-17, before all exit criteria were
+  met. The open criteria are follow-up work. The older ISO stays as a
+  fallback for two `:stable` releases.
 
 The full text of the standard is in the notes of the installer program. We
 have not published it as a file. This page is its public summary.
@@ -92,9 +95,10 @@ cell before this page does.
   has shown the fix on a medium.
 - **No nightly yet.** The nightly schedule is off in the workflow. It stays
   off until the cells pass.
-- **Release path.** CI publishes the new medium only when someone sets
-  `publish`. All the runs above set it to false. The ISO that you download
-  today may still use the older installer. See [Install TunaOS](installer.mdx).
+- **Release path.** The installer image is the default install path. CI
+  publishes a cell's image only after all its stages pass. A cell with no
+  published installer image still gets the older ISO. See
+  [The older ISO fallback](installer.mdx#the-older-iso-fallback).
 
 ## The siblings and Ubuntu Core Desktop
 

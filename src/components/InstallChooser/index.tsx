@@ -25,6 +25,13 @@ const DOWNLOADS_URL = 'https://iso.tunaos.org/downloads.json';
 const RELEASES_URL = 'https://github.com/tuna-os/iso-builder/releases/latest';
 const BROWSER_BUILDER_URL = 'https://iso.tunaos.org/';
 const ETCHER_URL = 'https://etcher.balena.io/';
+// The installer image is the default install medium (tunaOS ADR 0018, owner
+// decision 2026-12-17). Escape Hatch and the browser builder fetch it when the
+// catalog pins one for the cell, and fall back to the older ISO otherwise.
+// The names of the published images live in the tunaOS user guide.
+const INSTALLER_IMAGE_DOCS_URL =
+  'https://github.com/tuna-os/tunaOS/blob/main/docs/USER-GUIDE.md#3-installing';
+const WRITE_MEDIUM_DOCS = '/docs/tacklebox/write-medium';
 // The "not sure" defaults on this page point at the most proven bootc
 // image: Bonito's Tuna desktop is the grid cell with the most installer
 // runs and no caveat (src/data/experience.ts). The site's headline
@@ -172,13 +179,16 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
           Make a USB installer
         </h2>
         <p className={styles.optionLede}>
-          Replace the system on a computer with TunaOS. Escape Hatch (formerly Media Writer) downloads TunaOS
-          and puts it on a USB stick for you.
+          Replace the system on a computer with TunaOS. Escape Hatch (formerly Media Writer) downloads
+          the TunaOS installer image that our tests passed, and writes it to a USB stick for you.
         </p>
       </div>
       <dl className={styles.needs}>
         <dt>You need</dt>
-        <dd>A USB stick, 16 GB or larger. Everything on it is erased.</dd>
+        <dd>
+          A USB stick, 16 GB or larger. Some installer images need 32 GB. Everything on it is
+          erased.
+        </dd>
       </dl>
       <EraseWarning windows={platform?.kind === 'windows'} />
 
@@ -212,11 +222,13 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
               {desktop ? `Get Escape Hatch for ${OS_LABEL[platform.kind]}` : 'Get Escape Hatch'}
             </a>
             <a className={clsx('button', page.btnGhost)} href={BROWSER_BUILDER_URL}>
-              Build an ISO in your browser
+              Get the installer image in your browser
             </a>
           </div>
           <p className={styles.meta}>
-            An ISO is a complete copy of the installer in a single file.
+            The installer image is one file that holds TunaOS and its installer. It starts from a
+            USB stick, and a virtual machine can start it as a CD. Our tests start the same file
+            before we publish it.
           </p>
           {meta.length > 0 && <p className={styles.meta}>{meta.join(' · ')}</p>}
           {asset?.signed === false && platform?.kind === 'windows' && (
@@ -265,11 +277,23 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
         </li>
         {platform?.kind !== 'mobile' && (
           <li>
-            Or <a href={BROWSER_BUILDER_URL}>build the ISO in your browser</a> and write it with{' '}
-            <a href={ETCHER_URL}>balenaEtcher</a>
+            Or <a href={BROWSER_BUILDER_URL}>save the installer image in your browser</a> and
+            write it with <a href={ETCHER_URL}>balenaEtcher</a>
           </li>
         )}
       </ul>
+
+      <details className={styles.fold}>
+        <summary>No installer image for your desktop yet? The older ISO</summary>
+        <p className={styles.text}>
+          The installer image is the default. For a desktop and base that has no installer image
+          yet, Escape Hatch and the browser builder make the older ISO instead. That ISO uses the
+          older installer, so its screens can differ from the{' '}
+          <Link to="/docs/install-guide">guide</Link>. The older ISO stays as a fallback for two
+          more stable releases. Then it goes away.{' '}
+          <Link to="/docs/installer#the-older-iso-fallback">Which one do I have?</Link>
+        </p>
+      </details>
     </section>
   );
 }
@@ -420,7 +444,8 @@ function LinuxCard(): ReactNode {
               I already run Linux
             </span>
             <span className={styles.optionLede}>
-              Switch a bootc system such as Bluefin or Fedora Atomic to TunaOS, or build an ISO.
+              Switch a bootc system such as Bluefin or Fedora Atomic to TunaOS, or write the
+              installer image yourself.
             </span>
           </span>
         </summary>
@@ -443,9 +468,20 @@ function LinuxCard(): ReactNode {
 
         <OhioDownload />
 
+        <h3 className={styles.subTitle}>Write the installer image yourself</h3>
+        <p className={styles.text}>
+          CI publishes one signed installer image for each desktop and base on ghcr.io.{' '}
+          <code>tacklebox write-medium</code> fetches it, checks the signature and writes it to a
+          file or a USB stick. The file also works with <code>dd</code>.{' '}
+          <Link to={WRITE_MEDIUM_DOCS}>How to use write-medium</Link>. The{' '}
+          <a href={INSTALLER_IMAGE_DOCS_URL}>TunaOS user guide</a> names the published images.
+        </p>
+
         <h3 className={styles.subTitle}>Build your own ISO</h3>
         <p className={styles.text}>
-          Pick an image and your apps, and your browser builds the ISO. Nothing is uploaded.
+          Pick an image and your apps, and your browser builds an ISO with the older installer.
+          Nothing is uploaded. Use this for an image that has no installer image, or to add your
+          own apps.
         </p>
         <div className={clsx(page.btnRow, page.btnRowLeft, styles.actions)}>
           <a className={clsx('button', page.btnGhost, page.btnSmall)} href={BROWSER_BUILDER_URL}>

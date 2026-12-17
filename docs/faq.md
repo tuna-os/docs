@@ -39,7 +39,7 @@ See [How we test the install](validation.mdx) for the grid and the limits.
 ### What is not done?
 
 - Most cells have no installer run. The grid on [How we test the install](validation.mdx) shows which.
-- The new installer is not the default download. [ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md) sets 14 green nightly runs as one exit criterion. The nightly run is off.
+- The new installer is the default since 2026-12-17, before it met all the exit criteria of [ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md). The open criteria are follow-up work. A cell with no installer image still gets the older ISO, which stays as a fallback for two `:stable` releases. See [The older ISO fallback](installer.mdx#the-older-iso-fallback).
 - The install progress bar does not move during the copy ([tunaOS#5167](https://github.com/tuna-os/tunaOS/issues/5167)).
 - Tromsø has an old image and no installer run. Athens has no public image. Brussels has no second image for the rollback stage. See [sibling images](siblings.md).
 - [Ubuntu Core Desktop](ubuntu-core-desktop.md) builds and boots in CI. We do not publish it.
@@ -61,13 +61,15 @@ It is the flavor with the most installer evidence: it passes on Bonito, Albacore
 
 Three ways. The [download page](https://tunaos.org/download) shows all three:
 
-1. **Make a USB installer**: Escape Hatch writes TunaOS to a USB stick (16 GB or more). The [first-time install guide](install-guide/index.mdx) shows each step with pictures, from the download to the first start. This replaces the system on the computer.
+1. **Make a USB installer**: Escape Hatch writes the TunaOS installer image to a USB stick (16 GB or more; some images need 32 GB). The [first-time install guide](install-guide/index.mdx) shows each step with pictures, from the download to the first start. This replaces the system on the computer.
 2. **Try it from Windows and keep Windows**: [Escape Hatch](https://tunaos.org/from-windows) installs TunaOS next to Windows, with no USB stick.
 3. **Move from an existing bootc system**: use [bootc-migrate](/docs/bootc-migrate): `sudo bootc-migrate --target-image ghcr.io/tuna-os/yellowfin:gnome`, then reboot. It takes the same target as `bootc switch` and checks it first. It carries `/home`, `/var` and `/etc` across, and keeps your old deployment bootable until you `commit`.
 
 **Where do I download the ISOs?**
 
-TunaOS has no prebuilt ISOs. The ISO is built for you from the current image: use Escape Hatch from [tunaos.org/download](https://tunaos.org/download), or [build it in your browser](https://iso.tunaos.org). CI also builds a hybrid medium for the new installer. It is one file that boots as a CD and as a USB stick. CI does not publish it by default. See [Install TunaOS](installer.mdx).
+Get the installer image. CI builds one for each desktop and base, tests it, and publishes it signed on ghcr.io. It is one file that boots from a USB stick and as a CD. Escape Hatch from [tunaos.org/download](https://tunaos.org/download) and the [browser builder](https://iso.tunaos.org) fetch it, check it and write it. Experienced users can use [`tacklebox write-medium`](/docs/tacklebox/write-medium) or `dd`. The [TunaOS user guide](https://github.com/tuna-os/tunaOS/blob/main/docs/USER-GUIDE.md#3-installing) names the published images.
+
+TunaOS has no prebuilt ISOs on a download server. For an image with no installer image yet, Escape Hatch and the browser builder build the older ISO for you. See [The older ISO fallback](installer.mdx#the-older-iso-fallback).
 
 **Can I keep Windows?**
 

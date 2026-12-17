@@ -162,9 +162,10 @@ covers the check that is.
 
 Two paths make an ISO. Both call the same Go packages in `tacklebox`, so both
 produce the same media. This is the older path. The native installer medium,
-in the next subsection, is the new one. As of 2026-11-29 the older path is
-still the default. [ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md)
-says when it goes away.
+in the next subsection, is the new one and the default since 2026-12-17. The
+older path stays as a fallback for two `:stable` releases.
+[ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md)
+sets out how it goes away.
 
 ```
                     ┌──────────────────────────┐
