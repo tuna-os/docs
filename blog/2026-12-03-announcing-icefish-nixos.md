@@ -8,8 +8,6 @@ draft: false
 description: "Icefish builds TunaOS from a Nix flake on NixOS and ships it as a sealed bootc image on the composefs backend."
 ---
 
-<!-- ste-disable-file: announcement post for a new variant; first-person maintainer voice intended. -->
-
 Every TunaOS image so far has been built the same way: a Containerfile, a
 package manager, and a shared set of build scripts. **Icefish** (❄️) is the
 first one that isn't. It builds TunaOS from a **Nix flake**, on **NixOS**, and

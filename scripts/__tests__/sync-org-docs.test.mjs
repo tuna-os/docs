@@ -569,12 +569,12 @@ test('subFrontmatter emits a title', () => {
 
 // ── isSyncedIndex ─────────────────────────────────────────────────────────────
 //
-// ste-lint asks isSyncedIndex which docs/<slug>/ trees this script owns, and
-// skips those trees because the next sync overwrites them. The matcher is
-// written out separately from the template it matches, so these cases feed the
-// template's real output through it: change frontmatter() without changing the
-// matcher and this fails, instead of a tree quietly leaving or entering the
-// style budget.
+// scripts/synced-trees.mjs asks isSyncedIndex which docs/<slug>/ trees this
+// script owns, and Markdown Lint skips those trees because the next sync
+// overwrites them. The matcher is written out separately from the template it
+// matches, so these cases feed the template's real output through it: change
+// frontmatter() without changing the matcher and this fails, instead of a tree
+// quietly leaving or entering the style budget.
 
 console.log('\nisSyncedIndex');
 

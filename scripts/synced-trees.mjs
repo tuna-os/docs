@@ -9,12 +9,11 @@
 // is reverted by the next sync. Without this, each sync PR that brought an
 // upstream README with new findings failed the budget (#781: 969 > 966).
 //
-// The rule is the one the STE job already applies (generatedDirs in
-// tuna-os/.github's ste-lint.mjs). A directory is synced when one of its files
-// carries the front matter that the sync composes (isSyncedIndex), and it is
-// not on the HAND_AUTHORED list that the sync itself refuses to overwrite. The
-// two checks share one definition of "synced", so they cannot disagree about
-// which prose this repo answers for.
+// A directory is synced when one of its files carries the front matter that
+// the sync composes (isSyncedIndex), and it is not on the HAND_AUTHORED list
+// that the sync itself refuses to overwrite. This shares the sync's own
+// definition of "synced", so the two cannot disagree about which prose this
+// repo answers for.
 
 import {readdirSync, readFileSync, statSync} from 'node:fs';
 import {join, relative} from 'node:path';
