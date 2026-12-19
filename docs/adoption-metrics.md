@@ -5,6 +5,8 @@ title: Adoption metrics
 The [adoption dashboard](/metrics) shows weekly estimates of TunaOS installations that send reports. It reads the [public JSON feed](pathname:///api/adoption). It does
 not count unique people, downloads, or individual retention.
 
+See the [downstream page](/downstream) and the [adoption dashboard](/metrics) for builders on TunaOS and fork counts from public GitHub data.
+
 ## Participation
 
 Installed images enable reports by default once operators configure collection.

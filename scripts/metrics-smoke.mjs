@@ -64,7 +64,23 @@ try {
   await jsonPage.waitForLoadState();
   assert.match(await jsonPage.locator('body').innerText(), /\"schema\":\s*1/);
   await jsonPage.close();
+  await visit();
+  assert.equal(await page.getByRole('heading', {name: 'Downstream builders and forks'}).count(), 1);
+  assert.equal(await page.getByRole('heading', {name: 'Featured downstream builders'}).count(), 1);
+  for (const issueUrl of [
+    'https://github.com/tuna-os/tunaOS/issues/5696',
+    'https://github.com/tuna-os/tunaOS/issues/5697',
+    'https://github.com/tuna-os/installer/issues/550',
+  ]) {
+    assert.equal(await page.locator(`a[href="${issueUrl}"]`).count(), 1, `missing link ${issueUrl}`);
+  }
+  await page.goto(`http://localhost:${port}/downstream`);
+  assert.equal(await page.getByRole('heading', {name: 'Downstream builders and forks'}).count(), 1);
+  assert.equal(await page.getByRole('table', {name: 'Fork summary across tracked tuna-os repositories'}).count(), 1);
+  assert.equal(await page.getByRole('columnheader', {name: 'Archived'}).count(), 1);
+  const downstreamAudit = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  assert.deepEqual(downstreamAudit.violations.map(value => value.id), []);
   unavailable = true; await visit(); assert.match(await page.locator('main').innerText(), /Missing data is not zero adoption/);
   await page.screenshot({path: '/tmp/tunaos-metrics-dashboard.png', fullPage: true});
-  console.log('metrics browser: missing, reported, suppressed, degraded, unavailable, stale/missing publication, true zero, native-doc JSON link and axe pass');
+  console.log('metrics browser: missing, reported, suppressed, degraded, unavailable, stale/missing publication, true zero, native-doc JSON link, downstream section/page and axe pass');
 } finally {await browser?.close(); server.kill();}

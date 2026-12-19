@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
+import DownstreamMetricsSection from '../components/DownstreamForks';
 import ReleaseDownloads, {type ReleaseDownloadsFeed} from '../components/ReleaseDownloads';
 import {validateAdoption, estimateText, adoptionWarnings} from '../data/adoption.mjs';
 import releaseDownloadsData from '../data/release-downloads.json';
@@ -30,7 +31,7 @@ export default function Metrics() {
   return <Layout title="Adoption metrics" description="Public weekly estimates of participating TunaOS installations, with privacy thresholds and open data.">
     <header className={page.hero}><div className={page.heroInner}>
       <Heading as="h1" className={page.heroTitle}>TunaOS, week by week</Heading>
-      <p className={page.heroLede}>Weekly estimates of reporting installations and GitHub release downloads across TunaOS. Participation and privacy limits shape the installation numbers; they do not count unique people.</p>
+      <p className={page.heroLede}>Weekly estimates of reporting installations and GitHub release downloads across TunaOS. Participation and privacy limits shape the installation numbers; they do not count unique people. See also <a href="#downstream">downstream builders and forks</a>.</p>
     </div></header>
     <main>
       <section className={`${page.section} ${page.sectionFirst}`}><div className={page.sectionInner}>
@@ -62,6 +63,11 @@ export default function Metrics() {
         </>}
         <p><a href="/api/adoption" download="tunaos-adoption.json">Download the public JSON feed</a></p>
         <noscript>Enable JavaScript to load the dashboard, or download the public JSON feed.</noscript>
+      </div></section>
+      <section id="downstream" className={`${page.section} ${page.sectionAlt}`}><div className={page.sectionInner}>
+        <Heading as="h2">Downstream builders and forks</Heading>
+        <p className={page.sectionSub}>Downstream builders and forks of key repositories in the <code>tuna-os</code> organization.</p>
+        <DownstreamMetricsSection />
       </div></section>
       <section className={`${page.section} ${page.sectionAlt}`}><div className={page.sectionInner}>
         <ReleaseDownloads feed={releaseDownloadsData as ReleaseDownloadsFeed} />
