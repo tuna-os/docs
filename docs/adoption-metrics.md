@@ -76,3 +76,17 @@ The public category allowlist in `src/data/adoption-categories.json` comes
 from `services/countme/src/allowlist.json` in tuna-os/tunaos. When supported
 images change, regenerate it with `node scripts/sync-adoption-categories.mjs`
 and the path to that file. The proxy rejects new categories until you update the website allowlist.
+
+## Release downloads
+
+The [adoption dashboard](/metrics#downloads) also shows download counts from the
+GitHub Releases API for `tuna-os/media-writer`, `tuna-os/installer`,
+`tuna-os/iso-builder`, `tuna-os/tunaOS`, and `tuna-os/wootc`.
+
+Each repository uses an explicit filename allowlist for user installers and
+ISOs. It skips draft releases, SPDX SBOM files, checksums, signature
+files, boot files, and release images. The data file
+`src/data/release-downloads.json` is regenerated manually with
+`npm run release-downloads` (`scripts/build-release-downloads.mjs`); no workflow
+writes to the repository and no API token reaches browser code. The
+page marks missing or stale data as unavailable and never as zero.
