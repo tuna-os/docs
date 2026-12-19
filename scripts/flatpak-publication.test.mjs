@@ -1,6 +1,6 @@
-// Exercise the publish job's actual shell blocks with real local Git repos,
-// OCI layouts, icon preparation and sanity checks. Only GHCR and the GitHub
-// clone URL are replaced, so failure cases cannot contact production.
+// Exercise the publish job's shell blocks and the pinned action's actual
+// updater with local Git repos and OCI layouts. Registry operations and the
+// GitHub clone are isolated.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
@@ -10,8 +10,10 @@ import {spawnSync} from 'node:child_process';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 
-const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const workflow = readFileSync(join(repo, '.github/workflows/build-flatpaks.yml'), 'utf8');
+assert.ok(process.env.FLATPAK_INDEX_ACTION_DIR, 'Set FLATPAK_INDEX_ACTION_DIR to the pinned action directory');
+const updater = resolve(process.env.FLATPAK_INDEX_ACTION_DIR, 'run-update-index.sh');
 // Read literal run blocks and working-directory values without a YAML package.
 const steps = workflow.slice(workflow.indexOf('\n  publish:')).split(/(?=^      - )/m)
   .filter(step => /^        run: \|$/m.test(step))
@@ -80,9 +82,6 @@ function publish(options = {}) {
       mkdirSync(dirname(join(source, file)), {recursive: true});
       copyFileSync(join(repo, file), join(source, file));
     }
-    const updater = '.github/scripts/update-index.py';
-    mkdirSync(dirname(join(work, updater)), {recursive: true});
-    copyFileSync(join(repo, updater), join(work, updater));
     const apps = ['alpha', 'beta'].map(name => ({
       name: `tuna-os/${name}`, id: `org.tunaos.${name}`, archs: options.archs ?? ['amd64'],
     }));
@@ -132,10 +131,28 @@ if [ "$1" = copy ] && [ "$TEST_FAIL_COPY" = 1 ]; then exit 1; fi
       FLATPAK_INDEX_TOKEN: 'fixture-token',
       REGISTRY: 'ghcr.io/tuna-os',
     };
-    let result;
-    for (const step of steps) {
-      result = command('bash', ['--noprofile', '--norc', '-e', '-o', 'pipefail', '-c', step.run], join(work, step.cwd), env);
+    const runStep = step => command(
+      'bash', ['--noprofile', '--norc', '-e', '-o', 'pipefail', '-c', step.run], join(work, step.cwd), env,
+    );
+    const [checkout, ...publication] = steps;
+    let result = runStep(checkout);
+    if (result.status === 0) {
+      for (const app of apps) {
+        result = command('bash', [updater], work, {
+          PATH: process.env.PATH,
+          OCI_DIR: join(work, 'artifacts', `oci-${app.name.split('/')[1]}`),
+          INDEX_FILE: join(work, 'index-repo/static/flatpak/index/static'),
+          REPO_NAME: app.name,
+          REGISTRY: 'ghcr.io',
+          TAGS: 'latest',
+          REQUIRE_APPSTREAM: 'false',
+        });
+        if (result.status !== 0) break;
+      }
+    }
+    for (const step of publication) {
       if (result.status !== 0) break; // Actions skips subsequent steps on failure.
+      result = runStep(step);
     }
     const after = git(remote, 'rev-parse', 'main');
     const candidateHead = git(join(work, 'index-repo'), 'rev-parse', 'HEAD');
