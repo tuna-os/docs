@@ -35,6 +35,13 @@ registerHooks({
 
 const sel = await import('../../src/components/ImagePicker/selection.ts');
 const {VARIANTS} = await import('../../src/data/variants.ts');
+const {X13S_BUILDER_URL} = await import('../../src/data/x13s.ts');
+const {
+  BUILDER_VALID_PLATFORMS,
+  PICKER_PLATFORMS,
+  getBuilderPresetUrl,
+  toDocsPlatform,
+} = await import('../../src/data/delivery-policy.mjs');
 
 test('variant list covers every published, non-rolling variant (not a hardcoded subset)', () => {
   const ids = sel.VARIANT_OPTIONS.map((o) => o.value);
@@ -283,4 +290,61 @@ test('non-tunaOS products build their own image', () => {
   const route = sel.getDeliveryRoute({product: 'dakota'}, null, cutoverPolicy());
   assert.equal(route.kind, 'unsupported');
   assert.ok(route.builderUrl.includes(encodeURIComponent('projectbluefin/dakota:stable')));
+});
+
+test('builder URLs only emit platforms accepted by iso.tunaos.org', () => {
+  for (const platform of PICKER_PLATFORMS) {
+    const url = new URL(sel.getBuilderUrl('ghcr.io/tuna-os/albacore:gnome-hwe', platform));
+    const emitted = url.searchParams.get('platform');
+    assert.ok(
+      emitted && BUILDER_VALID_PLATFORMS.has(emitted),
+      `getBuilderUrl(..., ${platform}) emitted unsupported platform ${emitted}`,
+    );
+  }
+
+  for (const v of VARIANTS) {
+    const desktop = v.desktops[0]?.tag;
+    const baseSel = {product: 'tunaos', variant: v.id, desktop};
+    const imageName = sel.buildImageName(baseSel);
+    const supportedPickers = PICKER_PLATFORMS.filter((p) => v.platforms.includes(toDocsPlatform(p)));
+    const candidatePlatforms = [...new Set([sel.defaultPlatform(v.id), ...supportedPickers])];
+
+    for (const platform of candidatePlatforms) {
+      const builderUrl = new URL(sel.getBuilderUrl(imageName, platform));
+      const emitted = builderUrl.searchParams.get('platform');
+      assert.ok(
+        emitted && BUILDER_VALID_PLATFORMS.has(emitted),
+        `${v.id} (${platform}) getBuilderUrl emitted unsupported platform ${emitted}`,
+      );
+
+      for (const isoNames of [new Set([`${v.id}-${desktop ?? 'base'}-latest`]), new Set()]) {
+        const route = sel.getDeliveryRoute({...baseSel, platform}, isoNames, EMPTY_POLICY);
+        const targetUrl = route.kind === 'builder-preset' ? route.url : route.builderUrl;
+        const parsed = new URL(targetUrl);
+        const routePlatform = parsed.searchParams.get('platform');
+        assert.ok(
+          routePlatform && BUILDER_VALID_PLATFORMS.has(routePlatform),
+          `${v.id} (${platform}) route emitted unsupported platform ${routePlatform}`,
+        );
+      }
+    }
+  }
+});
+
+test('X13S_BUILDER_URL reuses getBuilderPresetUrl and passes an accepted ARM64 platform', () => {
+  assert.equal(
+    X13S_BUILDER_URL,
+    getBuilderPresetUrl({variant: 'bonito', flavor: 'gnome-x13s', platform: 'aarch64'}),
+  );
+  const parsed = new URL(X13S_BUILDER_URL);
+  const emitted = parsed.searchParams.get('platform');
+  assert.equal(emitted, 'linux/arm64');
+  assert.ok(BUILDER_VALID_PLATFORMS.has(emitted));
+  const x13sSource = readFileSync(join(ROOT, 'src', 'data', 'x13s.ts'), 'utf8');
+  assert.match(x13sSource, /getBuilderPresetUrl\(/);
+});
+
+test('TunaOS result card passes selected platform to getBuilderUrl', () => {
+  const indexSource = readFileSync(join(ROOT, 'src', 'components', 'ImagePicker', 'index.tsx'), 'utf8');
+  assert.match(indexSource, /getBuilderUrl\(\s*imageName\s*,\s*platform\s*\)/);
 });
