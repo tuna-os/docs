@@ -38,6 +38,11 @@ jobs:
             id: org.tunaos.tavern
             repo: tuna-os/Tavern
             manifest: org.tunaos.tavern.json
+            # Tavern reaches users by promotion: tested main, then prod, then
+            # its own publish-flatpak.yml. Build the promoted branch so a
+            # commit that has not passed that step cannot reach installs
+            # from this remote (tuna-os/Tavern#423).
+            branch: prod
     steps:
       - name: Checkout ${{ matrix.app.repo }}
         uses: actions/checkout@v7.0.1
@@ -45,6 +50,15 @@ jobs:
           repository: ${{ matrix.app.repo }}
           ref: ${{ matrix.app.branch || 'main' }}
           submodules: recursive
+          persist-credentials: false
+
+      # The labelling script lives here, not in the app repository.
+      - name: Checkout label script
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ github.repository }}
+          path: .tunaos-docs
+          sparse-checkout: .github/scripts
           persist-credentials: false
 
       # flatpak-builder updates the runtimes baked into the image. Some
@@ -65,6 +79,20 @@ jobs:
       - name: Export OCI
         run: |
           flatpak build-bundle --oci --arch=x86_64 repo ${{ matrix.app.name }}.oci ${{ matrix.app.id }}
+
+      # Name the app commit in the image labels, so a published image leads
+      # back to the commit it holds. The first checkout is that commit.
+      - name: Label image with the app commit
+        env:
+          APP_REPO: ${{ matrix.app.repo }}
+          APP_NAME: ${{ matrix.app.name }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          revision=$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)
+          python3 .tunaos-docs/.github/scripts/label-oci.py \
+            --oci-dir "${APP_NAME}.oci" \
+            --revision "$revision" \
+            --source "https://github.com/${APP_REPO}"
 
       - name: Upload OCI artifact
         uses: actions/upload-artifact@v7.0.2
