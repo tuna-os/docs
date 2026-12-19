@@ -891,6 +891,7 @@ export const PROJECTS: Project[] = [
     accent2: '#e879f9',
     repo: 'https://github.com/tuna-os/tuna-mail',
     docs: '/docs/tuna-mail',
+    cta: {label: 'Download', to: '/docs/tuna-mail#download'},
     features: [
       {emoji: '🔐', title: 'Native Tuta and Proton', text: 'The same first-class encrypted accounts as Lifafa, on your phone.'},
       {emoji: '🐦', title: 'Thunderbird underneath', text: 'A fork of Thunderbird for Android, with its proven mail engine.'},

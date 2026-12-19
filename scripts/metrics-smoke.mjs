@@ -36,6 +36,14 @@ try {
   assert.match(await page.locator('main').innerText(), /whole category is suppressed/);
   assert.match(await page.locator('main').innerText(), /Collection was degraded/);
   assert.equal(await page.locator('#metrics-week option').count(), 1);
+  assert.match(await page.locator('main').innerText(), /ISO and installer downloads/);
+  assert.match(await page.locator('main').innerText(), /How download counts are collected/);
+  assert.ok((await page.locator('#downloads-repo option').count()) >= 2);
+  await page.selectOption('#downloads-repo', 'installer');
+  const releaseTableText = await page.getByRole('table', {name: /Per-release user-facing asset downloads/}).innerText();
+  assert.match(releaseTableText, /org\.bootcinstaller\.Installer\.flatpak/);
+  assert.doesNotMatch(releaseTableText, /TunaOS-Media-Writer-Windows-x64\.msi/);
+  await page.selectOption('#downloads-repo', 'all');
   const audit = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   assert.deepEqual(audit.violations.map(value => value.id), []);
   await page.screenshot({path: '/tmp/tunaos-metrics-populated.png', fullPage: true});

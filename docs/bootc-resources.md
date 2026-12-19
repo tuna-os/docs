@@ -2,8 +2,6 @@
 sidebar_position: 9
 ---
 
-<!-- ste-disable-file: this page is a bibliography. The link text reproduces the titles of external talks, guides and repositories, and rewriting a title misquotes its author. -->
-
 # Bootc Resources
 
 Curated links and references for working with bootable containers — from concepts to production.

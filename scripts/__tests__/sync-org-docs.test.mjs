@@ -569,12 +569,12 @@ test('subFrontmatter emits a title', () => {
 
 // ── isSyncedIndex ─────────────────────────────────────────────────────────────
 //
-// ste-lint asks isSyncedIndex which docs/<slug>/ trees this script owns, and
-// skips those trees because the next sync overwrites them. The matcher is
-// written out separately from the template it matches, so these cases feed the
-// template's real output through it: change frontmatter() without changing the
-// matcher and this fails, instead of a tree quietly leaving or entering the
-// style budget.
+// scripts/synced-trees.mjs asks isSyncedIndex which docs/<slug>/ trees this
+// script owns, and Markdown Lint skips those trees because the next sync
+// overwrites them. The matcher is written out separately from the template it
+// matches, so these cases feed the template's real output through it: change
+// frontmatter() without changing the matcher and this fails, instead of a tree
+// quietly leaving or entering the style budget.
 
 console.log('\nisSyncedIndex');
 
@@ -1290,8 +1290,8 @@ console.log('\nsync config');
 
 test("loadProtectedRepos loads all expected slugs and fails closed on empty or missing entries", async () => {
   const { HAND_AUTHORED, loadProtectedRepos } = await import("../sync-org-docs.mjs");
-  assert.equal(HAND_AUTHORED.size, 7);
-  for (const slug of ["mariner", "gtk-office-suite", "mandelbrot", "remora", "dakota", "blueshell", "ghostty"]) {
+  assert.equal(HAND_AUTHORED.size, 8);
+  for (const slug of ["mariner", "gtk-office-suite", "mandelbrot", "remora", "dakota", "blueshell", "ghostty", "tuna-mail"]) {
     assert.equal(HAND_AUTHORED.has(slug), true);
   }
   assert.throws(() => loadProtectedRepos({ protected_repos: [] }), /hand-authored protection is empty/);

@@ -116,6 +116,7 @@ const HAND_AUTHORED_EXPECTED = new Set([
   'dakota',
   'blueshell',
   'ghostty',
+  'tuna-mail',
 ]);
 
 function loadProtectedRepos(config = SYNC_CONFIG) {

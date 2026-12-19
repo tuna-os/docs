@@ -23,7 +23,9 @@ export default function Download(): ReactNode {
             There are three ways. Most people make a USB installer. To keep Windows, try it
             from Windows. Already on Linux? Open the third option. Coming from Windows?{' '}
             <Link to="/from-windows">One page walks through the whole move</Link>. It
-            covers keeping Windows and replacing it, step by step.
+            covers keeping Windows and replacing it, step by step. Ohio is Dakota with Tuna
+            Desktop instead of GNOME Shell.{' '}
+            <a href="#ohio">Get Ohio in the Linux section below</a>.
           </p>
         </div>
       </header>
