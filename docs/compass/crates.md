@@ -67,6 +67,7 @@ has the full rules.
 | `compass-shell` | The client for the Compass GNOME Shell extension (`extensions/gnome-shell`). Linux-bound. |
 | `compass-power` | Power actions over systemd-logind. Linux-bound. |
 | `compass-media` | Media players over MPRIS. Linux-bound. |
+| `compass-search-provider` | Other applications' search results: discovers GNOME Shell `SearchProvider2` providers from their `.search-provider.ini` files and queries them over D-Bus. Linux-bound. |
 | `compass-input-server` | The small privileged helper behind snippet keyword expansion. Linux-bound. |
 | `compass-a11y-linux` | The launcher window's accessibility tree on AT-SPI, through AccessKit's Unix adapter (ADR-0022). Linux-bound. |
 

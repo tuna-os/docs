@@ -1,5 +1,5 @@
 ---
-sidebar_position: 61
+sidebar_position: 72
 title: "vm lifecycle"
 mdx:
   format: md
@@ -44,6 +44,126 @@ to match. Arch `extra` has shipped `orca 51.2-1` since 2026-11-21, so the
 separate `marlin-vm-orca51` leg, which built upstream Orca 51.0 from source
 while Arch shipped Orca 50, is retired. The published-flavor nightly keeps
 its activation and logout Orca scope.
+
+## Required native Core applications
+
+The native Core consumer belongs to the `marlin-vm` lane but is not a member
+of its matrix. `scripts/ci-select-lanes` emits `core_apps`: true whenever
+`marlin-vm` runs on push, schedule and dispatch, and on a pull request only
+when the change also touches the consumer's source, guest observers or image
+transport (`CORE_APPS_SOURCES`). The flag selects three jobs together, using
+the original same-run `arch-package` producer:
+
+| Job | What it does |
+|---|---|
+| `core-apps-image` (`native-core-apps-image`) | Builds the one image, admits it, and exports it as an OCI archive with its image ID and base digest |
+| `core-apps-leg` (`native-core-apps-<leg>`) | One boot per leg: loads that archive, requires the exact image ID, repeats the admission, installs it with bootc and runs only its leg |
+| `native-core-apps` | Joins every leg's receipt and is the only place `V-CORE-APPS` is stated |
+
+The consumer's legs use only `--profile core-apps`: it has no Colour, protocol
+or reference-pair dependency. Full Core does not gate the independently routed
+`marlin-vm-autotz` row ([below](#required-independent-native-automatic-timezone)),
+whose `--profile autotz` boot uses the ordinary fixture image without this layer.
+
+`core-apps-image` adds `Containerfile.core-apps` after the ordinary fixture
+layer, with the same build, GDM overlay, inspection and admission steps as
+the lifecycle rows (shared `&vm-…` run blocks in `ci.yml`).
+Only that layer installs all 28 original applications and their full domain
+dependencies through the guarded installer, with `CORE_APPS=1` and the actual
+`CORE_APPS_SOURCE_COMMIT`. The ordinary fixture layer already creates the
+UID1000 account in `wheel` (the native automatic-timezone row needs it too);
+the installer requires that baseline, records that it changed no group, and
+adds no polkit rules.
+The two lifecycle/Orca rows retain that same account, five pristine boots,
+default GPU, feature tour, fresh-account journeys and aggregate gates.
+Normal preview installation still invokes the packaged GeoClue policy helper
+after package installation, before the fixtures are layered.
+
+### Legs
+
+One boot cannot drive 28 applications inside the VM job's 60 minutes. Run
+42395487640 took 10 min 46 s to set up, 68 s to boot and log in, then 139 s,
+86 s and 173 s for Fonts, Calculator and Image Viewer: about 136 s per
+application with gaps, so 28 need about 63 minutes of the 48 that remain. The
+consumer therefore runs as parallel boots of the same image, split by domain
+(`scripts/lib/core_apps_legs.py`, `LEGS`):
+
+| Leg | Domains | Applications | Expected job time |
+|---|---|---|---|
+| `basic` | basic | Fonts, Calculator, Image Viewer, Document Viewer, Settings | about 23 min |
+| `data` | data | Files, Text Editor, Console, Calendar, Contacts | about 23 min |
+| `media` | media | Audio Player, Music, Video Player, Camera, Document Scanner | about 23 min |
+| `system` | system | Connections, Software, Disks, System Monitor, Logs, Disk Usage Analyzer | about 26 min |
+| `web` | web, autotz | Web, Characters, Maps, Weather, Clocks, Tour, Help, then automatic timezone | about 31 min |
+
+The times are 12 minutes to a logged-in session plus 136 s per application
+(and the timezone domain's bounded waits); at the slowest measured
+application (173 s) the largest leg still needs about 35 minutes. Only three
+applications have been timed, and a leg's setup now loads an archive instead
+of building, so these are estimates until a full run. `web` and `autotz` stay
+in one boot because they share one GeoClue static source and its restoration.
+The job limit is unchanged.
+
+Each leg is `--profile core-apps --core-leg <leg> --require-kvm --boots 1
+--strip-image …`, without a tour, published-image mode, fresh-account journey
+or soak; a Core boot without a declared leg is refused. Before QEMU starts the
+host generates one nonce and one new blank 512 MiB removable USB disk with
+serial `TC397-<nonce[:14]>`; the leg's consumer receives that same nonce.
+Original system disks and default devices are unchanged. Inside the boot
+nothing per application changes: the domain's principal operation, the IME
+proof with host OCR, the scale pass, lock and unlock, frontend restart and
+owned-fixture cleanup are the same code. `Desktop.run` partitions the guest's
+installed inventory, fails on an installed application no leg declares or a
+declared one that is not installed, runs its leg's domains, and requires its
+results to be exactly its share.
+
+Final immutable-image inspection admits the original package ELFs, lifecycle
+and input helpers, all nine Core guest modules, the guarded installer, packaged
+GeoClue policy helper and native-session observer against exact executing
+source hashes. The actual stock-GDM, nonroot session and original running ELFs,
+installed observer bytes and installer source receipt must agree before real
+domain operations qualify. Root dispatch accepts the existing fixed
+`core-apps DOMAIN OPERATION JSON` API; diagnostics expose only bounded,
+sanitized operation/type/site records. QGA acquisition and execution share
+finite absolute deadlines; uncertain child retirement is never replayed.
+
+A leg records `V-CORE-APPS-LEG` in its own `assertions.txt` and writes
+`core-apps-leg.json`, pass or fail: its leg and domains, the admitted source
+commit and trees, package hash, image ID, base image and member hashes, the
+installed inventory it observed (application, package, version, desktop-entry
+hash, installation receipt and observer hashes), the applications assigned to
+it and the ones it completed, the timezone verdict, every lane assertion of
+the boot and the CI run. It never states the matrix.
+
+`native-core-apps` runs whenever the consumer was selected, whatever happened
+to the image job and the legs (`core_apps_legs.py join`). It passes only when
+
+- the image job and the leg matrix both ended in success;
+- every declared leg has exactly one receipt from this run, and it passed;
+- every receipt names the same identity, and that identity is this run's
+  commit, the image the image job exported and the package it was built from;
+- the installed inventory partitions cleanly, each leg's assignment is its
+  share of it, and the legs' completed applications are that inventory
+  exactly: none missing, none completed by two legs, none outside it;
+- the timezone domain is qualified by its leg and claimed by no other.
+
+Only then does its `assertions.txt` record `V-CORE-APPS`,
+`V-CORE-APPS-BASIC`, `-DATA`, `-MEDIA`, `-SYSTEM`, `-WEB` and
+`V-CORE-APPS-AUTOTZ` as pass; on any failure all seven are written as fail,
+with each leg's own state in the description and in `join.json`. An absent,
+skipped, cancelled or failed leg therefore fails the join. `ci-gate` fails
+when the consumer was selected and the join did not succeed, including a
+skipped join. `parity-ledger` needs the join, runs only if it succeeded
+whenever it was selected, and reads its `assertions.txt`; no ledger row cites
+these ids yet, and a row that does also needs the consumer selected on the
+pull requests that run the ledger.
+
+Receipts and frames live under `vm-lane-artifacts/core-apps/` in each
+`native-core-apps-<leg>` artifact; `native-core-apps` holds the verdict and a
+copy of every leg receipt, and `native-core-apps-image-evidence` the image
+job's base verification, GDM provenance and admission. This is DEV same-run
+package/image/source admission, not signed-release qualification or a claim
+of native runtime success; the real admitted Core run remains required.
 
 The speech lane invokes the pinned package factory through `bash`; the
 factory checkout's script execute bit is not an admission prerequisite.
@@ -1161,6 +1281,7 @@ feature tour:
 
 | Gate | Actual operation and evidence |
 | --- | --- |
+| V-PANEL-LAYOUT | Before the tour starts on the clean desktop (`scripts/lib/vm_shell_gates.py` `run_panel_layout`, reusing `scripts/lib/tuna-panel-dash-check.py`): reads the `Top Bar` AT-SPI tree (`Activities`, `Date and Time`, `System` in LTR order) and moves the QMP HID tablet pointer to each control to capture its hover pill (`screendump`) at 100% scale (`1280x800`) and 125% fractional scale (`1024x640` logical via temporary `DisplayConfig.ApplyMonitorsConfig` through `packaging/marlin/vm-lane/tuna-vm-desktop-gates` `gates-scale`, restored afterward). Asserts Activities within GNOME's 3 px border of the left edge, System within 3 px of the right edge, and the clock's accessible and pill centres within 1 physical px of the output's centre (panel-layout/panel-layout.json, panel-layout-*.png) |
 | V-LIFECYCLE-OWNER | Root probe, non-root `gdm-password` login session, three application surfaces/processes |
 | V-NORMAL-INPUT / V-NORMAL-INPUT-FAIL-CLOSED | A real GTK client receives ordinary QMP keys while unlocked, then receives none while locked; artifacts contain only counts and PID, never key values |
 | V-MOUSE-HANDEDNESS | Nine physical QMP clicks pass through native libinput to the same non-root GTK client while the real GNOME mouse setting changes false→true→false; left/right swap, middle stays unchanged, exact before/after counters retained in lifecycle/mouse-handedness.json |
@@ -1172,10 +1293,12 @@ feature tour:
 | V-WINDOW-BUTTONS | GTK's own title buttons (decoration layout `:minimize,maximize,close`, bounds from GTK on the compositor's window geometry): maximize fills the work area below the top bar, restore returns the original rectangle, minimize hides the window and Alt+Tab restores and focuses it there, close ends the app (desktop-gates/window-buttons.json) |
 | V-MINIMIZE-ANIMATION | GNOME 51's minimize for a Wayland window (#894; windowManager.js `_minimizeWindow` 1183-1201, Mutter sets icon geometry only from X11 `_NET_WM_ICON_GEOMETRY`) in both states of the overview. Overview closed, run over at least two observed frames with partial fade at the session's 400 ms × slow-down duration and completed: after the overview's dash has published the window's icon (`dash_icon_targets`, a real rectangle in the output's bottom half), Escape, then Super+H minimizes to the output's leading corner at scale 0 (`[x, y, 0, 0]`, the session is left to right), not that icon; Alt+Tab restores it over observed frames to its rectangle. A minimize toward nowhere, more than one target or the dash icon fails. Overview open: GNOME 51 animates nothing there (windowManager.js 51.1 `_shouldAnimate()` is false while `Main.overview.visible && !Main.overview.closing`, so `_minimizeWindow` calls `completed_minimize` at once); with the overview's dash showing that icon, the GTK window's own minimize request (`gtk_window_minimize` on SIGUSR1, sent by the armed guest watcher) minimizes it with no minimize started and no frame drawn, toward the icon or anywhere; a click on its overview preview restores it to its rectangle and closes the overview onto it. After every gate, pass or fail, the overview is closed and any minimized fixture window restored, so one failing gate does not fail the next (desktop-gates/minimize*.json, unminimize*.json) |
 | V-TRAY | The nested proof's StatusNotifierItem stub (`scripts/lib/tuna-tray-item-stub.py`) as the session user: the item shows in the top bar's AT-SPI tree with its tooltip; a QMP click at the bar's origin plus its window-relative extents opens its menu (row showing, pixels drawn); Escape closes it; it leaves the bar when the item exits (desktop-gates/tray.json, tray-*.png) |
+| V-A11Y-CLIENT | After V-TRAY, as the session user: an external GTK client (`tuna-vm-desktop-gates --a11y-client`, a separate process reading `Gtk.Settings`) reports `gtk-enable-animations`; `gsettings set org.gnome.desktop.interface enable-animations` false then true must reach that client and the compositor snapshot's `animations_enabled` in step after each change; the original value is restored (desktop-gates/a11y-client.json). Covers one external GTK4 client only; Qt and GTK3 clients, the installed shell-restart persistence and the paired GNOME capture stay open under #351 |
 | V-WINDOW-MENU | After the desktop gates, on the HID tablet, a fresh main `tuna-vm-desktop-gates` GTK fixture, its original rectangle read once it is focused and drawn (the compositor lists a toplevel from creation at a provisional 800×600 with no buffer and places it at the client's size on its first buffered commit, so only that rectangle was ever on screen; run 46216730804 compared against the provisional one): a QMP right click on its header bar's empty left end opens GNOME 51's window menu, read by its fixed labels (Take Screenshot, Hide, Maximize, Move, Resize, Always on Top, Always on Visible Workspace, Close, in that order, none greyed out) inside the menu's own `Window Menu` toplevel of the shell's AT-SPI tree only, as GNOME's window menu is its own BoxPointer actor (`windowMenu.js`), so another toplevel's Close, such as a notification banner's, neither stands in for the menu's nor counts as a second one; clicks on its rows at the `tuna-window-menu` overlay's origin plus their window-relative extents: Always on Top puts the window in the snapshot's `above` and, chosen again, takes it out; Maximize fills the work area, after which the menu offers Restore and greys out Always on Top, and Restore returns the original rectangle; Hide minimizes it and a click on its overview preview brings it back; Close removes the window and ends the app (wm-gates/window-menu*.json) |
 | V-X11-INPUT-FOCUS | A plain Xlib window (`tuna-vm-wm-gates --x11-window`, ctypes libX11, ICCCM input hint set, as xev in the nested proof) on the session's reserved display: once the compositor focuses it, the X server's input focus (`XGetInputFocus`) is that window, not PointerRoot; with the pointer moved off it a QMP key reaches it (wm-gates/x11-focus.json) |
 | V-X11-ICONIC | The same window: NormalState without `_NET_WM_STATE_HIDDEN` when mapped; Super+H, the window menu's Hide (Alt+Space, then a click on the row) and the client's own `XIconifyWindow` (WM_CHANGE_STATE IconicState) each make it `WM_STATE` IconicState with `_NET_WM_STATE_HIDDEN` and minimized in the snapshot; a click on its overview preview and Alt+Tab make it NormalState without (wm-gates/x11-iconic.json) |
 | V-X11-RESTART | SIGTERM to the compositor's one Xwayland child: its X11 window leaves the snapshot, every native window keeps its ID, `x11_ready` returns with one new Xwayland child on the same display (and a new `ibus-x11` when one ran), the old client exits, and a new Xlib client on that display maps and takes focus (wm-gates/x11-restart.json). Xwayland stays running for the rest of the lifecycle; the VT and sleep comparisons compare app windows and processes, not it |
+| V-WORKSPACES-FIXED | A fresh `bystander` GTK fixture and GNOME's Multitasking keys set as the session user through `tuna-vm-wm-gates wm-multitasking` (only `num-workspaces`, `dynamic-workspaces` and `workspaces-only-on-primary`, each value validated): `num-workspaces` 4 with `dynamic-workspaces` off leaves four workspaces in the snapshot and Super+Shift+End (QMP) puts the window on the 4th; `num-workspaces` 2 moves the same window to the new last workspace; `dynamic-workspaces` on is applied live; Super+Shift+Home brings the window back, and the user's own values are restored whatever happened (wm-gates/workspaces-fixed.json). Installed counterpart of G-WS-FIXED (P-WM-08) |
 | V-A11Y-TREE | After the desktop gates, `scripts/lib/vm_shell_gates.py` with its own main and bystander fixtures: the shell's showing, named AT-SPI nodes (role, name, top-level frame, in tree order) at the panel, the overview with a window preview hovered and quick settings (Super+S) carry every frame and control of the nested goldens `tests/a11y/{panel,overview,quick-settings}.txt` in the golden's order. The dash's app buttons and the hovered preview's Close depend on what is installed; the audio, brightness, Wi-Fi, wired, Bluetooth, printer, mobile and power-mode tiles depend on the machine's services and must be whole (tile and its menu) or absent; the sound output menu button shows only with more than one output device (gnome-shell 51 volume.js:173) (shell-gates/a11y-*.json) |
 | V-NOTIFY | `notify-send -a "Tuna VM Gates"` as the session user, a session-bus monitor recording `ActionInvoked` and `NotificationClosed`: the banner (layer `tuna-shell-banners`) shows top centre under the bar; the pointer moved onto it expands it to its action button and holds it (GNOME 51 shows a banner's actions only expanded, messageList.js:628-649, and expands it under the pointer, messageTray.js:1105-1108); a second notification waits while it shows (one banner at a time); a QMP click on the action reaches the app (`ActionInvoked open`) and the queued banner shows; Super+N focuses it and Delete closes it (reason 2); Super+N then Escape expires the next (reason 1); a low-urgency one never banners (shell-gates/notify-*.json) |
 | V-NOTIFY-DND | Do Not Disturb by keys (Super+S, Shift+Tab to the tile, Return): the tile reads checked and `show-banners` false; two notifications banner nowhere but Super+V lists them as one collapsed per-app group showing the newest card; Tab and Return expand it under Collapse, Escape collapses it in the open menu, Clear empties the list; a critical one still banners; the tile off restores `show-banners` and banners (shell-gates/dnd-list.json) |
@@ -1208,6 +1331,9 @@ feature tour:
 | V-POWER-OFF-DIALOG | As V-RESTART-DIALOG for Power Off…: `org.gnome.SessionManager.Shutdown`, `Open(1, 0, 60, …)`, "The system will power off automatically in 60 seconds" stepping to 50, Cancel by Return, `Shutdown` failed as cancelled, logind untouched |
 | V-LOGOUT | Both lanes use the shell's power menu by physical keys (#589), as V-RESTART-DIALOG runs Restart…: the shell must ask `org.gnome.SessionManager.Logout(0)`, the compositor's manager must answer it once its `Open(0, 0, 60, …)` has put the dialog up, counting down from 60 with Cancel focused, and the session must outlive that countdown, whose expiry confirms the logout (the greeter may only return at least 55 s after the dialog opened). Within 30 s of the logout taking effect (90 s from the menu dialog's opening) GDM's non-root gnome-shell greeter in its active gdm-launch-environment session repaints the greeter frame captured before login and no original compositor survives. That pre-login frame is the first painted one (at least 8 quantized colors) that the next frame confirms settled within the same 5% tolerance, inside the unchanged greeter deadline; a greeter that never paints fails the login rather than leaving a black reference. A logind `Session.Terminate` substitute or historical published build does not pass |
 | V-X11-CLEANUP | Before that Log Out the session user owns an X socket (`/tmp/.X11-unix/X<n>`, reserved by the compositor at startup) and its display lock (`/tmp/.X<n>-lock`); after V-LOGOUT's greeter and the Orca departure probes, the session user owns none (polled for up to 10 s; a greeter's own socket on the same number belongs to its user, not the session's), as the nested G-X11-CLEANUP requires of the compositor's orderly shutdown. Xwayland is running at that point since V-X11-RESTART (lifecycle/x11-cleanup.json) |
+| V-LOCKDOWN-SHOW-PASSWORD | On the real lock screen's `Password` entry (`GtkPasswordEntry`, `scripts/lib/vm_lockdown_gates.py`): clicking the peek icon reveals the typed text, observed through the entry's exposed AT-SPI text (one repeated invisible character while masked, clear text once revealed; the entry always reports the `password text` AT-SPI role, revealed or not, and has no text descendant, so the role is the masked signal in every state and the text is the reveal signal, with the peek label's `Show Text` -> `Hide Text` flip reported alongside it), setting `disable-show-password` true hides the icon and re-masks the entry (`password text`) live, clicking the old spot keeps it masked, and resetting restores the peek icon with its `Show Text` label (lockdown-gates/show-password.json) |
+| V-LOCKDOWN-USER-SWITCH | With a temporary second account (`HasMultipleUsers=true` on `seat0`, retired in `finally` before V-LOGOUT): `Switch User…` shows in the power menu and `Log in as another user` shows on the lock screen; flipping `disable-user-switching` true hides both live (in the open power menu and while locked), and resetting restores both (lockdown-gates/user-switch.json) |
+| V-LOCKDOWN | After V-LOGOUT, configures an administrator-locked dconf system database (`/etc/dconf/profile/user` with `system-db:tuna-vm-lockdown`, `/etc/dconf/db/tuna-vm-lockdown.d/` and `locks/` locking all six desktop lockdown keys) and logs back in via GDM (`scripts/lib/vm_lockdown_gates.py`). Proves `gsettings writable` is false and `gsettings set` is refused for all six keys; `disable-lock-screen` hides Lock Screen and refuses Super+L and `org.gnome.ScreenSaver.Lock`; `disable-log-out` hides Log Out…/Restart…/Power Off… (keeping Suspend) and refuses `CanShutdown`/`Logout`; `disable-user-switching` hides `Switch User…` even with a second account present; `disable-command-line` refuses Alt+F2; `disable-save-to-disk` keeps Shift+Print clipboard-only, refuses the installed `xdg-desktop-portal-gnome` identity (`/usr/libexec/tuna-vm-identity-probe.so`) on `org.gnome.Shell.Screenshot.Screenshot`, and refuses live screencast starts (`Screencast Failed to Start` and `org.gnome.Shell.Screencast` `AccessDenied`). Restores the profile, database and account in `finally` (lockdown-gates/locked-dconf.json). The owner-side `gsettings` queries wait, bounded, for the owner's systemd user manager to drain the logout's job queue; a query that still hangs is reported with its processes' wait channels and retried once, and a second hang fails the gate |
 
 The custom-acceleration cohort is selected by pointer class and
 `accel_custom_available`, not by device name alone. QEMU exposes relative

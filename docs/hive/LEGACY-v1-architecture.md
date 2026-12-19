@@ -11,23 +11,23 @@ title: "LEGACY v1 architecture"
 
 ## Two scheduling models
 
-hive supports two fundamentally different ways to drive an agent. Choose based on how much control you want to keep.
+hive supports two different ways to drive an agent. Choose based on how much control you want to keep.
 
 ### Model A — Self-scheduling (/loop cron)
 
 The agent registers its own cron job (`/loop 15m …`) and fires on that cadence indefinitely. The supervisor's only job is to keep the session alive and respawn it if it crashes. Low operator involvement; the agent runs autonomously.
 
-**Best for:** Single-agent setups, batch jobs, anything where the cadence is fixed and you trust the agent to stay on task.
+**Best for:** Single-agent setups, batch jobs, anything where the cadence does not change and you trust the agent to stay on task.
 
 ### Model B — EXECUTOR MODE (supervisor-driven)
 
-The agent starts, reads its policy, then **waits at the prompt** for the supervisor to send work orders via `tmux send-keys`. No cron, no self-scheduling. The supervisor (another Claude Code session, a script, or a human) decides when to fire and what to do.
+The agent starts, reads its policy, then **waits at the prompt** for the supervisor to send work orders via `tmux send-keys`. No cron, and the agent does not schedule itself. The supervisor (another Claude Code session, a script, or a human) decides when to fire and what to do.
 
-**Best for:** Multi-agent setups where you want a single controller to prioritize across several agents, production workflows where you need to inspect output before triggering the next step, or any situation where the agent kept re-starting its own loop despite being told not to.
+**Best for:** Multi-agent setups where one controller sets priorities across several agents. Also good for production workflows where you inspect output before the next step starts. Use it too when the agent starts its own loop again after you told it not to.
 
-> **Gotcha — session restore bakes in old crons.** Claude Code restores its previous conversation context on respawn. If the agent ever registered a `/loop` cron before, that cron comes back in the restored context even if the new `AGENT_LOOP_PROMPT` says not to. The preferred fix is to enforce EXECUTOR MODE via policy files the agent re-reads on every firing — not by having the supervisor send a cron-nuke message. Supervisor should never inspect or delete crontabs; policy is the enforcement mechanism.
+> **Gotcha — session restore bakes in old crons.** Claude Code restores its previous conversation context on respawn. If the agent ever registered a `/loop` cron before, that cron comes back in the restored context even if the new `AGENT_LOOP_PROMPT` says not to. The best fix is to enforce EXECUTOR MODE in policy files that the agent re-reads on every run. Do not make the supervisor send a message that deletes the cron. Supervisor should never inspect or delete crontabs; policy is the enforcement mechanism.
 
-> **Gotcha — tmux `-l` makes Enter literal.** When dispatching work orders, always split text and Enter into **two separate** `tmux send-keys` calls:
+> **Gotcha — tmux `-l` makes Enter literal.** Send work orders as **two separate** `tmux send-keys` calls. Use one call for text and one for Enter:
 >
 > ```sh
 > tmux send-keys -t session -l "do the thing"
@@ -35,7 +35,7 @@ The agent starts, reads its policy, then **waits at the prompt** for the supervi
 > tmux send-keys -t session Enter
 > ```
 >
-> Combining them as `tmux send-keys -t session -l "do the thing" Enter` sends the word "Enter" as part of the literal text, leaving the agent stuck with text in its input box.
+> If you join them as `tmux send-keys -t session -l "do the thing" Enter`, tmux sends the word "Enter" as literal text. The agent then stays stuck with text in its input box.
 
 ---
 
@@ -43,7 +43,7 @@ The agent starts, reads its policy, then **waits at the prompt** for the supervi
 
 v2 runs the dashboard/API service, agent manager, governor, policy resolver, and optional contributor hub from the Go server plus the Node reverse proxy in `src/proxy`. Operators automate it through the dashboard API or `hivectl`, the non-interactive CLI documented in [`src/docs/hivectl.md`](https://github.com/tuna-os/hive/blob/v4/src/docs/hivectl.md).
 
-Agent behavior is controlled by layered config and policy templates: see [`src/docs/agent-configuration.md`](https://github.com/tuna-os/hive/blob/v4/src/docs/agent-configuration.md), [`src/policies/README.md`](https://github.com/tuna-os/hive/blob/v4/src/policies/README.md), and [`docs/backend-setup.md`](https://github.com/tuna-os/hive/blob/v4/docs/backend-setup.md).
+The behavior of an agent comes from layered config and policy templates: see [`src/docs/agent-configuration.md`](https://github.com/tuna-os/hive/blob/v4/src/docs/agent-configuration.md), [`src/policies/README.md`](https://github.com/tuna-os/hive/blob/v4/src/policies/README.md), and [`docs/backend-setup.md`](https://github.com/tuna-os/hive/blob/v4/docs/backend-setup.md).
 
 ---
 
@@ -143,7 +143,7 @@ sequenceDiagram
 
 ## Multi-agent topology
 
-When running several agents on the same machine, the EXECUTOR pattern lets a single supervisor session coordinate all of them without the agents conflicting:
+When several agents run on one machine, the EXECUTOR pattern lets a supervisor session coordinate all of them. The agents do not conflict:
 
 ```
 ┌─────────────────────────────────────┐
@@ -164,8 +164,8 @@ Each agent:
 - Has its own tmux session and systemd service
 - Reads its own policy file from the shared memory directory
 - Writes to a shared work ledger (`bd` / beads) using `--actor <name>` to claim work
-- Skips items already claimed by another actor (`bd list --actor=<other> --status=in_progress`)
-- Notifies the operator via ntfy for decisions that require human judgment
+- Skips items that another actor already claimed (`bd list --actor=<other> --status=in_progress`)
+- Notifies the operator via ntfy for decisions that need human judgment
 
 Renew timers are **disabled** for all agents in EXECUTOR MODE. The supervisor sends a fresh startup + cron-nuke on every respawn automatically.
 
@@ -173,22 +173,22 @@ Renew timers are **disabled** for all agents in EXECUTOR MODE. The supervisor se
 
 ## What this deliberately does NOT handle
 
-- **Remote box offline / network partition.** If the whole machine is down, there's no process left to push a stall alert. A secondary watcher outside the box (uptimerobot, healthchecks.io, your laptop) is the correct answer, and is out of scope for this repo.
+- **Remote box offline / network partition.** If the whole machine is down, there's no process left to push a stall alert. Use a second watcher outside the box (uptimerobot, healthchecks.io, your laptop). That is out of scope for this repo.
 - **ntfy.sh downtime.** Free tier, rare, tolerable. Self-host or swap the transport if you need SLAs.
-- **Agent logic bugs.** If the agent decides to do nothing forever but remembers to write the heartbeat, the healthcheck won't catch it. The log format in your policy file should include non-trivial counts (repos scanned, actions taken) so you can spot a "no-op loop" visually.
+- **Agent logic bugs.** If the agent does nothing but still writes the heartbeat, the healthcheck does not catch it. Put counts in the log format in your policy file (repos scanned, actions taken). Then you can see a "no-op loop".
 - **Secrets management.** Don't put credentials in `agent.env`. The agent should source them from its own credential store (`~/.claude/.credentials.json` for Claude Code, vault / secrets manager for anything else).
 
 ---
 
 ## Reference deployment: hybrid local scanner + GitHub responders
 
-Models A and B both put the AI agent on a periodic loop. A third pattern — used in production on [KubeStellar](https://kubestellar.io) — **decouples scanning from fixing**:
+Models A and B both put the AI agent on a periodic loop. A third pattern, used in production on [KubeStellar](https://kubestellar.io), **separates the scan from the fix**:
 
-- A lightweight **bash scanner** runs on a fixed timer (launchd or systemd), polling GitHub for open issues/PRs and writing state to a **SQLite database**. No LLM needed.
+- A lightweight **bash scanner** runs on a fixed timer (launchd or systemd). It polls GitHub for open issues/PRs and saves state to a **SQLite database**. No LLM needed.
 - The **AI agent** reads the database when triggered (by skill invocation, `/loop` cron, or EXECUTOR work order) and fixes what's actionable.
-- **GitHub Actions workflows** on the repo auto-file issues when workflows fail, creating a feedback loop where the scanner picks up the new issue on its next cycle.
+- **GitHub Actions workflows** on the repo auto-file issues when workflows fail. This makes a feedback loop: the scanner finds the new issue on its next cycle.
 
-This is not a new scheduling model — it's a **composition** of the existing patterns with a deterministic scanner in front and GitHub as an event source.
+This is not a new schedule model. It **combines** the existing patterns, with a deterministic scanner in front and GitHub as an event source.
 
 ### Why this pattern exists
 

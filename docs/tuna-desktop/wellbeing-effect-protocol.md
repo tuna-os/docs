@@ -1,5 +1,5 @@
 ---
-sidebar_position: 64
+sidebar_position: 75
 title: "wellbeing effect protocol"
 ---
 

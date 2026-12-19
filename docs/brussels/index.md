@@ -37,10 +37,6 @@ Never post account credentials or API keys in issues or pull requests.
 
 ## Quick Start
 
-> **Not published yet:** `ghcr.io/tuna-os/brussels` has no public image yet.
-> Until it has, use the earlier name `ghcr.io/tuna-os/xfce-linux` with the
-> same tags. It gets the same image.
-
 ```bash
 # Pull the image
 podman pull ghcr.io/tuna-os/brussels:latest
@@ -96,21 +92,24 @@ cosign verify ghcr.io/tuna-os/brussels:latest \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-The identity ends in `@refs/heads/main` on purpose. Nightly and stable ISOs are
-both signed by the workflow file on `main`. A signature from the same workflow
-on another branch does not pass this check.
+The identity ends in `@refs/heads/main` on purpose. A signature from the same
+workflow on another branch does not pass this check.
 
 Images from before this change have no signature, and the command fails for
 them. See [`docs/signing.md`](https://github.com/tuna-os/brussels/blob/main/docs/signing.md) for `:stable`, the variants,
 and the limits. `bootc` does not enforce this signature.
 
-**Live ISO signatures** (`.sig` and `.cert` files accompany each dated ISO,
-such as `xfce-linux-live-<date>-<sha>.iso.sig`):
+**Live ISO signatures.** Only a manual dispatch of `build-iso.yml` on `main`
+with `sign=true` signs the ISO. That run keeps two Actions artifacts. The
+artifact `xfce-linux-live-<date>-<sha>.iso` holds `xfce-linux-live.iso`. The
+artifact `signature-xfce-linux-live-<date>-<sha>.iso` holds
+`xfce-linux-live.iso.sig` and `xfce-linux-live.iso.cert`. Put the three files
+in one directory, then run:
 
 ```bash
-cosign verify-blob xfce-linux-live-<date>-<sha>.iso \
-  --certificate xfce-linux-live-<date>-<sha>.iso.cert \
-  --signature xfce-linux-live-<date>-<sha>.iso.sig \
+cosign verify-blob xfce-linux-live.iso \
+  --certificate xfce-linux-live.iso.cert \
+  --signature xfce-linux-live.iso.sig \
   --certificate-identity-regexp '^https://github\.com/tuna-os/(brussels|xfce-linux)/\.github/workflows/build-iso\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```

@@ -357,7 +357,7 @@ Compass reads theme files in the same format as Vicinae, so a Vicinae theme work
 
 ## Privacy
 
-Compass sends no telemetry. On its own, it makes two kinds of request:
+Compass sends no telemetry. On its own, it makes three kinds of request:
 
 - It asks Compass's GitHub releases whether a newer version is out, at most every six hours. Turn
   this off with **Check for updates** in Settings, or `launcher.check_for_updates` in the
@@ -367,6 +367,14 @@ Compass sends no telemetry. On its own, it makes two kinds of request:
   you convert one and the rates are a day old. Nothing is downloaded if you never convert a
   currency. To stop it entirely, set `COMPASS_DISABLE_AUTO_RATE_REFRESH=1` in Compass's
   environment; conversions then use the last rates downloaded, if any.
+- For the icon of a website, it asks a favicon service, `twenty-icons.com` unless you choose
+  another. This happens when Clipboard History lists a web link you copied, and when root search
+  shows a shortcut that uses its site's icon, which is the default for a web link. The request
+  carries the link's host name, such as `example.com`, and nothing else of the link; that
+  includes the names of sites on your own network. A fetched icon is kept in
+  `$XDG_CACHE_HOME/compass/images` and not asked for again. To stop it, set
+  `"favicon_service": "none"` in `compass.json` and restart Compass; links then show a generic
+  icon. `"google"` asks Google's favicon service instead.
 
 Everything else happens only when you ask for it, such as browsing the Vicinae Store or the
 Raycast Store and installing an extension. What an installed extension does is up to it.

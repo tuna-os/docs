@@ -1,5 +1,5 @@
 ---
-sidebar_position: 35
+sidebar_position: 44
 title: "portal service channel"
 ---
 
@@ -74,6 +74,8 @@ Native tests connect a genuinely separate child process to a Unix listener and r
 ## Introspect desktop dimensions
 
 `org.gnome.Shell.Introspect.ScreenSize` follows the bounding logical desktop layout rather than selecting the primary monitor. The compositor publishes the same logical output inventory used for placement, translating negative origins for the size calculation and including gaps; mirrored output geometry is counted once. Empty output layouts return zero dimensions, and calculations use wider intermediates with the D-Bus signed-integer limit. Initial reads use the current layout even before the service thread starts.
+
+Introspect ScreenSize is the union of logical monitors, with one standard `PropertiesChanged` per effective change, proven by G-INTROSPECT-SIZE (#412) and V-INTROSPECT-SCREEN / V-MULTI-OUTPUT on marlin-vm (#910). `xdg-desktop-portal-gnome` does not read ScreenSize (its [`shellintrospect.c`](https://gitlab.gnome.org/GNOME/xdg-desktop-portal-gnome/-/blob/main/src/shellintrospect.c) reads only `animations-enabled` and the window list), so no separate portal-consumer gate exists, and V-INTROSPECT-SANDBOX covers the portal's real use of Introspect (`Background.GetAppState`). Still to do: rerun V-INTROSPECT-SCREEN and V-MULTI-OUTPUT on a published Marlin image carrying v1.0.0-beta.4 or later (#411); physical hotplug, rotation and EDIDs belong to #1049.
 
 The runtime emits standard `PropertiesChanged` notifications only when the effective dimensions change. The candidate graphical `G-INTROSPECT-SIZE` journey subscribes a real Gio client before GNOME `ApplyMonitorsConfig`, then checks initial property reads and the actual fractional-scale/restoration notifications. Headless compositor-state regressions separately cover negative origins, primary changes, logical resizing, mirrored layouts, translations, disconnects and coordinate extremes. Current-head execution must pass before qualification; this does not establish shipped-image multiple-output, rotation or physical hotplug acceptance in #411/#342.
 

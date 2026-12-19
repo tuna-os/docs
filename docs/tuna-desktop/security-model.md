@@ -1,5 +1,5 @@
 ---
-sidebar_position: 45
+sidebar_position: 54
 title: "security model"
 ---
 
@@ -101,13 +101,12 @@ the owner has not decided. Everything below describes what the code on
 | GDM | Login authentication; starts `tuna-session` from `share/wayland-sessions/tuna.desktop` | Platform. Since #866 GDM is the only supported login path. Tuna Desktop ships no greeter. | `share/wayland-sessions/tuna.desktop` |
 | `tuna-compositor` | Everything below. Owns focus, stacking, input routing, the lock flag, capture authorization and privileged protocol exposure ([architecture](https://github.com/tuna-os/tuna-desktop/blob/main/docs/architecture.md#process-and-authority-boundaries)) | The trusted computing base of the session | `crates/compositor` |
 | Private PAM helper | Running the `tuna-lock` PAM transaction | Re-executes the compositor's own held image. It never takes an executable path from UI, environment or configuration ([private PAM helper](https://github.com/tuna-os/tuna-desktop/blob/main/docs/security/private-pam-helper.md)). | `crates/compositor/src/pam_helper.rs` |
-| Supervised shell (`tuna-shell-gtk` by default, legacy `tuna-shell-host`) | UI intent, lock surfaces, layer surfaces (panel, overview, banners, dialogs), the shell's own capture UI | PID of the compositor's own shell child (`Authority::publish`, `runtime.rs:4881-4890`); for its Wayland connection, the accepted peer's PID at connect time (`runtime.rs:1169-1171`). Between restarts no process is trusted. | `crates/shell-gtk`, `crates/shell-host` |
+| Supervised shell (`tuna-shell-gtk`) | UI intent, lock surfaces, layer surfaces (panel, overview, banners, dialogs), the shell's own capture UI | PID of the compositor's own shell child (`Authority::publish`, `runtime.rs:4881-4890`); for its Wayland connection, the accepted peer's PID at connect time (`runtime.rs:1169-1171`). Between restarts no process is trusted. | `crates/shell-gtk`, `crates/shell-host` |
 | Compositor's IBus bridge | Typing for other clients (virtual keyboard, and on-screen-keyboard text over the private `tuna_osk_input_v1`) | A Wayland connection the compositor inserts itself with the `ime_bridge` flag (`ime.rs:360`, `lib.rs:328-331`) | `crates/compositor/src/ime.rs`, `osk_ime.rs` |
 | GNOME portal backend (`xdg-desktop-portal-gnome`) | Consent broker for ScreenCast, Screenshot and RemoteDesktop | Caller's bus-authenticated PID resolves to a root-owned, non-group/world-writable installed executable, and the caller currently owns `org.freedesktop.impl.portal.desktop.gnome` (`capture_security.rs:176-277`) | `crates/compositor/src/capture_security.rs` |
 | GNOME providers (Nautilus file chooser, global-shortcuts provider) | Opening an ordinary display connection, and `mutter_x11_interop` | Same installed-executable check for the requested service type only (`capture_security.rs:9-40`). Confers no capture or input authority ([service channel](https://github.com/tuna-os/tuna-desktop/blob/main/docs/portal-service-channel.md)). | `crates/compositor/src/mutter.rs:198-293`, `x11_interop.rs` |
 | Applications | Nothing beyond their own surfaces | Ordinary clients. Discovered Flatpak/Snap identity is metadata only ([service channel](https://github.com/tuna-os/tuna-desktop/blob/main/docs/portal-service-channel.md#optional-gnome-sandbox-identities-410)). | `crates/compositor/src/sandbox_identity.rs` |
-| Extension scripts (current) | A bar cell, a dock badge and notes in the legacy shell | In-process Rhai inside `tuna-shell-host` | `crates/shell-host/src/extensions.rs` |
-| Tuna extensions (API v1, experimental) | Declarative top-bar, Quick Settings and notification contributions, and hiding the tray items their manifest names, within declared, revocable capabilities | A separate process the shell launched itself, on an inherited socket pair (no connectable path); every request passes the broker's capability, size and rate checks. No display connection, control socket or capture authority. Not OS-sandboxed in v1: same-user filesystem and network, as [ADR 0010](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0010-same-uid-trusted-identity.md) scopes. | `crates/extension`, `crates/shell-gtk/src/extensions/`, [extensions](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extensions.md#tuna-extensions-api-v1) |
+| Tuna extensions (API v1, experimental) | Declarative top-bar, Quick Settings and notification contributions, and hiding the tray items their manifest names, within declared, revocable capabilities | A separate process the shell launched itself, on an inherited socket pair (no connectable path); every request passes the broker's capability, size and rate checks. A notification button press reaches an extension only when that extension sent that action on that notification (at most 3, bounded text). No display connection, control socket or capture authority. Not OS-sandboxed in v1: same-user filesystem and network, as [ADR 0010](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0010-same-uid-trusted-identity.md) scopes. Its output goes to the journal under its manifest id with level prefixes off, which grants nothing a user process lacks. | `crates/extension`, `crates/shell-gtk/src/extensions/`, [extensions](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extensions.md#tuna-extensions-api-v1) |
 
 ### Shell control socket
 
@@ -180,6 +179,15 @@ owner's enter event therefore excludes lock-held keys. Quarantine suppresses
 their repeats and eventual releases for ordinary session clients and shortcuts
 until genuine key-up; a fresh press can then route normally. Physical pressed
 state and XKB state remain intact, without synthetic modifier releases.
+
+While locked, no focus change reaches the seat at all: window activation
+and mapping update the model only, and a popup grab from any client other
+than the lock owner's is dismissed. The focus chosen behind the lock
+applies at unlock, after the quarantine above, so no enter event behind
+the lock lists lock-held keys. Unlocked, a popup grab must be earned the
+way Mutter requires (`meta_wayland_seat_can_popup`): the requesting
+client holds input focus or presents the serial of a press delivered to
+it; anything else is dismissed without focus.
 
 Keys the IBus bridge returns from its input-method grab are bound by the
 same boundary. Each routed key records the lock generation it was routed
@@ -299,12 +307,47 @@ Each interface checks its caller itself. The main policies:
 | `org.gnome.Mutter.ServiceChannel` | compositor | Same-user caller. Typed connections require the installed provider for that type. |
 | `org.gnome.Shell.Introspect` | compositor | Shell (its declared unique bus names) or authenticated installed portal (`capture_security::Authority::admit`). Denied while locked. `TUNA_INTROSPECT_UNRESTRICTED=1` (test/development "unsafe mode") allows metadata only while unlocked (`introspect.rs`). |
 | `/org/gnome/Shell/Introspect` on `org.gnome.Shell` | GTK shell relays to the compositor | The shell holds no window data and decides nothing: it forwards each call to the compositor's `org.tuna.Introspect` with the original caller's unique name. The compositor answers only when the relay is a unique name the supervised shell declared and the original caller passes the `org.gnome.Shell.Introspect` rule above (`Authority::admit_forwarded`; `shell-gtk/src/introspect_forward.rs`). |
+| `org.tunaos.compass.Shell.Windows` at `/org/tunaos/compass/Shell/Windows` on `org.gnome.Shell` (Compass's window contract, version 4) | GTK shell, caller identity from the compositor | `Version` is public. Every method is refused while locked (checked before and after identification). The shell asks the compositor's `org.tuna.Introspect.CallerAppIdFor` for the caller's app id. Only the supervised shell may ask; the compositor reads it from the caller's Flatpak metadata or systemd `app-*.scope` behind a pidfd (`sandbox_identity::discover_app_id`, the clipboard API's identity), never from the caller's claim. The id must be in `org.tuna.shell.launcher list-windows-allowed-clients` (the `list-windows` grant; empty by default, Ohio pre-grants `org.tunaos.compass`). An id in `list-windows-denied-clients` or an unidentified caller is refused. Any other app is refused and the user is asked once, and the answer is saved to those keys. Lists come from the shell's mirror of the compositor's windows. Activation uses the compositor-minted token, as the dock does; close sends `xdg_toplevel.close` (`shell-gtk/src/compass_windows.rs`, `windows_consent.rs`; unit tests `refused_without_a_grant_then_asked_and_allowed_once_granted`, `refused_while_locked_even_with_a_grant`). |
 | `org.gnome.Shell` (OSD, search, app grid) | GTK shell | Caller must own `org.gnome.Settings`, `org.gnome.SettingsDaemon.MediaKeys` or the GNOME portal name, as GNOME's `DBusSenderChecker`. `TUNA_SHELL_DBUS_UNRESTRICTED=1` disables this for harnesses (`shell-gtk/src/shell_dbus.rs:27-31`, `374-378`). |
 | `org.gnome.Shell.NetworkAgent` (system bus) | GTK shell | Only NetworkManager's current unique owner ([network agent](https://github.com/tuna-os/tuna-desktop/blob/main/docs/network-agent.md)). |
+| `org.gtk.MountOperationHandler` (`AskPassword`, `AskQuestion`, `ShowProcesses`, `Close`) | GTK shell | Same-user caller (ADR 0010). Open prompts are keyed by the caller's unique bus name and its object id, so a second caller using the same id gets its own prompt and never the answer to another's; `Close` ends only the calling sender's prompts; a sender's prompts close when it leaves the bus; at most 8 per sender and 32 in all, a call over the cap is answered ABORTED (`shell-gtk/src/mount_handler.rs`, `Prompts`; unit tests `a_second_caller_with_the_same_id_gets_its_own_prompt`, `close_and_a_vanished_sender_take_only_their_own_prompts`, `open_prompts_are_capped_per_sender_and_in_all`). |
 | `org.freedesktop.impl.portal.Access` | shell (`org.freedesktop.impl.portal.desktop.tuna`) | Always answers "cancelled", so the requester is refused (`shell-host/src/lockdown.rs:66-83`). |
 
 Neither `UNRESTRICTED` variable is set by the packaged session
 (`share/wayland-sessions/tuna.desktop`, `crates/compositor/src/bin/tuna-session.rs`).
+
+### Decorating shell controls
+
+Extension API v1 `decorate-shell` lets an extension add a tone and a
+badge to a shell-owned control. The risk is spoofing: an extension could
+tint the power button red to frighten a user into restarting. The
+mitigations are attribution and revocation, which the maintainers
+accepted for this surface (#1972):
+
+- **A short allowlist.** One anchor: `quick-settings-power`. Adding
+  `clock` or any other needs its own issue and an entry here approved by
+  a maintainer; `Anchor::ALL` is the only list (`crates/extension/src/decoration.rs`).
+  With no battery the pill is hidden and the same anchor marks the
+  shutdown button beside it; its action and accessible name stay the
+  shell's.
+- **Tone and badge only.** Tones are `accent`, `warning`, `error`; the
+  badge is a dot or a count of at most two digits. The shell renders
+  them. The control's label, icon, action and accessible name are not
+  reachable.
+- **Always attributed.** The accessible description names the extension
+  ("marked by Power Status"), and the Extensions window shows who owns
+  each anchor.
+- **Visible at enable time.** The capability prompt names each anchor.
+- **One owner per anchor.** The most recently enabled extension wins.
+- **Immediate revocation.** Quarantine, safe mode, disabling, a crash and
+  revoking the capability remove the decoration at once.
+- **Never on the lock screen or greeter.** Those surfaces do not host
+  the anchors.
+
+Evidence: unit tests in `crates/extension/src/decoration.rs`,
+`crates/extension/src/broker/tests.rs` (allowlist, tone, badge, one per
+anchor, revocation) and `crates/extension/src/capability.rs` (the prompt
+names every anchor).
 
 ### Native CI reference observer (not product authority)
 
@@ -357,7 +400,7 @@ UI classification remain required for both legs.
 
 | Area | Today on `main` | Target |
 |---|---|---|
-| Extensions | The default GTK shell runs Tuna extensions (API v1) as separate processes behind a capability broker: declarative contributions only, no display connection, control socket or capture, with crash, hang, flood and size containment and revocable grants. They are not OS-sandboxed: the user's files and network stay reachable. Rhai scripts still run in-process in the legacy `tuna-shell-host`. | Separate, untrusted processes behind a capability broker, with no privileged Wayland socket, native plugin ABI, raw input, clipboard, capture, filesystem or network by default ([architecture](https://github.com/tuna-os/tuna-desktop/blob/main/docs/architecture.md#process-and-authority-boundaries), [extensions](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extensions.md)) |
+| Extensions | `tuna-shell-gtk` runs Tuna extensions (API v1) as separate processes behind a capability broker: declarative contributions only, no display connection, control socket or capture, with crash, hang, flood and size containment and revocable grants. They are not OS-sandboxed: the user's files and network stay reachable. | Separate, untrusted processes behind a capability broker, with no privileged Wayland socket, native plugin ABI, raw input, clipboard, capture, filesystem or network by default ([architecture](https://github.com/tuna-os/tuna-desktop/blob/main/docs/architecture.md#process-and-authority-boundaries), [extensions](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extensions.md)) |
 | Shell identity | PID of the compositor's child, checked on the control socket and for capture | Inherited pre-connected socketpair or another production credential, deferred to spek 004 ([ADR 0005](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0005-control-socket-peer-authentication.md#alternatives-considered)) |
 | Shell supervision | Compositor-owned child with a finite restart budget and capped backoff ([ADR 0003](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0003-nested-supervision-and-recovery.md), `supervise.rs`) | Production supervision and identity are a 004 gate |
 | Activation tokens | Compositor-minted, one-use, 30 s, seat and app-ID bound ([ADR 0002](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0002-shell-control-ipc-envelope.md)) | Binding to `xdg_activation` external tokens deferred to 004 |
@@ -376,7 +419,10 @@ UI classification remain required for both legs.
 - **Name-based allowlists.** The `org.gnome.Shell` allowlist trusts
   whoever owns an allowlisted well-known name, as GNOME does. A same-user
   process that claims `org.gnome.Settings` first passes it. Those methods
-  only show OSDs and open search or the app grid.
+  show OSDs, open search or the app grid, and grab shortcuts: a key with
+  Ctrl, Alt or Super, or a media, function or similar key alone. A caller
+  cannot grab the keys people type with (`shell_dbus.rs`,
+  `caller_may_grab`).
 - **Tuna extensions are not OS-sandboxed.** v1 bounds what an extension
   can do to the shell (capabilities, sizes, rates, heartbeat, restart
   budget) and strips display and control variables from its environment.

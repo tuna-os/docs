@@ -7,6 +7,29 @@ hide_title: true
 status: unknown
 ---
 
+> **Retired.** TunaOS no longer uses this Flatpak remote; it uses
+> [FlatPark](https://dl.flatpark.org/flatpark.flatpakrepo) only. The index at
+> `https://tunaos.org/flatpak/` stays online, frozen, for existing installs, and
+> TunaOS keeps its published data. TunaOS publishes nothing new to it. Do not add
+> the `tuna-os` remote on a new install.
+
+**If you added this remote before, move your apps.** An app that you installed
+from this remote gets no more updates. That includes security fixes. Install
+each app from FlatPark if FlatPark has it. Then remove this remote.
+
+```bash
+# The apps with the origin "tuna-os" are the frozen ones.
+flatpak list --app --columns=application,origin
+flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo
+# Do this for each of those apps. Flatpak keeps the data of the app.
+flatpak uninstall org.tunaos.tavern
+flatpak install flatpark org.tunaos.tavern
+# Flatpak refuses this while an app from the remote is installed.
+flatpak remote-delete tuna-os
+```
+
+Use the scope (`--user` or `--system`) that you used when you added the remote.
+
 Add this remote to install TunaOS Flatpaks:
 
 ```bash
@@ -79,7 +102,16 @@ Never post account credentials or API keys in issues or pull requests.
 
 ---
 
-## How to add a new Flatpak to the TunaOS remote
+## How to add a new Flatpak to the TunaOS remote (deprecated)
+
+> **Deprecated.** Do not use this guide, the `update-flatpak-index` action, or
+> `FLATPAK_INDEX_TOKEN` to publish new apps. TunaOS retired the `tuna-os`
+> Flatpak remote and keeps the served index frozen. Publish new apps to
+> [FlatPark](https://flatpark.org) instead (see FlatPark's
+> [developer guide](https://github.com/flatpark/flatpark/blob/main/docs/developers/your-app.md)
+> and [`publish-action`](https://github.com/flatpark/publish-action)). This
+> section stays here for historical reference and repairs to existing frozen
+> entries only.
 
 ### 1. Fork the upstream app into `tuna-os/`
 
@@ -145,6 +177,11 @@ For apps that need **Node.js** (like Mariner), add a `nodejs` module:
 ```
 
 ### 3. Add a publish workflow
+
+> **Deprecated.** Do not add this workflow to a new repository. It targets the
+> retired `tuna-os` remote and calls the deprecated `update-flatpak-index`
+> action. Use [FlatPark's `publish-action`](https://github.com/flatpark/publish-action)
+> for new apps.
 
 Create `.github/workflows/publish-flatpak.yml`:
 
@@ -236,31 +273,31 @@ jobs:
           fi
 ```
 
-The one supported interface is the `update-flatpak-index` composite action in
-this repository:
-`tuna-os/flatpak-index/.github/actions/update-flatpak-index@<full-commit-sha>`.
-It runs [`scripts/update-index.py`](https://github.com/tuna-os/flatpak-index/blob/main/scripts/update-index.py) from the same
-commit, so there is no copy to keep in step. Pin it to a full commit SHA. The
-action only updates the local index file. Registry login, upload and the index
-commit stay in your workflow, with your credentials.
+The `update-flatpak-index` composite action in this repository
+(`tuna-os/flatpak-index/.github/actions/update-flatpak-index@<full-commit-sha>`)
+is **deprecated** and emits a deprecation warning when a workflow runs it. Do
+not wire new repositories to it, and do not vendor `scripts/update-index.py`
+into new repositories. It stays here temporarily only for repairs to the
+frozen index; new apps publish to [FlatPark](https://flatpark.org).
 
-An authorized maintainer cuts a release when they push a tag named
-`publisher-vX.Y.Z` on a commit that is already on `main`. Consumers still pin
-the commit SHA that the tag points to. To roll back, change the pin to an
-earlier SHA.
+Historically, the action ran [`scripts/update-index.py`](https://github.com/tuna-os/flatpak-index/blob/main/scripts/update-index.py)
+from the same commit (pinned to a full commit SHA) and edited only the caller's
+local index file. Registry login, upload, and the index commit stayed in the
+caller workflow. An authorized maintainer cut a release with a `publisher-vX.Y.Z`
+tag on a `main` commit. Existing publishers in the organization have stopped
+writes to this index. The `tuna-os/.github` copy is also marked retired, and its
+weekly drift check still compares that copy with this file. See
+[AGENTS.md](https://github.com/tuna-os/flatpak-index/blob/main/AGENTS.md#three-copies-of-one-script).
 
-Do not vendor `scripts/update-index.py` into new repositories, and do not copy
-an older version from another app repository — see [App metadata](#app-metadata)
-for why. Existing consumers migrate when they replace the `python3 ...update-index.py`
-step with the action. The `tuna-os/.github` action is a byte-identical copy of
-the script, and the weekly drift check there still compares it and any vendored
-copy with this file. See [AGENTS.md](https://github.com/tuna-os/flatpak-index/blob/main/AGENTS.md#three-copies-of-one-script).
+### 4. Set repo secrets (deprecated)
 
-### 4. Set repo secrets
+> **Deprecated.** Do not create new `FLATPAK_INDEX_TOKEN` secrets. The
+> `tuna-os` remote accepts no new publishers (see
+> [#275](https://github.com/tuna-os/flatpak-index/issues/275)).
 
-- **`FLATPAK_INDEX_TOKEN`**: A fine-grained GitHub PAT with **Contents: read and
-  write** access only to `tuna-os/docs`. Do not reuse a general-purpose CLI or
-  account token.
+- **`FLATPAK_INDEX_TOKEN`** (historical): A fine-grained GitHub PAT with
+  **Contents: read and write** access only to `tuna-os/docs`. Do not reuse a
+  general-purpose CLI or account token.
 
 ```bash
 gh secret set FLATPAK_INDEX_TOKEN --repo tuna-os/<app>
@@ -312,7 +349,7 @@ as a bare application ID with an "Unknown" licence and no screenshots.
   ```
 
   This reports any published image whose metadata is missing from the index, or
-  that has no metadata at all. Run daily by
+  that has no metadata at all. Run it by hand with
   [`check-metadata.yml`](https://github.com/tuna-os/flatpak-index/blob/main/.github/workflows/check-metadata.yml).
 - **Repair an index in place:** `./scripts/enrich-index.py <index-file>`
   reads labels from the registry and writes them back. It only touches listed
@@ -322,6 +359,9 @@ as a bare application ID with an "Unknown" licence and no screenshots.
   does not enforce it yet.
 
 ## Publish, validate, enrich
+
+TunaOS retired new publication to this index; the pipeline below describes how
+historical entries entered the frozen index and how audits check them.
 
 Every entry in the index runs through the same three stages, across two scripts
 that share one job and are deliberately separate:
@@ -352,7 +392,7 @@ enrich-index.py --check   audit: re-reads each image's labels from the registry,
   no copy of the index.
 - **Validate** — `scripts/enrich-index.py --check` re-reads every published
   image's labels from the registry and reports any that are missing or incomplete.
-  It runs daily against the live remote
+  It runs on demand against the live remote
   ([`check-metadata.yml`](https://github.com/tuna-os/flatpak-index/blob/main/.github/workflows/check-metadata.yml)). A failure there
   can also mean a deploy has not propagated, so read it as a monitor result.
 

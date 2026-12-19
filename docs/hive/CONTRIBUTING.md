@@ -3,9 +3,9 @@ sidebar_position: 2
 title: "Contributing"
 ---
 
-Thank you for helping improve KubeStellar Hive. This guide is for contributing code and documentation to this repository. If you want to donate compute to a running hive, see [Contribute to a Hive](https://github.com/tuna-os/hive/blob/v4/README.md#contribute-to-a-hive) instead.
+Thank you for your help with KubeStellar Hive. This guide is for code and documentation changes to this repository. If you want to donate compute to a hive that is live, see [Contribute to a Hive](https://github.com/tuna-os/hive/blob/v4/README.md#contribute-to-a-hive) instead.
 
-**New here?** Start with the [getting-started guide for first-time contributors](https://github.com/tuna-os/hive/blob/v4/docs/getting-started-contributing.md) — it walks the end-to-end journey (finding an issue, local setup, testing without a cluster, key concepts, and what the review/CI process looks like) and links back into this guide for the mechanics.
+**New here?** Start with the [guide for first-time contributors](https://github.com/tuna-os/hive/blob/v4/docs/getting-started-contributing.md) — it covers the full path. It shows how to find an issue, set up locally, and test without a cluster. It also explains key concepts and the review and CI process. It links back to this guide for the details.
 
 ## Contribute compute — no code needed
 
@@ -30,24 +30,24 @@ Never post account credentials or API keys in issues or pull requests.
 
 - `src/` — the current Go module (`github.com/hivecommons/hive`) and the main development target for this repository.
   - `src/cmd/hive` — main Hive binary.
-  - `src/cmd/hivectl`, `src/cmd/apiproxy`, `src/cmd/hive-backup` — supporting command-line tools.
-  - `src/pkg/` — Go packages for agents, GitHub integration, scheduling, policies, dashboards, hubs, backups, and related runtime behavior.
+  - `src/cmd/hivectl`, `src/cmd/apiproxy`, `src/cmd/hive-backup` — command-line tools that support Hive.
+  - `src/pkg/` — Go packages for agents, GitHub integration, the scheduler, policies, dashboards, hubs, backups, and related runtime behavior.
   - `src/policies/` — policy prompts and rule files used by the deterministic/agent pipeline. Treat policy changes like code: review the behavior they enable, test where possible, and explain risk in the PR.
   - `src/deploy/` and `src/examples/` — deployment manifests and example configuration.
   - `src/docs/` — architecture and operator/developer reference material.
   - `src/test/` — integration and regression tests.
 - `bin/` — deterministic pipeline, supervision, enforcement, deployment, and maintainer helper scripts. See [`bin/README.md`](https://github.com/tuna-os/hive/blob/v4/bin/README.md) for the script-by-script index.
-- `config/hive-project.yaml.example` — project metadata for the top-level
-  deterministic shell pipeline; see [config/README.md](https://github.com/tuna-os/hive/blob/v4/config/README.md). This
+- `config/hive-project.yaml.example` — project metadata for the shell pipeline
+  at the top level; see [config/README.md](https://github.com/tuna-os/hive/blob/v4/config/README.md). This
   is separate from the Go runtime config in `src/hive.yaml.example`.
-- `dashboard/`, `docs/`, `config/`, `systemd/`, `launchd/`, and top-level scripts — supporting assets for hub, dashboard, installation, and operational workflows.
-- `Justfile` — contributor relay recipes; see [Just recipes](https://github.com/tuna-os/hive/blob/v4/docs/development.md#just-recipes).
+- `dashboard/`, `docs/`, `config/`, `systemd/`, `launchd/`, and top-level scripts — assets that support the hub, the dashboard, installation, and operations.
+- `Justfile` — contributor relay recipes; see [the recipes](https://github.com/tuna-os/hive/blob/v4/docs/development.md#just-recipes).
 
 ## Branches
 
 Use `v4` as the base branch for Hive work and PRs unless a maintainer asks otherwise. The `main` branch is not the active target for changes.
 
-Before starting work:
+Before you start work:
 
 ```bash
 git fetch origin
@@ -56,7 +56,7 @@ git switch -c <topic-branch> origin/v4
 
 ## Local development
 
-See [docs/development.md](https://github.com/tuna-os/hive/blob/v4/docs/development.md) for the full local setup guide. The short path is:
+See [docs/development.md](https://github.com/tuna-os/hive/blob/v4/docs/development.md) for the complete guide to local setup. The short path is:
 
 ```bash
 cd src
@@ -64,11 +64,11 @@ go build ./...
 go test ./...
 ```
 
-The Go version is declared in [`src/go.mod`](https://github.com/tuna-os/hive/blob/v4/src/go.mod). Install that version or newer compatible tooling before building.
+[`src/go.mod`](https://github.com/tuna-os/hive/blob/v4/src/go.mod) declares the Go version. Install that version or a newer one before you build.
 
 ## Contributor `just` recipes
 
-The root [`Justfile`](https://github.com/tuna-os/hive/blob/v4/Justfile) exposes the public contributor relay workflow. Run `just --list` to see the current recipe signatures; private implementation details are intentionally not listed there.
+The root [`Justfile`](https://github.com/tuna-os/hive/blob/v4/Justfile) exposes the public workflow for the contributor relay. Run `just --list` to see the current recipe signatures; private implementation details are intentionally not listed there.
 
 | Recipe | What it does |
 | --- | --- |
@@ -82,40 +82,40 @@ The root [`Justfile`](https://github.com/tuna-os/hive/blob/v4/Justfile) exposes 
 | `just hive-api <endpoint>` | Calls a hub API endpoint, defaulting to `/status`, using the configured hive URL. |
 | `just hive-api-docs` | Opens the hub API documentation in a browser. |
 
-See [src/docs/contributor-relay.md](https://github.com/tuna-os/hive/blob/v4/src/docs/contributor-relay.md) for the end-to-end contributor relay workflow and Kubernetes workload details.
+See [src/docs/contributor-relay.md](https://github.com/tuna-os/hive/blob/v4/src/docs/contributor-relay.md) for the full workflow of the contributor relay and the Kubernetes workload details.
 
 ## Style and quality
 
 - Format Go changes with `gofmt`.
 - Prefer small, focused PRs with tests or a clear explanation when tests are not practical.
-- Keep configuration values configurable instead of hard-coding environment-specific paths, tokens, or endpoints.
+- Make configuration values configurable. Do not fix paths, tokens, or endpoints for one environment in the code.
 - Do not commit secrets, generated credentials, or local runtime state.
 - For documentation changes, verify every command, path, and branch name you mention.
 
 ## Test policy
 
-**A change to behavior must come with a test that would fail without it.** This
-is the project's standing expectation, not a per-PR negotiation.
+**A change to behavior must come with a test that would fail without it.** The
+project fixes this rule. A PR cannot opt out.
 
-- **Bug fixes** add a test that reproduces the bug — one that fails on the
-  parent commit and passes on the fix. A fix whose test passes either way has
-  not demonstrated it fixes anything.
-- **New functionality** adds tests covering its normal path and the failure
-  modes a caller can actually hit.
+- **Bug fixes** add a test that reproduces the bug. The test fails on the
+  parent commit and passes on the fix. A test that passes
+  in both cases does not prove the fix.
+- **New functionality** adds tests for its normal path and for the failure
+  modes that a caller can hit.
 - **Security-relevant changes** assert the invariant, not the implementation.
-  A test that merely calls a guard proves nothing; it must fail when the guard
-  is removed.
-- **Tests are in scope for review.** A test asserting the wrong thing is worse
-  than no test, because it reports green while the behavior is broken.
+  A test that only calls a guard proves nothing. The test must fail when you
+  remove the guard.
+- **Tests are in scope for review.** A test that checks the wrong thing is worse
+  than no test. It shows green while the behavior fails.
 
-Where a test is genuinely impractical — a change that only affects real cloud
-infrastructure, or a docs-only edit — say so in the PR body and explain what
-you did to verify it instead. "Tests not practical" without that explanation is
+Where a test is genuinely impractical — a change for real
+cloud infrastructure only, or a docs-only edit — say so in the PR body. Explain
+what you did to verify it instead. "Tests not practical" without that explanation is
 a reason for a reviewer to push back.
 
 Static analysis runs in CI (`go vet`, `golangci-lint`, `gosec`, and
 `govulncheck`; see [`.github/workflows/go-security-analysis.yml`](https://github.com/tuna-os/hive/blob/v4/.github/workflows/go-security-analysis.yml)).
-Fix findings rather than suppressing them; when a suppression is genuinely
+Fix findings. Do not suppress them; when a suppression is genuinely
 right, comment why at the suppression site.
 
 ## Optional git hooks
@@ -126,9 +126,9 @@ The repository includes `githooks/post-checkout`. Install it only if you want th
 git config core.hooksPath githooks
 ```
 
-The hook runs after branch checkouts in the primary worktree. It prevents that worktree from staying on a branch other than `main` by printing guidance and checking `main` back out. It is intended for long-running dashboard checkouts where feature work should happen in separate `git worktree add ...` directories. It does not run for file checkouts or linked worktrees, because linked worktrees have a `.git` file instead of a `.git` directory.
+The hook runs after branch checkouts in the primary worktree. It stops that worktree from remaining on a branch other than `main`: it prints guidance and checks `main` out again. Use it for dashboard checkouts that run for a long time, where you do feature work in separate `git worktree add ...` directories. It does not run for file checkouts or linked worktrees, because linked worktrees have a `.git` file instead of a `.git` directory.
 
-If the hook is not installed, normal Git behavior applies. If it blocks a checkout unexpectedly, use a separate worktree from an unprotected checkout or remove the hooksPath setting for repositories where the guard is not desired.
+If the hook is not installed, normal Git behavior applies. If it blocks a checkout unexpectedly, use a separate worktree from an unprotected checkout. Or remove the hooksPath setting for repositories where you do not want the guard.
 
 ## DCO sign-off
 
@@ -138,7 +138,7 @@ Every commit must include a Developer Certificate of Origin sign-off. Use:
 git commit -s
 ```
 
-The sign-off adds a `Signed-off-by:` trailer certifying that you have the right to submit the contribution under this repository's license. If you forget, amend the commit with `git commit --amend -s` and force-push your branch.
+The sign-off adds a `Signed-off-by:` trailer. It certifies that you have the right to submit the contribution under this repository's license. If you forget, amend the commit with `git commit --amend -s` and force-push your branch.
 
 ## Pull requests
 
@@ -147,8 +147,8 @@ The sign-off adds a `Signed-off-by:` trailer certifying that you have the right 
 - Include `Fixes #<issue>` lines for issues the PR closes.
 - Describe what changed, why, and how you tested it.
 - Include the relevant command output or a short note such as `Not run (docs only)` when tests are not applicable.
-- Add a changelog fragment under [`changelog.d/`](https://github.com/tuna-os/hive/blob/v4/changelog.d/README.md) for user-visible changes — features, fixes, security changes, migrations, deprecations, and breaking changes (see "Changelog fragments" below). Routine refactors, test-only changes, and dependency churn are explicitly out of scope — add the `no-changelog` label if the advisory `changelog-fragment-guard` check asks anyway. Do **not** append to `CHANGELOG.md`'s `## Unreleased` section directly: every PR editing that one shared heading is what made unrelated PRs merge-conflict with each other ([#5675](https://github.com/hivecommons/hive/issues/5675)); fragments are compiled into [CHANGELOG.md](https://github.com/tuna-os/hive/blob/v4/CHANGELOG.md) automatically at release time.
-- Expect maintainers to ask for focused follow-up changes rather than broad drive-by edits.
+- Add a changelog fragment under [`changelog.d/`](https://github.com/tuna-os/hive/blob/v4/changelog.d/README.md) for each change that users see. These are features, fixes, security changes, migrations, deprecations, and incompatible changes (see "Changelog fragments" below). Routine refactors, test-only changes, and dependency churn are out of scope. If the advisory `changelog-fragment-guard` check still asks, add the `no-changelog` label. Do **not** append to the `## Unreleased` section of `CHANGELOG.md`. Many PRs that edited that one shared heading caused merge conflicts between unrelated PRs ([#5675](https://github.com/hivecommons/hive/issues/5675)). At release time, fragments go into [CHANGELOG.md](https://github.com/tuna-os/hive/blob/v4/CHANGELOG.md) automatically.
+- Expect maintainers to ask for focused follow-up changes, not broad drive-by edits.
 
 ## Changelog fragments
 
@@ -164,4 +164,4 @@ git commit -s
 
 ## Maintainer resources
 
-Project governance lives in [GOVERNANCE.md](https://github.com/tuna-os/hive/blob/v4/GOVERNANCE.md). The current owner/approver signal is also reflected in [OWNERS](https://github.com/tuna-os/hive/blob/v4/OWNERS). Security disclosure is handled through [SECURITY.md](https://github.com/tuna-os/hive/blob/v4/SECURITY.md), not public issues.
+Project governance lives in [GOVERNANCE.md](https://github.com/tuna-os/hive/blob/v4/GOVERNANCE.md). The current owner/approver signal is also reflected in [OWNERS](https://github.com/tuna-os/hive/blob/v4/OWNERS). Report security issues as [SECURITY.md](https://github.com/tuna-os/hive/blob/v4/SECURITY.md) describes, not in public issues.

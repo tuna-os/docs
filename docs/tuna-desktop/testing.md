@@ -1,5 +1,5 @@
 ---
-sidebar_position: 53
+sidebar_position: 63
 title: "testing"
 ---
 
@@ -64,6 +64,12 @@ the PR against its base, and picks the proof lanes the change can affect:
   The slice size is the repository variable `CI_ROUND_ROBIN_SIZE`
   (default 2); each push to a PR covers a different slice and `main` runs
   them all after merge.
+- the native Core consumer inside `marlin-vm` (`core-apps-image`, every
+  `core-apps-leg` and the `native-core-apps` join) is selected as one by the
+  selector's second output, `core_apps`: on a pull request only when
+  `marlin-vm` is selected and the change touches `CORE_APPS_SOURCES` (the
+  host driver, native observer, guest agent, image admission or the Core
+  image layer); on every other event whenever `marlin-vm` runs.
 
 The step summary of `select-lanes` names the chosen lanes and why.
 Independent lanes start after selection, without waiting for workspace
@@ -74,7 +80,9 @@ consumers still wait for their producing proof jobs.
 
 `ci-gate` requires both infrastructure jobs to succeed and fails when any
 selected job fails or is cancelled. Only unselected proof lanes may be
-skipped. To run every lane on a branch, dispatch `ci` on it.
+skipped; the `native-core-apps` join in particular must succeed whenever its
+consumer was selected, so a skipped join fails the gate too. To run every
+lane on a branch, dispatch `ci` on it.
 
 ### Merge queue
 
@@ -98,13 +106,46 @@ Two things to keep in mind:
   affordable; see [ci-runners.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/ci-runners.md#what-a-merge-group-runs).
   A regression only the full battery catches shows on `main` after the
   merge, not in the queue.
-- Only `ci` reports on a merge group. `Ratchet`, `actions-security` and
-  `Measured test coverage` still run on pull requests and on `main` only;
-  requiring one of them from the queue without adding `merge_group` to its
-  workflow holds every queued pull request forever.
+- Only `ci` reports on a merge group. The workflows `ci` calls on a pull
+  request (below) run on pull requests and on `main` only; requiring one of
+  them from the queue without adding `merge_group` holds every queued pull
+  request forever.
 
 `WorkflowSync.test_the_merge_queue_gets_its_required_check` in
 `scripts/lib/ci-select-lanes-tests.py` fails if the trigger is removed.
+
+### Workflows `ci` calls on a pull request
+
+A pull request starts one workflow run, `ci`, and its `ci-gate` covers
+everything. The other PR-time workflows are reusable (`workflow_call`) and
+`ci` calls each one as a job of its own when the change touches its paths:
+
+| `ci` job | Workflow | Runs when the change touches |
+|---|---|---|
+| `actions-security` | `actions-security.yml` | anything under `.github/`, `action.yml` files |
+| `ratchet` | `ratchet.yml` | every pull request |
+| `coverage` | `measured-coverage.yml` | `crates/`, `Cargo.*`, the coverage scripts and floors |
+| `visual-capture` | `visual-capture.yml` | the capture scripts, `docs/visual-capture-*` |
+| `site` | `pages.yml` | `site/` |
+| `vm-release` | `vm-release.yml` | the VM release scripts |
+| `perf-baseline` | `performance-baseline.yml` | performance scripts and budgets |
+| `stress` | `stress.yml` | the stress harness |
+| `fuzz` | `fuzz.yml` | `fuzz/`, the schema crates, the extension API and the shell lifecycle registry |
+| `bench` | `bench-vs-gnome.yml` | the GNOME-against-Tuna benchmark; one short pass, or the full run with the `bench-full` label |
+| `corral-tools` | `corral-visual-tools.yml` | the corral capture tools |
+
+The exact paths are in `scripts/ci-select-workflows`, which `select-lanes`
+runs on the pull request's diff. Editing that script calls every workflow.
+On push, schedule and dispatch each workflow keeps its own triggers and runs
+as before. `baseline.yml` (the GNOME baseline capture) runs on schedule and
+dispatch only.
+
+A called workflow's checks appear under the caller's job name, for example
+`ci / coverage / measured-coverage`. Inside it `github.workflow` is the
+caller's name (`ci`), so its `concurrency` group uses a literal prefix, and
+the caller job grants every permission the called jobs declare.
+`scripts/lib/ci-select-workflows-tests.py` checks both, and that no other
+workflow triggers on `pull_request`.
 
 ## Native Orca speech proof
 
@@ -159,8 +200,9 @@ action invokes its paired installer through `GITHUB_ACTION_PATH` and hashes
 those actual workflow-owned files, not similarly named candidate files.
 Older PR heads need not contain the cache action or staged installer.
 The required `check` job tests the PR merge ref and exports its actual
-`tested_sha`; GTK authentication and grid comparison proofs
-check out that exact revision. Admission separately validates the workflow
+`tested_sha`, which is the workflow event commit; GTK authentication and
+grid comparison proofs check out that same revision without waiting on
+`check`, and wait for its success only at admission. Admission separately validates the workflow
 event commit, checked output, clean checkout/tree and API triggering head,
 so a green job's `head_sha` is never mistaken for its tested merge tree.
 The tooling checkout remains separate and is never presented as tested source.
@@ -172,8 +214,8 @@ untracked candidate source remains visible to Git-based source checks.
 The same writer policy and native-platform separation apply to measured
 coverage, fuzzing, nested stress and visual capture. Workflows without a
 main-push trigger seed on their existing scheduled or manual main runs;
-their branch runs remain restore-only. The two fuzz targets retain their
-shared nightly dependency cache, separate from other jobs and profiles.
+their branch runs remain restore-only. The fuzz targets retain their shared
+nightly dependency cache, separate from other jobs and profiles.
 
 Ubuntu keys include the native distro ID/version in addition to the
 pinned cache action's compiler, architecture, environment and dependency
@@ -219,6 +261,7 @@ settings local builds need (`just` lists the recipes):
 | `just proof <name> [args]` | `scripts/tuna-<name> --artifacts <tmp>`, e.g. `just proof gtk-shell-proof` |
 | `just ci-artifacts <run> [name]` | downloads a CI run's artifacts and prints the directory |
 | `just clean` / `just gc` | deletes this worktree's target / frees disk (below) |
+| `just dev-box [--name N] [--replace]` | builds [`packaging/dev/Containerfile`](https://github.com/tuna-os/tuna-desktop/blob/main/packaging/dev/Containerfile) (Fedora 44 with the build and proof dependencies) and creates the `tuna-dev` distrobox from it; run recipes inside with `distrobox enter tuna-dev -- just …` |
 | `just disk-guard [--watch [s]]` | frees disk now, or keeps checking every `s` seconds (below) |
 
 The real-client native DnD regressions in
@@ -236,8 +279,8 @@ This matches Mutter 51's initial-focus path:
 and [drag focus sends the destination its offer while restricting source-less drags to the origin client](https://github.com/GNOME/mutter/blob/51.0/src/wayland/meta-wayland-data-device.c#L337-L397).
 
 `scripts/tuna-gtk-shell-proof --app-menu-only --artifacts DIR` runs
-G-FAVORITES-IMPORT, G-APP-MENU, G-DASH-PIN-DND and G-FAVORITES-LIVE (#1182,
-# 1183): the old `tuna-shell/favorites.json` pins, seeded before the shell
+G-FAVORITES-IMPORT, G-APP-MENU, G-APP-MENU-FLATPAK, G-UPDATES, G-DASH-PIN-DND
+and G-FAVORITES-LIVE (#1182, #1183, #1708, #1713): the old `tuna-shell/favorites.json` pins, seeded before the shell
 starts with `favorite-apps` unset, imported once into the key and shown in the
 dash; the app-icon
 menu from a right click, a long press and Shift+F10 or Menu (rows pressed
@@ -263,6 +306,39 @@ a click on the banner must focus the window and withdraw the notification, and
 after a second refusal a click on the window itself must withdraw it too.
 `window-attention.png` in DIR shows the banner.
 
+`scripts/tuna-gtk-shell-proof --clipboard-only --artifacts DIR` runs the
+clipboard history gates (#1556, `docs/design/clipboard-history.md`) with a
+GTK client (`scripts/lib/tuna-clipboard-client.py`) that copies and pastes
+on request. G-CLIPBOARD-OFF: at the default (off, as GNOME 51 has no
+history) a copy shows no indicator and Super+Shift+V opens nothing.
+G-CLIPBOARD-HISTORY: with `org.tuna.shell.clipboard enabled` on, three
+copies show and flash the indicator, Super+Shift+V lists them newest first, typing
+narrows the list and Enter makes the pick the clipboard the client then
+pastes. G-CLIPBOARD-SENSITIVE: a copy offering
+`application/x-nspasteboard-concealed-type` still pastes and is kept masked
+(current row and history row read "Password, copied …, hidden"); pressing
+"Show password" shows its text, closing the history hides it again, and the
+nested log never holds it. G-CLIPBOARD-EDIT: pressing Edit on Current Clipboard
+opens the Edit sub-view with the full text, auto-saves typed edits after the
+debounce, updates Current Clipboard, and serves the edited text to a pasting
+client. G-CLIPBOARD-IMAGE: copying an image renders a thumbnail, matches
+search by "Picture", and activating it serves the original 37x23 image back
+to the client. G-CLIPBOARD-LOCK: Super+Shift+V is ignored on the lock screen,
+copies attempted while locked are not recorded, ordinary history entries
+survive lock, and sensitive entries are dropped on lock. G-CLIPBOARD-CLEAR:
+Clear All empties History while keeping the current clipboard, and Clear
+clipboard hides the indicator and leaves nothing to paste. With `org.tuna.shell.clipboard
+toggle-clipboard-history` set to Super+V, the clipboard history takes that
+chord from GNOME's notification list (unit-tested in `crates/shell-gtk/src/keybindings.rs`). G-CLIPBOARD-DBUS: `org.tuna.Shell.ClipboardHistory1` serves its public metadata without a grant, rejects unidentified callers (`NotAllowed`), prompts `"Allow “org.tuna.ClipboardDbusProof” to see and paste your clipboard history?"` on first call from a bubblewrap `/.flatpak-info` caller (`scripts/lib/tuna-clipboard-dbus-client.py`), persists `Allow` in `org.tuna.shell.launcher clipboard-history-allowed-clients`, withholds concealed entries from `List`/`Get`, delivers `Paste` (`Ctrl+V`, and `Ctrl+Shift+V` when the focused window matches `shift_app_ids`), honours `Delete` and `Clear`, refuses every method while locked (`Locked` for the granted app, `NotAllowed` with no prompt for another, during and after the lock), and persists `Deny` in `clipboard-history-denied-clients` without re-prompting. `clipboard-history.png` in DIR shows the open history.
+The same run then executes G-CLIPBOARD-PERSIST (#1207, P-SY-11) with real
+GTK apps (`scripts/lib/tuna-clipboard-proof.sh`, and
+`scripts/lib/tuna-test-window.py` clipboard requests on `Gdk.Clipboard`):
+one copies text and exits by being killed, another copies an image and
+closes its window; a separate reader app must paste the same text and a
+37x23 image after each owner is gone, and a new owner's copy replaces the
+retained one. The full run, which the `journey` job runs against the
+installed package, makes the same assertion.
+
 `scripts/tuna-gtk-shell-proof --gtk-notifications-only --artifacts DIR` runs
 the org.gtk.Notifications gates (#1531, GNOME 51's GtkNotificationDaemon).
 The shell must own the name (G-GTK-NOTIFY-OWNER) and refuse an app id with
@@ -277,7 +353,10 @@ a pointer click on its Reply button must reach the app as
 `app.reply("thread-7")` (G-GTK-NOTIFY-PORTAL). What
 xdg-desktop-portal-gnome 51 forwards, a button naming no `app.` action, must
 come back as `ActionInvoked`, and `RemoveNotification` must take a
-notification away (G-GTK-NOTIFY-INVOKED). Needs `bubblewrap` and `flatpak`.
+notification away (G-GTK-NOTIFY-INVOKED). An `app.` action whose app owns no
+bus name and has no `.service` activation fails with `ServiceUnknown` and
+must fall back to opening the app once without replaying arguments
+(G-GTK-NOTIFY-NO-OWNER-OPEN, #1855). Needs `bubblewrap` and `flatpak`.
 `gtk-notify-portal.png` in DIR shows the expanded portal banner.
 
 `scripts/tuna-gtk-shell-proof --window-leak-only --artifacts DIR` runs
@@ -330,6 +409,16 @@ and releasing over nothing sends `dnd_drop_performed` then `cancelled`
 and leaves the window where it fell. CI runs the slice in the `gtk-shell`
 job; its `protocols/assertions.txt` feeds the ledger.
 
+`scripts/tuna-toplevel-drag-proof` (#1742) is the real-client counterpart:
+inside an already isolated nested session it drives a Chromium build with
+`WaylandXdgToplevelDrag` using xdotool input only, and asserts from the
+client's `WAYLAND_DEBUG` trace that `get_xdg_toplevel_drag` and `attach`
+were actually sent, a tab torn out of the strip follows the pointer, a
+release sends `dnd_drop_performed`, a drop over the original window's strip
+reattaches it, Escape sends `cancelled`, and the owner's exit releases the
+grab. It is not a CI lane (no Chromium in the lane images); its parsing and
+geometry checks run in the `check` job (`scripts/tests/test_toplevel_drag_proof.py`).
+
 G-OSK-INPUT-PANEL, in the same slice: with `screen-keyboard-enabled` on, a
 `zwp_text_input_manager_v3` version 2 field (`protocol-probe text-input-v2`)
 enabled alone opens no keyboard; `show_input_panel` and commit open the
@@ -377,7 +466,12 @@ opens the overview no sooner than 250 ms after the last motion),
 G-DND-ACTIVITIES-CLOSE (the same rest closes an overview that is showing),
 G-DND-CANCEL-RETURNS and G-DND-DROP-RETURNS (a workspace activated by
 hovering a thumbnail is left for the starting workspace, the overview
-closing, when Escape cancels the drag or the button is released). Elapsed
+closing, when Escape cancels the drag or the button is released), and
+G-DND-TOUCH (real GTK 4 touch drags through `TUNA_PROOF_SWIPE_INPUT` open
+the overview from the hot corner and Activities, activate a window preview
+after 750 ms for a stationary drop, switch thumbnails, and return to the
+starting workspace on drop, while plain touch motion across the corner does
+not open the overview). Elapsed
 times are lower bounds from just before the last motion: the compositor's
 timer cannot fire sooner, and the state file is polled, so nothing tighter
 is claimed. The nested session opens its corner by hover (a native seat by
@@ -399,7 +493,8 @@ the no-post-start-motion wire tests establish the precise protocol ordering.
 frame gates of the full GTK proof alone (`G-X11-FRAME`,
 `G-X11-FRAME-ACTIONS`, `G-X11-FRAME-CSD`, `G-X11-FRAME-RECOVERY`; P-WM-10)
 and `G-SCROLL-X11` (P-WM-07: the framed window as a scroll-mode column,
-tiled on every edge, its frame without shadow over the focus ring):
+every edge free so its frame keeps its rounded corners and shadow, with
+PaperWM's selection around it):
 real X11 clients on the session's own Xwayland, the frames client
 `tuna-x11-frames` beside the compositor, and the real pointer on the title
 bar. After them it runs `G-X11-MENU` and `G-X11-TOOLTIP` (P-SY-04: a GTK3
@@ -421,6 +516,81 @@ menu's gates alone, the same functions the full GTK proof calls
 `G-SHELL-STABLE`. It takes about two minutes, one of them waiting for the
 wall clock's next minute to see the world clocks tick. The Weather card is
 fed from `TUNA_WEATHER_FIXTURE`, so the slice needs no network.
+
+`scripts/tuna-gtk-shell-proof --blur-apps-only --artifacts DIR` maps a
+window of one-pixel stripes and over it a 15%-white translucent window
+under Blueshell's app id that asks for no blur region, then measures the
+mean step between neighbouring pixels inside and beside it
+(`scripts/lib/tuna-blur-apps-proof.sh`): G-BLUR-APPS-OFF (sharp with the
+shell blur off), G-BLUR-APPS (blurred, under 16, once
+`org.tuna.shell.blur enabled` is set, and sharp beside it),
+G-BLUR-APPS-LIST (sharp off the whitelist, blurred with `enable-all`,
+sharp again when blacklisted) and G-BLUR-STYLE (Blur my Shell's
+`brightness` 0.5 darkens the blurred backdrop by more than 30 grey levels;
+`sigma` 30 blurs with radius 60).
+
+`scripts/tuna-gtk-shell-proof --color-filter-only --artifacts DIR` maps a
+window of three bands (red, green, blue) and reads them back from the
+nested framebuffer (`scripts/lib/tuna-color-filter-proof.sh`) against the
+independent reference in `scripts/lib/tuna-color-filter-check.py`, which
+also checks the matrix the compositor publishes in its state:
+G-COLOR-FILTER-OFF (no filter by default), G-COLOR-FILTER-MENU (the
+Accessibility menu's Color Filter turns on deuteranopia correction),
+G-COLOR-FILTER-PIXELS (every other filter, within three levels),
+G-COLOR-FILTER-CAPTURE (a screenshot carries the filter) and
+G-COLOR-FILTER-RESET (off restores the bands).
+`scripts/tuna-gtk-shell-proof --shake-only --artifacts DIR` shakes the
+pointer over the bare desktop with the proof cursor theme on a frozen
+animation clock (`scripts/lib/tuna-shake-proof.sh`) and reads the drawn
+cursor's actual pixels with `scripts/lib/cursor-pixels.py`: G-SHAKE-OFF
+(nothing by default), G-SHAKE-GROW (`org.tuna.shell.pointer
+shake-to-find` on: 24 px, 48 px halfway through 200 ms, 72 px, held 2 s,
+back to 24 px), G-SHAKE-DRAG (no shake with a button held) and
+G-SHAKE-REDUCED (animations off: 72 px at once).
+`scripts/tuna-gtk-shell-proof --airplane-kbd-only --artifacts DIR` proves
+GNOME 51's Airplane Mode and Keyboard tiles (P-PN-05) against emulated
+daemons: `scripts/lib/tuna-gsd-rfkill-kbd-stub.py` stands in for gsd-rfkill
+and for gsd-power's keyboard interface, which fronts the UPower
+`KbdBacklight` (three levels) that `tuna-service-stubs.py` serves, as
+gsd-power does. Every press is a real pointer click at the control's
+on-screen centre (`scripts/lib/tuna-airplane-kbd-proof.sh` pins the
+popover's accessible bounds to the screen by its card), and every write is
+read back from the stand-in's log with `tuna-shell-gtk` as its writer:
+G-QS-AIRPLANE (AirplaneMode true and false, the tile and the panel icon
+follow, `ShouldShowAirplaneMode` false hides the tile), G-QS-KBD-BACKLIGHT
+(Brightness 100 and 0 from the tile, UPower levels 2 and 0; the level
+buttons draw the checked level in the accent colour and Low writes 50;
+off and on again restores 50, GNOME's saved brightness) and
+G-QS-AIRPLANE-KBD-ABSENT (both tiles hide when the daemons leave). No
+radio or keyboard backlight is touched; hardware qualification is #1049.
+
+`scripts/tuna-dock-monitors-proof --out DIR` (hotplug lane; Linux 6.19+
+vkms configfs, sudo) runs the dock on real DRM outputs with the hotplug
+lane's hardware: D-DOCK-PRIMARY, D-DOCK-PREFERRED, D-DOCK-MULTI and
+D-DOCK-PRESSURE (a uinput relative mouse pushes 16 px, which leaves the
+dock hidden, then past the 100 px threshold, which reveals it through the
+compositor's barrier).
+
+`scripts/tuna-gtk-shell-proof --dock-only --artifacts DIR` runs Tuna's
+built-in Dash to Dock gates (`scripts/lib/tuna-dock-proof.sh`,
+[dock-and-blur.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/dock-and-blur.md)), each step a live `gsettings` change
+with a frame saved as `dock-<step>.png`: G-DOCK-OFF (no dash outside the
+overview by default, and none once disabled again), G-DOCK-VISIBLE (the
+dock flush with the bottom edge and centred, naming the running app and
+Show Apps to screen readers), G-DOCK-INTELLIHIDE (the focused app's
+maximized window hides it, the bottom edge reveals it, leaving hides it,
+restoring the window shows it), G-DOCK-STRUT (with `dock-fixed` the
+maximized window ends at the dock's top), G-DOCK-POSITION (left, right and
+panel mode), G-DOCK-ICON-SIZE (32 and 64 px icons differ by 32 px of
+thickness), G-DOCK-CLICK (with two windows of one app, `cycle-windows`
+moves the focus between them and `minimize` minimizes both, the next click
+raising one), G-DOCK-SCROLL (`switch-workspace` over the dock),
+G-DOCK-INDICATOR (`DOTS` marks two windows), G-DOCK-BADGE (an app's Unity
+LauncherEntry count and progress on its icon, named to screen readers, and
+gone once the app leaves the bus) and G-DOCK-PLACES (Trash, and
+Show Apps first) and G-DOCK-ANIMATION (with animations on, a dodging
+window fades the dock out over `animation-time` 0.4 s with intermediate
+frames and back in; off, it hides at once).
 
 `scripts/tuna-gtk-shell-proof --panel-dash-only --artifacts DIR` runs
 GNOME 51's top bar and dash checks (`scripts/lib/tuna-panel-dash-proof.sh`,
@@ -446,7 +616,7 @@ it; the locale must be generated, or the slice fails.
 `scripts/tuna-gtk-shell-proof --search-leak-only --artifacts DIR` runs
 G-SEARCH-LEAK (#1084): after five warm-up searches, 50 overview searches
 with results (`TUNA_SEARCH_LEAK_SEARCHES` sets the count), each typed with
-real keys and closed with Escape, must leave the shell's
+real keys, cleared with Escape and closed with a second Escape, must leave the shell's
 `memfd:gdk-wayland` mappings and the shell's and compositor's open
 descriptors exactly where they were. `scripts/lib/tuna-resource-sample.py`
 reads them from `/proc` and leaves `search-leak-{before,after}.json` in the
@@ -454,6 +624,21 @@ artifacts. The compositor side is `cargo test -p tuna-compositor --test
 buffer_release`: an uploaded `wl_shm` buffer comes back with
 `wl_buffer.release` at once, as Mutter's do, and its pool closes once the
 client destroys it and the surface moves on to another buffer.
+
+`scripts/tuna-gtk-shell-proof --search-keynav-only --artifacts DIR` runs
+G-SEARCH-KEYNAV (#1516), GNOME 51's search keyboard navigation with real
+keys: "report" lists three apps and the stub provider's document. While
+typing, the entry keeps the keys and the first result alone has the
+accessible SELECTED state and a highlight in the screenshot. Right moves
+the focus, and the one highlight, to the next tile, and Right again to the
+third; past the row's end the focus stays. Left goes back, Down reaches
+the provider's section and Up returns to the row. Typing returns to the
+entry with the first result selected again. A hovered tile leaves no
+highlight once the pointer goes. Enter on the focused third tile launches
+it and closes the overview. Escape clears the search with the overview
+still open, and a second Escape closes it. The steps and pixel samples are
+in `search-keynav-{steps,pixels}.txt`. The navigation itself is St's
+`navigate_focus`, unit-tested in `crates/shell-gtk/src/search_nav.rs`.
 
 `scripts/tuna-gtk-shell-proof --subsurface-only --artifacts DIR` runs
 G-SUBSURFACE-STACKING: `tuna-subsurface-client` (a compositor example)
@@ -900,15 +1085,16 @@ drop mid-bracket. The bracket checks themselves are unchanged.
 
 | CI job | Command | Extra packages | What it asserts |
 |---|---|---|---|
-| `journey` | `scripts/tuna-journey --artifacts journey-artifacts` | `xvfb xdotool x11-apps scrot jq dbus`, Mesa EGL (`libegl1 libgl1-mesa-dri`) | Overview, search, launch from search, Escape, workspace switch, Alt+Tab; writes `assertions.txt` |
-| `journey` | `scripts/tuna-release --allow-dirty --out package-artifacts && scripts/check-release-package package-artifacts/*.deb` | as above | The Debian package builds and passes its checks |
+| `journey-package` | `scripts/tuna-journey --artifacts journey-artifacts` | `xvfb xdotool x11-apps scrot jq dbus at-spi2-core python3-pyatspi`, Mesa EGL (`libegl1 libgl1-mesa-dri`) | Overview, search, launch from search, Escape, workspace switch, Alt+Tab in `tuna-shell-gtk`; writes `assertions.txt` |
+| `journey-package` | `scripts/tuna-release --allow-dirty --out package-artifacts && scripts/check-release-package package-artifacts/*.deb` | as above | The Debian package builds and passes its checks |
 | `desktop-proofs` | `scripts/tuna-app-content --artifacts "$RUNNER_TEMP/app-content-artifacts"` | `python3-venv`; the script installs Playwright and Chromium itself | Chromium maps as a Wayland client, tiles with Super+Left, closes with Alt+F4; uploaded as `app-content-shots` |
-| `desktop-proofs` | `scripts/tuna-scroll-proof --artifacts "$RUNNER_TEMP/scroll-proof-artifacts"` | `python3-venv` | Scroll-mode strip: Super+Shift+T, Super+R, wheel scrolling, gap geometry; uploaded as `scroll-proof-shots` |
-| `gtk-shell` | `TUNA_REQUIRE_PAM_WRAPPER=1 scripts/tuna-gtk-shell-proof --artifacts gtk-shell-artifacts` | gtk4-layer-shell (`scripts/ci-install-gtk4-layer-shell`), `xwayland pipewire wireplumber at-spi2-core python3-pyatspi fonts-cantarell ffmpeg libpam-wrapper` and the GStreamer PipeWire plugins; see the job for the full list | GTK shell panel, calendar, quick settings, overview, notifications, lock and unlock, AT-SPI trees; writes `assertions.txt` |
+| `desktop-proofs` | `scripts/tuna-scroll-proof --artifacts "$RUNNER_TEMP/scroll-proof-artifacts"` | `python3-venv` | Scroll-mode strip: Super+Shift+T, Super+R, Super+Shift+wheel column focus, gap geometry; uploaded as `scroll-proof-shots` |
+| `gtk-shell-shard` | `TUNA_REQUIRE_PAM_WRAPPER=1 scripts/tuna-gtk-shell-proof --shard N --artifacts gtk-shell-artifacts`, N = 1 to 4 ([Proof shards](#proof-shards)) | gtk4-layer-shell (`scripts/ci-install-gtk4-layer-shell`), `xwayland pipewire wireplumber at-spi2-core python3-pyatspi fonts-cantarell ffmpeg libpam-wrapper` and the GStreamer PipeWire plugins; see the job for the full list | GTK shell panel, calendar, quick settings, overview, notifications, lock and unlock, AT-SPI trees; writes `assertions.txt` |
 | `gtk-shell` | `scripts/tuna-scale-proof --artifacts gtk-shell-artifacts/scale` | as above | The same session at 150 percent scale; writes `assertions.txt` |
 | `gtk-shell` | `scripts/tuna-slow-portal-proof --artifacts gtk-shell-artifacts/slow-portal` | as above | On a dbus-daemon bus whose portal activation hangs, the shell owns `org.gnome.Shell` within 15 s (40 s on GTK before 4.17, whose GtkApplication always waits on the inhibit portal) and makes no GDK portal call; writes `assertions.txt` |
 | `gtk-shell-smoke` | `TUNA_REQUIRE_PAM_WRAPPER=1 scripts/tuna-gtk-shell-proof --smoke-only --artifacts gtk-shell-smoke-artifacts` | as for `gtk-shell` | The merge queue's battery: bar, app windows, overview, lock and unlock through PAM; writes `assertions.txt` |
 | `drm-smoke` | `scripts/tuna-drm-smoke --artifacts drm-smoke-artifacts` | `seatd jq ffmpeg kmod python3-evdev python3-gi gir1.2-gtk-4.0 gsettings-desktop-schemas acl`; run `scripts/ci-install-vkms` after `apt-get update` to ensure vkms for the running kernel | Hardware backend on the vkms virtual KMS device; needs `sudo` for `modprobe`, seatd, uinput and the card's seat ACL (`setfacl`, which a logind seat session would grant; the DRM lease device opens its own non-master fd) |
+| `drm-smoke` | `scripts/tuna-idle-wakeups-proof --artifacts drm-smoke-artifacts/idle-wakeups --assertions drm-smoke-artifacts/assertions.txt` | as above, after `scripts/tuna-drm-smoke` (its vkms card and debug build) | Idle wakeup budget (#1542): a DRM session with `tuna-shell-gtk` left alone for 90 s, then every thread's voluntary context switches over 60 s; `tuna-compositor` and `tuna-shell-gtk` must each stay under 1 wakeup/s. `threads.txt` names the thread that broke it; appends D-IDLE-WAKEUPS to drm-smoke's `assertions.txt` |
 | `drm-smoke` | `scripts/tuna-drm-dual --artifacts drm-smoke-artifacts/dual --assertions drm-smoke-artifacts/assertions.txt` | as above; Linux 6.19 or newer for vkms configfs (the job pins `ubuntu-26.04`) | Two connectors of a vkms configfs device: mirroring, disabling and kept layouts, workspaces on the primary only, the workspace slide per monitor, mixed fractional/integer scale, the screenshot UI's per-monitor screen selectors; appends to drm-smoke's `assertions.txt` |
 | `hotplug` | `scripts/tuna-hotplug-stress --rounds 4 --out hotplug-artifacts` | as for `drm-smoke`, plus `libpam-wrapper colord pipewire wireplumber gstreamer1.0-pipewire gstreamer1.0-tools xdg-desktop-portal-gnome`; Linux 6.19+ for vkms configfs (the job pins `ubuntu-26.04`) | Connector hotplug on vkms: outputs, window re-homing, a full unplug, lock, colord and screencast gates (see [Output hotplug storm](#output-hotplug-storm)); writes `assertions.txt` |
 
@@ -916,6 +1102,11 @@ The `desktop-proofs` app content and scroll-mode strip proofs download
 Playwright and Chromium into a temporary venv on every run, so they need
 network access. In CI they reuse the grid-cancel comparison's fixed build
 (`CARGO_TARGET_DIR`, which both scripts honor).
+The scroll-mode proof completes those downloads before launching its
+compositor: the normal five-minute idle lock remains enabled, so dependency
+latency is not part of the live input journey. Each mode change sends exactly
+one physical key chord and waits for the compositor's observed transition;
+silence fails rather than resending a toggle that could undo a slow change.
 
 `G-GRID-PAGE-ANIM` keeps the raw frame and page-dot trace in `nested.log`
 and the matcher's combined output (including mismatch stderr) in
@@ -1175,6 +1366,22 @@ VM journeys' frame 06. Those frames come from the QEMU VNC console, which
 can keep stale pixels for page-flipping virtio-gpu guests (QEMU's
 "ui/vnc: recover a job dropped by vnc_abort_display_jobs()").
 
+`D-KEYBOARD-LEDS` (P-IN-09, #1619) uses the same session's emulated
+keyboard. The keyboard declares Num, Caps and Scroll Lock LEDs, and the
+emulator's `leds` command reads them back from the kernel (`EVIOCGLED`).
+The gate presses Caps Lock and requires the LED to light: libinput's
+`led_update` from the compositor is the only writer. It then plugs in a
+second keyboard (`plug`), which must arrive with Caps Lock lit while the
+first stays lit. When a keyboard connects, the kernel's console handler
+resets every keyboard's LEDs to the text console's state, so the
+compositor relights all of them. Caps Lock pressed on the second keyboard
+(`tap2`) must then darken both, because one seat XKB state is shared.
+While it runs, the emulator turns the text console's keyboard off
+(`K_OFF` on `/dev/tty0`), as logind does for a graphical session's VT.
+Otherwise the console would also take the emulated keys and light the LEDs
+itself through the `kbd-*` LED triggers. Without the fix, the first step
+fails with the LED dark, as on himachal.
+
 `scripts/tuna-drm-dual` is the two-output leg the `drm-smoke` job runs
 after the smoke test. It creates a vkms configfs device (`tuna-dual`,
 Linux 6.19 or newer) with two connected CRTC/connector pipes, A and B,
@@ -1272,6 +1479,29 @@ The startup boundary regression tests use fake sudo/unshare/mount/setpriv
 and daemon commands, not a real privileged mount:
 `python3 -m unittest discover -s scripts/tests -p test_colord_startup.py`.
 
+## gtk-office-suite qualification lane
+
+[#1757](https://github.com/tuna-os/tuna-desktop/issues/1757) extends the
+Core matrix ([#397](https://github.com/tuna-os/tuna-desktop/issues/397)) with
+one cross-repo journey that also feeds gtk-office-suite#1209: preinstall on a
+fresh image, open docx/xlsx/pptx from Files (thumbnail, correct app, no
+default-app prompt loop), edit and save through the portal, Overview search,
+Lifafa/Mandelbrot notifications, and the Decks/Mandelbrot screen-share leg.
+`scripts/tuna-office-suite-lane --results FILE [--require-all]` validates a
+driver's per-leg results and prints the table to cite from both issues; a leg
+with no result is `not-run`, never `pass`
+(`python3 scripts/tests/test_office_suite_lane.py`).
+
+**Not yet qualified.** The driver that runs the real GTK apps (reusing the
+session-restore harness, #1631–#1634) is not written, and it depends on a
+beta.4+ image, the FlatPark search-provider/thumbnailer files, and #1636
+(ScreenCast v5) for the screen-share leg. This change adds the leg contract
+and reporting only; no leg has run. The script exits 2 on malformed input and
+1 when no leg has a result. CI wiring (a proof-lane assertion in
+`.github/workflows/ci.yml` and a `scripts/ci-select-lanes` route) is still
+owed and needs a change a worker cannot make; until then this unit test is
+not run by CI.
+
 ## GNOME Core applications: installed-image evidence
 
 `tuna-app-content` qualifies nested Chromium content, not the 28 Core
@@ -1354,6 +1584,246 @@ unreachable; final beta3 qualification inputs had not been supplied.
 No timeout, lock policy, host capacity setting or qualification floor was
 relaxed.
 
+The recovered current-build producer payload lives in
+`scripts/lib/core_apps.py` and the typed installed observers under
+`packaging/marlin/vm-lane/core-apps/`. It uses the existing native
+QMP/QGA/GDM lifecycle, not a second VM producer. Its explicit CI-only
+`CORE_APPS=1` image installs the 28 original distro applications and retains
+the installed package delta. The UID 1000 account's `wheel` membership comes
+from the ordinary fixture layer (`useradd -G wheel`, shared with the native
+automatic-timezone row); the Core layer requires that baseline, records both
+group sets and that it changed none, and does not install authorization rules
+or replace stock polkit/consent. The two ordinary lifecycle rows use that
+same account.
+
+The private `TUNA_COMPOSITOR_STATE` opt-in additionally exposes per-live-binding
+**server emission**, not application-consumption, counters at the actual
+`WlSurface::key` → `WlKeyboard.key` send path. The default does not count keys,
+allocate observer storage, or take observer snapshots. Evidence joins actual
+kernel-accepted or D-Bus-admitted original PID/UID with a live process pin,
+generational connection/resource identity, native window, and seat focus to
+the original installed process. Mutter ServiceChannel sockets are created
+by the compositor and passed to the admitted application; their raw
+`SO_PEERCRED` identifies the socket-pair creator, not the application.
+Both window and focus observer records therefore use the original pinned
+caller credentials already retained at connection admission. Missing
+credentials, missing UID/pin, and exited peers are unevaluable; there is no
+fallback to the compositor PID or a later numeric-PID lookup. Every app requires a fresh
+prelock positive delta, unchanged counters during locked negative input and
+unlock, and another fresh postunlock positive delta. Missing, recreated,
+retired, late-enabled or overflowing bindings are unevaluable, never zero
+passes. Independent application text/payload, frames, service outcomes,
+100%/150% scaling and restart persistence remain separate requirements.
+IME evidence is physical `nihao`/Space through installed libpinyin with visible
+preedit in the original packaged app, its exact commit and clipboard readback;
+a helper or file chooser cannot qualify the app's editable interface.
+
+This source payload is not a 28-app receipt. The fixture uses genuine packaged
+production Radicale inside the existing guest for authenticated CalDAV and
+CardDAV, original Calendar/Contacts UI and EDS consumption, independent DAV
+payload readback, wrong-password denial, and service/frontend persistence.
+Its owned loopback service is not an HTTP echo, host listener or shipping
+service. Software requires genuine signed previous/current Flathub objects
+for install/update/remove; maps, forecasts and reverse geocoding require
+their real providers. GeoClue's named New York static source is emulated
+input, not GPS.
+
+Normal image construction runs the packaged `tuna-geoclue-agent-policy`
+helper, which verifies the pristine packaged vendor main configuration and
+adds the real `tuna-shell` ID to its complete vendor agent list in an early
+fragment. It preserves later administrator overrides and refuses a modified
+administrator main configuration or a later policy that excludes Tuna.
+GeoClue's [whitelist replacement semantics](https://man.archlinux.org/man/geoclue.5.en.txt)
+require retaining that full list, not replacing it with only Tuna. The helper
+does not change application grants, vendor main bytes, or any live session.
+The qualification fixture only reads effective admission; it never spoofs
+`gnome-shell` or adds `allowed=true` for Maps/Weather. The actual shell logs
+successful `AddAgent` completion; absent errors alone do not prove acceptance.
+Automatic timezone
+requires the original active packaged `gsd-datetime` PID/UID and passive real
+service traffic through timedated, `/etc/localtime` and the panel, including
+both disabled controls and restoration. Absent inputs fail the full run;
+source coverage, counter tests and the old nine-operation archive cannot
+close #397 or #359.
+
+The [native Core job in CI run 41464650830](https://github.com/tuna-os/tuna-desktop/actions/runs/41464650830/job/125362607498)
+failed at `desktop.discover` (`guest.py:142`) before completing the matrix.
+Its retained `native-core-apps` artifact `13156997730`,
+`core-apps/00025-normal-launch-org.gnome.Nautilus.json`, records Nautilus
+window 2 with `client_pid=1935`; `session-owner.json` identifies PID 1935 as
+the original compositor. This exposed the observer's use of socket-pair
+creator credentials on the service connection. The correction preserves
+the strict app bus/PID/UID join and actual server-emission requirements.
+Socket regression controls cover the separate live admitted process,
+expired pins, and absent original credentials/pin/UID, but do not qualify
+Nautilus or any of the 28 applications. A fresh source-bound native Core
+matrix on the installed app/service/reference-GDM path is still required;
+the failed run is not a pass and must not be retried merely for green.
+
+The [native Core job in CI run 42395487640](https://github.com/tuna-os/tuna-desktop/actions/runs/42395487640/job/128507853672)
+completed Fonts, Calculator and Image Viewer and failed in Document Viewer at
+`picker-actual-content-cell`. Its `native-core-apps` artifact shows the host
+driver's fault, not the product's or the chooser filter's. The Files location
+entry is a `GtkEntryCompletion`: typing `<fixture>/` pops the directory's
+children up in a list below the entry, that list selects the row under the
+pointer, and Return with a selected row puts the row into the entry instead
+of activating it. In `core-apps/00728-guest-desktop-tree.json` the picker
+window is at `[195, 141, 890, 550]`, the list at `[275, 59, 426, 176]` inside
+it, and the compositor's `pointer_position` is `[797.6, 253.3]`, where the
+previous chooser's file cell had been clicked. After Return
+(`00733-guest-desktop-tree.json`) the list is gone, the entry is still focused
+and reads `<fixture>/web/`, and the view still shows Papers' empty start
+folder. The first Image Viewer chooser (`00453`, pointer at `[617.5, 419.5]`,
+outside the list) navigated; its later choosers (`00480`, `00679`) took the
+same `web/` row and passed only because Files had reopened in the fixture
+directory. `Desktop.enter_location` now rests the real pointer on the entry,
+counts exact reads only while the compositor reports it there, and requires
+Return to close the entry; the Disks journey uses the same helper.
+`scripts/tests/test_core_apps_desktop.py` replays that geometry. The host
+driver and guest observer unit tests (`scripts/tests/test_core_apps_*.py`,
+`test_vm_native_await.py`, `test_geoclue_agent_policy.py`) run in the CI
+`check` job; they do not qualify any application.
+
+That run also measured the budget: 10 min 46 s of setup, 68 s to a logged-in
+session, then 139 s, 86 s and 173 s for the three completed applications.
+At that pace 28 applications need about 63 minutes, more than the 60-minute
+job allows after setup, so a single boot could not pass even with every
+application working. The consumer now runs as five parallel boots of one
+admitted image, split by domain, and a join job recomputes completeness from
+their receipts before `V-CORE-APPS` is written
+([Required native Core applications](https://github.com/tuna-os/tuna-desktop/blob/main/docs/vm-lifecycle.md#required-native-core-applications)).
+The partition, the per-leg share and the join verdict are covered by
+`scripts/tests/test_core_apps_legs.py`, and selection by
+`scripts/lib/ci-select-lanes-tests.py`; the split itself has not yet run in CI.
+
+Connections' clipboard is checked from local to remote only: the URI copied
+from its own entry must reach the VNC server's clipboard, which Connections
+forwards from its local clipboard (`vnc-connection.vala`
+`on_owner_change_cb` → `client_cut_text`). Copying remote text to the local
+clipboard is an upstream GNOME 51 gap, not a Tuna one. gtk-vnc 1.6.0
+negotiates the extended clipboard and, with clipboard sync off by default,
+drops inbound text in `vncdisplay.c` `on_clipboard_text_received`, while
+Connections 51 listens only to `vnc-server-cut-text`. The system leg
+therefore claims no remote → local copy, and it does not assert that the
+local clipboard stays unchanged, which would pin the upstream bug
+(parity-ledger row P-SY-15).
+
+Calendar, already running when Files opens the exported `.ics` in it,
+shows its import dialog in its existing window and stays unfocused behind
+Files, as on GNOME 51. Files passes a valid activation token, but
+`gcal_application_open` calls `g_application_activate`, and since GLib
+2.85.2 (commit 1bb48a76) that runs `before_emit` with the instance's own
+platform data, which resets GTK's startup id. Calendar then presents with
+a token it mints while unfocused, which Mutter and Tuna refuse
+(`meta-wayland-activation.c` `token_can_activate`): the window demands
+attention and the shell posts "“&lt;window title>” is ready" under
+"Calendar" (`windowAttentionHandler.js`). The data leg asserts that focus
+stayed on Files while the compositor state flags Calendar's window
+(`windows[].demands_attention`), moves the pointer onto the banner as it
+shows (it holds the banner past its four seconds), reads the title and
+body from the shell's accessibility tree, clicks the banner, and requires
+Calendar's window to take focus, its flag to clear and the notification to
+go before it cancels the import dialog (parity-ledger row P-WM-13).
+
+Software opens its `.flatpakref` fixture explicitly, not through the
+session's default handler. The Marlin image configures
+`io.github.kolunmi.Bazaar` as the default for `application/vnd.flatpak.ref`,
+a TunaOS image choice outside this repository, and Bazaar is not the app
+under test. The system leg records the default three ways (GIO's default for
+the file, `xdg-mime query default application/vnd.flatpak.ref`, and the
+`mimeapps.list` entry that configures it, by the XDG MIME Applications
+lookup order) and requires them to agree: the claim is that Tuna honours the
+image's configured default, not that Software is the default. It then opens
+the file with GNOME Software's own `.flatpakref` entry,
+`gnome-software-local-file-flatpak.desktop`
+(`Exec=gnome-software --local-filename %f`), via `gio launch`;
+`gs-application.c` hands `--local-filename` to the running Software's
+`filename` action, whose details page the install/remove journey
+continues from.
+
+Software offers no updates on the Marlin image. The image sets
+`org.gnome.software allow-updates=false` and locks the key in dconf, which
+leaves updates to the image's own updater. GNOME Software binds its Updates
+page's visibility to that setting (`gs-shell.c` `gs_shell_setup`), and the
+updates page and update monitor refuse to check (`gs-updates-page.c`,
+`gs-update-monitor.c`). The system leg records the setting, its schema
+override and its lock, and with gitg rolled back to its previous commit it
+requires that Software shows no Updates page and leaves the outdated app
+alone. If an image allows updates, the leg updates gitg from that app's own
+row on the Updates page instead.
+
+Calendar and Contacts are restarted after the EDS outage before the
+delete step. Neither reconnects to a restarted EDS factory. Calendar
+connects each calendar's `ECalClient` once (`gcal-calendar.c`
+`gcal_calendar_initable_init`), folks connects each address book's
+`E.BookClient` once (`edsf-persona-store.vala` `prepare`), and neither
+handles `backend-died`. Until restarted, Calendar shows the recovered
+calendar read-only, with its event popover offering "View Additional
+Details" (`gcal-event-popover.c`).
+
+Maps opens the searched place at the viewport's maximum zoom, 18: libshumate
+raises the vector source's limit to at least 18 (`shumate-vector-renderer.c`)
+and Maps disables zoom-in there (`mainWindow.js`
+`_updateZoomButtonsSensitivity`). The web leg therefore requires the Zoom In
+control to be insensitive, then checks that Ctrl+minus and Ctrl+= each store
+the expected zoom level.
+
+Maps' place view keeps a spinner instead of its title and Share Location
+until the public Overpass server answers for the chosen OSM object
+(`placeView.js` → `overpass.js` `populatePlace`). Maps waits as long as its
+query allows, `[timeout:180]`, with no client timeout, and populates the
+view on any answer. Run 46251591807 still showed the spinner at 30 s, and
+the server took 33–51 s for that same query in the hour after, so the web
+leg waits for the place view with the 180-second budget that
+`scripts/lib/vm_native_desktop.py` reserves for waits an app itself makes on
+a public service. Maps stores the place once populated
+(`placeStore.addPlace`), so the Weather handoff's later view of it does not
+query Overpass again.
+
+Calendar's restart ends its process with Calendar's own `--quit`. D-Bus
+activation starts it as `gnome-calendar --gapplication-service`, and as a
+service it stays 3 minutes after its last window
+(`gcal-application.c`: inactivity timeout `3 * 60 * 1000`); Ctrl+Q only
+destroys the window (`gcal_application_quit`). Run 46251591807 saw the
+process outlive the 30-second departure wait, so a relaunch would have
+reused it. After Ctrl+Q has closed the window, the data leg runs
+`gnome-calendar --quit`, which the running instance handles by quitting
+(`gcal_application_command_line`), and the new process must differ from the
+original.
+
+Software's restart ends its process the same way, with Software's own
+`--quit`. Its desktop entry is `DBusActivatable`, so a launch from the
+shell starts `gnome-software --gapplication-service`, and for a service
+the quit action (Ctrl+Q) only hides the window (`gs-application.c`
+`quit_activated`); run 46285973263 saw the process stay. After Ctrl+Q has
+hidden the window, the system leg runs `gnome-software --quit`, which the
+running instance handles with its `shutdown` action (job manager shutdown,
+then quit), and the new process must differ from the original.
+
+Calendar's editor deletes through its Delete Event row, an `AdwButtonRow`
+at the bottom of the editor's scrolled page
+(`gcal-event-editor-dialog.blp`). The data leg scrolls it into view with
+the wheel and clicks it, as a user does; an accessible press of the row
+failed in run 46285973263, and it lay below the pane's visible part. For an
+event without recurrence the editor closes with no confirmation and the
+event leaves EDS when the "Event deleted" toast times out
+(`gcal-window.c`), so the pointer then moves off the toast, which pauses
+its timeout while hovered (`adw-toast-widget.ui`).
+
+Weather's GeoClue fix is not the fixture's exact point. Weather asks for
+city accuracy (`RequestedAccuracyLevel` 4), and GeoClue then serves the
+static source's scrambled copy: latitude moved by up to 3 km, longitude
+kept, `Accuracy` widened by the same range
+(`gclue_location_source_set_location`). The web leg requires the fixture's
+longitude and a latitude within the fix's own reported accuracy; exact
+clients such as Maps get the fixture itself.
+
+Showtime's resume checkpoint is brought to between 1:00 and 2:00 of the
+3:00 fixture with its own seek buttons before the restart, since playback
+runs on through the earlier crosscut phases: run 46285973263 paused at
+2:53, and the restarted window reached the end of the video during its
+probe.
+
 ## Marlin VM lane
 
 The `marlin-vm` job (#68) boots the real TunaOS Marlin image with Tuna Desktop
@@ -1389,6 +1859,7 @@ connected output and preserved PCI checks remain unchanged.
 | `V-SHELL` | `tuna-shell-gtk: keybindings:` appears and shell supervision never logs `BudgetExhausted` |
 | `V-PANEL` | The session opens on the overview, where the panel is transparent. After Escape, a screendump shows a pure black strip at y=5 across at least 90 percent of the width (the top panel) over a desktop that is not one flat color |
 | `V-NOPANIC` | No `panicked` anywhere in the serial log |
+| `V-WAYLAND-0` | The login session's compositor listens on `wayland-0` and hands its shell `WAYLAND_DISPLAY=wayland-0`, as GNOME's login session does, so libwayland clients with no `WAYLAND_DISPLAY` reach it (source-built image only; published packages before it used `tuna-nested-<pid>`) |
 | `V-NO-UPDATER` | The test layer's masked updaters (uupd and its timer, bootc's and podman's auto-updaters) never started, uupd's failure notifier never ran, only vetted timers armed or fired, and the serial journal shows no updater or update notification, so no gate depends on the time of day ([vm-lifecycle.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/vm-lifecycle.md#no-updater-during-the-lane)) |
 
 The lane retains plymouth and makes five pristine snapshot boots. Tuna Desktop
@@ -1432,9 +1903,13 @@ click and key is QEMU input.
 |---|---|
 | `V-XWAYLAND` | Runs first. No Xwayland process and no X11 readiness before any X11 client, with the X display already reserved; a `GDK_BACKEND=x11` GTK 4 app (the picker's X11 caller, unarmed) then starts Xwayland on demand, the session's systemd user environment publishes the reserved `DISPLAY`, and its X11 window maps, takes focus and receives a real key and click (`app-integration/xwayland.json`) |
 | `V-PICKER` | For an X11 (`GDK_BACKEND=x11`) and a native Wayland GTK 4 caller, each opening the installed GNOME FileChooser portal (Nautilus) through its own parent handle: the caller is allocated its requested 1100x700 (the X11 caller, with no title bar of its own, is framed by `tuna-x11-frames` and its managed rectangle is that size grown by the frame's `_NET_FRAME_EXTENTS`); for OpenFile and SaveFile, cancel (Escape) and accept (type-ahead and Enter), the dialog maps as the focused transient child of the caller, horizontally centred on it; a click on the exposed parent is blocked; the portal answers 1 with no URI or 0 with the chosen file (SaveFile's file is then written by the caller); focus returns to the caller and a real key and click reach it; an unrelated bystander app receives nothing |
+| `V-PICKER-LOCKED` | For the same X11 and native Wayland callers, with the Nautilus OpenFile dialog open as the focused modal child, the owner's `loginctl lock-session` locks the session; a real pointer click on the exposed parent and a real key reach neither the caller nor answer the picker; after `loginctl unlock-session` the same dialog is still the only focused modal child of the caller, Escape answers 1 with no URI, focus returns to the caller and a real key and click reach it. Multi-output, scale and Flatpak document-grant journeys remain under #404 |
 | `V-INTROSPECT-SCREEN` | A session-bus client subscribed to Introspect `PropertiesChanged` sees `ScreenSize` equal the union of Mutter `GetCurrentState` logical monitors initially (1280x800), after hotplugging a 1024x768 second head, after rotating it 90° through `ApplyMonitorsConfig`, and after unplugging it, with no notification that repeats an unchanged size |
-| `V-MULTI-OUTPUT` | During V-INTROSPECT-SCREEN's hotplug: with two outputs the compositor's snapshot shows GNOME 51's one top bar across the primary output and none on the new one (GNOME's `layout.js` keeps `panelBox` on the primary monitor); a GTK window fullscreened on the new output's connector (`tuna-vm-desktop-gates --window placed`) fills it; after the unplug it survives on the remaining output, which keeps the top bar (`app-integration/multi-output.json`) |
+| `V-MULTI-OUTPUT` | During V-INTROSPECT-SCREEN's hotplug: with two outputs the compositor's snapshot shows GNOME 51's one top bar across the primary output and none on the new one (GNOME's `layout.js` keeps `panelBox` on the primary monitor); a GTK window fullscreened on the new output's connector (`tuna-vm-desktop-gates --window placed`) fills it; after the unplug it survives on the remaining output, still fullscreen as in Mutter, so the top bar is hidden while it covers that output (`layout.js` hides `panelBox` while its monitor is in fullscreen) (`app-integration/multi-output.json`) |
 | `V-INTROSPECT-SANDBOX` | After installing the local Flatpak, xdg-desktop-portal-gnome's `Background.GetAppState` omits an unsandboxed client claiming the app ID `org.tuna.VmSandbox`, reports the Flatpak-sandboxed one as running or active, and drops it after it exits |
+| `V-SERVICE-BOUNDARY` | On the installed Marlin image, the session user's ordinary app (`tuna-vm-service-boundary`, never the compositor or a portal) is denied `ServiceChannel.OpenWaylandServiceConnection` roles 1-3 and Introspect `GetWindows`, ScreenCast `CreateSession`, Screenshot and Screencast, while two ordinary tagged `OpenWaylandConnection` displays complete a real `wl_display.sync`. It then requests the forged names `org.freedesktop.impl.portal.desktop.gnome`, `org.gnome.Settings.GlobalShortcutsProvider` and `org.gnome.Nautilus`, records each as acquired/queued/already-owned/refused, and re-runs all seven denial controls while holding any name it did get. Refused or already-owned names ran no controls and are reported as such, not as passes. Source-built image only: it does not qualify the published image, wrong-type or bounds cases, disconnect/restart, locked capture or remote-input denial, GlobalShortcuts frontend identity, or document grants (#776 stays open for those); no result generalises to other variants (ADR 0008) |
+| `V-SWITCH-MONITOR` | With the 1024x768 second head hotplugged, a real Super+P (QEMU key events, Super held) maps the shell's switch-monitor popup (layer namespace `tuna-monitor-switch` in the compositor's state); P pressed until Mirror is selected (switchMonitor.js `_initialSelection`: the hotplug layout is no switch choice, so it opens on Join Displays) and Super released leaves Mutter `GetCurrentState` with one primary logical monitor at 0,0 showing both heads at the largest mode both offer; Super+P again opens on Join Displays and its release leaves one logical monitor per head at its preferred mode, the primary first at 0,0 and the other beside it; neither choice awaits a Keep Changes confirmation. Evidence: `switch-monitor.json` and `switch-monitor-*.png` |
+| `V-SCALE-MIXED` | On the installed Marlin image with QEMU virtio-gpu hotplug (`scripts/lib/vm_app_integration.py`), exercises denied/unsupported `ApplyMonitorsConfig` scales (1.3, 2.0 on 1280x800, stale serial) and Revert Settings without writing `tuna/monitors.xml`; saves persistent 125% (single head) and mixed-DPI 150%+200% (two heads) to `tuna/monitors.xml` via `Keep Changes`; verifies `1280x720`+`960x540` logical geometry, `tuna-panel` at 150% (48 physical px tall in head-0 `screendump`), a GTK 4 Wayland client switching `wp_fractional_scale_v1` (1.5 -> 2.0 -> 1.5) when `Super+drag`ged across the 150%/200% boundary with matching logical pointer events and physical scanout pixels on both heads, a genuine X11 GTK 4 client painting and receiving clicks at 150%, and per-topology scale restoration across unplug/replug (`app-integration/scale-mixed.json`) |
 
 The artifact (`marlin-vm`) holds `serial.log`, `tuna-lines.log` (every
 `tuna-*` line), the boot frames, `V-OVERVIEW.png` (the login overview),
@@ -1579,6 +2054,16 @@ the fade out (Alt+Escape, which cancels without moving focus), where GNOME's
 ease-out quad gives 0, 191/255 and 1, then 64/255. The grid-cancel comparison
 slice skips the sampling: its old binaries predate the published alphas.
 
+`scripts/tuna-startup-animation-proof` (`scripts/lib/startup_anim_proof.py`)
+launches `tuna-compositor --startup-overview` with `TUNA_ANIMATION_CLOCK`
+frozen from startup and `TUNA_GRID_TRACE=1`, verifying GNOME 51's
+`runStartupAnimation` (`crates/shell-gtk/src/startup_animation.rs`,
+`crates/shell-gtk/src/overview.rs`) by layer geometry and `scrot` pixels at 0,
+250, 500, 750 and 1000 ms (`G-STARTUP-ANIM-CLOCK`), one-shot behaviour across
+reopen and desktop-first sessions (`G-STARTUP-ANIM-ONESHOT`), and Reduced
+Motion, animations off, `GNOME_SHELL_SLOWDOWN_FACTOR=2` and Dash to Dock
+(`G-STARTUP-ANIM-POLICY`).
+
 The native grid cancellation proof admits its held drag only after the
 neighboring-page preview is showing **and** the normal page arrows have
 disappeared. GTK creates the preview before its arrow fade finishes, so
@@ -1638,6 +2123,29 @@ it after a Num Lock change and before the next `gsettings set`. The
 applied. Wait for it after changing the input sources or `xkb-options`
 and before typing.
 
+**Known pitfall: acting straight after `gsettings set`.** The keyfile
+backend tells the shell about a write only when its file monitor fires,
+tens of milliseconds later. A key pressed or a D-Bus call made at once
+can still meet the old value, and on a loaded runner it often does
+(#1809, and G-BRIGHTNESS-FLOOR on #1997 and #1951, where Cycle wrapped
+from the old floor). So proofs change settings with
+`tuna_gsettings_set SCHEMA KEY VALUE` and `tuna_gsettings_reset SCHEMA
+KEY` from `scripts/lib/tuna-settings.sh`, never plain `gsettings set` or
+`reset`. Each writes the key, then polls the shell's
+`org.tuna.Shell.SettingsProbe.Holds` until the shell's own GSettings
+backend holds what the keyfile holds, which means every `changed`
+handler in the shell has run (`crates/shell-gtk/src/settings_probe.rs`).
+Source the library before the shell starts: it exports
+`TUNA_SETTINGS_PROBE=1`, and the shell owns the probe only with it set.
+Without a shell on the session bus, or for a key the shell has no schema
+for, the write returns at once; if the shell has not caught up within
+`TUNA_SETTINGS_WAIT` seconds (default 10) it warns on stderr and goes on,
+so the next assertion reports the real failure. Plain `gsettings` is
+still right for a write meant to fail (an invalid value, a locked key),
+for `reset-recursively`, and for writes another process (the greeter,
+a reference GNOME session) reads rather than the shell. A `sleep` after
+the write is not a fix: it only makes the race rarer.
+
 ## Settings bindings in unit tests
 
 Shell unit tests that read GSettings use
@@ -1679,7 +2187,7 @@ under the fixture's `XDG_CONFIG_HOME`; per-step `*-settings.dconf` snapshots and
 fresh independent `gsettings get` reads retain persistence evidence. The
 disabled/enabled/cold-restart corner assertions remain unchanged.
 
-The shell-host real-camera lockdown test isolates the **bus daemon's**
+The shared `tuna-shell-host` library real-camera lockdown test isolates the **bus daemon's**
 HOME/XDG environment as well as the portal child. D-Bus activation otherwise
 starts the permission store with the runner's home even though the portal has
 a private data directory. Its live permission-store regression calls the
@@ -1694,6 +2202,23 @@ before traversing artifacts. A missing or failed retirement receipt fails
 closed; finalizer inode/type/ownership checks and the primary UI error stay
 unchanged. Real-process regressions cover delayed descendant teardown,
 abnormal compositor exit, and preserving an existing proof failure.
+
+## Dictation input method
+
+`just proof dictation-proof` (`scripts/tuna-dictation-proof`, which
+builds `tuna-dictation` first) runs the dictation IBus engine (#1915,
+[dictation.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/dictation.md)) on a private `ibus-daemon` inside
+`dbus-run-session`, with a stub `pw-record` on `PATH` and a stub
+OpenAI-compatible server on 127.0.0.1. A libibus input context
+(`scripts/lib/tuna-dictation-client.py`) checks that the component is
+listed (G-DICTATION-LISTED) and that ordinary keys pass through
+(G-DICTATION-KEYS). F9 must show "Listening…" and F9 again
+"Transcribing…", and the server's text must be committed from one
+multipart request (G-DICTATION-COMMIT). The properties must follow the
+state (G-DICTATION-PROPERTIES), focus-out must cancel without a request
+(G-DICTATION-CANCEL), and a non-loopback endpoint must be refused before
+recording (G-DICTATION-REMOTE). It needs `ibus`, `gir1.2-ibus-1.0` and
+`python3-gi`. No microphone or speech model is involved.
 
 ## One IBus daemon owner
 
@@ -1723,6 +2248,93 @@ the compositor no `ibus-*` process of the display is left: the
 compositor retires the bridge's group, and in the unit run the stub
 manager stops its unit. It writes `assertions.txt` (`G-IBUS-OWNER-*`),
 which the parity-ledger job reads.
+
+## Proof shards
+
+The two longest lanes run as matrices of five jobs each, and a job named
+after the lane merges what they wrote:
+
+- `gtk-shell-shard` 1 to 4 each start their own nested session and run one
+  part of `scripts/tuna-gtk-shell-proof` (`--shard N` sources
+  `scripts/lib/tuna-gtk-shell-proof-part-1.sh` to `-part-4.sh` alone);
+  shard 5 runs no part. The
+  job's other steps (the slices, the native and standalone proofs, the
+  Python suites) are spread over the five so each takes about the same
+  time. The `gtk-shell` job downloads the five `gtk-shell-shard-N`
+  artifacts, merges them into one `gtk-shell` artifact laid out as the
+  single job's was, seals the walkthrough and exposes the same
+  `proof_artifact_id`, so `parity-ledger` and `docs-shots` read it
+  unchanged. It also builds the admitted GTK test executable
+  (`a11y/bin/gtk-tests`) and runs the proofs that read its admission:
+  the authentication transport proof admits only a job named `gtk-shell`
+  in this run (`scripts/lib/auth_proof_identity.py`), after waiting for
+  this run's `check`. The shards, like every proof lane, start beside
+  `check`.
+- `journey-package` builds and checks the `.deb` once (with the companion
+  fixtures and `tuna-journey`); `journey-shard` 1 to 4 install it and run
+  one part of `--installed-package --shard N` each, and shard 5 the
+  installed greeter. The `journey` job merges their `journey-artifacts` and
+  `package-artifacts/installed` into `journey-shots` and
+  `tuna-deb-installed-proof`.
+
+A part run alone first recreates the state the earlier parts leave behind
+that its gates rely on (`shard_enter_N` in the proof: the app windows with
+Beta focused, XWayland's XEyes and the GL window placed and stacked as
+the full run leaves them, the column order scroll mode saved when part 1
+last left it, the cursor client, the settings and audio fixture values
+part 1 ends on, the stubs part 3 restarts), then ends with the checks the full run makes at its end over
+its own session: `G-SHELL-STABLE`, the panic check and the session log's
+`G-IME-VARIANT-TYPES` and `G-IME-TRACE-PRIVATE` (shard 1 also checks the
+accessible trees `A11Y-GOLDEN` compares, which part 1 dumps). Without `--shard` the proof
+runs every part in sequence, as before; `--shard` combines with
+`--installed-package` but not with the `--*-only` slices.
+
+A gate whose outcome depends on the session's history stays in the part
+that history is in: `G-TRANSIENT-CLOSE-CLOCK` reopens a menu on the frozen
+animation clock, which in a fresh session never stepped past its first
+frame in CI (two runs of 2026-12-17), while the full run passes, so part 1
+runs through it. Run one part locally with
+
+    just proof gtk-shell-proof --shard 2
+
+When a gate starts relying on something an earlier part leaves behind (a
+window, a setting, a stub, a variable), the shard that runs it fails while
+the full run passes. To see what differs, compare the session at the
+part's start in a full run and in the shard run: the processes of the
+session, `gsettings list-recursively`, the compositor state
+(`$CSTATE`) and the shell variables (`set`). Then extend that part's
+`shard_enter_N`; never weaken the gate.
+
+The merge (`scripts/lib/tuna-proof-shards.py merge`) copies every shard's
+files into one tree. `assertions.txt` files at the same path are
+concatenated in shard order; files several shards wrote with different
+contents (each session's `nested.log`, for instance) are kept once per
+shard under `shards/<shard>/`. The aggregator then requires that together
+the shards passed exactly the gates of a full unsharded run:
+
+    python3 scripts/lib/tuna-proof-shards.py check \
+      --manifest scripts/lib/tuna-proof-shards.manifest gtk-shell=gtk-shell-artifacts
+
+fails, listing every `MISSING`, `UNEXPECTED` or `FAILED` gate, unless the
+(assertions file, gate) pairs passed match the manifest's lines for that
+artifact. The manifest is checked in: one `ARTIFACT<TAB>FILE<TAB>GATE` line
+per gate a full run passes, for the `gtk-shell` artifact (the main proof
+and every slice and standalone proof writing an `assertions.txt` under
+it), `journey-shots` and `tuna-deb-installed-proof`. A pull request that
+adds, renames or moves a gate regenerates it from a green full run, which
+a `workflow_dispatch` of `ci` produces:
+
+    gh run download RUN -n gtk-shell -D full/gtk-shell
+    gh run download RUN -n journey-shots -D full/journey-shots
+    gh run download RUN -n tuna-deb-installed-proof -D full/installed
+    python3 scripts/lib/tuna-proof-shards.py manifest gtk-shell=full/gtk-shell \
+      journey-shots=full/journey-shots tuna-deb-installed-proof=full/installed \
+      > scripts/lib/tuna-proof-shards.manifest
+
+A sharded run is as good as a full one for this: the aggregators upload
+the merged artifacts under the same names. Review the diff: every removed
+line is a gate CI no longer passes. `scripts/lib/tuna-proof-shards-tests.py`
+covers the merge and the check.
 
 ## Parity ledger check
 
@@ -1773,6 +2385,16 @@ captures.
 `scripts/tuna-gnome-reference` captures GNOME 51 in, for comparison with
 `scripts/lib/tuna-parity-compare.py`. CI does not run it. The workflow and
 the states are in [pixel parity with GNOME 51](https://github.com/tuna-os/tuna-desktop/blob/main/docs/gnome-parity.md).
+
+`scripts/tuna-gnome-reference --orca` records a real GNOME 51 Orca session on
+a host with podman: Orca (Fedora 45's, installed beside GNOME Shell 51) is
+turned on through `screen-reader-enabled` and driven by
+`tests/gnome-reference/orca.js` through the dash, the app grid, the calendar
+and a held Ctrl+Alt+Tab. `target/gnome-reference-orca/spoken.log` holds what it
+said, one `=== <step>` mark per step, and `image.txt` the package versions. It
+asserts nothing and CI does not run it yet; its `spoken.log` is the reference
+for future `G-ORCA-SPEECH-DASH` and `G-ORCA-SPEECH-CALENDAR` gates in
+`scripts/tuna-orca-speech-proof`.
 
 ## Rounded background blur parity
 
@@ -2049,17 +2671,20 @@ separate lanes.
 
 ## Control decoder fuzzing
 
-The `control decoder fuzz` workflow exercises both arbitrary length-prefixed
-frames and mutated postcard bodies with a generated valid length prefix.
-Successful decodes must re-encode into another valid frame. Seed inputs
-include a Hello, a truncated varint, and an oversized declared frame.
+The `control decoder fuzz` workflow runs the control decoder targets and
+the extension request-sequence target. The decoder targets exercise both
+arbitrary length-prefixed frames and mutated postcard bodies with a
+generated valid length prefix. Successful decodes must re-encode into
+another valid frame. Their seed inputs include a Hello, a truncated
+varint, and an oversized declared frame.
 
 Pull requests touching the decoder or fuzz harness run each target for
 60 seconds; the nightly lane runs each for 600 seconds. The address
 sanitizer, five-second per-input timeout and 2 GiB RSS limit turn crashes,
 hangs and runaway allocation into failures. Logs, the resulting corpus,
 and crash artifacts are retained for 14 days. A found crash needs a small
-regression test in the protocol crate before its fix is merged.
+regression test in the protocol crate before its fix is merged. The
+third target is documented in [Extension request-sequence fuzzing](#extension-request-sequence-fuzzing).
 
 To reproduce locally, install the pinned tool and toolchain, then run:
 
@@ -2071,3 +2696,41 @@ cargo +nightly-2026-11-13 fuzz run control_body -- -max_total_time=60 -max_len=1
 
 This covers the control decoders of #203; Wayland request handlers are
 fuzzed live by the nested stress suite's `protocol` phase.
+
+## Extension request-sequence fuzzing
+
+The `extension_sequence` target (#1904) fuzzes what the shell does after
+a valid hello instead of the frame decoder. It builds arbitrary
+sequences of extension requests plus shell-side events (settings/registry
+rescans, revocation, restart timers, manual restart, heartbeats and clock
+jumps) and drives them through the real broker `Session` and the real
+`crates/shell-gtk/src/extensions/registry.rs` lifecycle. After every
+operation it asserts the shell's bounds hold: at most 8 live
+contributions, at most 32 menu rows, bounded text and themed icon names,
+a granted capability behind every contribution, and tray-superseding
+rules only from running extensions that declared and still hold the
+grant. A panic is a finding.
+
+The target uses `arbitrary` for structured inputs and keeps the
+broker/registry model in `fuzz/src/extension_sequences.rs`; the shell's
+registry stays toolkit-free so the fuzz crate compiles it directly
+(the GNOME `enabled-extensions` GVariant parse lives in the GTK module
+that calls it). Pull requests touching `fuzz/`, `crates/extension/`,
+the shell lifecycle registry, or the fuzz workflow run it for 60 seconds;
+the nightly lane runs it for 600 seconds. The seed corpus includes an
+empty input and named seeds for hello, contributions, quota, tray and
+revocation.
+
+Widgets are not fuzzed in the fuzz process (the GTK stack needs a
+display). The `gtk-shell` lane's "Prove extension request sequences stay
+bounded in GTK" step runs the `extensions::tests::headless_host_*` tests
+under private X11/D-Bus. They build the real indicator, panel menu and
+Quick Settings toggle widgets, including updates, moves between panel
+boxes, area changes and removals, and drive a hostile sequence of quota
+pressure, invalid icons/text/menus and 512 arbitrary updates. To run them
+locally:
+
+```sh
+env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET dbus-run-session -- xvfb-run -a env GDK_BACKEND=x11 TUNA_REQUIRE_DISPLAY=1 \
+  cargo test --locked -p tuna-shell-gtk --bin tuna-shell-gtk extensions::tests::headless_host -- --test-threads=1 --nocapture
+```

@@ -1,5 +1,5 @@
 ---
-sidebar_position: 14
+sidebar_position: 17
 title: "corral journey"
 ---
 
@@ -114,6 +114,14 @@ For the upgrade, rollback and crash-recovery proof of the v1 safety-net
 gate, add `--upgrade-to` with a second digest; it replaces the tour with the
 steps in [upgrade-recovery.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/upgrade-recovery.md) and records
 `scope: upgrade-recovery`.
+For the installed session-restore proof (P-SY-08,
+[session-restore.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/design/session-restore.md)), add `--session-restore`;
+it stages the test-payload Wayland client (`scripts/lib/corral_session_restore_client.py`,
+not shipped in `tuna-desktop`) inside systemd user scopes, moves and resizes
+windows via real noVNC input, logs out and reboots from the power menu,
+verifies window geometry restoration, checks a `--no-session` negative control
+and records reboot shutdown-ordering timestamps under `session_restore` with
+`scope: session-restore`.
 The native Screenshot requester remains connected until the actual portal
 Response and retains a returned PNG, without app-ID or consent bypass. Its
 request-time console frame requires visual review; a successful PNG response

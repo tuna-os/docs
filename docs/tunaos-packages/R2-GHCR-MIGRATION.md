@@ -9,21 +9,22 @@ Inventory as of 2026-10-19. The goal is to remove the R2 dependency for publicat
 We must preserve installed systems and accumulated packages.
 The original stage is a **manual, isolated publication rehearsal**, not the
 completed migration. The ORAS work below also adds a disabled-by-default
-production branch. No live objects, credentials, family tags, Worker routes
-or consumer pins have changed.
+production branch. Since 2026-12-03 that branch has been live for the
+Hummingbird x86_64 cell only (see the activation status below); no other
+cell, credential, Worker route or consumer pin has changed.
 
 ### Publishers
 
 | Path | Current behavior | Migration disposition |
 | --- | --- | --- |
 | `.github/workflows/publish-build-chain-rpms.yml` | R2 sync-down, sign/index accumulated RPMs, R2 sync-up, signed GHCR family image, HTTP verification | First candidate lane; preserve the shared `publish-rpms` lock |
-| `.github/workflows/publish-tideforge-rpms.yml` | RPM target paths and mirrors on R2 | Separate follow-on with target/mirror coverage |
-| `.github/workflows/publish-tideforge-debs.yml` | Debian/Ubuntu signed APT repositories on R2 | Keep live; APT is not an OCI client |
-| `.github/workflows/publish-tideforge-arch.yml` | Arch package databases and packages on R2 | Keep live; Pacman is not an OCI client |
-| `.github/workflows/publish-tideforge-gentoo.yml` | Gentoo binary repository and overlay on R2 | Keep live; separate format and consumer validation |
+| `.github/workflows/publish-tideforge-rpms.yml` | RPM target paths and mirrors; a GHCR-routed prefix (source or mirror, independently) is pulled from and pushed to GHCR instead of R2 | Route prefixes one at a time; unrouted stay on R2 |
+| `.github/workflows/publish-tideforge-debs.yml` | Debian/Ubuntu signed APT repositories; a GHCR-routed `tideforge/<distro>/` prefix is pulled from and pushed to GHCR instead of R2 | Route prefixes one at a time; unrouted stay on R2 |
+| `.github/workflows/publish-tideforge-arch.yml` | Arch package databases and packages; a GHCR-routed prefix is pulled from and pushed to GHCR instead of R2 | Route prefixes one at a time; unrouted stay on R2 |
+| `.github/workflows/publish-tideforge-gentoo.yml` | Gentoo binary repository and overlay; each prefix routes independently and a GHCR-routed one is pulled from / pushed to GHCR instead of R2 | Route prefixes one at a time; unrouted stay on R2 |
 | `.github/workflows/build.yml`, `build-distributed.yml` | Legacy build/publication paths also reference R2 | Audit triggers and actual usage before retirement |
-| `.github/workflows/package-factory-cell.yml`, `cas-gc.yml` | Build/action cache and CAS operations | Outside this distribution migration; do not disable/delete |
-| `.github/workflows/pages.yml`, `r2-inventory.yml` | Catalog/inventory generation | Read paths also need inventory; Pages is not a substitute RPM origin |
+| `.github/workflows/package-factory-cell.yml` | Action cache and local CAS staging | R2 CAS copy removed; `cas-gc.yml` (R2 CAS report) deleted with it |
+| `.github/workflows/pages.yml` | Catalog generation | Pages is not a substitute RPM origin; `r2-inventory.yml` (read-only bucket listing) deleted |
 
 Utah's `.github/workflows/publish-repository.yml` verifies and materializes
 a prior OCI repository before adding the next wave. Its `/repository`
@@ -158,8 +159,17 @@ verifies the repomd signature again.
 Labels for format, target and architecture describe scope, not native
 validation. Callers must use the planner for their format and retain its
 signature and solver gates. The code supplies the isolated RPM candidate and
-an opt-in branch for build-chain RPMs. We have not dispatched either workflow.
-No live publisher, consumer pin, tag, HTTP route or credential has changed.
+an opt-in branch for build-chain RPMs. The opt-in branch is live for the
+Hummingbird x86_64 cell only; the candidate rehearsal for that cell was
+dispatched as run 48456230885 (isolated candidate tag, no R2, live tag untouched).
+That run used a pinned seed that has since moved. The rehearsal can now be
+dispatched as `cell=hummingbird-x86_64` with defaults: `seed_digest=current`
+resolves the live tag's digest under the `publish-rpms` lock, then validates it
+and runs the same Cosign, GPG, RPM and native checks; an empty `wave_run_id`
+resolves the newest completed main publisher run with an unexpired artifact for
+the cell. An explicit digest keeps the stale-pin check. Evidence is uploaded as
+`oci-candidate-evidence-<cell>-<12 hex of the candidate digest>`.
+No other publisher, consumer pin, HTTP route or credential has changed.
 
 APT and Pacman remain native clients. Before cutover, materialize the verified
 tree as a local repository or get approval for a compatible HTTP origin.
@@ -181,7 +191,12 @@ Official transport and installation references:
 [ORAS copy](https://oras.land/docs/commands/oras_cp/) and
 [ORAS installation](https://oras.land/docs/installation/).
 
-## Opt-in build-chain production branch (not activated)
+## Opt-in build-chain production branch
+
+**Activation status:** the Hummingbird x86_64 cell has been live on the `oras`
+branch since 2026-12-03 (bootstrap run 47110209458). The owner confirmed this
+is intended. All other cells remain on R2 and need separate authorization, as
+does any deletion of retained R2 objects.
 
 `publish-build-chain-rpms.yml` keeps `distribution: r2` as its default.
 The `oras` branch needs all these operator choices after review:
@@ -328,3 +343,57 @@ Do not silently break those interfaces or label them build-only.
 Operators must approve either a compatible HTTP origin without R2 or an explicit
 retirement or migration of that interface. This code makes neither choice.
 Existing R2 endpoints stay untouched until that decision and consumer rollout.
+
+## Serve repo.tunaos.org from GHCR
+
+On 2026-12-11 the owner chose to move the package repositories from R2 to GHCR,
+and to keep the R2 folders until that move is complete. The Worker is the
+compatible HTTP origin: URLs, routes and native clients do not change.
+
+`workers/repo-proxy.ts` reads `GHCR_ROUTES`, a JSON object in
+`workers/wrangler.toml`. Each key is a path prefix, such as
+`repo/gnome50-el10-x86_64/`. Each value is a public GHCR artifact, such as
+`tuna-os/tunaos-repo/repo-gnome50-el10-x86_64:current`. The artifact has one
+layer for each file, and the layer's `org.opencontainers.image.title` annotation
+gives the file's path under the prefix. `oras push` writes this layout. An
+index of manifests can hold more files than one manifest.
+
+For a routed prefix, the Worker gets an anonymous pull token, reads the
+manifest, and streams the blob. A file that the artifact does not have returns
+404. A GHCR error returns 500. Neither falls back to R2. Thus, after a
+move, the Worker never serves an old copy from R2. A path under no route
+returns 404.
+
+Move one prefix at a time:
+
+1. Stop that prefix's publisher, so the copy cannot miss a new object.
+2. Copy the prefix from R2 into its GHCR artifact. This only reads R2. Sign the
+   artifact, and compare every path and SHA-256 with the R2 listing.
+3. Add the prefix to `GHCR_ROUTES` in a reviewed pull request. After the deploy,
+   install a package through `repo.tunaos.org` with `gpgcheck=1` and
+   `repo_gpgcheck=1`.
+4. Change the publisher to pull its tree from the GHCR artifact. It then pushes
+   the next state there. Give it no R2 credentials.
+5. When no prefix reads R2, remove the `R2_BUCKET` binding. The owner then
+   empties the bucket.
+
+Step 5 is done (2026-12-12): `GHCR_ROUTES` names every package prefix, the Worker has
+no `R2_BUCKET` binding, and the one-time copy workflow
+(`mirror-r2-prefix-to-ghcr.yml`) is gone. A new prefix starts on GHCR: add its
+route, and its first publish creates the artifact.
+
+The build-chain and Tideforge publishers ask `GHCR_ROUTES` in their own
+steps. The hummingbird publisher in `build-chain-fanout.yml` and the legacy
+`build.yml` and `build-distributed.yml` read and write their prefixes through
+`.github/scripts/repo-store.sh`, which asks the same file as the Worker. For a
+routed prefix the script pulls from GHCR, then pushes, signs and verifies
+there. A prefix with no route fails to publish.
+
+Two files sit at the root of the site: `public.gpg` and `install.sh`. A key
+with no `/` in `GHCR_ROUTES` routes one such file. Both files are in this
+repository, so `publish-repo-root-files.yml` pushes them to
+`tuna-os/tunaos-repo/root:current` when they change. Before the push, the
+workflow downloads each file that R2 still serves and compares it with the
+commit. If the bytes differ, the workflow stops, because a route must not
+change the key that clients trust. `build.yml` and `build-distributed.yml`
+do not upload these files any more.

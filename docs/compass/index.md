@@ -99,7 +99,9 @@ Compass draws as a layer surface, not as a window. On GNOME it uses portals and 
 or dark mode live. X11 is not a target.
 
 **Nothing phones home.** Compass has no telemetry and no news feed. It checks this repository's
-GitHub releases for updates, and you can turn that check off.
+GitHub releases for updates, and you can turn that check off. The few other requests it makes on
+its own, such as a website's icon for a link you copied, are listed with their switches under
+[Privacy](https://github.com/tuna-os/compass/blob/main/docs/getting-started.md#privacy).
 
 **Tested where it runs.** The Rust port covers 152 of 152 feature rows in the
 [parity ledger](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/PARITY.md) (`python3 scripts/ci/parity-score.py`). A Bluefin VM
@@ -213,7 +215,7 @@ Quick start:
 
 ```sh
 make dev                 # build and run the launcher
-make check-rust          # what Rust CI runs: fmt, clippy -D warnings, tests
+make check-rust          # fmt, clippy -D warnings, tests (CI runs more: docs/DEVELOPMENT.md)
 just bench-compare       # the Compass-versus-Vicinae benchmarks
 ```
 

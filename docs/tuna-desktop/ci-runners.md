@@ -1,5 +1,5 @@
 ---
-sidebar_position: 13
+sidebar_position: 15
 title: "ci runners"
 ---
 
@@ -56,6 +56,15 @@ one of the bots `renovate[bot]`, `dependabot[bot]`,
 never reach the pool, label or not. A merge group's `*runner-24` jobs always
 use GitHub-hosted `ubuntu-24.04` ([below](#what-a-merge-group-runs)).
 
+One job does not wait to be asked: `gtk-shell` always runs on the
+`tuna-ci-24.04` pool, under the same safeguards (no fork pull requests, no
+merge groups, `CI_RUNNERS=hosted` still keeps it hosted). Its shellcheck of
+the 15,305-line `scripts/tuna-gtk-shell-proof` peaks near 14 GiB even in the
+light `-S warning` form, and on 2026-12-08 that starved the GitHub-hosted
+runner agent until it died, in every hosted attempt, before any proof ran.
+The pool is the documented home of the full `-x` check, so the job goes
+there unconditionally; the matrix below still describes every other lane.
+
 | Pull request | `CI_RUNNERS` unset | `CI_RUNNERS=karnataka` |
 | --- | --- | --- |
 | Ready for review, human author | GitHub-hosted | self-hosted |
@@ -79,9 +88,9 @@ run by itself, so labelling never cancels a run in progress.
 
 | Runner (when opted in) | Lanes |
 | --- | --- |
-| `tuna-ci-24.04` | check, desktop-proofs, gtk-shell, gtk-shell-smoke |
+| `tuna-ci-24.04` | select-lanes, check, desktop-proofs, gtk-shell, gtk-shell-smoke, and the short coordination jobs native-reference-context, parity-ledger, docs-shots and ci-gate |
 | `tuna-ci-26.04` | journey, orca-speech, portal-security, remote-security, niri-parity, blur-parity |
-| GitHub-hosted, always | arch-package, drm-smoke, hotplug (`ubuntu-26.04`), marlin-vm (pull requests: the primary lifecycle leg, which also runs the V-ORCA-* gates on Arch's Orca 51, and the automatic-timezone leg; push, schedule and dispatch add both paired reference members), marlin-image (push, schedule and dispatch only), gdm51-native-package, and the short coordination jobs select-lanes, native-reference-context, parity-ledger, docs-shots and ci-gate (`ubuntu-24.04`) |
+| GitHub-hosted, always | arch-package, drm-smoke, hotplug (`ubuntu-26.04`), marlin-vm (pull requests: the primary lifecycle leg, which also runs the V-ORCA-* gates on Arch's Orca 51, and the automatic-timezone leg; push, schedule and dispatch add both paired reference members), marlin-image (push, schedule and dispatch only), gdm51-native-package, colour-native (`ubuntu-24.04`; its HDR guest wants `/dev/kvm`, which the runner pods do not expose) |
 
 Why the always-hosted lanes stay hosted:
 
@@ -104,10 +113,14 @@ Why the always-hosted lanes stay hosted:
   sign or push a release image.
 - **select-lanes, native-reference-context, parity-ledger, docs-shots and
   ci-gate** run for seconds to a few minutes (git, Python, artifacts,
-  shellcheck, jq) but held a full runner slot. On 26-27 Nov 2026 they waited
-  35 to 131 minutes on average for a self-hosted slot while GitHub-hosted
-  jobs started at once; select-lanes gates every other job and ci-gate is
-  the required check, so that wait delayed every run and the merge queue.
+  shellcheck, jq). On 26-27 Nov 2026, on the old fixed pool, they waited 35
+  to 131 minutes for a self-hosted slot, so they were pinned to GitHub-hosted
+  runners. In December 2026 the hosted side became the bottleneck instead:
+  org-wide hosted queues of several hundred runs held select-lanes and
+  ci-gate for hours while the autoscaling karnataka scale set sat idle. They
+  now follow `&runner-24` like check (merge groups stay hosted), so the
+  routing for every movable job lives in one expression (select-lanes holds
+  the anchor).
 
 The required `gdm51-native-package` factory remains GitHub-hosted and feeds
 only the ordinary lifecycle images' final GDM overlay and fresh-account
@@ -169,9 +182,9 @@ the merge-ref workflow invoked `scripts/lib/a11y-focus-proof-tests.py`,
 but the explicit older head checkout lacked it, so `check` stopped with
 `[Errno 2] No such file or directory`. Checking out the merge ref preserves
 the real predicate suite instead of adding a placeholder or making it
-optional. The check job exports its actual checked commit as `tested_sha`;
-the authentication and grid comparison proofs check out that
-exact output. Their admission receipts bind it to the checkout and commit
+optional. The check job exports its actual checked commit as `tested_sha`,
+which is always the workflow event commit (`github.sha`); the
+authentication and grid comparison proofs check out that same commit. Their admission receipts bind it to the checkout and commit
 tree separately from the API's triggering `head_sha` (the PR head, not its
 merge tree). Lane selection remains head-only because it computes the PR
 diff. Record the actual tested commit in evidence, never interchange it with
@@ -236,14 +249,14 @@ it can affect:
 - `select-lanes` and `check` always run; a **draft** pull request runs nothing
   else (marking it ready for review starts the proof lanes), and its `check`
   runs GitHub-hosted ([What runs where](#what-runs-where)).
-- The GitHub-hosted lanes (`arch-package`, `drm-smoke`,
-  `gdm51-native-package`, and through them `marlin-vm`, `marlin-image` and
-  the `arch-package` consumers) wait for `check`, so a red `check` does not
-  also burn hosted minutes. `check` takes about 10 minutes (run
-  42332450103: `cargo test` 194 s, `maintained-media-tests` 69 s, apt 52 s).
-  The self-hosted `journey` and `orca-speech` run beside it; `ci-gate` still
-  fails when `check` does. `fprint-phase-proof`, `desktop-proofs` and
-  `gtk-shell` wait for `check`: they check out its `tested_sha` output.
+- Every proof lane starts beside `check` instead of after it: hosted
+  minutes are free for this public repository, and with 180 hosted runners
+  the 10-15 minutes `check` takes (run 42332450103: `cargo test` 194 s,
+  `maintained-media-tests` 69 s, apt 52 s) were pure delay on every proof
+  run. `ci-gate` still fails when `check` does. `desktop-proofs` and
+  `gtk-shell` check out the event commit `check` tests, and wait for `check`
+  to finish just before their admission steps, which still require this
+  run attempt's `check` to have succeeded.
   `desktop-proofs` is one job for three short nested-session proofs that
   share a build: the grid-cancel comparison, then `tuna-app-content` and
   `tuna-scroll-proof` on the comparison's fixed build. Each keeps its own
@@ -290,10 +303,13 @@ lane (a shared CI input) or edits its job.
 
 ## Queue supersession and closed pull requests
 
-Every PR-triggered workflow already has native workflow/ref (or PR-number)
-`concurrency`: a new push supersedes the older run for that PR without
-requiring an Actions write token in PR jobs. Keep those groups separate
-between workflows. The `ci` and measured-coverage workflows deliberately do
+`ci` is the only workflow a pull request triggers; it calls the other
+PR-time workflows as jobs (see [testing.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing.md#workflows-ci-calls-on-a-pull-request)).
+Each workflow has native workflow/ref (or PR-number) `concurrency`: a new
+push supersedes the older run for that PR without requiring an Actions write
+token in PR jobs. Keep those groups separate between workflows; a called
+workflow names its group with a literal prefix, since `github.workflow` is
+the caller's name there. The `ci` and measured-coverage workflows deliberately do
 not cancel an in-progress `main` run: successful main CI supplies the
 performance baseline. Native concurrency keeps at most one running and one
 pending run per group; it replaces older pending runs, not every main run
@@ -902,3 +918,48 @@ from the values files' 1–6 and 0–2. The next
 | Nested podman/docker errors | needs `/dev/net/tun` (tun resource), the ephemeral scratch storage mounts and `SYS_ADMIN`, all in the values files |
 | Controller cannot get a registration token | credential expired or lacks org runner permission; replace the secret |
 | Scratch PVC stays Pending | `kubectl -n tuna-ci-storage logs daemonset/tuna-ci-scratch-provisioner`; check pool service/mounts, Available PV count and free space; do not fall back to the OS disk |
+
+## Stacked pull requests
+
+A pull request in a GitHub stack (each one targets the branch of the one
+below it, and the bottom one targets `main`) carries
+`github.event.pull_request.stack`. `select-lanes` runs proof lanes only on
+the top pull request of a stack, which holds every change below it, and
+picks them from the diff against the stack's base, not against the branch
+below. The lower pull requests run `check` alone, as a draft does. A stack
+merges through the merge queue as one group, so the queue's battery and the
+push to `main` still prove what lands. Auto-merge does not apply to stacked
+pull requests; a stack is merged with the asynchronous merge endpoint
+(`PUT /repos/{owner}/{repo}/pulls/{top}/merge-async` with
+`merge_action=merge_queue`) or the Merge button on its top pull request.
+
+## Proof lanes in the merge group (`CI_PROOF_LANES_AT`)
+
+By default a ready pull request runs the proof lanes that its diff selects,
+on every push. The repository variable `CI_PROOF_LANES_AT` moves them:
+
+| Value | Pull request (ready) | Merge group | Push to `main` |
+|---|---|---|---|
+| unset or `pull_request` | `check` + selected proof lanes | `check` + `gtk-shell-smoke` | every lane |
+| `merge_group` | `check` + `gtk-shell-smoke` | `check` + the lanes the group's diff against `main` selects | every lane |
+
+Drafts and lower pull requests in a stack run `check` alone in both modes.
+
+Why: in the week to 2026-12-09, 176 pull request branches started 708 `ci`
+runs (four per branch). A sample of 40 averaged 117 runner-minutes; half
+were cancelled by the next push after about 95 runner-minutes. The queue
+builds each pull request once. Expected effect with the queue's current
+volume (120 merge groups a week): pull request `ci` falls from about 79,000
+to about 14,000 runner-minutes, and merge groups rise from about 2,900 to
+about 24,000 (more if failed groups rebuild the entries behind them), so
+about 40,000 runner-minutes and 2,000 jobs a week fewer.
+
+What it costs: a failing proof lane is found in the queue, not on the pull
+request, and removes the pull request from the queue; the entries behind it
+build again. A queue entry waits for the slowest selected lane (about two
+hours for `journey` with `marlin-vm`), so keep the queue's check timeout
+(5 h) and build concurrency (4). Set the variable back to `pull_request` to
+return to per-push proof lanes; no workflow change is needed.
+
+Turn it on with `gh variable set CI_PROOF_LANES_AT --body merge_group`.
+Off: `gh variable delete CI_PROOF_LANES_AT`.

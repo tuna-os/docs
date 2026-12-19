@@ -1,5 +1,5 @@
 ---
-sidebar_position: 36
+sidebar_position: 45
 title: "portal service integration"
 ---
 
@@ -39,8 +39,8 @@ GNOME settings daemons call.
   (`screensaver.rs`), the polkit agent (`polkit.rs`) and the NetworkManager
   secret agent (`network_agent.rs`). It also consumes system services for
   quick settings (`services.rs`) and search providers (`providers.rs`).
-- **Shared shell code** (`crates/shell-host`) has the zbus edges both
-  shells reuse: `org.freedesktop.Notifications` (`intake.rs`) and Tuna's
+- **Shared shell support library** (`crates/shell-host`) has the zbus edges
+  `org.freedesktop.Notifications` (`intake.rs`) and Tuna's
   own portal backend `org.freedesktop.impl.portal.desktop.tuna`, which
   serves `Lockdown` and `Access` (`lockdown.rs`). The GTK shell runs that
   publisher from `shell-gtk/src/privacy_portal.rs`.
@@ -146,8 +146,8 @@ graphical target.
 
 1. **Pick the owner.** Put it in the compositor if it needs compositor
    state, input, outputs or capture authority. Put it in the GTK shell if
-   it is UI, a dialog or GSettings-backed. Put zbus code that both shells
-   need in `shell-host`.
+   it is UI, a dialog or GSettings-backed. Put toolkit-free zbus code
+   in `shell-host` when shared across non-GTK crates or unit-tested there.
 2. **Pin the contract.** Link the upstream XML or source at the GNOME 51
    tag. Reproduce its caller policy (GNOME's `DBusSenderChecker`, portal
    only, owner only) unless you record why you differ.

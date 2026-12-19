@@ -4,7 +4,7 @@ title: "check metadata failure"
 ---
 
 `check-metadata.yml` is the only production health check that this repository
-owns. The workflow runs every day at 06:17 UTC and by manual request. It audits
+owns. The workflow runs only on manual request. It audits
 the served Flatpak remote against the registry and against the production
 catalog declaration.
 

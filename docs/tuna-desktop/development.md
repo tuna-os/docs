@@ -1,5 +1,5 @@
 ---
-sidebar_position: 16
+sidebar_position: 20
 title: "development"
 ---
 
@@ -77,7 +77,8 @@ spektacular version check
 
 ## Project Structure
 
-The project is a Cargo workspace with nine crates. The crate manifests and
+The project is a Cargo workspace; `members` in the root `Cargo.toml` lists
+its crates. The crate manifests and
 existing crate `README.md` files describe their purpose and dependencies.
 
 ```
@@ -86,9 +87,10 @@ tuna-desktop/
 │   ├── background/           # tuna-background: GNOME background placement/shading settings
 │   ├── backlight/            # tuna-backlight: bounded backlight/owned-connector reads
 │   ├── compositor/           # tuna-compositor and tuna-session binaries (Smithay)
+│   ├── ibus/                 # tuna-ibus: IBus wire values and property model (bridge, GTK panel)
 │   ├── output/               # tuna-output: compositor-owned native DRM output identity
 │   ├── shell-control-schema/ # tuna-shell-control: compositor/shell IPC protocol
-│   ├── shell-host/           # tuna-shell-host: original shell binary and shared shell logic
+│   ├── shell-host/           # tuna-shell-host: shared toolkit-free shell logic and tuna-ibus-bridge
 │   ├── shell-gtk/            # tuna-shell-gtk: GTK4/libadwaita shell (ADR 0006)
 │   ├── wallpaper/            # tuna-wallpaper: wallpaper decoding
 │   ├── wallpaper-svg/        # tuna-wallpaper-svg: bounded native stream helper
@@ -149,9 +151,10 @@ The nested compositor runs inside your current Wayland or X11 session for safe d
 
 This command:
 
-- Builds `tuna-compositor` and `tuna-shell-host` (debug build)
-- Starts the compositor on a private socket (named `tuna-nested-<pid>` by default)
-- Logs output to `~/.local/state/tuna-nested/tuna-nested-<pid>/nested.log`
+- Builds `tuna-compositor` and `tuna-shell-gtk` (debug build)
+- Starts the compositor on the first free `wayland-N` socket, as Mutter does
+  (`wayland-1` inside a `wayland-0` desktop; `--socket NAME` names one instead)
+- Logs output to `~/.local/state/tuna-nested/<socket>/nested.log`
 - Displays the socket name and log path for reference
 
 The session runs until you press Ctrl+C or terminate the process.
@@ -165,7 +168,7 @@ Tuna Desktop implements a supervised shell-host restart mechanism. Test it with:
 ./scripts/tuna-nested run
 
 # In another terminal, simulate a shell crash:
-./scripts/tuna-nested kill-shell --socket tuna-nested-<pid>
+./scripts/tuna-nested kill-shell --socket wayland-1  # the socket `run` printed
 ```
 
 The compositor will:
@@ -242,7 +245,7 @@ For deeper understanding of Tuna Desktop's design:
 
 1. Define the protocol in `crates/shell-control-schema/`
 2. Implement compositor side in `crates/compositor/`
-3. Implement shell-host side in `crates/shell-host/`
+3. Implement shell side in `crates/shell-gtk/` (and shared client/model in `crates/shell-host/` if needed)
 4. Add a protocol probe in `.spektacular/work/` if appropriate
 5. Document the change in `docs/adr/` if it's a significant choice
 

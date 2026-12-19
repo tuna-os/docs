@@ -1,5 +1,5 @@
 ---
-sidebar_position: 8
+sidebar_position: 10
 title: "architecture"
 ---
 
@@ -16,10 +16,10 @@ The parity target is a named, pinned GNOME release and configuration on the same
 ## Process and authority boundaries
 
 - **Compositor:** Rust process built with Smithay. Owns seats, outputs, focus, stacking, workspace/window state, input routing, frame scheduling, capture authorization, and privileged protocol exposure. It remains authoritative when the shell is slow or disconnected.
-- **Shell host:** one supervised Wayland client initially, containing panel, overview, launcher, and quick settings. It draws its own surfaces and sends intent through a versioned control API. It never owns focus or window policy.
+- **Shell host (`tuna-shell-gtk`):** one supervised Wayland client, containing panel, overview, launcher, and quick settings. It draws its surfaces with GTK4/libadwaita ([ADR 0006](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0006-gtk4-libadwaita-shell.md)) and sends intent through a versioned control API, reusing the toolkit-free core modules in `crates/shell-host`. It never owns focus or window policy.
 - **Recovery and lock:** minimal recovery affordance is available when the shell is absent. Lock state remains in the compositor; unlock requires a reviewed authentication path. Production credential binding and lock implementation are release-gate decisions.
 - **Extensions (target):** separate, untrusted processes behind a capability broker. No privileged compositor Wayland socket, arbitrary native plugin ABI, raw input, clipboard, capture, filesystem, or network access by default. Wasmtime is a later optional worker implementation, not the security boundary by itself. Neither the separate-process isolation nor the capability broker is shipped; both remain release-gated work.
-- **Extensions (current):** `crates/shell-host/src/extensions.rs` runs Rhai scripts from the user extension directory *in-process* inside `tuna-shell-host`. The engine replaces the module resolver with a dummy (no `import` from disk), captures `print` as notices, aborts scripts past an operation budget (`MAX_OPS`), and registers only a small hand-built API (`bar_cell`, `dock_badge`, `on_press`, `notice`); errors disable the script. This is containment inside the shell process, not process isolation: a Rhai engine bug or resource exhaustion affects the shell host itself.
+- **Extensions (current):** `crates/shell-gtk/src/extensions/` runs declarative Tuna extensions (API v1) as separate processes behind a capability broker ([extensions](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extensions.md)); the legacy in-process Rhai host in `tuna-shell-host` was retired in #1261.
 - **System integration:** reuse system services and portals where appropriate. The portal backend mediates consent; compositor-enforced grants authorize capture and are revocable.
 
 Use Smithay/calloop's event model initially. Pointer/input/frame paths must not synchronously wait for shell, extensions, search, disk, or network work. The shell toolkit choice is GTK4/libadwaita ([ADR 0006](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0006-gtk4-libadwaita-shell.md)); accessibility and visual parity remain acceptance criteria.
@@ -36,14 +36,20 @@ The process boundaries above are also crate boundaries. `scripts/tuna-crate-boun
 | Protocol state machine | `tuna-auth-prompt` | `tuna-shell-control`; GTK only through its `gtk` feature | Wayland, D-Bus, PipeWire, KMS, X11, other workspace crates |
 | Hardware reader | `tuna-backlight` | libc, `tuna-output` | Wayland, GTK, GLib/GIO, GdkPixbuf/Pango/Cairo, D-Bus, `postcard`/`tuna-shell-control`, PipeWire, X11, other workspace crates |
 | Service client | `tuna-gdm` | GIO's D-Bus | Wayland, GTK, GdkPixbuf/Pango/Cairo, `postcard`/`tuna-shell-control`, PipeWire, KMS, X11, workspace crates |
+| IBus wire | `tuna-ibus` | GIO's GVariant | Wayland, GTK, GdkPixbuf/Pango/Cairo, D-Bus (zbus), `postcard`/`tuna-shell-control`, PipeWire, KMS, X11, workspace crates |
 | In-process decoder | `tuna-wallpaper` | pure-Rust image decoders, `tuna-background` | Wayland, GTK, GLib/GIO, GdkPixbuf/Pango/Cairo, D-Bus, `postcard`/`tuna-shell-control`, PipeWire, KMS, X11, other workspace crates |
 | Isolated decoder process | `tuna-wallpaper-svg` | GdkPixbuf, librsvg through GLib | Wayland, GTK, D-Bus, `postcard`/`tuna-shell-control`, PipeWire, KMS, X11, workspace crates |
 | Compositor | `tuna-compositor` | Smithay, the Wayland server, zbus, GIO, PipeWire, KMS | GTK, GdkPixbuf/Pango/Cairo, `tuna-shell-host`, `tuna-auth-prompt`, `tuna-osk` and every other process crate |
 | Shell clients | `tuna-shell-host`, `tuna-shell-gtk`, `tuna-greeter` | Wayland client, GTK, GIO, zbus, the wire protocol | Smithay, `wayland-server`, every process crate |
-| Toolkit widget | `tuna-osk` | GTK | Smithay, `wayland-server`, the wire protocol, D-Bus, PipeWire, KMS, workspace crates |
+| Toolkit widget | `tuna-osk` | GTK | Smithay, `wayland-server`, D-Bus, PipeWire, KMS, workspace crates other than `tuna-shell-control` (the session keyboard types through the compositor) |
 | X11 frames client | `tuna-x11-frames` | GTK, X11 | Smithay, `wayland-server`, the wire protocol, D-Bus, PipeWire, KMS, workspace crates |
+| Identity service | `tuna-identityd` | zbus, oo7 (Secret Service), p2panda-core, matrix-sdk-crypto (device keys, 4S), ureq (Matrix client-server API) | Wayland, GTK, GLib/GIO, GdkPixbuf/Pango/Cairo, the wire protocol, PipeWire, KMS, X11, workspace crates |
+| Coding-agent tools | `tuna-mcp` | GIO (GSettings), `tuna-extension` (manifest discovery), serde_json | Wayland, GTK, GdkPixbuf/Pango/Cairo, D-Bus stacks, the wire protocol, PipeWire, KMS, X11, other workspace crates |
+| Input method engine | `tuna-dictation` ([dictation.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/dictation.md)) | GIO (IBus's D-Bus, GSettings), `tuna-ibus`, ureq (the transcription request); records through a `pw-record` child | Wayland, GTK, GdkPixbuf/Pango/Cairo, zbus, the wire protocol, PipeWire, KMS, X11, other workspace crates |
+| Agent registry | `tuna-agent` | std only | any other workspace crate, Wayland, GTK, GLib/GIO, GdkPixbuf/Pango/Cairo, D-Bus, `postcard`/`tuna-shell-control`, PipeWire, KMS, X11 |
+| Crash-to-agent service | `tuna-crash-agent` | GIO (GSettings, D-Bus), serde_json, `tuna-agent` | Wayland, GTK, GdkPixbuf/Pango/Cairo, zbus, the wire protocol, PipeWire, KMS, X11, other workspace crates |
 
-No crate links a process crate (`tuna-compositor`, `tuna-shell-gtk`, `tuna-greeter`, `tuna-x11-frames`, `tuna-wallpaper-svg`); each runs as its own process. Vendored crates under `third-party/` are dependencies, never rule subjects.
+No crate links a process crate (`tuna-compositor`, `tuna-shell-gtk`, `tuna-greeter`, `tuna-x11-frames`, `tuna-wallpaper-svg`, `tuna-identityd`, `tuna-mcp`, `tuna-crash-agent`); each runs as its own process. Vendored crates under `third-party/` are dependencies, never rule subjects.
 
 Known violations are dated `[[exception]]` entries with a tracking issue; none is recorded.
 

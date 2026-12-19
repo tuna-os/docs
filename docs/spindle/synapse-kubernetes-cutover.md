@@ -1,5 +1,5 @@
 ---
-sidebar_position: 31
+sidebar_position: 34
 title: "synapse kubernetes cutover"
 ---
 

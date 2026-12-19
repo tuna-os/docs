@@ -130,10 +130,11 @@ The Python test suite also needs these items. CI supplies them. Without them,
 
 - `cargo`. CI uses the Rust toolchain that comes with the runner image.
 
-Another CI check can fail a pull request: the `actions-security` workflow
-verifies `.github/workflows/actions.lock` and scans the workflows with zizmor.
-If you change a `uses:` line in a workflow, update `actions.lock` in the same
-pull request.
+One other CI check can fail a pull request:
+
+- The `actions-security` workflow verifies `.github/workflows/actions.lock`
+  and scans the workflows with zizmor. If you change a `uses:` line in a
+  workflow, update `actions.lock` in the same pull request.
 
 For a local RPM build, use the target declared by the owning pipeline:
 

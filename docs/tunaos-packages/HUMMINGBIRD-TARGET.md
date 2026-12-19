@@ -507,6 +507,18 @@ tunaOS bind-mounts it as it does utah-packages.
 | The first image comes from a one-time seed. The seed is the R2 tree as served, plus one finished build, signed with cosign. It runs only when the cell has no tag. | `distribution=oras-bootstrap`, `bootstrap-oras-rpm-seed.sh` |
 | After the seed, each publish starts from a verified seed digest. A publish never falls back to R2. | `distribution=oras`, `publish-oras-rpm.sh` |
 
+hummingbird-x86_64 publishes with `distribution=oras`. The plan job of
+`publish-build-chain-rpms.yml` prints a notice with each selected cell's live
+seed digest (or says to use `distribution=oras-bootstrap` if the tag is
+absent); pass it as `oras_seeds`. `distribution=r2` is refused for this cell by
+design.
+
+Open gap: hummingbird-installability reads `published_index` from the served
+prefix `repo.tunaos.org/hummingbird/20251124-<arch>/`
+(`manifests/package-factory.yaml`, routed to
+`tunaos-repo/hummingbird-20251124-*:current`), not from the ORAS image. An ORAS
+publish alone will not change its report until that is repointed.
+
 Measured on 2026-11-14 on `hummingbird/20251124-x86_64`: 14,321 RPMs and 32 GB.
 The newest build of each (name, arch) without debug packages is 6,284 RPMs
 and 6.8 GB. That fits one layer under the 9 GB policy, so the tree layer is
@@ -516,3 +528,19 @@ runner disk (run 43641087208).
 The build stays in the build chain, on the 16-vCPU runs-on pool. One hosted
 leg built only 79 of the 209 packages in `layer-00` in 4.5 hours (run
 46895998535).
+
+## 14. Laptop audio firmware roots (#2064)
+
+GNOME and COSMIC need and install `alsa-sof-firmware` and `alsa-firmware`.
+Fedora ships these separately from `linux-firmware`; Rawhide does not provide
+the name `sof-firmware`. The component audit checks both names in each desktop's
+install list.
+
+The gap report and the static gate use the `serves` list for each index.
+The index for Utah supplies packages to GNOME but not to COSMIC.
+For target-wide retained roots, both checks use the target and unscoped
+indexes. They exclude indexes that serve only specific desktops.
+
+Regenerate the runtime closure with the command above. After the RPM release,
+rebuild both images. Check each image's `.packages` artifact for both firmware
+packages. Virtio audio does not exercise laptop firmware.

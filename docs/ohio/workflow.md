@@ -1,5 +1,5 @@
 ---
-sidebar_position: 14
+sidebar_position: 15
 title: "workflow"
 ---
 
@@ -77,38 +77,26 @@ Copy `files/hive/hive-project.yaml.example` to `/etc/hive/hive-project.yaml` and
 ## Image stream and branch model
 
 Ohio uses trunk-based development. `testing` is the default branch and
-integration trunk. Changes merge there; `sync-next.yml` synthesizes `next`
-from testing plus its stream-specific overlay. Stable promotion selects a
-published testing commit SHA, not a commit from `main`.
+integration trunk. Changes merge there through pull requests that pass
+`test.yml` and `validate.yml`. Stable promotion moves `:stable` to the digest
+of a published `:testing` build; it never builds from `main`.
 
 ```text
-testing change or manual dispatch
-  → build.yml
-  → publish.yml on successful build
-      ├─ :sha
-      └─ :testing
+daily schedule or manual dispatch
+  → build-ohio.yml (multi-runner build on tuna-os/bst-ci)
+      ├─ :testing, :testing-YYYYMMDD, :latest, :nightly, :nightly-YYYYMMDD, :<sha>
+      └─ cosign keyless and tuna-os key signatures
+  → build-iso.yml (live ISO and boot gate)
 
-testing merge
-  → sync-next.yml
-  → next + next-stream overlay (separate rolling stream)
-
-just release (default: preflight only)
-  → successful publish for testing SHA + default-image digest comparison
-just release --apply
-  → signature checks and digest-based promotion
-  → :stable + GitHub release
+promote-stable.yml (manual, or auto-promote-stable.yml)
+  → ISO and install gates
+  → :stable by digest
 ```
 
-`next` follows the same build/publish machinery but advances `:next` and `:btw`;
-it never promotes to `:stable`. The `next` stream is currently paused until the
-next GNOME beta: it is neither synced nor built, so target `testing`. E2e is
-manually dispatched against an already published image and is not a
-pull-request check.
+Ohio has no `next` stream.
 
 **All normal PRs target `testing`.** Stable promotion does not move `main` or
-require any merge into it. Post-release verification checks the published image
-digests directly against the selected testing SHA. See [the CI reference](https://github.com/tuna-os/ohio/blob/testing/docs/ci.md#stable-release)
-for preflight limitations and recovery-SHA handling. Confirm live branch
+require any merge into it. See [the CI reference](https://github.com/tuna-os/ohio/blob/testing/docs/ci.md#stable-release). Confirm live branch
 protection and required checks in GitHub rather than copying them into
 documentation.
 
