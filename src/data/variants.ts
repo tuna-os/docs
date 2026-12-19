@@ -137,6 +137,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {name: 'COSMIC', image: 'ghcr.io/tuna-os/albacore:cosmic'},
       {name: 'Niri', image: 'ghcr.io/tuna-os/albacore:niri'},
       {name: 'GNOME (NVIDIA)', image: 'ghcr.io/tuna-os/albacore:gnome-nvidia'},
+      {name: 'XFCE', image: 'ghcr.io/tuna-os/albacore:xfce'},
+      {name: 'Tuna', image: 'ghcr.io/tuna-os/albacore:tuna'},
     ],
   },
   {
@@ -173,6 +175,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {name: 'COSMIC', image: 'ghcr.io/tuna-os/yellowfin:cosmic'},
       {name: 'Niri', image: 'ghcr.io/tuna-os/yellowfin:niri'},
       {name: 'GNOME (NVIDIA)', image: 'ghcr.io/tuna-os/yellowfin:gnome-nvidia'},
+      {name: 'XFCE', image: 'ghcr.io/tuna-os/yellowfin:xfce'},
+      {name: 'Tuna', image: 'ghcr.io/tuna-os/yellowfin:tuna'},
     ],
   },
   {
@@ -211,6 +215,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {name: 'KDE Plasma', image: 'ghcr.io/tuna-os/skipjack:kde'},
       {name: 'COSMIC', image: 'ghcr.io/tuna-os/skipjack:cosmic'},
       {name: 'Niri', image: 'ghcr.io/tuna-os/skipjack:niri'},
+      {name: 'XFCE', image: 'ghcr.io/tuna-os/skipjack:xfce'},
+      {name: 'Tuna', image: 'ghcr.io/tuna-os/skipjack:tuna'},
     ],
   },
   {
@@ -250,6 +256,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {name: 'COSMIC', image: 'ghcr.io/tuna-os/bonito:cosmic'},
       {name: 'Niri', image: 'ghcr.io/tuna-os/bonito:niri'},
       {name: 'GNOME (NVIDIA)', image: 'ghcr.io/tuna-os/bonito:gnome-nvidia'},
+      {name: 'XFCE', image: 'ghcr.io/tuna-os/bonito:xfce'},
+      {name: 'Tuna', image: 'ghcr.io/tuna-os/bonito:tuna'},
     ],
   },
   {
@@ -311,6 +319,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {name: 'KDE Plasma', image: 'ghcr.io/tuna-os/grouper:kde'},
       {name: 'Niri', image: 'ghcr.io/tuna-os/grouper:niri'},
       {name: 'XFCE', image: 'ghcr.io/tuna-os/grouper:xfce'},
+      {name: 'COSMIC', image: 'ghcr.io/tuna-os/grouper:cosmic'},
+      {name: 'Tuna', image: 'ghcr.io/tuna-os/grouper:tuna'},
     ],
   },
   {
@@ -339,6 +349,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     }],
     flavors: [
       {name: 'Base', image: 'ghcr.io/tuna-os/hummingbird:base'},
+      {name: 'GNOME', image: 'ghcr.io/tuna-os/hummingbird:gnome'},
+      {name: 'COSMIC', image: 'ghcr.io/tuna-os/hummingbird:cosmic'},
     ],
   },
   {
@@ -397,6 +409,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {name: 'Niri', image: 'ghcr.io/tuna-os/marlin:niri'},
       {name: 'XFCE', image: 'ghcr.io/tuna-os/marlin:xfce'},
       {name: 'Pantheon', image: 'ghcr.io/tuna-os/marlin:pantheon'},
+      {name: 'Tuna', image: 'ghcr.io/tuna-os/marlin:tuna'},
     ],
   },
   {
@@ -425,6 +438,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {name: 'COSMIC', image: 'ghcr.io/tuna-os/flounder:cosmic'},
       {name: 'Niri', image: 'ghcr.io/tuna-os/flounder:niri'},
       {name: 'XFCE', image: 'ghcr.io/tuna-os/flounder:xfce'},
+      {name: 'Tuna', image: 'ghcr.io/tuna-os/flounder:tuna'},
     ],
   },
   {
@@ -455,6 +469,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {name: 'COSMIC', image: 'ghcr.io/tuna-os/flounder-sid:cosmic'},
       {name: 'Niri', image: 'ghcr.io/tuna-os/flounder-sid:niri'},
       {name: 'XFCE', image: 'ghcr.io/tuna-os/flounder-sid:xfce'},
+      {name: 'Tuna', image: 'ghcr.io/tuna-os/flounder:tuna-sid'},
     ],
   },
   {
@@ -484,6 +499,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {name: 'KDE Plasma', image: 'ghcr.io/tuna-os/bonito-rawhide:kde'},
       {name: 'Niri', image: 'ghcr.io/tuna-os/bonito-rawhide:niri'},
       {name: 'XFCE', image: 'ghcr.io/tuna-os/bonito-rawhide:xfce'},
+      {name: 'COSMIC', image: 'ghcr.io/tuna-os/bonito:cosmic-rawhide'},
+      {name: 'Tuna', image: 'ghcr.io/tuna-os/bonito:tuna-rawhide'},
     ],
   },
   {
@@ -511,6 +528,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {name: 'KDE Plasma', image: 'ghcr.io/tuna-os/sailfin:kde'},
       {name: 'Niri', image: 'ghcr.io/tuna-os/sailfin:niri'},
       {name: 'XFCE', image: 'ghcr.io/tuna-os/sailfin:xfce'},
+      {name: 'COSMIC', image: 'ghcr.io/tuna-os/sailfin:cosmic'},
+      {name: 'Tuna', image: 'ghcr.io/tuna-os/sailfin:tuna'},
     ],
   },
   {
@@ -536,6 +555,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     flavors: [
       {name: 'GNOME', image: 'ghcr.io/tuna-os/guppy:gnome'},
       {name: 'KDE Plasma', image: 'ghcr.io/tuna-os/guppy:kde'},
+      {name: 'XFCE', image: 'ghcr.io/tuna-os/guppy:xfce'},
     ],
   },
 ];

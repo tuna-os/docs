@@ -1,9 +1,34 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {requiredVariantPlatforms, architectureSummary} from '../../src/data/variant-platforms.mjs';
+import {registerHooks} from 'node:module';
+import {dirname, join} from 'node:path';
+import {pathToFileURL, fileURLToPath} from 'node:url';
+import {
+  requiredVariantPlatforms,
+  publishedFlavorTags,
+  flavorRowAllowReason,
+  FLAVOR_ROW_ALLOWLIST,
+  architectureSummary,
+} from '../../src/data/variant-platforms.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+// variants.ts is TypeScript imported through relative .mjs paths. Node 26
+// strips erasable TypeScript, so only the module format needs naming.
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    const resolved = nextResolve(specifier, context);
+    return resolved.url.endsWith('.ts') ? {...resolved, format: 'module-typescript'} : resolved;
+  },
+});
+const {VARIANTS} = await import(pathToFileURL(join(ROOT, 'src/data/variants.ts')).href);
+
 const coverage = JSON.parse(readFileSync(new URL('../../src/data/build-health-required.json', import.meta.url)));
 const pin = JSON.parse(readFileSync(new URL('../build-health-source.json', import.meta.url)));
 const variants = [...new Set(coverage.targets.map(row => row.target.variant))];
+const DESKTOP_TAGS = ['gnome', 'kde', 'cosmic', 'niri', 'xfce', 'pantheon', 'tuna'];
+const desktopTag = tag => DESKTOP_TAGS.find(desktop => tag === desktop || tag.startsWith(`${desktop}-`)) ?? null;
+const imageTag = image => image.split(':').at(-1) ?? '';
+
 assert.equal(coverage.targets.length, pin.requiredCount, 'coverage copy must match the reviewed pin');
 for (const variant of variants) {
   const expected = ['albacore', 'yellowfin'].includes(variant) ? ['amd64', 'amd64-v2', 'arm64'] : ['amd64', 'arm64'];
@@ -12,7 +37,71 @@ for (const variant of variants) {
 assert.equal(requiredVariantPlatforms('redfin').length, 0, 'local-only variant has no fabricated public target');
 assert.equal(architectureSummary(requiredVariantPlatforms('albacore')), 'AMD64 · AMD64 (x86-64-v2) · ARM64');
 assert.equal(architectureSummary(requiredVariantPlatforms('marlin')), 'AMD64 · ARM64');
+
+for (const tag of ['gnome', 'xfce', 'tuna', 'kde-nvidia', 'xfce-nvidia']) {
+  assert.ok(
+    publishedFlavorTags('bonito').includes(tag),
+    `published flavor tags come from the pinned contract, including ${tag}`,
+  );
+}
+assert.deepEqual(publishedFlavorTags('redfin'), [], 'local-only variant has no published flavor tags');
+
+for (const variant of VARIANTS) {
+  const published = publishedFlavorTags(variant.id);
+  const rowTags = variant.flavors.map(flavor => imageTag(flavor.image));
+  const publishedDesktops = [...new Set(published.map(desktopTag).filter(Boolean))];
+  const rowDesktops = new Set(rowTags.map(desktopTag).filter(Boolean));
+  for (const desktop of publishedDesktops) {
+    assert.ok(
+      rowDesktops.has(desktop),
+      `${variant.id}: the pinned contract publishes ${desktop}, but VARIANTS[].flavors has no ${desktop} row`,
+    );
+  }
+  for (const flavor of variant.flavors) {
+    const tag = imageTag(flavor.image);
+    if (published.includes(tag)) {
+      const repositories = new Set(
+        coverage.targets
+          .filter(row => row.target.variant === variant.id && row.publication.tag === tag)
+          .map(row => row.publication.repository),
+      );
+      assert.ok(
+        repositories.has(flavor.image.slice(0, flavor.image.lastIndexOf(':'))),
+        `${variant.id}: ${flavor.image} must use the published repository for ${tag}`,
+      );
+      continue;
+    }
+    assert.ok(
+      flavorRowAllowReason(variant.id, tag),
+      `${variant.id}: row ${flavor.image} is not published by the pinned contract; add it upstream or allow-list it with a reason`,
+    );
+  }
+}
+
+// An allow-list entry that no row uses is stale, and hides the next real drift.
+const usedAllowlistKeys = new Set(
+  VARIANTS.flatMap(variant => variant.flavors.map(flavor => `${variant.id}:${imageTag(flavor.image)}`)),
+);
+for (const [key] of FLAVOR_ROW_ALLOWLIST) {
+  if (key.endsWith(':*')) {
+    const id = key.slice(0, -2);
+    const variant = VARIANTS.find(candidate => candidate.id === id);
+    assert.ok(variant && variant.flavors.length > 0, `${key} must cover a variant with rows`);
+    assert.ok(
+      variant.flavors.every(flavor => flavorRowAllowReason(id, imageTag(flavor.image))),
+      `${key} must cover every row of ${id}`,
+    );
+    continue;
+  }
+  assert.ok(usedAllowlistKeys.has(key), `${key} is allow-listed but no flavor row uses it`);
+  const [id, tag] = key.split(':');
+  assert.ok(
+    !publishedFlavorTags(id).includes(tag),
+    `${key} is allow-listed but the pinned contract publishes it now; remove the allow-list entry`,
+  );
+}
+
 const source = readFileSync(new URL('../../src/data/variants.ts', import.meta.url), 'utf8');
 assert.match(source, /requiredVariantPlatforms\(variant\.id\)/);
 assert.match(source, /architectureSummary\(platforms\)/);
-console.log('variant architecture labels derive from required coverage, including Alma v2 and ARM');
+console.log('variant architecture labels and flavor rows derive from required coverage');
