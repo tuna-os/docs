@@ -49,3 +49,14 @@ try {
 }
 
 console.log('check-sidebar-coverage.test.mjs: all assertions passed');
+
+// --- sync PR #920 trees (#948) ------------------------------------------------
+// bst-image-template and tuna-auth arrive with the sync PR. The real
+// sidebars.ts must already reach them, or check-sidebar-coverage fails there.
+// Missing ids are dropped at build time (see present() in sidebars.ts), so
+// naming them before the docs exist does not break the site build.
+import {readFileSync} from 'node:fs';
+const realIds = extractSidebarIds(readFileSync(new URL('../../sidebars.ts', import.meta.url), 'utf8'));
+for (const slug of ['bst-image-template', 'tuna-auth']) {
+  assert.equal(isReachable(slug, realIds), true, `${slug} is reachable from sidebars.ts`);
+}
