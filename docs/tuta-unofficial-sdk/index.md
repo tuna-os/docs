@@ -109,6 +109,11 @@ patches:
   (`LoginFacade.cancelCreateSession`): an unauthenticated
   `SecondFactorAuthService` DELETE naming the pending session, which the
   server then drops. It adds no cryptography.
+- `07-own-contact-group.patch` adds `ContactFacade::is_own_contact` and
+  makes `set_preshared_password` refuse a contact the user's contact group
+  does not own (exactly one membership names the owner group, and it is the
+  contact group). The crate reads and writes contact passwords only on such
+  contacts. It adds no cryptography.
 
 Secrets stay secrets: passwords, session tokens and wrapped keys are held in
 `secrecy`/`zeroize` types with no `Debug` form, never go in argv or the
@@ -117,6 +122,10 @@ addresses, ids, tokens and key bytes. A send never falls back to SMTP and
 never quietly drops encryption. Recipient keys are not verified (see
 [Delivery](#delivery)); each one's version and fingerprint is reported so a
 caller can pin them.
+
+Found a security problem? Report it privately; see
+[SECURITY.md](https://github.com/tuna-os/tuta-unofficial-sdk/blob/main/SECURITY.md) for the reporting route and what must never go in
+a public issue.
 
 ### Sources
 
@@ -251,7 +260,8 @@ the binary you need.
 `tuta-helper` is the library behind a JSON protocol on private stdio: a
 caller starts it once per operation, writes one request to its stdin, reads
 one reply from its stdout, and waits for it to exit; only `watch`, which
-holds Tuta's push channel open, streams one line per change instead. The
+holds Tuta's push channel open, streams one line per change instead, and
+`serve` (see [Serve](#serve)) answers many requests on one run. The
 helper does not listen on a socket, keep a local cache, or speak any mail
 protocol. Decrypted mail goes back as headers, a body and attachments.
 
@@ -548,6 +558,37 @@ operation timeout applies. Every line carries `version: 1`:
 
 Lines name folders only, never a mail's content.
 
+### Serve
+
+A one-shot run resumes the session for its single request. A resume is
+several round trips plus the download of Tuta's type model: 2-7 s
+depending on the distance to Tuta's servers, paid again by every folder
+sync and every message opened. A caller that makes many requests for one
+account starts the helper once in `serve` mode instead:
+
+1. Write `{"version":1,"op":"serve"}` and a newline, and keep stdin open.
+   The helper answers `{"version":1,"result":{"serving":true}}`.
+2. Write one request per line, each exactly what a one-shot run would read
+   (JSON never needs a raw newline), and read one reply line for each, in
+   order. Replies are the ones a one-shot run prints.
+3. Close stdin to stop; the helper exits 0.
+
+The run keeps the session it last resumed, so later requests on the same
+`session` skip the sign-in. It is kept for at most 10 minutes
+(`KEPT_SESSION_LIFETIME`), because a signed-in session caches the user's
+group keys and follows no event bus here, and it is dropped after any
+failed request, so a session the server refused is signed in afresh. Each
+request still has its own 90-second limit. A line over the request cap,
+or one cut off by EOF, is answered and ends the run. `watch` is not
+served: it keeps a run of its own.
+
+A helper older than `serve` reads such a run's stdin to EOF before it
+answers, so a caller should give the first reply a few seconds and fall
+back to one run per request when none comes.
+
+In the library, `Client::keep_sessions` gives any long-lived client the
+same reuse.
+
 ### Delivery
 
 A send goes out in one of two modes, decided from its recipients and
@@ -707,6 +748,11 @@ that failed its checks reads like any other.
 
 The numbers are passed on as Tuta sets them, so a value Tuta adds later
 arrives unchanged: treat one this list does not name as not confirmed.
+
+A header's `is_draft` is true for a mail in the draft state with a draft body;
+`is_scheduled` is true when it has a scheduled send time, so a saved draft is
+unscheduled when `is_draft && !is_scheduled`.
+It is not a sender check.
 
 ## Android and the JVM
 
@@ -886,6 +932,14 @@ cargo fmt -p tuta-unofficial-sdk -p tuta-helper -p tuta-ffi -p tuta-ffi-bindgen 
 cargo deny check
 ```
 
+CI runs these checks on every pull request (`ci.yml`), plus
+`actions-security.yml`: `gh actions-lock --verify` compares the workflows
+with the pins in `.github/workflows/actions.lock`, and zizmor lints the
+workflows. A pull request that adds or bumps an action fails until
+`actions.lock` has its entry. Once a day, `advisories.yml` runs cargo-deny's
+advisory check against `Cargo.lock` and the release check (see
+[Packaging](#packaging)).
+
 `git submodule update --init --recursive` fetches the submodules of an
 existing clone. `prepare.sh` is a quick no-op when `prepared/` is current;
 run it again after updating the submodule or `sdk-patches/`.
@@ -920,10 +974,17 @@ received copy back (body, attachment, MIME), marks it read, and deletes both
 copies for good before closing its session. The helper's signs in once
 through the binary, syncs, reads the newest mail through the `hylki-tuta`
 name and lists labels, then revokes the session; it sends nothing. The
-Kotlin one signs in once through `TutaClient`, restores the session from its
-JSON, syncs the Inbox, reads the newest mail, lists labels, waits for the
-watch's `Ready`, then revokes the session and sees it refused; it sends
-nothing. A TOTP code is good for one sign-in: take a fresh one for each.
+Kotlin one, when `TUTA_LIVE_TOTP` is set, first starts a sign-in without a
+code and cancels the pending second-factor session (`cancelSignIn`), then
+signs in once through `TutaClient`, restores the session from its JSON,
+syncs the Inbox, reads the newest mail and exports its MIME (`getMime`),
+runs a bounded search (`search`), lists labels, waits for the watch's
+`Ready`, then revokes the session and sees it refused; it sends nothing. A
+TOTP code is good for one sign-in: take a fresh one for each.
+
+Live run status: the Kotlin live test and the arm64 on-device check (load
+`libtuta_ffi`, sign in with TOTP, list folders, read one mail) have not been
+run yet and are tracked in #7.
 
 ## Packaging
 
@@ -949,6 +1010,18 @@ The Android library is built by `android/` (see
 JVM tests and attaches `tuta-sdk-android-X.Y.Z.aar` and
 `tuta-sdk-android-X.Y.Z-maven.zip` to the GitHub release. The version is the
 Cargo workspace's, read by the Gradle build.
+
+A merged security fix protects nobody until it is in a release. The daily
+run of `.github/workflows/advisories.yml` (job "security fixes waiting for a
+release") fails when a commit on `main` whose title starts with
+`fix(security)`, or starts with `fix` and names an advisory (`RUSTSEC-…`,
+`GHSA-…`, `CVE-…`), has waited more than 7 days in no `v*` tag. Title a
+security fix that way, or the check does not see it. A red run lists every
+such commit, so it says which fixes the next release must carry. The check
+does not run on pull requests; to check before a release, run the workflow
+by hand (Actions → advisories → Run workflow). The script it runs lives in
+`tuna-os/gtk-office-suite` (`tools/release`), pinned by commit in the
+workflow.
 
 ## Patches policy
 

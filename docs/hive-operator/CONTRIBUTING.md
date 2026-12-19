@@ -10,7 +10,7 @@ hive-operator is a Go Kubernetes operator. It reconciles Hive custom resources, 
 Install or provide these before running commands:
 
 - Git.
-- Go 1.27.2 or newer. The module declares Go 1.26.0; CI pins its exact Go version in `.github/workflows/image.yml` (`go-version`), and both container build files use the `golang:1.27` image.
+- Go at or above the version in the `go` line of `go.mod`. With `GOTOOLCHAIN=local`, an older Go refuses to build the module; with the default `GOTOOLCHAIN=auto`, it downloads that version first. CI pins its exact Go version in `.github/workflows/ci.yml` and `.github/workflows/image.yml` (`go-version`), and both container build files name their Go image in the `FROM ... AS build` line.
 - GNU Make for the repository targets in `Makefile`.
 - `kubectl` and a kubeconfig for `make deploy`, `make run`, sample resources, and shadow-diff checks. Unit tests and local builds do not need a cluster.
 - Docker for `make docker-build` and `make docker-build-usage`.
@@ -64,7 +64,34 @@ For a focused package test, use the Go tool directly, for example:
 go test ./internal/rotation -count=1
 ```
 
-The image workflow runs `go build ./...`, `go vet ./...`, and `go test ./... -count=1` before publishing images for `main` and version tags.
+## Pull request checks
+
+Three workflows run on every pull request, and each one can fail it:
+
+- `ci` (`.github/workflows/ci.yml`) runs `go build ./...`, `go vet ./...`, and `go test ./... -count=1` with the Go version pinned in its `go-version`. `make vet` and `make test` run the same commands locally. The `image` workflow runs them again after a merge to `main` or a version tag, before it publishes the images.
+- `govulncheck` (`.github/workflows/govulncheck.yml`) fails when the code calls a function with a known vulnerability. It runs inside the `golang` image pinned in the `FROM ... AS build` lines of `Dockerfile` and `Dockerfile.usage`, so a pinned image that falls behind a Go security release fails it. It also runs on pushes to `main` and weekly. To run the same scanner with your local toolchain:
+
+  ```sh
+  go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+  ```
+
+  A local run checks the standard library of your own Go version, not the one in the pinned image, so its results can differ from CI.
+- `actions-security` (`.github/workflows/actions-security.yml`) checks the workflows themselves. Its `lockfile` job fails when `.github/workflows/actions.lock` does not match the `uses:` lines in the workflows. After you add a workflow or change a `uses:` line, regenerate the lockfile with the GitHub CLI extension `github/gh-actions-lock` (the workflow installs a pinned version) and commit the result:
+
+  ```sh
+  gh extension install github/gh-actions-lock
+  gh actions-lock
+  ```
+
+  Its `zizmor` job fails on any finding from the [zizmor](https://github.com/zizmorcore/zizmor) workflow linter, at the version pinned in the workflow.
+
+`go test` also runs `internal/docguard`, which fails when a Markdown file restates a toolchain version (for example `Go 1.x` or `golang:1.x`). Name the manifest instead, such as the `go` line of `go.mod`, because Renovate bumps the manifest and not the prose.
+
+## Scheduled checks
+
+`unreleased-fixes` (`.github/workflows/unreleased-fixes.yml`) runs daily and does not run on pull requests. Operators install the image that `config/manager/manager.yaml` pins, so a security fix protects nobody until that pin includes it. The check fails when a merged security fix has waited more than 7 days for the pin. A commit counts as a security fix when its title starts with `fix(security)`, or starts with `fix` and names a `GO-`, `GHSA-` or `CVE-` advisory, and it changes `cmd`, `internal`, `api`, `go.mod`, `go.sum`, `Dockerfile` or `Dockerfile.usage`. Changes under `config/` ship when they merge and do not count.
+
+To clear it, move the pin. The `image` workflow publishes each `main` commit as `ghcr.io/tuna-os/hive-operator:sha-<short-sha>`. Set the `image:` line in `config/manager/manager.yaml` to the tag of a `main` commit that contains the fix, and say in the pull request what changed between the two builds that an operator must apply as well (CRDs, RBAC or new flags).
 
 ## Run locally against Kubernetes
 

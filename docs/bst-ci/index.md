@@ -14,6 +14,12 @@ of tuna-os call. The callers now are `tuna-os/tromso`,
 gives the caller workflow of each. Any other repo that builds a desktop image
 with BuildStream can use them too, in or out of the `tuna-os` org.
 
+To start a new image, use
+[tuna-os/bst-image-template](https://github.com/tuna-os/bst-image-template).
+It junctions Bluefin (projectbluefin/dakota) at a commit with a green build.
+Thus Dakota's elements come from Bluefin's cache, and you build only what you
+add. Its CI already calls these workflows.
+
 ## Contribute compute — no code needed
 
 **[Donate time with your AI CLI](https://hub.tunaos.org/#contribute).**
@@ -40,7 +46,7 @@ Each CI fix had to go in twice, and it was easy to forget one copy.
 ```yaml
 jobs:
   multirunner:
-    uses: tuna-os/bst-ci/.github/workflows/multirunner-build.yml@main
+    uses: tuna-os/bst-ci/.github/workflows/multirunner-build.yml@<sha>  # a commit SHA of this repo, not a branch: see "Versioning"
     with:
       image_name: your-image
       bst_target: oci/your-image.bst
@@ -149,6 +155,120 @@ more chunks need goes to core. Every other element goes to the one chunk
 that needs it. The plan balances the chunks by the build minutes in
 `data/build-times.json`. `core_split` does not apply. The estimate shows
 this plan in its own row.
+
+### Skip the stages that GHCR already has
+
+In the plan job, a query asks GHCR for the exact archive of each stage, by
+its cache key (`scripts/cached_stages.py`). A chunk or a core that is there gets no
+job. A job that only finds its own archive on GHCR costs a runner. It also
+costs the wait for that runner. On Ohio run 47922584678 three such chunks waited 47 minutes,
+and core restored for 11 minutes to build nothing. `build_final` waited for
+all of them.
+
+Core gets a key like a chunk does (`core_key`, from its elements' keys).
+After a complete core build, the build job tags the archive with that key and with
+`latest`. When the plan skips core, the chunks restore core by its key, and
+the `core_tag` output names it for the caller's final job. A lookup that
+fails counts as "not there", so the stage runs.
+
+### Split CAS archives into shards
+
+`cas_shards` (default `1`) splits each core and chunk CAS archive into that
+many files. Objects go to a shard by their two-hex directory; everything
+outside `cas/objects` stays in the first file. The files are the layers of
+one manifest. `cas_transport.py restore` reads the layers at the same time,
+each with its own download, zstd and `cas_untar.py`.
+
+One stream on a GitHub runner downloads at 58 MB/s, and one writer creates
+CAS files at 64 MB/s. Eight ranges at once downloaded at 220 MB/s, and eight
+writers created 2.3 times as many files per second as one
+([#152](https://github.com/tuna-os/bst-ci/issues/152)). Callers that
+restore with `cas_transport.py` must pin this revision or a later one before
+they set `cas_shards`; an older restore reads the first layer only.
+`cas_bootstrap.py pull` seeds every layer.
+
+### Start chunks beside core
+
+`early_chunks` (default `false`) splits each chunk in two. The first part
+holds the elements that need nothing core builds. It runs in the
+`build_early` job, which starts after the plan, at the same time as core.
+The second part waits for core, as before, and restores the archives of the
+early parts that it needs.
+
+On Ohio run 48148720021 the kernel needed only artifacts that a remote had.
+It waited 109 minutes for core to build and push. The estimate for that plan
+goes from 3 h 00 min to 1 h 39 min. Use it with `plan_strategy:
+single_owner`. The caller's final job restores every chunk in `matrix_keys`,
+and the early chunks are in that list.
+
+### Keep each element as its own cache entry
+
+`element_cache` (default `false`) keeps a second cache next to the stage
+archives: one OCI artifact for each element, at
+`ghcr.io/<owner>/<repo>/bst-cache-<image>:<cache key>`
+([#187](https://github.com/tuna-os/bst-ci/issues/187)). Each build job runs
+`scripts/element_cache.py watch` in the background. When an element is in
+the local cache, the script pushes it. Thus a job that stops keeps the
+elements that it completed. The first pass also pushes the job's own targets
+that the restored archives hold.
+
+An entry holds the artifact ref and the CAS objects of the artifact. These
+are the objects that BuildStream needs to use it as a dependency: the files,
+the metadata, the public data and the logs. An entry does not hold the build
+tree or the sources.
+
+The script pushes only the elements in the plan, which are the elements that no remote
+cache has. It does not push a failed build. A registry error gives a warning
+and does not stop the build. Runs for pull requests do not push.
+
+The stage archives do not change. The workflow output `element_keys` lists
+the planned elements as `element=key`. The final job of a caller can pull
+them, and then restore the stage archives only if keys are missing:
+
+```bash
+tr ' ' '\n' <<<"$ELEMENT_KEYS" > plan-keys.txt
+base=$(python3 element_cache.py ref "$GITHUB_REPOSITORY" "$IMAGE_NAME" "")
+python3 element_cache.py pull ~/.cache/buildstream "$base" \
+  --plan-keys plan-keys.txt --missing missing.txt
+[ -s missing.txt ] && restore_the_stage_archives
+```
+
+A stage that GHCR already has runs no job, so its elements do not go into the
+element cache. Also, the final build can make some planned elements itself.
+After the final build, the final job has every planned element. On a run that
+is not for a pull request, it can push the elements that the cache does not
+have yet. The next runs then find them:
+
+```bash
+python3 element_cache.py push ~/.cache/buildstream "$base" \
+  --plan-keys plan-keys.txt --own-keys plan-keys.txt
+```
+
+### Spread core's leftovers when core runs out of time
+
+`core_overflow_jobs` (default `0`) starts that many `build_core_overflow`
+jobs after core, but only when core ran out of `core_budget_minutes`. Each
+job restores the partial core archive and builds its own share of what core
+left unbuilt (`scripts/core_overflow.py` splits it with the same planner as
+`plan_strategy: single_owner`). The chunks restore those archives before they
+build, and the caller's final job gets them in `matrix_keys` and `cache_keys`,
+so callers need no change. The jobs tag their archives with the run, never
+`:latest`: the next run's core resumes from its own partial archive.
+
+Without them, every chunk built the leftovers it needed itself. Each core
+element is one that two or more chunks need, so they built the same ones
+again. On tromso run 48480773363 the chunks made 251 builds of 131 elements.
+They built 99 of them twice, and three chunks ran out of time. The final job
+then built the 164 missing elements on one runner, for about 4 hours. The jobs use `chunk_budget_minutes`,
+`chunk_timeout_minutes` and `soft_chunk_budget`, as the chunks do.
+
+### Call the workflow more than once in a run
+
+`artifact_suffix` (default empty) goes at the end of the names of the
+`plan-report` and `build-logs` artifacts. Artifact names must be different in
+one run. Thus a workflow that calls `multirunner-build.yml` two or more times
+must set a different suffix for each call. The canary uses `-pass1`, `-pass2`
+and `-pass3`.
 
 ### Stop the run after a chunk fails
 
@@ -369,6 +489,80 @@ jobs:
       run_id: ${{ github.event.workflow_run.id }}
 ```
 
+### Report old cache versions
+
+`cache-retention.yml` is a reusable workflow. It counts the versions of the
+cache packages of a caller and tells which versions are old enough to
+delete ([#188](https://github.com/tuna-os/bst-ci/issues/188)). It does not
+delete. It keeps these versions:
+
+- the versions with the tag `latest`;
+- the versions from the last `grace_days` days (default 7);
+- the `keep_newest` newest versions with a tag (default 3).
+
+It reads only packages with a name that starts with `cache-` or
+`bst-cache-`. It refuses the name of a published image.
+
+```yaml
+jobs:
+  retention:
+    uses: tuna-os/bst-ci/.github/workflows/cache-retention.yml@<sha> # main
+    permissions:
+      contents: read
+      packages: read
+    with:
+      packages: brussels/cache-brussels-core brussels/bst-cache-brussels
+```
+
+`scripts/cache_retention.py --delete` deletes the old versions. It needs a
+token that can delete packages. Use it only after the reports show that the
+rules keep what the builds need.
+
+### Canary for the cache
+
+`canary.yml` runs `multirunner-build.yml` three times on a small
+BuildStream project in `tests/canary`
+([#186](https://github.com/tuna-os/bst-ci/issues/186)). In pass 2, only the
+target can build. Pass 3 changes one element, and only that element and the stack that
+depends on it can build. The elements import `scripts/` and the workflow, so
+a change to the pipeline changes every cache key. See
+[`tests/canary/README.md`](https://github.com/tuna-os/bst-ci/blob/main/tests/canary/README.md).
+
+### Chunkify an image
+
+`scripts/chunkify.sh` splits an exported bootc image into component layers
+with chunkah. It is the one copy for every tuna-os BuildStream image, so a
+fix lands once. It is Dakota's method, as Ohio runs it:
+
+- The ownership manifest comes from the build. Dakota's `chunkah-ownership`
+  plugin writes it, and `ownership_metadata.py prepare-chunkify` checks it
+  against the image ID. Then `fakecap-restore` applies it as
+  `user.component` xattrs on an overlay of the image.
+- chunkah writes the layers to a directory, and `podman pull oci:` imports
+  them. A pipe into `podman load` took 25.8 min on Brussels; this takes
+  about 3 min on Ohio.
+- `--prune /sysroot/` keeps the ostree object store out of the chunks.
+
+The project keeps `scripts/ownership_metadata.py` and
+`files/fakecap/fakecap-restore.c` as copies of Dakota's files. Add them to
+the `files` input of `follow-junctions.yml` so that they stay the same.
+A Justfile recipe fetches the script at a pinned commit:
+
+```just
+bst_ci_commit := "<sha>"
+
+chunkify image_ref:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    dir="${HOME}/.cache/bst-ci/{{bst_ci_commit}}"
+    if [ ! -x "$dir/scripts/chunkify.sh" ]; then
+        rm -rf "$dir"; git init -q "$dir"
+        git -C "$dir" fetch -q --depth 1 https://github.com/tuna-os/bst-ci "{{bst_ci_commit}}"
+        git -C "$dir" checkout -q FETCH_HEAD
+    fi
+    "$dir/scripts/chunkify.sh" --project-dir "{{justfile_directory()}}" "{{image_ref}}"
+```
+
 ### Follow Dakota's junctions
 
 Two projects can junction freedesktop-sdk or gnome-build-meta with the same
@@ -389,6 +583,8 @@ push build on `testing`. That build put its artifacts in Dakota's cache. Then
 - It mirrors the patch queue directories. It copies Dakota's patch files and
   deletes the caller's other files. It keeps the caller's own patches that
   match `keep`, which by default means numbers 0100 and higher.
+- It copies regular files only. A symbolic link in Dakota's files is an
+  error, and the run stops before the pull request.
 
 The workflow puts the result in one pull request on `auto/follow-dakota`,
 and updates that pull request on later runs.
@@ -436,6 +632,39 @@ chunked build:
      `needs.multirunner.outputs.*` references.
   2. Make sure that this repo still matches what the consumers expect.
 - `scripts/lint_bst.py` is a static lint for `.bst` element files (see below).
+
+### Check alignment with Dakota
+
+The same keys are only useful while the caller's graph stays the same as
+Dakota's. Some changes give those elements other keys: a junction override,
+a patch, or a project element that a junction element depends on. Then the
+caller builds them itself. On Ohio run 48148720021, Ohio's own copy of the
+accounts element added 35 minutes to core. An added sushi added 10
+minutes.
+
+`scripts/alignment_check.py` reads the output of `bst show` and
+`bst artifact show` from the estimate or the plan. It lists the junction
+elements that no remote cache has. Then it traces each one to its cause.
+The cause is the project element under it, or the junction element itself
+when a patch or an option changed it. Each cause gets the number of
+elements and the build minutes that it costs.
+
+- The plan job of `multirunner-build.yml` puts this report in its summary
+  before each build.
+- `estimate-build.yml` puts it in the pull request comment. With
+  `alignment_fatal: true`, the job fails when a cause is not in the caller's
+  `.github/dakota-alignment-allow.txt` (`alignment_allow`). That file has
+  one element name or fnmatch pattern on each line. A `#` starts a comment;
+  write there why the project needs the difference.
+
+```text
+# Ohio carries the Matrix provider and the PKCE fix (tuna-os/ohio#52).
+tuna/gnome-online-accounts.bst
+# Ohio's own kernel, boot and initramfs.
+core/linux-fdsdk.bst
+bluefin/*
+oci/os-release.bst
+```
 
 ### `scripts/lint_bst.py`
 
@@ -491,7 +720,7 @@ Consumers do not copy the lint commands into their CI. They call
 ```yaml
 jobs:
   lint-bst:
-    uses: tuna-os/bst-ci/.github/workflows/lint-bst.yml@main
+    uses: tuna-os/bst-ci/.github/workflows/lint-bst.yml@<sha>  # a commit SHA of this repo, not a branch: see "Versioning"
     with:
       elements_roots: elements  # optional; separate more roots with spaces
       strict: false             # optional
@@ -511,7 +740,7 @@ publishes into the BuildStream cache of a developer machine. After that,
 `bst build` rebuilds only the elements whose cache key is different from the
 published key. The script reads the registry. It cannot write to it.
 
-It needs Python 3, `zstd` and `tar`. It does not need `oras` or a login. The
+It needs Python 3 and `zstd`. It does not need `oras` or a login. The
 cache packages of `tromso` and `xfce-linux` are public. The script asks GHCR
 for an anonymous token with the `pull` scope only.
 
@@ -532,6 +761,9 @@ The script gives these guarantees:
 - **Integrity**: the script calculates the SHA-256 of the downloaded file.
   It extracts the archive only when the value equals the layer digest in the
   registry manifest.
+- **Objects**: the script writes a CAS object only when its content matches
+  its name. It drops a damaged object, and BuildStream then pulls or builds
+  that artifact again. The workflow restore uses the same check.
 - **Resume**: a download that stops continues from the last byte with an HTTP
   `Range` request. The registry stops a large download after some minutes,
   and `oras` cannot continue it. Thus the script does not call `oras`.
@@ -630,6 +862,7 @@ rollback procedure in [`runbooks/rollback.md`](https://github.com/tuna-os/bst-ci
 | [tuna-os/brussels](https://github.com/tuna-os/brussels) (formerly `xfce-linux`) | `multirunner-build.yml` | `.github/workflows/build-multirunner.yml` |
 | [tuna-os/ohio](https://github.com/tuna-os/ohio) | `multirunner-build.yml` | `.github/workflows/build-ohio.yml` |
 | [tuna-os/athens](https://github.com/tuna-os/athens) | `lint-bst.yml` | `.github/workflows/test.yml` |
+| [tuna-os/bst-image-template](https://github.com/tuna-os/bst-image-template) | `multirunner-build.yml`, `estimate-build.yml`, `lint-bst.yml` | `.github/workflows/build.yml`, `.github/workflows/pull-request.yml` |
 
 Each consumer pins a commit SHA of this repository in its `uses:` line.
 In tromso and brussels, Renovate updates that SHA. Athens has no Renovate

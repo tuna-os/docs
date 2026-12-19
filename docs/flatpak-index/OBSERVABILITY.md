@@ -16,7 +16,7 @@ retain that output as a workflow log under the repository's normal retention
 settings; the scripts do not send a second copy elsewhere.
 
 `scripts/enrich-index.py` and `scripts/oci.py` read OCI manifests and labels
-from the registry named by the input index. The scheduled metadata workflow
+from the registry named by the input index. The metadata workflow
 also downloads the public served index. Those requests are required index
 operations, not telemetry. They must remain limited to endpoints selected by
 the caller, input index, or workflow.
@@ -75,11 +75,11 @@ because, under the current policy, no telemetry call should exist.
 | Signal | Meaning | Operator action |
 |---|---|---|
 | `Tests` workflow failure | Script tests, lint, or screenshot-action checks failed. | Inspect the failing job and reproduce only the named check. |
-| Scheduled `Check remote metadata` failure | Served index differs from registry labels, required metadata is missing, or registry access failed. | Read `~` and `!` lines, distinguish presentation warnings from hard problems, then repair the publishing source or reviewed index. |
+| `Check remote metadata` failure | Served index differs from registry labels, required metadata is missing, or registry access failed. | Read `~` and `!` lines, distinguish presentation warnings from hard problems, then repair the publishing source or reviewed index. |
 | `Deploy Pages` failure | Repository Pages deployment failed. | Inspect checkout, artifact upload, and deployment steps; this does not imply an index-validation failure. |
 | `update-index.py` non-zero exit | Candidate index was not safely updated. | Correct the reported layout, JSON, or label problem before publishing. |
 
-The scheduled check is the repository's production-facing health signal. There
+The check is the repository's production-facing health signal. There
 is no separate dashboard or alert transport; GitHub workflow status and logs
 are the source of diagnostic evidence.
 

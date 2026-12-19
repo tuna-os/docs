@@ -7,7 +7,6 @@ mdx:
 
 
 
-
 Measured 2026-12-03T05:51:32+00:00 from the live published indexes;
 provenance (repomd revision, primary.xml sha256) is in
 `docs/factory-status.json`, which also carries the full built and

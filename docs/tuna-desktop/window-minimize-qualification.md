@@ -1,5 +1,5 @@
 ---
-sidebar_position: 66
+sidebar_position: 77
 title: "window minimize qualification"
 ---
 

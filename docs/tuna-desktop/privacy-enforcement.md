@@ -1,5 +1,5 @@
 ---
-sidebar_position: 37
+sidebar_position: 46
 title: "privacy enforcement"
 ---
 
@@ -91,7 +91,7 @@ The GTK publisher runs on a worker with its own GLib context, reads persisted
 policy before acquiring the backend name, and refreshes every 100 ms. Arch,
 DEB, and Marlin install the same `tuna.portal` metadata and desktop mapping:
 Lockdown resolves to Tuna; prompting Access remains GTK. This publication
-runs in the actual GTK shell, independently of the legacy shell-host panel.
+runs directly in `tuna-shell-gtk`.
 
 `G-PRIVACY-PORTAL` in the GTK CI proof verifies the bus owner is the actual
 GTK executable, a camera-disabled setting persisted before startup is
@@ -244,6 +244,21 @@ backend), `mutter::tests::current_state_reports_privacy_screens_as_mutter_does`;
 `privacy-screen-state`. Hardware privacy screens (ThinkPad ePrivacy,
 Chromebook panels) are unmeasured: vkms, bochs-drm and virtio have no
 such property.
+
+## USB protection disposition (2026-12-02)
+
+USBGuard is deliberately not shipped by default in v1. The Marlin GNOME
+baseline image does not ship it either, and GNOME Settings hides the row
+when USBGuard is absent, so shipped behaviour matches the baseline; a
+default-on USB policy daemon would be a new security behaviour on every
+variant. `usb-protection` and `usb-protection-level` stay with
+gnome-settings-daemon's plugin for users who install USBGuard. Still to
+do: qualify that path once with usbguard sideloaded in the marlin-vm lane
+(lock-time policy), plus the retention gates (purge ages, restart
+persistence, Empty Trash) and a published-image rerun once `marlin:tuna`
+ships beta.4 or later. Unclassified virtual camera providers remain a
+recorded coverage gap; physical camera and privacy-screen hardware go to
+# 1049.
 
 ## Installed image (2026-10-30)
 

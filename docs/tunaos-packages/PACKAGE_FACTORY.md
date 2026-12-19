@@ -97,6 +97,17 @@ For the bringup loop on a host that remembers between attempts, see
 [WARM-BUILDER.md](https://github.com/tuna-os/tunaos-packages/blob/main/docs/WARM-BUILDER.md). For the design, see
 [RFC 012](https://github.com/tuna-os/tunaos-packages/blob/main/docs/rfc/rfc012-request-driven-convergence.md).
 
+## Hummingbird and the 6-hour limit (#821)
+
+The single-cell nightly chain runs as a build-0 -> `-c1` -> `-c2` series of
+continuation shards that share one `<id>-partial` artifact, so each job
+resumes where the last stopped.
+
+The bounded, resumable full run is `build-chain-fanout.yml`: band shards run
+on hosted runners, each skips packages the published index already serves
+(`--served-nvrs`), and every wave publishes. `converge.yml` re-runs it daily
+until the open stack stage closes or stops moving.
+
 ## Upstream source policy
 
 Bluefin, Aurora, Fedora dist-git, and other upstream projects are inputs for

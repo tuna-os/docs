@@ -1,5 +1,5 @@
 ---
-sidebar_position: 7
+sidebar_position: 8
 title: "feedback loop"
 ---
 
@@ -131,11 +131,11 @@ PR branch and test directly.
 
 | Step | What happens | Evidence produced |
 |------|-------------|-------------------|
-| Validate | BST graph and patch drift check (`validate.yml`) | PASS/FAIL status on PR |
-| Build & Publish | Full BST build and CAS artifact publication on `testing` | Published immutable `:SHA` + `:testing` |
-| e2e suite | Manual testsuite dispatch against published image (`e2e.yml`) | Automated boot & integration verification |
+| PR gates | Lint and parse checks (`test.yml`) and the BST graph check (`validate.yml`) | PASS/FAIL status on PR |
+| Build & Publish | Daily multi-runner BST build of `testing`, signed and pushed (`build-ohio.yml`) | Published immutable `:SHA` + `:testing` |
+| Live ISO and install | Live ISO boot gate (`build-iso.yml`), plain and LUKS installs (`test-plain-install.yml`, `test-luks-install.yml`) | Boot and install verification |
 
-The `validate.yml` workflow gates PR merges. Full builds and publications run after merge to `testing`. The `e2e.yml` testsuite workflow is dispatched manually against published images, ensuring tests run against actual built artifacts rather than stale tags.
+`test.yml` and `validate.yml` gate PR merges. Builds and publications run daily from `testing`. The ISO and install gates run against the published image again before stable promotion. See [the CI reference](https://github.com/tuna-os/ohio/blob/testing/docs/ci.md).
 
 ---
 
@@ -148,8 +148,8 @@ Bug filed          ujust report issue     —                        —
 Discussion         ujust confirm (me too) —                        —
 Fix in PR          —                      just validate/build/test CI validate
 Merged             —                      —                        —
-Nightly ships      —                      —                        build.yml + publish.yml
-e2e verify         —                      —                        e2e.yml (dispatch)
+Nightly ships      —                      —                        build-ohio.yml
+ISO and install    —                      —                        build-iso.yml + install tests
 Verification       ujust verify           —                        —
 Closed             3x verified-fixed      —                        —
 ```

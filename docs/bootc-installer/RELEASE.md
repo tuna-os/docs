@@ -1,9 +1,9 @@
 ---
-sidebar_position: 7
+sidebar_position: 8
 title: "RELEASE"
 ---
 
-This repository ships five installer frontends from two branches:
+This repository ships six installer frontends from two branches:
 
 | Branch | Role | Who pushes to it |
 |---|---|---|
@@ -35,19 +35,18 @@ on the actual `dev` commit, never the PR's.
 | `flatpak.yml` | GNOME production (x86_64 + aarch64) and devel bundles build | every push |
 | `python-test.yml` | GTK frontend unit + UI tests, coverage ratchet | every push |
 | `go-test.yml` | fisherman submodule vet + tests + race | every push |
-| `flatpak-frontends.yml` | kde / cosmic / niri / xfce Flatpaks build (publish=false) | when that frontend changed |
+| `flatpak-frontends.yml` | kde / cosmic / niri / xfce / pantheon Flatpaks build (publish=false) | when that frontend changed |
 | `screenshots-*.yml` | each frontend launches, renders every page, pixel audit passes | when that frontend changed |
 | `ci-niri.yml`, `cargo-sources-cosmic.yml` | frontend-specific checks | when relevant |
 | `e2e.yml` | every frontend drives its real backend path to Done, and the recipe each produced is installed by fisherman and booted in a VM | every push |
 | `validate-flatpak.yml` | each GNOME Flatpak manifest is valid JSON with an app id, a runtime and a command | every push |
-| `recipe-compliance.yml` | the five frontends write the same recipe for each case in `shared/recipe/fixtures/compliance.json`. Its `Recipe compliance` job is in `REQUIRED_CHECKS` | every push |
+| `recipe-compliance.yml` | the six frontends write the same recipe for each case in `shared/recipe/fixtures/compliance.json`. Its `Recipe compliance` job is in `REQUIRED_CHECKS` | every push |
 | `cargo-test-cosmic.yml` | COSMIC frontend `cargo test` | when the COSMIC sources changed |
 | `browser-walkthrough.yml`, `wasm-kde.yml` | GNOME, XFCE and Niri advance in a browser; the KDE frontend compiles for WebAssembly | when that frontend changed |
 | `wasm-cosmic.yml` | advisory: the COSMIC frontend compiles for WebAssembly against the pinned tuna-os forks. It never blocks promotion | when the COSMIC frontend changed |
 | `actionlint.yml` | the workflow files pass actionlint | when a workflow changed |
 | `actions-security.yml` | `.github/workflows/actions.lock` agrees with the workflows, and zizmor finds no problem (see "Action pinning") | every push |
 | `sbom.yml` | each frontend's SPDX SBOM builds and passes the release check (dry run: a run artifact only) | when an SBOM input changed |
-| `ste.yml` | the Markdown prose stays in the `.ste-budget` | when a Markdown file changed |
 | `walkthrough.yml` | cross-frontend parity page regenerates | after any screenshot job |
 
 A push to `dev` also refreshes the `latest-dev` **pre-release** with the GNOME
@@ -247,6 +246,21 @@ days before it takes a new action release. Container images stay pinned by
 digest. The lockfile does not cover a reusable workflow in another
 repository, so `tuna-os/*` reusable workflows are pinned to a full commit
 SHA with `# main` as a trailing comment. Renovate updates that SHA.
+
+## Packages that a job installs
+
+A `run:` step that installs from PyPI or npm follows one of two rules. A job
+that holds a write permission, or a secret other than `GITHUB_TOKEN`,
+installs only from a file with hashes: `pip install --require-hashes -r
+<file>` or `npm ci`. Each other job names an exact version, for example
+`pytest==9.2.0`.
+
+`shared/ci/job_installs.py` prints each install that does not follow its
+rule. The script is a report. It does not fail a check.
+`tests/unit/test_ci_job_installs.py` shows the report in the warnings of
+pytest.
+`frontends/niri/tests/gui/requirements.txt` is the file with hashes for
+`capture-screens.py` of the Niri frontend.
 
 ## Things the flow does not do
 

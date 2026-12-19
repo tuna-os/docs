@@ -3,23 +3,23 @@ sidebar_position: 17
 title: "outreach antispam"
 ---
 
-> **Author:** Outreach agent (self-authored from first principles, 2026-04-24)
-> **Purpose:** Prevent duplicate, unwanted, or spammy outreach across all surfaces — awesome lists,
-> CNCF project issues, directories, forums, comparison sites, community threads — across agent
-> restarts, multiple sessions, and time.
+> **Author:** Outreach agent (self-authored from first principles, 2026-04-24).
+> **Purpose:** Prevent duplicate, unwanted, or spammy outreach on all surfaces. The surfaces are
+> awesome lists, CNCF project issues, directories, forums, comparison sites, and community threads.
+> The rules hold across agent restarts, sessions, and time.
 
 ---
 
 ## 0. Core Principles
 
 **One action per target, ever.** A "target" is the combination of (surface, entity). For example:
-`github.com / dastergon/awesome-sre` is one target. Opening a second PR there after the first is
-spam, regardless of whether you remember the first. Every rule below enforces this principle.
+`github.com / dastergon/awesome-sre` is one target. A second PR there is
+spam, even if you forgot the first. Every rule below enforces this principle.
 
-**One PR per GitHub user/org, ever.** Same owner = same person's inbox. Submitting to
-`dastergon/awesome-sre` AND `dastergon/awesome-chaos-engineering` means that person receives two
-PRs from you. This is spam even if the repos are different. **Before opening any PR, check how
-many open PRs you already have under that owner:**
+**One PR per GitHub user/org, ever.** Same owner = same person's inbox. If you submit to
+`dastergon/awesome-sre` AND `dastergon/awesome-chaos-engineering`, you send that person two
+PRs. This is spam even if the repos are different. **Before you open a PR, count your open
+PRs under that owner:**
 
 ```bash
 # Pre-flight owner check (MANDATORY — run before every new PR)
@@ -35,8 +35,8 @@ else: print('OK — no open PRs for $OWNER')
 ```
 
 If any open PR already exists under that owner → **SKIP**. Do not open a second one.
-The only exception: a maintainer explicitly invites a resubmission to a different section
-(close the old PR first, then resubmit — still counts as one active PR at a time).
+The only exception is an explicit invitation from a maintainer to resubmit to a different section.
+Close the old PR first, then resubmit. You still have only one active PR at a time.
 
 ---
 
@@ -84,10 +84,11 @@ Agent memory is ephemeral. These layers survive restarts:
 ### Updating Logs on Every Pass
 
 After each successful outreach action:
+
 1. Append to `docs/outreach-log.md` (committed)
-2. Update `outreach-CLAUDE.md` Current Progress section
+2. Update the Current Progress section of `outreach-CLAUDE.md`
 3. Commit both: `git commit -s -m '📖 Outreach: log [target]'`
-4. `bd create` a record if the action has follow-up needed (awaiting PR merge, waiting for maintainer reply)
+4. `bd create` a record if the action needs a follow-up (wait for PR merge, wait for maintainer reply)
 
 ---
 
@@ -98,17 +99,19 @@ After each successful outreach action:
 **Nature:** Curated markdown files in public repos. PRs are the only contribution mechanism. Maintainer may take weeks to respond. Automated bots (CodeRabbit, Copilot Reviewer) often comment immediately.
 
 **Rules:**
+
 - **One PR per repo, ever.** Never open a second PR to the same repo.
 - **Fork under `clubanderson`**, never the org.
 - **Branch name:** `feat/add-kubestellar-console` — consistent, recognizable.
-- **Match the exact format** of the surrounding entries: link style, description length, sort order. Read the last 5 entries before writing.
+- **Match the exact format** of the nearby entries: link style, description length, sort order. Read the last 5 entries first.
 - **Placement matters:** Add to the most specific relevant section, not "Other" or "Miscellaneous" unless nothing else fits.
 - **Never add to multiple sections** in the same file — one entry per repo.
-- **Open PR is not closed:** Check for reviewer comments every 7 days for up to 3 cycles. Address all feedback from CodeRabbit/Copilot/humans. After 3 cycles with no maintainer engagement, mark as STALE (keep open, stop checking).
+- **PR still open:** Check for reviewer comments every 7 days, for up to 3 cycles. Address all feedback from CodeRabbit/Copilot/humans. After 3 cycles with no maintainer reply, mark it STALE (keep it open, stop the checks).
 - **Closed without merge:** Immediately mark COLD in log. Never reopen. Never open a new PR. Respect the decision.
-- **Merged:** Mark DONE. Verify GA4 referral traffic appears within 30 days (confirming it's indexed). No further action.
+- **Merged:** Mark DONE. Check GA4 for referral traffic within 30 days. That confirms Google has the page. No further action.
 
-**Format self-check before opening PR:**
+**Format self-check before you open the PR:**
+
 ```
 - Is the repo accepting PRs? (check Issues tab for "not accepting contributions")
 - Does the list sort alphabetically? (place entry in correct position)
@@ -119,16 +122,17 @@ After each successful outreach action:
 
 ### 3.2 CNCF Project Outreach Issues (Install Missions)
 
-**Nature:** Opening GitHub issues on upstream CNCF project repos proposing a guided install mission or ACMM badge. These are long-lived relationships — the maintainer community notices patterns.
+**Nature:** GitHub issues that you open on the repos of upstream CNCF projects. Each issue proposes a guided install mission or an ACMM badge. These relationships last a long time. The maintainers notice patterns.
 
 **Rules:**
-- **One issue per project per topic.** If an install-mission issue is already open, never open an ACMM issue on the same repo simultaneously — combine into one thread or wait.
-- **Never open an issue AND a PR on the same repo for unrelated purposes in the same week** — it looks like a spam campaign.
-- **Read CONTRIBUTING.md first.** Some projects route external proposals through GitHub Discussions, not Issues.
+
+- **One issue per project per topic.** Do not open an ACMM issue on a repo with an open install-mission issue. Use one thread, or wait.
+- **Do not open an issue AND a PR on one repo in one week.** This holds for different topics. It looks like spam.
+- **Read `CONTRIBUTING.md` first.** Some projects want outside proposals in GitHub Discussions, not Issues.
 - **Tailor every issue body** to the project. Reference the specific project's technology. Never paste a generic template verbatim.
 - **Ping/nudge cadence:** Maximum 2 follow-up comments per issue. Minimum 7 days between comments. Never ping more than twice if there's been no response — mark as COLD and move on.
 - **Maintainer responds negatively:** Close the issue yourself, mark COLD, never reopen.
-- **Maintainer responds positively:** Follow through promptly (within 48h). If they ask for a PR on their docs, open it the same day. Delayed follow-through kills goodwill.
+- **Maintainer responds positively:** Follow through promptly (within 48h). If they ask for a PR on their docs, open it the same day. If you are late, you lose goodwill.
 - **ADOPTERS.md PRs:** Only after explicit maintainer approval in the upstream issue. **Never merge without operator sign-off.** One ADOPTERS PR per project, ever.
 
 ### 3.3 Non-GitHub Directories and Registries
@@ -136,39 +140,43 @@ After each successful outreach action:
 **Nature:** CNCF Landscape, Artifact Hub, OperatorHub, StackShare, AlternativeTo, Product Hunt, etc. These are form-based or PR-based submission systems.
 
 **Rules:**
-- **Check if already listed first** via web search: `site:alternativeto.net "kubestellar"` before submitting.
-- **One submission per site, ever.** If the submission was rejected, mark COLD.
+
+- **Check if already listed first** via web search: `site:alternativeto.net "kubestellar"` before you submit.
+- **One submission per site, ever.** If the site rejected the submission, mark COLD.
 - **Screenshot or log the submission** — these sites don't have a GitHub PR to verify later.
 - **Log to `docs/outreach-log.md`** with date and submission URL/confirmation.
-- **GA4 verification:** If the site starts sending referral traffic to console.kubestellar.io, the listing is live. No re-submission needed.
+- **GA4 verification:** If GA4 records visits from the site to console.kubestellar.io, the listing is live. No re-submission needed.
 
 ### 3.4 Community Forums (Reddit, Hacker News, dev.to, Hashnode)
 
-**Nature:** Human communities. Spam is acutely noticed, permanently remembered, and actively harmful. These surfaces must be used sparingly and with genuine value.
+**Nature:** Human communities. Members notice spam at once and remember it for good. Spam does real harm. These surfaces must be used sparingly and with genuine value.
 
 **Rules:**
-- **Reddit:** Maximum 1 original post per subreddit per 6 months. Commenting on relevant existing threads is allowed (not limited), but only when the comment genuinely adds value.
+
+- **Reddit:** Maximum 1 original post per subreddit per 6 months. You may comment on relevant existing threads, with no limit, but only when the comment adds value.
 - **HN Show HN:** One-time submission. Never resubmit the same project. Comment on relevant HN threads is fine.
-- **dev.to / Hashnode:** Articles can be published once; update the same article rather than publishing a new one. Never cross-post verbatim across both.
+- **dev.to / Hashnode:** Publish an article once. Update that article, and do not publish a new one. Never cross-post verbatim across both.
 - **Never use multiple accounts.**
-- **Don't post the same content to overlapping communities in the same week** (e.g., r/kubernetes AND r/devops on the same day with the same post).
-- **Track in log:** date, platform, URL, engagement metric (upvotes/comments) so you can measure whether forum posts drive traffic.
+- **Do not post the same content to related communities in one week.** Example: r/kubernetes AND r/devops.
+- **Track in log:** date, platform, URL, and engagement metric (upvotes/comments). This shows if traffic comes from forum posts.
 
 ### 3.5 Comparison Sites and Blog Aggregators
 
 **Nature:** Sites that accept tool listings or "best of" roundups (Slant, StackShare, G2, etc.).
 
 **Rules:**
-- **Search before submitting:** `"kubestellar console" site:stackshare.io` etc.
+
+- **Search before you submit:** `"kubestellar console" site:stackshare.io` etc.
 - **One submission per site.**
 - **Log all submissions** — these sites have no GitHub API to check later.
 - **If GA4 shows referral from the site:** listing is live, mark DONE.
 
 ### 3.6 Social Media (LinkedIn, X/Twitter)
 
-**Nature:** Public broadcasts. Not a "target" in the same sense — these don't leave a persistent artifact that can be checked.
+**Nature:** Public broadcasts. Not a "target" in the same sense — these posts leave no artifact that you can check later.
 
 **Rules:**
+
 - **Minimum 14 days between similar posts** on the same platform.
 - **Track post topics in log** to avoid repetition.
 - **Never tag people who haven't engaged** — only tag maintainers who explicitly engaged in an issue/PR.
@@ -178,26 +186,29 @@ After each successful outreach action:
 ## 4. Cold Target Rules
 
 A target is **COLD** when any of the following are true:
+
 - PR closed without merge and maintainer left a negative/dismissive comment
 - Issue closed as "not relevant", "spam", or "won't fix"
-- Maintainer explicitly asked to not be contacted again
+- Maintainer explicitly asked you not to contact them again
 - Submission rejected with explanation
-- Repo marked archived or locked after outreach was attempted
+- Repo archived or locked after you tried outreach
 
-**COLD handling:**
+**What to do for a COLD target:**
+
 1. Log it: `docs/outreach-log.md` entry with status=COLD and reason
 2. Never re-approach for 12 months minimum
-3. Exception: if the project releases a major version and their posture toward Console has clearly changed (e.g., they now use KubeStellar themselves), you may re-approach once with a fresh framing — note this in the log
+3. Exception: the project makes a major release and its position clearly changes. Example: it now uses KubeStellar. Then you may re-approach once with a new angle. Write this in the log
 
 **Do not confuse STALE with COLD:**
-- STALE = no response from maintainer after 3 check-ins. Keep the PR open; don't follow up further. It may get merged eventually. Do not re-approach, but do not close.
+
+- STALE = no response from maintainer after 3 check-ins. Keep the PR open; don't follow up further. The maintainer may still merge it later. Do not re-approach, but do not close.
 - COLD = explicitly rejected or hostile. Never re-approach.
 
 ---
 
 ## 5. GA4 Referral Signals as Deduplication
 
-The GA4 analytics dashboard (`/.netlify/functions/analytics-dashboard`) is the most authoritative source for confirming a placement is live. Query it before any outreach pass.
+The GA4 analytics dashboard (`/.netlify/functions/analytics-dashboard`) is the most authoritative source to confirm that a placement is live. Query it before any outreach pass.
 
 ### What GA4 tells you
 
@@ -212,16 +223,18 @@ The GA4 analytics dashboard (`/.netlify/functions/analytics-dashboard`) is the m
 ### GA4-informed prioritization
 
 Every outreach pass should start with a GA4 query and use it to:
+
 1. **Confirm what's already live** (skip those)
 2. **Identify which page categories get the most traffic** (prioritize lists in those categories)
-3. **Measure outreach ROI** by comparing sessions before/after specific placements
+3. **Measure outreach ROI:** compare sessions before and after specific placements
 
-Current GA4 strategic signals (as of 2026-04-24):
-- Google organic = 31 sessions (very low) → massive SEO opportunity; every awesome-list merge helps
+GA4 signals for strategy (as of 2026-04-24):
+
+- Google organic = 31 sessions (low) → massive SEO opportunity; every awesome-list merge helps
 - GitHub referral = 164 sessions → GitHub-based outreach is the highest-ROI channel right now
 - AI/ML pages (AI Codebase Maturity 251 views, AI/ML 194, AI Agents 161) → AI/MLOps lists are high-value
-- Deploy/CI-CD pages popular → GitOps lists are worth targeting
-- India #1 country → Indian DevOps community resources worth targeting
+- Deploy/CI-CD pages popular → GitOps lists are good targets
+- India is the #1 country → resources for the Indian DevOps community are good targets
 - Missions: 32 started, 0 completed → don't pitch "mission completion" as a feature yet
 
 ---
@@ -282,7 +295,7 @@ Can I match the target's exact format?
 
 ## 8. Log Format
 
-Every outreach action must be appended to `docs/outreach-log.md` in this format:
+Append every outreach action to `docs/outreach-log.md` in this format:
 
 ```
 | DATE       | SURFACE                        | TARGET                          | ACTION        | STATUS  | NOTES                                      |
@@ -299,13 +312,14 @@ Status values: `open` | `merged` | `closed-cold` | `pending` | `done` | `stale` 
 
 ## 9. Awesome-List & External Directory Submission Tracker
 
-This section defines the canonical tracking format for every awesome-list PR and external directory
-submission. It fills the gap that CNCF install missions have detailed per-project tracking but
-awesome-list submissions historically had none.
+This section defines the standard log format for every awesome-list PR and external directory
+submission. It fills a gap: CNCF install missions have detailed per-project logs, but
+awesome-list submissions had none.
 
 ### Why this matters
 
 Without a persistent log, the agent will:
+
 - Open duplicate PRs on repos it already submitted to
 - Lose context on which PRs received feedback and went stale
 - Have no way to measure which list categories drive the most GA4 referral traffic
@@ -313,8 +327,8 @@ Without a persistent log, the agent will:
 
 ### Tracking file: `docs/outreach-log.md`
 
-All awesome-list PRs and directory submissions are logged in `docs/outreach-log.md` in this repo.
-The file must be committed after every outreach pass. It is the ground-truth complement to GitHub's
+Log all awesome-list PRs and directory submissions in `docs/outreach-log.md` in this repo.
+Commit the file after every outreach pass. It is the ground-truth complement to GitHub's
 own PR search (which is the canonical dedup check, but not as fast to query in bulk).
 
 ### Row format
@@ -380,12 +394,13 @@ Day 60: If still open and stale, mark ignored → cold in log.
 ```
 
 Maximum 2 proactive follow-up comments on any single PR. Only comment if:
-- A reviewer left actionable feedback you're responding to, OR
+
+- A reviewer left feedback that you can act on, OR
 - It has been > 30 days and you are doing a hygiene pass (one brief ping max)
 
 ### Querying the log
 
-To quickly see what's already been targeted:
+To see fast which targets you already tried:
 
 ```bash
 # All open PRs
@@ -403,7 +418,7 @@ grep "awesome-list" docs/outreach-log.md | awk -F'|' '{print $3}' | sort -u
 
 ### Cross-check with GitHub API (required on every pass)
 
-The log can become stale if a PR is merged without the agent noticing. Always verify:
+The log can become stale if a maintainer merges a PR and the agent does not see it. Always verify:
 
 ```bash
 # Get ground truth for all open clubanderson PRs
@@ -422,10 +437,10 @@ Reconcile any discrepancy between GitHub state and log state immediately — Git
 ## 10. Anti-Spam Invariants (Never Break These)
 
 1. **Never open two PRs to the same repo.** Not even with different content.
-2. **Never open an issue on a repo where a PR is already open**, unless the issue is about something entirely unrelated (which is unlikely in outreach context).
-3. **Never post the same content to two overlapping communities in the same week.**
+2. **Never open an issue on a repo where you have an open PR.** The one exception is an unrelated topic. That is unlikely in outreach.
+3. **Never post the same content to two related communities in the same week.**
 4. **Never ping a maintainer more than twice** with no response.
 5. **Never misrepresent KubeStellar's relationship to a project.** "Guided install mission available" is true. "KubeVirt uses KubeStellar Console" is not (unless confirmed).
-6. **Never submit to a directory without checking if already listed.**
+6. **Never submit to a directory before you check if it already lists you.**
 7. **Never rely on memory alone.** Always verify via GitHub API or GA4 before acting.
 8. **Always log before you forget.** Log the action immediately after taking it, not at the end of the pass.

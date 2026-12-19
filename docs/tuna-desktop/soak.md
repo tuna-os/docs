@@ -1,5 +1,5 @@
 ---
-sidebar_position: 50
+sidebar_position: 60
 title: "soak"
 ---
 
@@ -96,8 +96,8 @@ records the same startup checks. `scripts/tuna-vm-lane --soak 3000
 --soak-warmup 600` then starts the fixture's copy of the observer
 (`/usr/libexec/tuna-soak/`, installed by `Containerfile.published`, whose
 build stage compiles the native workload) as the root transient unit
-`tuna-vm-soak`. The workload uses the session's own
-`tuna-nested-<compositor pid>` socket. With the default 60 s interval that is
+`tuna-vm-soak`. The workload uses the session's own socket,
+the one the compositor listens on (`wayland-0` for the login session). With the default 60 s interval that is
 50 minutes and 50 samples, 40 minutes of them after the ten-minute warmup.
 Pull requests that change the lane, fixture or soak scripts rehearse the
 same wiring for 900 s with a 300 s warmup.

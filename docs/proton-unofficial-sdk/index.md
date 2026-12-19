@@ -34,7 +34,7 @@ reply out, usable three ways:
 > account](#watching-an-account)), don't bulk-process mailboxes, and expect
 > that Proton can change or close the API at any time.
 
-The current release is 0.1.5. The protocol follows the needs of its
+The current release is 0.1.6. The protocol follows the needs of its
 first two users, Hylki's Proton support and the Tuna Mail Android app, and
 may still change; the envelope's `version` field guards incompatible
 changes.
@@ -138,7 +138,7 @@ dependencyResolutionManagement {
 
 // build.gradle.kts
 dependencies {
-    implementation("org.tunaos.proton:proton-sdk-android:0.1.5")
+    implementation("org.tunaos.proton:proton-sdk-android:0.1.6")
 }
 ```
 
@@ -589,8 +589,10 @@ and the key that replaced it is not pinned. This is where the table leaves
 Bridge, which would use the API's key, or the retired pinned one; Proton's
 web client refuses as well. To send again, the user trusts the new key (or
 removes the old one) in the contact. One exception: a card that says not to
-encrypt to keys it does not pin gets cleartext, as it asked, and `secure`
-delivery refuses that as usual.
+encrypt to keys it does not pin, and does not itself ask for encryption,
+gets cleartext, as it asked, and `secure` delivery refuses that as usual.
+That setting speaks only for keys the card does not pin: a pinned key the
+API offers is encrypted to whatever the setting says.
 
 Then a draft is created (body encrypted to the sender's key, Reply-To and
 the Message-ID set), attachments are uploaded encrypted, and the packages
@@ -783,8 +785,10 @@ Per-id outcome codes (`mark_read`, `move`, `star`, `label`, `delete`):
 
 ## Building and testing
 
-The Go module needs Go ≥ 1.26.11. Everything below is offline, from
-`vendor/`:
+The Go module needs Go ≥ 1.27.5, the `go` directive in `go.mod`. An older
+`go` downloads that toolchain itself first, which needs the network; with
+`GOTOOLCHAIN=local` it stops with a version error instead. Everything below
+is offline, from `vendor/`:
 
 ```sh
 gofmt -l protonsdk cmd tools.go           # must print nothing
@@ -835,8 +839,10 @@ No test talks to the real Proton API.
 
 Two steps, both in the [Tuna Mail build
 image](https://github.com/tuna-os/tuna-mail/tree/main/tools/build-env)
-(JDK 21, Android SDK 37, NDK 28.2, Go 1.26, gomobile), or anywhere with the
-same tools:
+(JDK 21, Android SDK 37, NDK 28.2, Go, gomobile), or anywhere with the
+same tools. When the image's Go is older than the one `go.mod` names, the
+`go` command downloads the newer toolchain first, so that build needs the
+network:
 
 ```sh
 scripts/build-aar.sh                      # gomobile bind → build/gomobile/
@@ -863,6 +869,17 @@ the Maven zip as assets — the same shape as
 [tuta-unofficial-sdk](https://github.com/tuna-os/tuta-unofficial-sdk)'s
 Android artifact, so an app consumes both the same way. Bump
 `VERSION_NAME` in `android/gradle.properties` with the tag.
+
+A merged security fix protects nobody until it is in a release. The daily
+run of `.github/workflows/govulncheck.yml` (job "security fixes waiting for
+a release") fails when a commit on `main` whose title starts with
+`fix(security)`, or starts with `fix` and names an advisory (`GO-YYYY-NNNN`,
+`GHSA-…`, `CVE-…`), has waited more than 7 days in no `v*` tag. It lists
+every such commit, so a red run says which fixes the next release must
+carry. It does not run on pull requests; to check before a release, run
+the workflow by hand (Actions → govulncheck → Run workflow). The script it
+runs lives in `tuna-os/gtk-office-suite` (`tools/release`), pinned by
+commit in the workflow.
 
 ### Using it from Hylki
 

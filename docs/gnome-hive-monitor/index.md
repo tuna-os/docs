@@ -104,7 +104,8 @@ gnome-extensions prefs  hive-monitor@tunaos.org
 | Setting | Notes |
 |---|---|
 | **Hive URL** | e.g. `https://hive.example.org`, no trailing slash |
-| **Hive token** | The hive's `HIVE_DASHBOARD_TOKEN` |
+| **Hive token** | The hive's `HIVE_DASHBOARD_TOKEN`. Owner-equivalent; for a hive that has no user sign-in |
+| **Hive session** | Value of the `hive_session` cookie of a read-role account. Preferred on a hive that has user sign-in; replaces the token |
 | **Refresh interval** | 15–3600s, default 60 |
 | **Repository** | `owner/name` an idea becomes an issue in |
 | **GitHub token** | Needs only `issues:write` on that repository |
@@ -128,6 +129,24 @@ request that has this token and no user session. A person who has the token
 can pause agents and change the configuration of the hive.
 
 Protect the hive token as you protect the root password of the hive.
+
+### About the hive session
+
+Prefer a session on a hive that has user sign-in. A session is the value of the
+`hive_session` cookie of an account with the role `read`. The hive refuses every
+request of that account except GET, HEAD and OPTIONS, and the session ends
+after 30 days. The owner can end it sooner: remove the account from
+`dashboard.authorized_users`.
+
+To get one: add a read-role account to `dashboard.authorized_users`, sign in as
+that account in a browser, and paste the value of the `hive_session` cookie into
+Settings. The extension cannot sign in by itself, but it does not need to.
+
+When a session is set, the extension sends `Cookie: hive_session=VALUE` and does
+not send the token. A value with a space, a `;` or a control character is not
+sent. HTTP 401 shows that the session ended. The session follows the same rules
+as the token: HTTPS only and no redirect. The extension drops it when the hive
+address moves to another host. Keep the token for a hive that has no user sign-in.
 
 ## Requirements
 

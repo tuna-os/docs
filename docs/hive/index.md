@@ -13,13 +13,13 @@ status: unknown
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/tuna-os/hive/blob/v4/LICENSE)
 
 > This repository is a fork of [`hivecommons/hive`](https://github.com/hivecommons/hive)
-> that Tuna OS runs against its own repositories. Bugs, features, and security
-> reports for Hive itself go upstream — see [FORK.md](https://github.com/tuna-os/hive/blob/v4/FORK.md) for what belongs
-> where and which documents here describe upstream rather than this fork.
+> that Tuna OS runs against its own repositories. Send bugs, features, and security
+> reports for Hive itself upstream. [FORK.md](https://github.com/tuna-os/hive/blob/v4/FORK.md) says what belongs
+> where and which documents here describe upstream, not this fork.
 
-AI agent orchestration for open source projects. A single Go binary enumerates GitHub issues and PRs, classifies them by complexity, and dispatches work to AI agents (Claude, Copilot, Gemini, Goose) on adaptive cadences governed by queue depth.
+AI agent orchestration for open source projects. A single Go program reads GitHub issues and PRs and classifies them by complexity. It sends work to AI agents (Claude, Copilot, Gemini, Goose). The queue depth sets how often each agent runs.
 
-Hive separates decisions into two layers: a **deterministic pipeline** of shell scripts handles filtering, classification, merge-gating, and enforcement before any LLM sees the work. Agents only handle judgment calls — reading code, reasoning about fixes, writing PRs.
+Hive separates decisions into two layers: a **deterministic pipeline** of shell scripts filters, classifies, merge-gates, and enforces rules before any LLM sees the work. Agents only handle judgment calls: they read code, decide on fixes, and write PRs.
 
 ## Contribute compute — no code needed
 
@@ -35,11 +35,11 @@ Never post account credentials or API keys in issues or pull requests.
 
 ## Quick Start
 
-Two supported standalone runtimes. **Docker Compose is the default** and is what
-the rest of this README assumes; **Podman** is a parallel supported choice, not
-an experiment and not a recommendation over Docker. Pick one — they install the
-same two services (Hive plus its authenticating gateway) and land the dashboard
-on the same port.
+Hive supports two standalone runtimes. **Docker Compose is the default**. The
+rest of this README assumes it. **Podman** is a parallel supported choice. It is
+not an experiment and we do not recommend it over Docker. Pick one: both install
+the same two services (Hive and its gateway that checks credentials) and put the
+dashboard on the same port.
 
 | | [Docker Compose](#quick-start-docker-compose) | [Podman](#quick-start-podman) |
 | --- | --- | --- |
@@ -78,17 +78,17 @@ printf 'HIVE_DASHBOARD_TOKEN=%s\n' "$(openssl rand -hex 32)" >> src/.env
 docker compose -f src/docker-compose.yaml up -d
 ```
 
-Dashboard at `http://localhost:3001`. Confirm it end to end rather than assuming
-the port answers — the gateway publishes 3001 whether or not the proxy behind it
+Dashboard at `http://localhost:3001`. Confirm it end to end. Do not
+assume the port answers: the gateway publishes 3001 whether or not the proxy behind it
 came up:
 
 ```bash
 curl -sf http://127.0.0.1:3001/api/health     # -> {"status":"ok"}
 ```
 
-The pre-built image tag is documented in [src/docs/operator-reference.md#image-provenance-and-tags](https://github.com/tuna-os/hive/blob/v4/src/docs/operator-reference.md#image-provenance-and-tags). Standalone image references come from one source of truth, [`src/deploy/standalone-images.sh`](https://github.com/tuna-os/hive/blob/v4/src/deploy/standalone-images.sh).
+[src/docs/operator-reference.md#image-provenance-and-tags](https://github.com/tuna-os/hive/blob/v4/src/docs/operator-reference.md#image-provenance-and-tags) documents the pre-built image tag. Standalone image references come from one source of truth, [`src/deploy/standalone-images.sh`](https://github.com/tuna-os/hive/blob/v4/src/deploy/standalone-images.sh).
 
-To build from source instead of pulling the pre-built image:
+To build from source and not use the pre-built image:
 
 ```bash
 docker compose -f src/docker-compose.yaml build
@@ -97,9 +97,9 @@ docker compose -f src/docker-compose.yaml up -d
 
 ## Quick Start (Podman)
 
-Same two services as the Compose stack, run as systemd units through Quadlet, so
-`systemctl start` returning means Hive answered `/api/health` rather than merely
-that a process was spawned. Docker is not required and is not used.
+These are the same two services as the Compose stack. They run as systemd units
+through Quadlet. When `systemctl start` finishes, Hive has answered `/api/health`.
+This is more than a started process. Docker is not required and is not used.
 
 **Prerequisites**
 
@@ -116,9 +116,9 @@ that a process was spawned. Docker is not required and is not used.
 
 ### One command
 
-`bin/hive-podman-setup.sh` does everything in the manual sequence below —
-preflights, configuration, the four Quadlet units, the boot wiring, and a final
-check that the **gateway** answers on the published port before it returns.
+`bin/hive-podman-setup.sh` does everything in the manual sequence below. It runs
+preflights, writes the configuration, installs the four Quadlet units, and wires
+the boot. A final check confirms that the **gateway** answers on the published port.
 
 ```bash
 git clone https://github.com/hivecommons/hive.git
@@ -129,26 +129,61 @@ bin/hive-podman-setup.sh --rootless        # or --rootful
 ```
 
 It installs no packages and clones nothing, is idempotent, never overwrites an
-existing config without `--force` and never touches `secrets/`. A failing step
-stops the run and names itself; nothing is rolled back, so the partial state is
-there to inspect. It also enforces three couplings that are easy to get wrong by
+existing config without `--force` and never touches `secrets/`. If a step fails, the
+run stops and names that step. It does not roll back, so you can inspect the
+partial state. It also enforces three couplings that are easy to get wrong by
 hand:
 
-- `dashboard.port` is read out of the unit that will enforce it, and the run
-  stops if the config does not read back agreeing — the 300-second silent hang
-  the manual block warns about below.
-- the volume is created **through its unit**, so it carries the ownership labels
-  that make `bin/hive-podman-teardown.sh` able to see it.
-- the secrets directory gets the right ownership for the root mode, and rootless
-  installs are told when lingering is off and the deployment will not survive a
-  reboot.
+- The script reads `dashboard.port` from the unit that will enforce it. The run
+  stops if the config does not match. Without this check, a silent hang of 300
+  seconds occurs, as the manual block warns below.
+- The script creates the volume **through its unit**. The volume then has the
+  ownership labels that let `bin/hive-podman-teardown.sh` see it.
+- The secrets directory gets the right ownership for the root mode. A rootless
+  install gets a warning when linger is off, because the deployment then does not
+  survive a reboot.
 
-Add `--enable-linger` to fix that last one during the install rather than after.
+Add `--enable-linger` to fix that last one during the install, not after.
+
+#### What the script prints
+
+The script runs nine steps. Each step prints a heading (`N/9  <name>`) and then
+`PASS`, `WARN` or `FAIL` lines. It writes only to the terminal. To keep a log,
+run `bin/hive-podman-setup.sh --rootless 2>&1 | tee setup.log`.
+
+| Step | Good run | If it fails |
+|---|---|---|
+| 1/9 Runtime | no `FAIL` line | `HIVE_DEPLOY_RUNTIME` is not `podman` (exit 64), or `podman` is not in `PATH` |
+| 2/9 Host preflight | `PASS` lines | The failing check names the problem, for example cgroup v1 or no `aardvark-dns`. Fix it and run again |
+| 3/9 Configuration | files in `~/.config/hive` (rootless) or `/etc/hive` (rootful) | The script keeps existing files unless you use `--force` |
+| 4/9 `dashboard.port` | `PASS` | Add `dashboard.port` to `hive.yaml` |
+| 5/9 Secrets directory | mode 750, group 1002 | Check the owner of `secrets/` |
+| 6/9 Units | image pulled, four Quadlet units installed | A port in use is shown by the preflight. A pull failure stops the run. Use `--skip-pull` only if the image is local |
+| 7/9 Start | `hive.service` and `hive-gateway.service` are `active`, and the gateway answers | `activating` means the healthcheck has not passed. Read `journalctl -u hive.service` (add `--user` for rootless). If the gateway is silent for 60 seconds, check `netavark` and `aardvark-dns` |
+| 8/9 `hivectl` | `hivectl` copied to `~/.local/bin` or `/usr/local/bin` | `WARN` only. The install still works |
+| 9/9 Boot | `lingering is enabled` (rootless) | `WARN`. The hive will not start after a reboot. Run `loginctl enable-linger $USER` |
+
+A good run ends with a `Hive is running` block. It shows the dashboard URL and
+the config, secrets and token paths. If the reboot line does not say
+`will NOT survive`, the install is done.
+
+On failure, the script prints `FAILED at step: <step>` and exits with a code
+that is not 0. It does not undo the earlier steps.
+
+| Code | Meaning |
+|---|---|
+| 0 | installed and healthy |
+| 64 | wrong use: unknown flag, `--enable-linger` with `--rootful`, or another runtime |
+| 70 | a unit file or preflight is missing from the checkout |
+| 78 | a step failed |
+
+To retry, fix the cause and run the same command again. The script is safe to
+run more than once.
 
 ### Or, by hand
 
-Worth reading even if you use the script: the comments below are where the traps
-are documented, and the script enforces the same ones.
+Read this even if you use the script. The comments below document the traps,
+and the script enforces the same ones.
 
 The block below is **rootless**. For rootful, set `CONF=/etc/hive`, drop the
 `podman unshare` line in favour of the `chgrp` beside it, install the units into
@@ -214,10 +249,10 @@ systemctl --user enable hive-boot-gate.service
 systemctl --user start hive-gateway.service
 ```
 
-Dashboard at `http://localhost:3001`, the same port and the same single
-published port as the Compose stack — Hive's own 3001/3002 and the raw ttyd
-terminal on 7681 stay inside the container network. Confirm the stack end to
-end, which also proves the gateway resolved `hive` over the shared network:
+Dashboard at `http://localhost:3001`. This is the same single published port as
+the Compose stack. Hive's own 3001/3002 and the raw ttyd terminal on 7681 stay
+inside the container network. Confirm the stack end to end. This also proves
+that the gateway found `hive` over the shared network:
 
 ```bash
 curl -sf http://127.0.0.1:3001/api/health     # -> {"status":"ok"}
@@ -227,47 +262,51 @@ curl -sf http://127.0.0.1:3001/api/health     # -> {"status":"ok"}
 bin/hive-podman-lifecycle-probe.sh check
 ```
 
-`daemon-reload` runs the generator, and `[Install] WantedBy=hive-boot.target`
-inside the units is half of what wires them to boot; the other half is
-`hive-boot-gate.service` — the one real (enableable) unit, so the `enable`
-above works and is required. **Rootless additionally needs
-`loginctl enable-linger "$USER"`** or the user manager never starts at boot.
+`daemon-reload` runs the generator. `[Install] WantedBy=hive-boot.target`
+inside the units wires them to boot, but that is only half. The other half is
+`hive-boot-gate.service`, the one real (enableable) unit. The `enable`
+above is required.
+
+**Rootless also needs
+`loginctl enable-linger "$USER"`**. Without it, the user manager never starts at boot.
 Check with `bin/hive-podman-lifecycle-probe.sh check`, not with
 `systemctl is-enabled hive.service`, which reports `generated` either way.
 
-The gate is why booting never waits on Hive: it starts `hive-boot.target` only
-after systemd declares startup finished, so a Hive that cannot become healthy
-costs itself its `TimeoutStartSec` — not the host's boot, in either root mode.
-Before #4478 a rootful Hive sat inside the boot transaction and a broken one
-held the boot for up to five minutes, on every boot, until fixed. Measured,
-including the fix:
+The gate lets the boot finish without Hive. It starts `hive-boot.target` only
+after systemd finishes startup. A Hive that cannot become healthy
+costs only its own `TimeoutStartSec`. The host boot does not wait, in either root mode.
+
+Before #4478, a rootful Hive sat inside the boot transaction. A broken one
+held the boot for up to five minutes on every boot, until someone fixed it.
+The measurements, with the fix, are here:
 [Boot persistence](https://github.com/tuna-os/hive/blob/v4/src/docs/podman-standalone-quadlet.md#4-boot-persistence).
 
 **Security posture — pick deliberately.** The shipped unit requests
-`CAP_NET_ADMIN`, so the forced-proxy egress gate is *enforced* by default. Where
-that capability is unavailable, `HIVE_PROXY_ADVISORY_OK=true` in `$CONF/hive.env`
-starts Hive with the gate **not installed**; without either, Hive refuses to
-start with exit 77 rather than running an unenforced capability model.
+`CAP_NET_ADMIN`, so the forced-proxy egress gate is *on* by default. If
+that capability is unavailable, set `HIVE_PROXY_ADVISORY_OK=true` in `$CONF/hive.env`.
+Hive then starts with the gate **not installed**. With neither, Hive refuses to
+start and exits with code 77. It never runs an unenforced capability model.
 
 | | Enforcing (default) | Advisory (`HIVE_PROXY_ADVISORY_OK=true`) |
 | --- | --- | --- |
 | **Rootful** | **Supported** | Supported as a deliberate choice, **unenforced** |
 | **Rootless** | **Supported** (needs `loginctl enable-linger` to survive reboot) | Supported as a deliberate choice, **unenforced** |
 
-Advisory mode is **not** a weaker grade of enforcing and **not** a fallback:
-agents can bypass the MITM proxy and the ACMM capability model is not enforced.
+Advisory mode is **not** a weaker form of the default and **not** a fallback.
+Agents can bypass the MITM proxy, and nothing enforces the ACMM capability model.
 Choose it knowingly. Full matrix and the evidence behind each cell:
 [src/docs/podman-support-matrix.md](https://github.com/tuna-os/hive/blob/v4/src/docs/podman-support-matrix.md).
 
-To build from source instead of pulling the pre-built image, build and tag it
-under the name the unit already names, then start as above:
+To build from source and not use the pre-built image, build the image and tag it
+with the name the unit already uses. Then start as above:
 
 ```bash
 podman build -t ghcr.io/hivecommons/hive:stable -f src/Dockerfile .
 ```
 
-Full install detail — unit search paths, the traps behind each step above, boot
-persistence, and what was measured in both root modes — is in
+For full install detail, see
+the following document. It covers where systemd looks for units, the traps behind each step above,
+boot persistence, and measurements in both root modes:
 **[src/docs/podman-standalone-quadlet.md](https://github.com/tuna-os/hive/blob/v4/src/docs/podman-standalone-quadlet.md)**.
 Update and rollback: [src/docs/podman-quadlet-update-rollback.md](https://github.com/tuna-os/hive/blob/v4/src/docs/podman-quadlet-update-rollback.md).
 Teardown: `bin/hive-podman-teardown.sh`.
@@ -280,18 +319,18 @@ Teardown: `bin/hive-podman-teardown.sh`.
 - Kubernetes 1.24+
 - A StorageClass that supports `ReadWriteMany` (NFS recommended for zero-downtime rollouts)
 - cert-manager (for TLS certificates)
-- nginx-ingress (for ingress routing)
+- nginx-ingress (to route ingress traffic)
 
 ### Hosted Option
 
 The [Hive Hub](https://hive.hivecommons.dev) provides hosted hives with OAuth-protected dashboards, a public registry, and cross-hive leaderboards. No cluster required.
 The canonical hub address is now `https://hive.hivecommons.dev`; the legacy
 `https://hive.kubestellar.io` hostname redirects during the cutover.
-Start with the [hosted hub onboarding guide](https://github.com/tuna-os/hive/blob/v4/src/docs/hosted-hub.md) to sign in,
+Start with the [guide to the hosted hub](https://github.com/tuna-os/hive/blob/v4/src/docs/hosted-hub.md) to sign in,
 request a hosted hive, and finish first-run setup.
 
 If you need to run your own private hub instead, see the
-[self-hosted hub deployment guide](https://github.com/tuna-os/hive/blob/v4/src/docs/hub-deployment.md).
+[guide to deploy a self-hosted hub](https://github.com/tuna-os/hive/blob/v4/src/docs/hub-deployment.md).
 
 ### Self-Hosted Deployment
 
@@ -316,13 +355,13 @@ kubectl -n hive create secret generic hive-secrets \
 ```
 
 The PAT needs the classic `repo` scope (`public_repo` for public-only repos),
-plus `workflow` at L5/L6 if agent PRs may touch `.github/workflows/`. Scopes are
-never validated at startup, so a wrong-scoped token fails later as a generic
+plus `workflow` at L5/L6 if agent PRs may touch `.github/workflows/`. Hive never
+checks scopes at startup. A token with wrong scopes gives a generic
 GitHub 403 — see [Personal access token (PAT) scopes](https://github.com/tuna-os/hive/blob/v4/src/docs/github-app-setup.md#personal-access-token-pat-scopes).
 
 The dashboard token is an opaque shared secret with no server-side strength
 check — always generate it with a CSPRNG as above, never a hand-typed value.
-See [Generating and rotating `HIVE_DASHBOARD_TOKEN`](https://github.com/tuna-os/hive/blob/v4/src/docs/env-vars.md#generating-and-rotating-hive_dashboard_token).
+See [how to generate and rotate `HIVE_DASHBOARD_TOKEN`](https://github.com/tuna-os/hive/blob/v4/src/docs/env-vars.md#generating-and-rotating-hive_dashboard_token).
 
 For GitHub App auth (recommended for production), add the private key:
 
@@ -332,8 +371,8 @@ kubectl -n hive create secret generic hive-secrets \
   --from-file=gh-app-key.pem=/path/to/key.pem
 ```
 
-With `github.app_id`/`key_file` set, the App path supplies repository
-permissions and the PAT is only a fallback; see
+With `github.app_id`/`key_file` set, the App path gives the
+repository permissions and the PAT is only a fallback; see
 [GitHub App setup](https://github.com/tuna-os/hive/blob/v4/src/docs/github-app-setup.md) for both paths.
 
 #### 3. Create ConfigMap from hive.yaml
@@ -353,7 +392,7 @@ Apply the provided PVC manifest:
 kubectl apply -f src/deploy/k8s/pvc.yaml
 ```
 
-The default PVC requests 10Gi with `ReadWriteOnce`. For zero-downtime rollouts with rolling updates, use an NFS-backed StorageClass with `ReadWriteMany`:
+The default PVC asks for 10Gi with `ReadWriteOnce`. For updates with no downtime, use an NFS-backed StorageClass with `ReadWriteMany`:
 
 ```yaml
 apiVersion: v1
@@ -411,7 +450,7 @@ spec:
                   name: dashboard
 ```
 
-Long timeouts are needed for SSE streaming connections to the dashboard.
+SSE connections to the dashboard need long timeouts.
 
 #### Quick apply (all manifests)
 
@@ -443,11 +482,24 @@ kubectl apply -f src/deploy/k8s/service.yaml
 
 ## Configuration
 
-All runtime config lives in a single `hive.yaml`. Environment variables are interpolated with `${VAR}` syntax. See [src/hive.yaml.example](https://github.com/tuna-os/hive/blob/v4/src/hive.yaml.example) for the full reference, [src/docs/env-vars.md](https://github.com/tuna-os/hive/blob/v4/src/docs/env-vars.md) for the centralized environment variable reference, [src/docs/agent-configuration.md](https://github.com/tuna-os/hive/blob/v4/src/docs/agent-configuration.md) for agent configuration, [src/AGENT-DEFINITION.md](https://github.com/tuna-os/hive/blob/v4/src/AGENT-DEFINITION.md) for the portable agent YAML format, [src/docs/supervisor.md](https://github.com/tuna-os/hive/blob/v4/src/docs/supervisor.md) for the supervisor agent, [src/docs/telemetry.md](https://github.com/tuna-os/hive/blob/v4/src/docs/telemetry.md) and [src/docs/operations.md](https://github.com/tuna-os/hive/blob/v4/src/docs/operations.md) for the L5/L6-only opt-in observability and operational-readiness agents, [docs/backend-setup.md](https://github.com/tuna-os/hive/blob/v4/docs/backend-setup.md) for CLI backends, [docs/inference-backends.md](https://github.com/tuna-os/hive/blob/v4/docs/inference-backends.md) for model gateways, [docs/migration-v1-v2.md](https://github.com/tuna-os/hive/blob/v4/docs/migration-v1-v2.md) for v1→v2 migration, and [src/docs/migration-v2-v4.md](https://github.com/tuna-os/hive/blob/v4/src/docs/migration-v2-v4.md) for upgrading a v2 deployment to v4.
+All runtime config lives in a single `hive.yaml`. Hive replaces `${VAR}` with the value of the environment variable.
 
-The top-level deterministic shell pipeline uses a separate project file,
+References:
+
+- [src/hive.yaml.example](https://github.com/tuna-os/hive/blob/v4/src/hive.yaml.example): the full reference.
+- [src/docs/env-vars.md](https://github.com/tuna-os/hive/blob/v4/src/docs/env-vars.md): all environment variables in one place.
+- [src/docs/agent-configuration.md](https://github.com/tuna-os/hive/blob/v4/src/docs/agent-configuration.md): agent configuration.
+- [src/AGENT-DEFINITION.md](https://github.com/tuna-os/hive/blob/v4/src/AGENT-DEFINITION.md): the YAML format for agents that you can move between hives.
+- [src/docs/supervisor.md](https://github.com/tuna-os/hive/blob/v4/src/docs/supervisor.md): the supervisor agent.
+- [src/docs/telemetry.md](https://github.com/tuna-os/hive/blob/v4/src/docs/telemetry.md) and [src/docs/operations.md](https://github.com/tuna-os/hive/blob/v4/src/docs/operations.md): the opt-in observability and operational-readiness agents (L5/L6 only).
+- [docs/backend-setup.md](https://github.com/tuna-os/hive/blob/v4/docs/backend-setup.md): CLI backends.
+- [docs/inference-backends.md](https://github.com/tuna-os/hive/blob/v4/docs/inference-backends.md): model gateways.
+- [docs/migration-v1-v2.md](https://github.com/tuna-os/hive/blob/v4/docs/migration-v1-v2.md): migration from v1 to v2.
+- [src/docs/migration-v2-v4.md](https://github.com/tuna-os/hive/blob/v4/src/docs/migration-v2-v4.md): upgrade of a v2 deployment to v4.
+
+The shell pipeline at the top level is deterministic. It uses a separate project file,
 `config/hive-project.yaml.example`; see [config/README.md](https://github.com/tuna-os/hive/blob/v4/config/README.md)
-before running the top-level `bin/` scripts directly.
+before you run the `bin/` scripts directly.
 
 ```yaml
 project:
@@ -511,7 +563,7 @@ github:
 
 ## ACMM Levels
 
-Hive uses an **AI-native Capability Maturity Model** (ACMM) with six levels that control what agents are allowed to do:
+Hive uses an **Capability Maturity Model for AI** (ACMM) with six levels that control what agents may do:
 
 | Level | Name | Agents | What agents can do |
 |-------|------|--------|-------------------|
@@ -524,17 +576,18 @@ Hive uses an **AI-native Capability Maturity Model** (ACMM) with six levels that
 
 Each level defines per-agent **policy modes**: advisory (observe only), measured (file issues), holdgated (PRs with hold label), or full (auto-merge). See `src/docs/acmm-policy-matrix.md` for the full matrix. Browse the [documentation index](https://github.com/tuna-os/hive/blob/v4/src/docs/README.md) for operations, contributor relay, snapshots, health checks, and design guides.
 
-Operational references from the repository root include [hub disaster recovery](https://github.com/tuna-os/hive/blob/v4/docs/HUB_DISASTER_RECOVERY.md), [federation design](https://github.com/tuna-os/hive/blob/v4/docs/federation-design.md), [outreach antispam policy](https://github.com/tuna-os/hive/blob/v4/docs/outreach-antispam.md), [macOS deployment notes](https://github.com/tuna-os/hive/blob/v4/docs/macos.md), [backend setup](https://github.com/tuna-os/hive/blob/v4/docs/backend-setup.md), and [observability guidelines](https://github.com/tuna-os/hive/blob/v4/docs/OBSERVABILITY.md). Worked examples live under [examples/](https://github.com/tuna-os/hive/blob/v4/examples/README.md), including [KubeStellar skill and campaign configs](https://github.com/tuna-os/hive/blob/v4/examples/kubestellar/README.md), [SQLite state backend notes](https://github.com/tuna-os/hive/blob/v4/examples/sqlite-state.md), and [ACMM runtime fragments](https://github.com/tuna-os/hive/blob/v4/examples/acmm/README.md).
+Operational references from the repository root include [hub disaster recovery](https://github.com/tuna-os/hive/blob/v4/docs/HUB_DISASTER_RECOVERY.md), [federation design](https://github.com/tuna-os/hive/blob/v4/docs/federation-design.md), [outreach antispam policy](https://github.com/tuna-os/hive/blob/v4/docs/outreach-antispam.md), [macOS deployment notes](https://github.com/tuna-os/hive/blob/v4/docs/macos.md), [backend setup](https://github.com/tuna-os/hive/blob/v4/docs/backend-setup.md), and [observability guidelines](https://github.com/tuna-os/hive/blob/v4/docs/OBSERVABILITY.md). Worked examples live under [examples/](https://github.com/tuna-os/hive/blob/v4/examples/README.md), including [KubeStellar skill and campaign configs](https://github.com/tuna-os/hive/blob/v4/examples/kubestellar/README.md), [notes on the SQLite state backend](https://github.com/tuna-os/hive/blob/v4/examples/sqlite-state.md), and [ACMM runtime fragments](https://github.com/tuna-os/hive/blob/v4/examples/acmm/README.md).
 
 ## Architecture
 
 Hive runs as a single container with three long-lived processes:
 
-- **Go binary** (`hive`, `:3002`) — the brain. Runs the governor eval loop, the agent manager (tmux sessions), the dashboard API, an in-process MITM GitHub proxy, the hub heartbeat, and token tracking — all as goroutines.
+- **Go binary** (`hive`, `:3002`) — the brain. It runs six goroutines. They are the governor eval loop and the agent manager (tmux).
+  The others are the dashboard API, the MITM GitHub proxy, the hub heartbeat, and the token counter.
 - **Node.js proxy** (`:3001`) — the public front door. Reverse-proxies to the Go API with auth and path-rewrite, and streams SSE/WebSocket to the dashboard and web terminal.
 - **ttyd** (`:7681`) — web terminal onto the agent tmux sessions.
 
-The governor evaluates queue depth on a configurable interval and switches between four modes (`SURGE`, `BUSY`, `QUIET`, `IDLE`), each with per-agent cadences. A deterministic pipeline (Go + shell) filters, classifies, and merge-gates all GitHub work before any agent is kicked, and three independent layers — CLI tool denial, least-privilege scoped tokens, and a network-level MITM proxy — enforce what each agent may do, keyed off its ACMM-assigned mode.
+The governor checks the queue depth at a set interval and switches between four modes (`SURGE`, `BUSY`, `QUIET`, `IDLE`), each with per-agent cadences. A deterministic pipeline (Go + shell) filters, classifies, and merge-gates all GitHub work before it starts any agent. The pipeline uses three independent layers to limit each agent: CLI tool denial, least-privilege scoped tokens, and a network-level MITM proxy. Each layer uses the mode that ACMM assigns to the agent.
 
 ```mermaid
 flowchart LR
@@ -548,17 +601,17 @@ flowchart LR
     dash["Dashboard :3001"] -.->|"SSE"| gov
 ```
 
-**See [src/docs/architecture.md](https://github.com/tuna-os/hive/blob/v4/src/docs/architecture.md) for the full reference architecture** — process model, the governor loop, the deterministic pipeline, layered guardrails, ACMM, beads, hub & spoke, and an end-to-end walkthrough, with Mermaid diagrams throughout. Operator safety references include [trajectory review](https://github.com/tuna-os/hive/blob/v4/src/docs/trajectory-review.md), [dashboard health checks](https://github.com/tuna-os/hive/blob/v4/src/docs/health-checks.md), [sandbox guardrails](https://github.com/tuna-os/hive/blob/v4/src/docs/sandbox-isolation.md), [manual provisioning](https://github.com/tuna-os/hive/blob/v4/src/docs/manual-provisioning.md), [cross-cluster migration](https://github.com/tuna-os/hive/blob/v4/src/docs/cross-cluster-migration.md), and [config layering](https://github.com/tuna-os/hive/blob/v4/src/docs/config-layering.md). The dashboard API reference is published as [dashboard/openapi.json](https://github.com/tuna-os/hive/blob/v4/dashboard/openapi.json).
+**See [src/docs/architecture.md](https://github.com/tuna-os/hive/blob/v4/src/docs/architecture.md) for the full reference architecture.** It covers the process model, the governor loop, the deterministic pipeline, and guardrails in layers. It also covers ACMM, beads, hub and spoke, and an end-to-end walkthrough, with Mermaid diagrams. Operator safety references include [trajectory review](https://github.com/tuna-os/hive/blob/v4/src/docs/trajectory-review.md), [dashboard health checks](https://github.com/tuna-os/hive/blob/v4/src/docs/health-checks.md), [sandbox guardrails](https://github.com/tuna-os/hive/blob/v4/src/docs/sandbox-isolation.md), [manual setup](https://github.com/tuna-os/hive/blob/v4/src/docs/manual-provisioning.md), [cross-cluster migration](https://github.com/tuna-os/hive/blob/v4/src/docs/cross-cluster-migration.md), and [how configs stack](https://github.com/tuna-os/hive/blob/v4/src/docs/config-layering.md). [dashboard/openapi.json](https://github.com/tuna-os/hive/blob/v4/dashboard/openapi.json) is the dashboard API reference.
 
-See also the [roadmap](https://github.com/tuna-os/hive/blob/v4/ROADMAP.md) (release-line trajectory, with the [detailed near-term plan](https://github.com/tuna-os/hive/blob/v4/src/docs/roadmap.md)), the [upgrade guide](https://github.com/tuna-os/hive/blob/v4/UPGRADE.md), the [documentation index](https://github.com/tuna-os/hive/blob/v4/src/docs/README.md), and the [landscape comparison](https://github.com/tuna-os/hive/blob/v4/src/docs/landscape.md) for community-facing documentation and positioning.
+See also the [roadmap](https://github.com/tuna-os/hive/blob/v4/ROADMAP.md) (release-line trajectory, with the [detailed near-term plan](https://github.com/tuna-os/hive/blob/v4/src/docs/roadmap.md)), the [upgrade guide](https://github.com/tuna-os/hive/blob/v4/UPGRADE.md), the [documentation index](https://github.com/tuna-os/hive/blob/v4/src/docs/README.md), and the [landscape comparison](https://github.com/tuna-os/hive/blob/v4/src/docs/landscape.md) for community-facing documents.
 
 ## Terminal dashboard
 
-`hivectl tui` is a full-screen, keyboard-driven terminal view of the fleet —
-agents, governor, token spend, and activity in a live 2×2 grid, with
-pause/resume, model apply, kick, and ACMM level actions. It is **not a second
-Hive runtime**: it is another client of the same dashboard API the web
-dashboard at `:3001` uses, over the same auth token and the same SSE stream.
+`hivectl tui` is a full-screen terminal view of the fleet that you control with the keyboard.
+It shows agents, governor, token spend, and activity in a live 2×2 grid.
+It has actions for pause/resume, model apply, kick, and ACMM level. It is **not a second
+Hive runtime**. It is another client of the dashboard API. The web
+dashboard at `:3001` uses the same API, the same auth token, and the same SSE stream.
 
 ```bash
 export HIVE_DASHBOARD_TOKEN="..."
@@ -566,15 +619,15 @@ hivectl tui
 ```
 
 See [`hivectl tui` in the command reference](https://github.com/tuna-os/hive/blob/v4/src/docs/hivectl.md#tui--live-terminal-dashboard)
-for keybindings, pane cadence, and v1 boundaries, and
-[the design record](https://github.com/tuna-os/hive/blob/v4/src/docs/design/tui.md) for the reasoning behind it.
+for keybindings, pane cadence, and v1 boundaries. For the reasons behind the design, see
+[the design record](https://github.com/tuna-os/hive/blob/v4/src/docs/design/tui.md).
 
 ## Tuna OS deployment
 
 TunaOS runs this fork on one VPS. Since 2026-10-25, the hub and both hives
 are Docker Compose services, not Kubernetes workloads.
 [FORK.md](https://github.com/tuna-os/hive/blob/v4/FORK.md#what-the-fleet-runs) tells which binary each service runs.
-The hub lists two official hives and their public contribution guide.
+The hub lists the two official hives and their public guide to contribute.
 
 | Host | Role |
 | --- | --- |
@@ -583,6 +636,7 @@ The hub lists two official hives and their public contribution guide.
 | [reef.tunaos.org](https://reef.tunaos.org) | Reef — applications and distribution |
 
 `hive.tunaos.org` is an alias for School, not a third hive.
+[Deployment roles](https://github.com/tuna-os/hive/blob/v4/docs/tuna-os-deployment-topology.md) tells what each host does.
 Hive dashboards need authentication; the contribution guide is public.
 
 - Website: [tunaos.org](https://tunaos.org)
@@ -606,11 +660,11 @@ roles, see [the contributor relay guide](https://github.com/tuna-os/hive/blob/v4
 
 ## Contributing
 
-To contribute code or documentation to Hive itself, see
-[CONTRIBUTING.md](https://github.com/tuna-os/hive/blob/v4/CONTRIBUTING.md) and open an issue or pull request.
-The [upstream Hive Hub](https://hive.hivecommons.dev) lists other deployments.
+To add code or documentation to Hive itself, read
+the [contributor guide](https://github.com/tuna-os/hive/blob/v4/CONTRIBUTING.md) and open an issue or pull request.
+Other deployments are on the [upstream Hive Hub](https://hive.hivecommons.dev).
 
-Recent user-visible changes are recorded in [CHANGELOG.md](https://github.com/tuna-os/hive/blob/v4/CHANGELOG.md).
+[CHANGELOG.md](https://github.com/tuna-os/hive/blob/v4/CHANGELOG.md) records recent changes that users can see.
 
 ## Security
 

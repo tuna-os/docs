@@ -1,5 +1,5 @@
 ---
-sidebar_position: 33
+sidebar_position: 42
 title: "performance profiling"
 ---
 
@@ -67,16 +67,17 @@ used this setup (frame pointers and line tables):
 
 ```bash
 RUSTFLAGS="-C force-frame-pointers=yes" CARGO_PROFILE_RELEASE_DEBUG=line-tables-only \
-  cargo build --release -p tuna-compositor -p tuna-shell-host
+  cargo build --release -p tuna-compositor -p tuna-shell-gtk
 ```
 
-Run the nested session from those binaries. These are the same flags
-`tuna-nested` passes (`crates/compositor/src/main.rs` parses `--socket`
-and `--shell-bin`):
+Run the nested session from those binaries. These are the flags
+`tuna-nested` passes when given `--socket` (`crates/compositor/src/main.rs`
+parses `--socket` and `--shell-bin`; without `--socket` the compositor takes
+the first free `wayland-N`):
 
 ```bash
 target/release/tuna-compositor --socket tuna-prof \
-  --shell-bin target/release/tuna-shell-host 2>nested.log &
+  --shell-bin target/release/tuna-shell-gtk 2>nested.log &
 ```
 
 ### perf
@@ -97,7 +98,7 @@ own processes, or root.
 Use the same approach for the shell. `scripts/tuna-nested shell-pid
 --socket NAME` prints its PID when you started the session through
 `tuna-nested`. With the manual launch above, run
-`pgrep -P "$(pgrep -n -x tuna-compositor)" 'tuna-shell-(host|gtk)'`.
+`pgrep -P "$(pgrep -n -x tuna-compositor)" 'tuna-shell-gtk'`.
 
 Previous investigations used two perf modes that are worth reusing:
 
@@ -159,7 +160,7 @@ lists them and their client was told ([protocols](https://github.com/tuna-os/tun
 
 ```bash
 TUNA_COMPOSITOR_STATE="$PWD/state.json" target/release/tuna-compositor \
-  --socket tuna-prof --shell-bin target/release/tuna-shell-host 2>nested.log &
+  --socket tuna-prof --shell-bin target/release/tuna-shell-gtk 2>nested.log &
 jq .frame_cost state.json
 ```
 

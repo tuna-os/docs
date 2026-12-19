@@ -57,7 +57,14 @@ Never post account credentials or API keys in issues or pull requests.
 | `kiro` | `POST q.us-east-1.amazonaws.com/` `X-Amz-Target: AmazonCodeWhispererService.GetUsageLimits`, `tokentype: API_KEY` | `KIRO_API_KEY` (`ksk_...`) | `plan` monthly credits (used = currentUsage − currentOverages, reset = `nextDateReset`; `daysUntilReset` ignored), `bonus:<code>`, `free_trial`, `overage` (only when enabled) | ok, limited (plan + bonus + enabled overage all gone), auth_required (AWS `AccessDeniedException` etc.), rate_limited (`ThrottlingException`), error |
 | `copilot` | `GET api.github.com/copilot_internal/user` | `Source.Credentials`, `COPILOT_GITHUB_TOKEN`/`GH_TOKEN`/`GITHUB_TOKEN`, `~/.config/github-copilot/apps.json`, `~/.config/gh/hosts.yml` (plain-text only) | monthly `premium_interactions`, `chat`, `completions` (unlimited ones become notes); free tier from `limited_user_quotas`/`monthly_quotas` | ok, **limited when remaining ≤ 0**, unsupported (`no_copilot` on 404), auth_required, error |
 | `deepseek` | `GET api.deepseek.com/user/balance` | `DEEPSEEK_API_KEY` | `balance:<currency>` (does not reset) | ok, **exhausted** (≤ 0 or `is_available: false`), auth_required, error |
+| `opencode` | none — reported locally | `~/.local/share/opencode/auth.json` or `~/.config/opencode/opencode.json[c]` (`XDG_DATA_HOME`/`XDG_CONFIG_HOME` honoured); contents are never read | – | **unsupported** (`unmetered`: no quota source exists, not even for the free Zen models; shown so the lane is visible) |
 | `muse` | none — reported locally | `META_API_KEY` | – | **unsupported** (`api_key_login`: API-key logins cannot read quota; device-code login is phase 2) |
+
+> **Note on `claude` tokens:** Long-lived `claude setup-token` tokens supplied
+> via `Source.Credentials` (`credentials_env`/`credentials_file`) can get
+> persistent `429` responses from `/api/oauth/usage` (they may lack the
+> profile scope that endpoint needs). A home from a full `claude login` is the
+> reliable source.
 
 Implementation / test / live status:
 
@@ -71,6 +78,7 @@ Implementation / test / live status:
 | copilot | yes | yes (paid, free, token files, 404, live over-quota capture) | **yes** (2026-09-25, individual plan) |
 | deepseek | yes | yes (ok, exhausted, live negative balance) | **yes** (2026-09-25) |
 | muse | yes (static verdict) | yes | – |
+| opencode | yes (static verdict) | yes | – |
 
 ## Reading
 
@@ -79,6 +87,7 @@ Implementation / test / live status:
   "provider": "claude",
   "account": "f9794d5bc42b675d",   // sha256("ccleft\0provider\0identity")[:16] — non-secret, stable
   "homes": ["/data/home", "/home/agent2"],  // every home that resolved to this account
+  "agents": ["agent1", "agent2"],   // optional: sorted agent names of those homes (only when configured)
   "state": "ok",                    // ok|limited|exhausted|rate_limited|auth_required|unsupported|error
   "cause": "",                      // machine code on non-ok / stale: http_429, token_expired, schema, api_shutdown...
   "message": "",                    // human detail incl. the upstream error text — never swallowed
@@ -183,7 +192,7 @@ the complete provider set should be supplied explicitly.
 
 ```
 ccleft probe [--json] [--home DIR ...] [--provider p,...] [--config FILE] [--no-env]
-ccleft serve [--addr 127.0.0.1:9464] [--refresh 5m] [--home DIR ...] [--config FILE]
+ccleft serve [--addr 127.0.0.1:9464] [--refresh 5m] [--tls-cert FILE --tls-key FILE] [--home DIR ...] [--config FILE]
 ```
 
 - No `--home`: probes `$HOME` (CLI convenience only).
@@ -198,6 +207,12 @@ ccleft serve [--addr 127.0.0.1:9464] [--refresh 5m] [--home DIR ...] [--config F
 - `serve` listens on `127.0.0.1:9464` by default. These endpoints have no
   auth, so other hosts can not reach them unless you set `--addr :9464` (or
   `addr` in the config file). The container image sets `--addr :9464`.
+- TLS is optional. Pass `--tls-cert` and `--tls-key` (PEM files; or `tls_cert`
+  and `tls_key` in the config file) to serve HTTPS (TLS 1.2+); setting only one
+  of the two is an error. Without them `serve` speaks plain HTTP, so when you
+  listen beyond loopback either set these or terminate TLS in front of ccleft
+  (reverse proxy, ingress or service mesh). The cert is read at startup;
+  restart to pick up a renewal.
 
 Config file: see [`ccleft.example.yaml`](https://github.com/tuna-os/ccleft/blob/main/ccleft.example.yaml). Secrets are
 referenced by env var name (`credentials_env`) or file (`credentials_file`),
@@ -215,6 +230,12 @@ never inlined; unknown keys are rejected.
 | `ccleft_info` | provider, account, plan, cause |
 | `ccleft_last_refresh_timestamp_seconds` | – |
 | `ccleft_upstream_requests_total` (counter) | provider, state, cause — one per upstream HTTP request / agy run; cache, min-interval and backoff answers are not counted |
+
+When a home or source sets `agent:` (default: its `label`), every series
+above except `ccleft_last_refresh_timestamp_seconds` and
+`ccleft_upstream_requests_total` also carries an `agent` label: the reading's
+sorted agent names joined with `,` when several homes share one account.
+Without any agent the label is absent and output is unchanged.
 
 Example alert: `min by (provider, account) (ccleft_remaining_ratio{binding="true"}) < 0.1`.
 
@@ -281,6 +302,13 @@ volumes:
     image: {reference: ghcr.io/tuna-os/ccleft:main, pullPolicy: IfNotPresent}
 ```
 
+### systemd user unit
+
+A systemd user unit's `PATH` usually lacks Homebrew/linuxbrew (for example
+`/home/linuxbrew/.linuxbrew/bin`), so `agy` will not be found on `PATH`. Set
+`agy_path` in the config file (see the `agy_path` entry in
+[`ccleft.example.yaml`](https://github.com/tuna-os/ccleft/blob/main/ccleft.example.yaml)) or pass `--agy /path/to/agy`.
+
 ## Consumers
 
 - **Hive (headroom)** — `pkg/rotation` probers can be replaced by
@@ -299,6 +327,24 @@ volumes:
   `(provider, account)` readings: `remaining_pct` of the binding window,
   `resets_at`, `state`, `stale`. Homes sharing an account arrive pre-merged in
   `homes`, which maps directly onto pool membership.
+
+### Consumer contract: is an agent frozen?
+
+Identify the agent via `agents` (or the `agent` label), then decide from the
+reading. `limited`/`exhausted` is the only takeover signal.
+
+| `state` | `stale` | Frozen? | What to do |
+|---|---|---|---|
+| `limited` (binding window used up) | false | **yes** | Take over; the agent resumes at the binding window's `resets_at`. |
+| `exhausted` (non-resetting pool used up) | false | **yes** | Take over; no automatic reset, `resets_at` may be absent. |
+| `limited` / `exhausted` | true | last known yes | Cached last-good value; decide by age of `fetched_at`. |
+| `ok` | false | no | Keep going. |
+| `rate_limited` | – | **no** | The quota endpoint throttled ccleft; says nothing about quota. Retry at `retry_at`. |
+| `auth_required` | – | **no** (unknown) | Credentials missing, expired or rejected; fix login. Never treat as frozen or as headroom. |
+| `unsupported`, `error` | – | **no** (unknown) | Measurement failed; hold. |
+
+Several homes of one account may belong to different agents; all names are
+listed, so the account's freeze applies to each of them.
 
 ## Security
 
@@ -330,6 +376,10 @@ volumes:
 
 See [CONTRIBUTING.md](https://github.com/tuna-os/ccleft/blob/main/CONTRIBUTING.md) for local build/test/lint commands and
 the fixture-based test setup.
+
+## GNOME Shell extension
+
+`contrib/gnome-shell-extension/` holds a top-bar indicator that reads `/readings` from a configurable URL. See its README.
 
 ## Phase 2
 

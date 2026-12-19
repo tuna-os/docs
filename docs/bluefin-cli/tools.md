@@ -64,7 +64,6 @@ You can install these bundles using `bluefin-cli install <bundle>`.
 *Note: These are experimental casks.*
 
 - `cursor-linux`
-- `antigravity-linux`
 - `clion-linux`
 - `datagrip-linux`
 - `dataspell-linux`
@@ -77,25 +76,38 @@ You can install these bundles using `bluefin-cli install <bundle>`.
 - `rubymine-linux`
 - `rustrover-linux`
 - `webstorm-linux`
+- `zed`
 
 ### Fonts (`fonts`)
 
-- `font-caskaydia-mono-nerd-font`
-- `font-comic-shanns-mono-nerd-font`
-- `font-droid-sans-mono-nerd-font`
-- `font-go-mono-nerd-font`
-- `font-blex-mono-nerd-font`
-- `font-sauce-code-pro-nerd-font`
-- `font-source-code-pro`
-- `font-ubuntu-nerd-font`
-- `font-fira-code-nerd-font`
-- `font-0xproto-nerd-font`
+- `font-arial`
+- `font-arial-black`
+- `font-comic-sans-ms`
+- `font-impact`
+- `font-microsoft-aptos`
+- `font-microsoft-fluent`
+- `font-microsoft-office`
+- `font-opendyslexic-nerd-font`
+- `font-dejavu`
+- `font-fira-sans`
+- `font-montserrat`
+- `font-noto-sans`
+- `font-roboto`
+- `font-ubuntu`
+
+For Nerd Fonts for your terminal, use [`bluefin-cli fonts`](https://github.com/tuna-os/bluefin-cli/blob/main/docs/commands/bluefin-cli_fonts.md).
 
 ### IDE Tools (`ide`)
 
 - `visual-studio-code-linux`
+- `visual-studio-code-linux@insiders`
 - `vscodium-linux`
+- `antigravity-ide-linux`
 - `jetbrains-toolbox-linux`
+- `nvim`
+- `micro`
+- `helix`
+- `devcontainer`
 
 ### Kubernetes Tools (`k8s`)
 
@@ -109,6 +121,8 @@ You can install these bundles using `bluefin-cli install <bundle>`.
 - [kubectl](https://kubernetes.io/docs/reference/kubectl/): Kubernetes command-line interface
 - [k9s](https://k9scli.io/): Kubernetes CLI To Manage Your Clusters In Style!
 - [kubectx](https://github.com/ahmetb/kubectx): Tool that can switch between kubectl contexts easily and create aliases
+- [rancher-cli](https://github.com/rancher/cli): Unified tool to manage your Rancher server
+- [rancher-machine](https://github.com/rancher/machine): Machine management for a container-centric world
 - [pack](https://github.com/buildpacks/pack): A CLI to build apps with Cloud Native Buildpacks
 - [syft](https://github.com/anchore/syft): CLI to create a Software Bill of Materials from container images
 

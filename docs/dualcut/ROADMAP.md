@@ -3,6 +3,11 @@ sidebar_position: 3
 title: "Roadmap"
 ---
 
+> **Deprecation notice:** Dualcut is in maintenance mode. New development has
+> moved to [shrimply](https://github.com/soirihiroka/shrimply). Do not start
+> new feature work here. See [DEPRECATED.md](https://github.com/tuna-os/dualcut/blob/main/DEPRECATED.md). The Beta gate
+> below waits until a maintainer re-activates it.
+
 Dualcut is a native GNOME video editor built around one JSON project document.
 Humans can edit in the GTK interface while scripts and agents use the same
 document through TypeScript, HTTP, or direct file edits.
@@ -20,7 +25,8 @@ The native Rust/GStreamer rewrite is substantially shipped:
 - The JSON document, schema, headless renderer, local HTTP API, TypeScript
   scripting surface, and bundled agent skill are available.
 - MP4/WebM and additional professional export profiles are available.
-- x86_64 and aarch64 Flatpaks are built by CI for GitHub Releases.
+- x86_64 and aarch64 Flatpaks are built by CI for GitHub Releases; v0.28.0
+  bundles were installed and launched on both architectures on 2026-12-12.
 
 `main` contains ongoing runtime, UI, licensing, dependency, documentation, and release-maintenance
 changes. Because both advertised installation channels are tag-driven,
@@ -35,7 +41,12 @@ The next release candidate should satisfy all of the following:
 
 - [ ] Cut a maintenance release from a green `main`; record the version in
   AppStream metadata and release notes.
-- [ ] Verify x86_64 and aarch64 bundles install and launch from GitHub Releases.
+- [x] Verify x86_64 and aarch64 bundles install and launch from GitHub Releases.
+  Verified 2026-12-12 for v0.28.0: both bundles install with the README
+  commands and reach their first window
+  (aarch64 under qemu-user emulation, not native ARM). Evidence in
+  [docs/verification/v0.28.0](https://github.com/tuna-os/dualcut/blob/main/docs/verification/v0.28.0/README.md) and
+  [#344](https://github.com/tuna-os/dualcut/issues/344).
 - [ ] List Dualcut on FlatPark (TunaOS no longer uses its `tuna-os` Flatpak
   remote) and verify the same commit installs from there on both
   architectures.
