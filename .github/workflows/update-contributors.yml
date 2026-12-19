@@ -37,6 +37,9 @@ jobs:
           node scripts/__tests__/contributors-data.test.mjs
           node scripts/__tests__/contributor-metrics.test.mjs
           node scripts/__tests__/contributor-metrics-data.test.mjs
+          node scripts/build-downstream.mjs
+          node scripts/__tests__/downstream.test.mjs
+          node scripts/__tests__/downstream-data.test.mjs
 
       - name: Create refresh PR
         id: cpr
@@ -48,6 +51,7 @@ jobs:
           add-paths: |
             src/data/contributors.json
             src/data/contributor-metrics.json
+            src/data/downstream-forks.json
           commit-message: 'chore: refresh merged-PR contributor credits'
           title: 'chore: refresh merged-PR contributor credits'
           body: |
