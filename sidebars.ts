@@ -221,6 +221,10 @@ const sidebars: SidebarsConfig = {
           'tunaos-packages/ARCHITECTURE', 'tunaos-packages/PACKAGE_FACTORY', 'tunaos-packages/PATCH_POLICY', 'tunaos-packages/ROADMAP',
           'tunaos-packages/SECURITY', 'tunaos-packages/TIDEFORGE-READINESS', 'tunaos-packages/UPSTREAM_PARITY', 'tunaos-packages/XFWL4-PORTING',
           'tunaos-packages/hummingbird-desktop-gap', 'tunaos-packages/CONTRIBUTING']},
+        {type: 'category', label: 'bst-image-template', link: {type: 'doc', id: 'bst-image-template/index'}, items: [
+          'bst-image-template/desktops', 'bst-image-template/iso', 'bst-image-template/layered',
+          'bst-image-template/signing', 'bst-image-template/reference']},
+        {type: 'category', label: 'tuna-auth', link: {type: 'doc', id: 'tuna-auth/index'}, items: ['tuna-auth/SECURITY']},
         {type: 'category', label: 'Spindle', items: [
           'spindle/SPEC', 'spindle/conformance-testing', 'spindle/releasing', 'spindle/CONTRIBUTING', 'spindle/ROADMAP', 'spindle/SECURITY']},
         {type: 'category', label: 'Hive', items: [
