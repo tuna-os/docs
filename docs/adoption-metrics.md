@@ -79,7 +79,7 @@ and the path to that file. The proxy rejects new categories until you update the
 
 ## Contributor metrics
 
-The [adoption dashboard](/metrics) also shows how many unique
+The [adoption dashboard](/metrics#contributors) also shows how many unique
 humans contribute each month across public `tuna-os` repositories.
 
 - **What counts:** Each unique human account on GitHub with a pull request
@@ -96,3 +96,17 @@ humans contribute each month across public `tuna-os` repositories.
   with no GitHub API calls and no tokens. The page adds no cookies or visitor
   analytics. Snapshots older than eight days show a stale warning, and missing
   data shows as `Unavailable`.
+
+## Release downloads
+
+The [adoption dashboard](/metrics#downloads) also shows download counts from the
+GitHub Releases API for `tuna-os/media-writer`, `tuna-os/installer`,
+`tuna-os/iso-builder`, `tuna-os/tunaOS`, and `tuna-os/wootc`.
+
+Each repository uses an explicit filename allowlist for user installers and
+ISOs. It skips draft releases, SPDX SBOM files, checksums, signature
+files, boot files, and release images. The data file
+`src/data/release-downloads.json` is regenerated manually with
+`npm run release-downloads` (`scripts/build-release-downloads.mjs`); no workflow
+writes to the repository and no API token reaches browser code. The
+page marks missing or stale data as unavailable and never as zero.

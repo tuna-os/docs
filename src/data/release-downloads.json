@@ -1,0 +1,4529 @@
+{
+  "schema": 1,
+  "source": "github-releases-api",
+  "refresh_cadence": "manually",
+  "generated_at": "2026-12-12T16:25:09.496Z",
+  "status": "available",
+  "repos": [
+    {
+      "id": "media-writer",
+      "repo": "tuna-os/media-writer",
+      "label": "Escape Hatch (Media Writer)",
+      "role": "Current desktop installer and USB writer (Windows, macOS, Linux)",
+      "archived": false,
+      "status": "available",
+      "error": null,
+      "pattern_description": "*.msi, *.msix, *.dmg, *.flatpak",
+      "excluded_description": "SHA256SUMS, boot-SHA256SUMS*, signing.json, artifact-public-key.hex, shim-authorities.json, deployer-*, *.efi",
+      "release_count": 33,
+      "total_downloads": 203,
+      "excluded_asset_count": 386,
+      "excluded_downloads": 197,
+      "releases": [
+        {
+          "tag": "media-writer-v0.10.2",
+          "name": "Escape Hatch 0.10.2",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.10.2",
+          "published_at": "2026-12-12T00:52:27Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112500745
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 11294296
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13904256
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 66750022
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93725268
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.10.1",
+          "name": "Escape Hatch 0.10.1",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.10.1",
+          "published_at": "2026-12-11T23:08:43Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112500712
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 11295240
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13909856
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 66771771
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93712980
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.10.0",
+          "name": "Escape Hatch 0.10.0",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.10.0",
+          "published_at": "2026-12-11T22:19:12Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112500723
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 11291704
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13903944
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 66771767
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93717076
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.9.5",
+          "name": "Escape Hatch 0.9.5",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.9.5",
+          "published_at": "2026-12-11T17:23:30Z",
+          "prerelease": false,
+          "total_downloads": 7,
+          "assets": [
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 2,
+              "size": 13908520
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 2,
+              "size": 93721172
+            },
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112500685
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 12742448
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 66631218
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.9.4",
+          "name": "Escape Hatch 0.9.4",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.9.4",
+          "published_at": "2026-12-11T15:28:39Z",
+          "prerelease": false,
+          "total_downloads": 6,
+          "assets": [
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 2,
+              "size": 93729364
+            },
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112500768
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 12746624
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13896384
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 67242283
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.9.3",
+          "name": "Escape Hatch 0.9.3",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.9.3",
+          "published_at": "2026-12-11T12:15:01Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112500703
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 12728896
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13887944
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 66771754
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93721172
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.9.2",
+          "name": "Escape Hatch 0.9.2",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.9.2",
+          "published_at": "2026-12-11T10:15:48Z",
+          "prerelease": false,
+          "total_downloads": 6,
+          "assets": [
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 2,
+              "size": 93721172
+            },
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112500766
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 12730232
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13888672
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 66706208
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.9.1",
+          "name": "Escape Hatch 0.9.1",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.9.1",
+          "published_at": "2026-12-11T07:52:28Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112500729
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 12730392
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 12166480
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 66631221
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93733460
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.9.0",
+          "name": "Escape Hatch 0.9.0",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.9.0",
+          "published_at": "2026-12-11T06:02:15Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112500723
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 12093984
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13165744
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 66771761
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93721172
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.8.1",
+          "name": "Escape Hatch 0.8.1",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.8.1",
+          "published_at": "2026-12-09T08:11:38Z",
+          "prerelease": false,
+          "total_downloads": 10,
+          "assets": [
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 4,
+              "size": 93700692
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 2,
+              "size": 13118752
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 2,
+              "size": 65932518
+            },
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112462462
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10616520
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.8.0",
+          "name": "Escape Hatch 0.8.0",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.8.0",
+          "published_at": "2026-12-09T06:13:13Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112462480
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10618680
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13120152
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 65932511
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93692500
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.7.12",
+          "name": "Escape Hatch 0.7.12",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.7.12",
+          "published_at": "2026-12-09T00:07:05Z",
+          "prerelease": false,
+          "total_downloads": 7,
+          "assets": [
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 3,
+              "size": 93696596
+            },
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112462497
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10619488
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13118408
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 65910093
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.7.11",
+          "name": "Escape Hatch 0.7.11",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.7.11",
+          "published_at": "2026-12-07T05:46:41Z",
+          "prerelease": false,
+          "total_downloads": 7,
+          "assets": [
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 2,
+              "size": 13120352
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 2,
+              "size": 93680212
+            },
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112452959
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 12071656
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 65909880
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.7.10",
+          "name": "Escape Hatch 0.7.10",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.7.10",
+          "published_at": "2026-12-07T00:22:45Z",
+          "prerelease": false,
+          "total_downloads": 6,
+          "assets": [
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 2,
+              "size": 93684308
+            },
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112452963
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10592584
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13110592
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 65909884
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.7.9",
+          "name": "Escape Hatch 0.7.9",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.7.9",
+          "published_at": "2026-12-06T23:45:28Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112452944
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10593248
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13112248
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 65833628
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93667924
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.7.8",
+          "name": "Escape Hatch 0.7.8",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.7.8",
+          "published_at": "2026-12-06T22:54:19Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112452982
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10595000
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13112368
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 65909867
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93676116
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.7.7",
+          "name": "Escape Hatch 0.7.7",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.7.7",
+          "published_at": "2026-12-06T21:55:09Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112452981
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10595824
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13111336
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 65910008
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93680212
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.7.6",
+          "name": "Escape Hatch 0.7.6",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.7.6",
+          "published_at": "2026-12-06T21:27:22Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112452957
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10595832
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13112264
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 65909888
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93688404
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.7.5",
+          "name": "Escape Hatch 0.7.5",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.7.5",
+          "published_at": "2026-12-06T18:57:25Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112452976
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10595728
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13111520
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 66553035
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93692500
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.7.4",
+          "name": "Escape Hatch 0.7.4",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.7.4",
+          "published_at": "2026-12-06T16:24:57Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112452980
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10601512
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13110360
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 65909878
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93680212
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.7.3",
+          "name": "Escape Hatch 0.7.3",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.7.3",
+          "published_at": "2026-12-06T15:15:38Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112452985
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10595064
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13111760
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 66601461
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93680212
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.7.2",
+          "name": "Escape Hatch 0.7.2",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.7.2",
+          "published_at": "2026-12-06T14:29:04Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112452893
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10596544
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13112392
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 66454273
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93676116
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.7.1",
+          "name": "Escape Hatch 0.7.1",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.7.1",
+          "published_at": "2026-12-06T14:02:47Z",
+          "prerelease": false,
+          "total_downloads": 7,
+          "assets": [
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 2,
+              "size": 65909880
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 2,
+              "size": 93680212
+            },
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112452990
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10597520
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13112240
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.7.0",
+          "name": "Escape Hatch 0.7.0",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.7.0",
+          "published_at": "2026-12-05T22:35:47Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112452955
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10596872
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13112616
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 65909883
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93672020
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.6.4",
+          "name": "Escape Hatch 0.6.4",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.6.4",
+          "published_at": "2026-12-05T15:21:50Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112441247
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10594712
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13111744
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 65826798
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93688404
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.6.3",
+          "name": "Escape Hatch 0.6.3",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.6.3",
+          "published_at": "2026-12-05T14:42:43Z",
+          "prerelease": false,
+          "total_downloads": 7,
+          "assets": [
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 3,
+              "size": 93672020
+            },
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112441500
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10595240
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13111880
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 65826802
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.6.2",
+          "name": "Escape Hatch 0.6.2",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.6.2",
+          "published_at": "2026-12-05T13:35:00Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112441521
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10590856
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13111096
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 65884534
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93667924
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.6.1",
+          "name": "Escape Hatch 0.6.1",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.6.1",
+          "published_at": "2026-12-05T10:38:04Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112441728
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10589904
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13112296
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 65826815
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93672020
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.6.0",
+          "name": "Escape Hatch 0.6.0",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.6.0",
+          "published_at": "2026-12-05T08:21:54Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 2,
+              "size": 112441814
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 2,
+              "size": 13111280
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 2,
+              "size": 65826801
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10594360
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93659732
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.5.0",
+          "name": "Escape Hatch 0.5.0",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.5.0",
+          "published_at": "2026-12-05T07:35:38Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "EscapeHatch.msix",
+              "downloads": 1,
+              "size": 112426142
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 10596256
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13111432
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 65826795
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93651540
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.4.1",
+          "name": "TunaOS Media Writer 0.4.1",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.4.1",
+          "published_at": "2026-12-05T03:25:55Z",
+          "prerelease": false,
+          "total_downloads": 4,
+          "assets": [
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 12022848
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13064384
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 65826966
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93586004
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.4.0",
+          "name": "TunaOS Media Writer 0.4.0",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.4.0",
+          "published_at": "2026-12-04T22:21:29Z",
+          "prerelease": false,
+          "total_downloads": 4,
+          "assets": [
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 11989352
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 1,
+              "size": 13050208
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 65793055
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 93545044
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.3.0",
+          "name": "TunaOS Media Writer 0.3.0",
+          "url": "https://github.com/tuna-os/media-writer/releases/tag/media-writer-v0.3.0",
+          "published_at": "2026-11-30T04:48:13Z",
+          "prerelease": false,
+          "total_downloads": 24,
+          "assets": [
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 12,
+              "size": 12976944
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 6,
+              "size": 66404570
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 5,
+              "size": 93532756
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 11922128
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "installer",
+      "repo": "tuna-os/installer",
+      "label": "Native TunaOS Installer",
+      "role": "Live-session Flatpak installer bundles (org.bootcinstaller.Installer)",
+      "archived": false,
+      "status": "available",
+      "error": null,
+      "pattern_description": "org.bootcinstaller.Installer*.flatpak",
+      "excluded_description": "*.spdx.json SPDX SBOMs",
+      "release_count": 110,
+      "total_downloads": 19340,
+      "excluded_asset_count": 130,
+      "excluded_downloads": 255,
+      "releases": [
+        {
+          "tag": "v2026.12.11-57ce74b7",
+          "name": "bootc-installer v2026.12.11-57ce74b7",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.12.11-57ce74b7",
+          "published_at": "2026-12-11T21:43:35Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 5,
+              "size": 7804472
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 2,
+              "size": 7764936
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 1,
+              "size": 7585240
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.25-13b83601",
+          "name": "bootc-installer v2026.11.25-13b83601",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.25-13b83601",
+          "published_at": "2026-11-25T16:52:59Z",
+          "prerelease": false,
+          "total_downloads": 37,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 31,
+              "size": 7802416
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 3,
+              "size": 7582776
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7761864
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.25-25452dd3",
+          "name": "bootc-installer v2026.11.25-25452dd3",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.25-25452dd3",
+          "published_at": "2026-11-25T06:26:44Z",
+          "prerelease": false,
+          "total_downloads": 13,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 7,
+              "size": 7801200
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 4,
+              "size": 7762584
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7582536
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.24-bc6d07ad",
+          "name": "bootc-installer v2026.11.24-bc6d07ad",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.24-bc6d07ad",
+          "published_at": "2026-11-24T18:45:40Z",
+          "prerelease": false,
+          "total_downloads": 9,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 4,
+              "size": 7762464
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 7801768
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7583520
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.24-c9faff67",
+          "name": "bootc-installer v2026.11.24-c9faff67",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.24-c9faff67",
+          "published_at": "2026-11-24T16:12:08Z",
+          "prerelease": false,
+          "total_downloads": 10,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 5,
+              "size": 7800152
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7762576
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7581840
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.22-b9b4151e",
+          "name": "bootc-installer v2026.11.22-b9b4151e",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.22-b9b4151e",
+          "published_at": "2026-11-22T02:39:02Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7762048
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 7801760
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7582360
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.20-285f3743",
+          "name": "bootc-installer v2026.11.20-285f3743",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.20-285f3743",
+          "published_at": "2026-11-20T11:20:32Z",
+          "prerelease": false,
+          "total_downloads": 16,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 9,
+              "size": 7800864
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 5,
+              "size": 7762656
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7581600
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.20-bf92bfe8",
+          "name": "bootc-installer v2026.11.20-bf92bfe8",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.20-bf92bfe8",
+          "published_at": "2026-11-20T08:53:21Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7762064
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 7801800
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7582304
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.20-8d69e68f",
+          "name": "bootc-installer v2026.11.20-8d69e68f",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.20-8d69e68f",
+          "published_at": "2026-11-20T06:45:20Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7761768
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 7800952
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7582736
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.19-8de6a37d",
+          "name": "bootc-installer v2026.11.19-8de6a37d",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.19-8de6a37d",
+          "published_at": "2026-11-19T15:47:16Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7762024
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 7801120
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7582008
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.19-a3242d90",
+          "name": "bootc-installer v2026.11.19-a3242d90",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.19-a3242d90",
+          "published_at": "2026-11-19T09:41:14Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7763168
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 7801672
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7582688
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.19-1f8021d5",
+          "name": "bootc-installer v2026.11.19-1f8021d5",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.19-1f8021d5",
+          "published_at": "2026-11-19T02:14:08Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7761616
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 7800784
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7582120
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.17-6ec0fd9d",
+          "name": "bootc-installer v2026.11.17-6ec0fd9d",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.17-6ec0fd9d",
+          "published_at": "2026-11-17T08:39:16Z",
+          "prerelease": false,
+          "total_downloads": 12,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 6,
+              "size": 7801944
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 3,
+              "size": 7581552
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7762200
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.17-b8545c8f",
+          "name": "bootc-installer v2026.11.17-b8545c8f",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.17-b8545c8f",
+          "published_at": "2026-11-17T01:08:37Z",
+          "prerelease": false,
+          "total_downloads": 10,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 5,
+              "size": 7800120
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7762320
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7583264
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.16-f6b9ba0d",
+          "name": "bootc-installer v2026.11.16-f6b9ba0d",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.16-f6b9ba0d",
+          "published_at": "2026-11-16T02:59:18Z",
+          "prerelease": false,
+          "total_downloads": 670,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 665,
+              "size": 7801688
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7762024
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7581512
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.14-ca11a021",
+          "name": "bootc-installer v2026.11.14-ca11a021",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.14-ca11a021",
+          "published_at": "2026-11-14T22:14:25Z",
+          "prerelease": false,
+          "total_downloads": 11,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 6,
+              "size": 7796328
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7757336
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7578080
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.14-fa05a98f",
+          "name": "bootc-installer v2026.11.14-fa05a98f",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.14-fa05a98f",
+          "published_at": "2026-11-14T11:33:41Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7754472
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 7794208
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7575088
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.14-a5396bbe",
+          "name": "bootc-installer v2026.11.14-a5396bbe",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.14-a5396bbe",
+          "published_at": "2026-11-14T04:13:56Z",
+          "prerelease": false,
+          "total_downloads": 9,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 4,
+              "size": 7795328
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7757768
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7577280
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.13-fb89f5a7",
+          "name": "bootc-installer v2026.11.13-fb89f5a7",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.13-fb89f5a7",
+          "published_at": "2026-11-13T10:26:23Z",
+          "prerelease": false,
+          "total_downloads": 10,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 5,
+              "size": 7797240
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7757968
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7577184
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.13-43b2cfd4",
+          "name": "bootc-installer v2026.11.13-43b2cfd4",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.13-43b2cfd4",
+          "published_at": "2026-11-13T09:30:39Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7771672
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 7810296
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7589464
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.13-b587a5a0",
+          "name": "bootc-installer v2026.11.13-b587a5a0",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.13-b587a5a0",
+          "published_at": "2026-11-13T05:58:56Z",
+          "prerelease": false,
+          "total_downloads": 10,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 5,
+              "size": 7811432
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7771432
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7589360
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.12-5d6e4d4d",
+          "name": "bootc-installer v2026.11.12-5d6e4d4d",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.12-5d6e4d4d",
+          "published_at": "2026-11-12T19:34:10Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7772240
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 7810392
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7588664
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.12-6742f36b",
+          "name": "bootc-installer v2026.11.12-6742f36b",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.12-6742f36b",
+          "published_at": "2026-11-12T17:54:01Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7746064
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 7784960
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7568840
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.12-3a2776cc",
+          "name": "bootc-installer v2026.11.12-3a2776cc",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.12-3a2776cc",
+          "published_at": "2026-11-12T16:29:32Z",
+          "prerelease": false,
+          "total_downloads": 10,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 5,
+              "size": 7784960
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7746584
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7568408
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.12-5e7299c3",
+          "name": "bootc-installer v2026.11.12-5e7299c3",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.12-5e7299c3",
+          "published_at": "2026-11-12T14:35:21Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7744880
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 7785480
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7569056
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.12-288cd1a0",
+          "name": "bootc-installer v2026.11.12-288cd1a0",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.12-288cd1a0",
+          "published_at": "2026-11-12T13:23:40Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7728976
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 7768056
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7553192
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.12-23b33d85",
+          "name": "bootc-installer v2026.11.12-23b33d85",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.12-23b33d85",
+          "published_at": "2026-11-12T07:10:03Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7688024
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 7726920
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7517056
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.12-382a3624",
+          "name": "bootc-installer v2026.11.12-382a3624",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.12-382a3624",
+          "published_at": "2026-11-12T05:38:57Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7687280
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 7726784
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7517120
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.12-c5e5e968",
+          "name": "bootc-installer v2026.11.12-c5e5e968",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.12-c5e5e968",
+          "published_at": "2026-11-12T03:48:19Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7645976
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 7685672
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7479280
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.11-d8bcc0d0",
+          "name": "bootc-installer v2026.11.11-d8bcc0d0",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.11-d8bcc0d0",
+          "published_at": "2026-11-11T03:09:01Z",
+          "prerelease": false,
+          "total_downloads": 9,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 4,
+              "size": 7631856
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7591784
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7430664
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.11-064ea791",
+          "name": "bootc-installer v2026.11.11-064ea791",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.11-064ea791",
+          "published_at": "2026-11-11T01:24:50Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 7499496
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 7538496
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 7355808
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.10-8127c7f6",
+          "name": "bootc-installer v2026.11.10-8127c7f6",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.10-8127c7f6",
+          "published_at": "2026-11-10T15:12:36Z",
+          "prerelease": false,
+          "total_downloads": 13,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 8,
+              "size": 56404096
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 56364000
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 52726120
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.08-c7ce8a8a",
+          "name": "bootc-installer v2026.11.08-c7ce8a8a",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.08-c7ce8a8a",
+          "published_at": "2026-11-08T21:21:45Z",
+          "prerelease": false,
+          "total_downloads": 928,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 620,
+              "size": 56407920
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 306,
+              "size": 56367184
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 52720176
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.06-4e299562",
+          "name": "bootc-installer v2026.11.06-4e299562",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.06-4e299562",
+          "published_at": "2026-11-06T19:58:11Z",
+          "prerelease": false,
+          "total_downloads": 54,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 42,
+              "size": 57067680
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 10,
+              "size": 57025984
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 52480152
+            }
+          ]
+        },
+        {
+          "tag": "v2026.11.02-48dd84a4",
+          "name": "bootc-installer v2026.11.02-48dd84a4",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.11.02-48dd84a4",
+          "published_at": "2026-11-02T18:50:40Z",
+          "prerelease": false,
+          "total_downloads": 25,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 19,
+              "size": 57083288
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 4,
+              "size": 57049896
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 52651296
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.31-23e47c51",
+          "name": "bootc-installer v2026.10.31-23e47c51",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.31-23e47c51",
+          "published_at": "2026-10-31T13:46:59Z",
+          "prerelease": false,
+          "total_downloads": 8418,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 4463,
+              "size": 57073056
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 3952,
+              "size": 52717168
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 57027144
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.31-1bab2d46",
+          "name": "bootc-installer v2026.10.31-1bab2d46",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.31-1bab2d46",
+          "published_at": "2026-10-31T07:53:13Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 56872280
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 56908768
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 52541104
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.31-6a2773ab",
+          "name": "bootc-installer v2026.10.31-6a2773ab",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.31-6a2773ab",
+          "published_at": "2026-10-31T00:22:07Z",
+          "prerelease": false,
+          "total_downloads": 11,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 4,
+              "size": 52539640
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 4,
+              "size": 56874840
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 56907408
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.25-510e4332",
+          "name": "bootc-installer v2026.10.25-510e4332",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.25-510e4332",
+          "published_at": "2026-10-25T07:43:25Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 56867968
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 56907552
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 52537848
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.25-2c8a6ee3",
+          "name": "bootc-installer v2026.10.25-2c8a6ee3",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.25-2c8a6ee3",
+          "published_at": "2026-10-25T06:57:59Z",
+          "prerelease": false,
+          "total_downloads": 9,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 3,
+              "size": 52537096
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 56861256
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 56910688
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.25-32229181",
+          "name": "bootc-installer v2026.10.25-32229181",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.25-32229181",
+          "published_at": "2026-10-25T03:34:52Z",
+          "prerelease": false,
+          "total_downloads": 12,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 5,
+              "size": 56902552
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 4,
+              "size": 52538208
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 56869464
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.25-9259ef88",
+          "name": "bootc-installer v2026.10.25-9259ef88",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.25-9259ef88",
+          "published_at": "2026-10-25T02:19:18Z",
+          "prerelease": false,
+          "total_downloads": 11,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 4,
+              "size": 52520392
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 4,
+              "size": 56347016
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 56394208
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.24-b20c46e5",
+          "name": "bootc-installer v2026.10.24-b20c46e5",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.24-b20c46e5",
+          "published_at": "2026-10-24T13:48:02Z",
+          "prerelease": false,
+          "total_downloads": 11,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 4,
+              "size": 51911624
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 4,
+              "size": 56308104
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 56273240
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.24-9eb9d541",
+          "name": "bootc-installer v2026.10.24-9eb9d541",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.24-9eb9d541",
+          "published_at": "2026-10-24T06:24:51Z",
+          "prerelease": false,
+          "total_downloads": 13,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 7,
+              "size": 56307512
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 3,
+              "size": 51908640
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 56273784
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.19-9f582fe0",
+          "name": "bootc-installer v2026.10.19-9f582fe0",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.19-9f582fe0",
+          "published_at": "2026-10-19T20:33:49Z",
+          "prerelease": false,
+          "total_downloads": 3286,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 1776,
+              "size": 56303568
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 1444,
+              "size": 51907120
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 66,
+              "size": 56276904
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.18-981141d3",
+          "name": "bootc-installer v2026.10.18-981141d3",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.18-981141d3",
+          "published_at": "2026-10-18T00:35:49Z",
+          "prerelease": false,
+          "total_downloads": 80,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 67,
+              "size": 56303280
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 9,
+              "size": 51901480
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 4,
+              "size": 56269160
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.17-2f93e0c4",
+          "name": "bootc-installer v2026.10.17-2f93e0c4",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.17-2f93e0c4",
+          "published_at": "2026-10-17T19:50:33Z",
+          "prerelease": false,
+          "total_downloads": 18,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 9,
+              "size": 56288920
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 5,
+              "size": 56246912
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 4,
+              "size": 52382368
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.16-f4046dc8",
+          "name": "bootc-installer v2026.10.16-f4046dc8",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.16-f4046dc8",
+          "published_at": "2026-10-16T12:50:04Z",
+          "prerelease": false,
+          "total_downloads": 49,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 33,
+              "size": 56301320
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 11,
+              "size": 52381584
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 5,
+              "size": 56269192
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.15-e0779a01",
+          "name": "bootc-installer v2026.10.15-e0779a01",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.15-e0779a01",
+          "published_at": "2026-10-15T21:57:56Z",
+          "prerelease": false,
+          "total_downloads": 31,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 21,
+              "size": 56293280
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 7,
+              "size": 51901552
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 56251144
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.15-0cd93c79",
+          "name": "bootc-installer v2026.10.15-0cd93c79",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.15-0cd93c79",
+          "published_at": "2026-10-15T21:04:40Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 55525696
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 55562424
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 52382224
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.15-52a39313",
+          "name": "bootc-installer v2026.10.15-52a39313",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.15-52a39313",
+          "published_at": "2026-10-15T18:18:35Z",
+          "prerelease": false,
+          "total_downloads": 9,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 4,
+              "size": 56331248
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 56291304
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 52405824
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.09-9f2b0199",
+          "name": "bootc-installer v2026.10.09-9f2b0199",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.09-9f2b0199",
+          "published_at": "2026-10-09T08:03:13Z",
+          "prerelease": false,
+          "total_downloads": 211,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 174,
+              "size": 56330280
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 27,
+              "size": 52408144
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 10,
+              "size": 56294840
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.09-86c20828",
+          "name": "bootc-installer v2026.10.09-86c20828",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.09-86c20828",
+          "published_at": "2026-10-09T06:29:16Z",
+          "prerelease": false,
+          "total_downloads": 11,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 5,
+              "size": 56339360
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 3,
+              "size": 52404304
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 56289472
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.09-76ba1dc4",
+          "name": "bootc-installer v2026.10.09-76ba1dc4",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.09-76ba1dc4",
+          "published_at": "2026-10-09T04:41:48Z",
+          "prerelease": false,
+          "total_downloads": 12,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 6,
+              "size": 56191104
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 3,
+              "size": 52897976
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 56161960
+            }
+          ]
+        },
+        {
+          "tag": "v2026.10.08-44561ead",
+          "name": "bootc-installer v2026.10.08-44561ead",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.10.08-44561ead",
+          "published_at": "2026-10-08T19:35:11Z",
+          "prerelease": false,
+          "total_downloads": 20,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 13,
+              "size": 56256240
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 4,
+              "size": 52870072
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 56224296
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.26-253d6938",
+          "name": "bootc-installer v2026.09.26-253d6938",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.26-253d6938",
+          "published_at": "2026-09-26T08:25:46Z",
+          "prerelease": false,
+          "total_downloads": 528,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 442,
+              "size": 56243944
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 68,
+              "size": 52422576
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 18,
+              "size": 56211712
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.25-f99d68a2",
+          "name": "bootc-installer v2026.09.25-f99d68a2",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.25-f99d68a2",
+          "published_at": "2026-09-25T15:04:07Z",
+          "prerelease": false,
+          "total_downloads": 37,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 24,
+              "size": 56243080
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 7,
+              "size": 52424832
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 6,
+              "size": 56212032
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.25-cb08118d",
+          "name": "bootc-installer v2026.09.25-cb08118d",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.25-cb08118d",
+          "published_at": "2026-09-25T13:39:59Z",
+          "prerelease": false,
+          "total_downloads": 11,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 4,
+              "size": 52851208
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 4,
+              "size": 56145184
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 56185176
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.25-87072d53",
+          "name": "bootc-installer v2026.09.25-87072d53",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.25-87072d53",
+          "published_at": "2026-09-25T10:36:36Z",
+          "prerelease": false,
+          "total_downloads": 17,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 8,
+              "size": 56191288
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 5,
+              "size": 56146672
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 4,
+              "size": 52848472
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.25-f02f420b",
+          "name": "bootc-installer v2026.09.25-f02f420b",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.25-f02f420b",
+          "published_at": "2026-09-25T10:07:06Z",
+          "prerelease": false,
+          "total_downloads": 11,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 4,
+              "size": 52854376
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 4,
+              "size": 56192248
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 56151424
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.25-e8e07018",
+          "name": "bootc-installer v2026.09.25-e8e07018",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.25-e8e07018",
+          "published_at": "2026-09-25T09:01:12Z",
+          "prerelease": false,
+          "total_downloads": 13,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 7,
+              "size": 56190632
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 3,
+              "size": 52848904
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 56154208
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.25-35b55dce",
+          "name": "bootc-installer v2026.09.25-35b55dce",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.25-35b55dce",
+          "published_at": "2026-09-25T08:16:32Z",
+          "prerelease": false,
+          "total_downloads": 12,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 5,
+              "size": 56187232
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 4,
+              "size": 52846344
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 56148384
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.25-c86b8a0c",
+          "name": "bootc-installer v2026.09.25-c86b8a0c",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.25-c86b8a0c",
+          "published_at": "2026-09-25T06:37:56Z",
+          "prerelease": false,
+          "total_downloads": 20,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 11,
+              "size": 56178896
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 7,
+              "size": 56149528
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 52849336
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.25-48474493",
+          "name": "bootc-installer v2026.09.25-48474493",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.25-48474493",
+          "published_at": "2026-09-25T05:29:24Z",
+          "prerelease": false,
+          "total_downloads": 11,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 6,
+              "size": 56185296
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 56145232
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 52850080
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.25-9ae8abce",
+          "name": "bootc-installer v2026.09.25-9ae8abce",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.25-9ae8abce",
+          "published_at": "2026-09-25T04:58:05Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 56145848
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 56182400
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 52848192
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.25-0eac6406",
+          "name": "bootc-installer v2026.09.25-0eac6406",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.25-0eac6406",
+          "published_at": "2026-09-25T03:37:23Z",
+          "prerelease": false,
+          "total_downloads": 10,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 4,
+              "size": 56142912
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 4,
+              "size": 56186168
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 52847264
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.25-51f8cfe6",
+          "name": "bootc-installer v2026.09.25-51f8cfe6",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.25-51f8cfe6",
+          "published_at": "2026-09-25T00:45:06Z",
+          "prerelease": false,
+          "total_downloads": 2865,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 2853,
+              "size": 56182824
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 8,
+              "size": 56141912
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 4,
+              "size": 52845736
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.25-af6d85af",
+          "name": "bootc-installer v2026.09.25-af6d85af",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.25-af6d85af",
+          "published_at": "2026-09-25T00:12:54Z",
+          "prerelease": false,
+          "total_downloads": 19,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 8,
+              "size": 55483368
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 6,
+              "size": 52220552
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 5,
+              "size": 55449904
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.19-cee9ba29",
+          "name": "bootc-installer v2026.09.19-cee9ba29",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.19-cee9ba29",
+          "published_at": "2026-09-19T09:48:56Z",
+          "prerelease": false,
+          "total_downloads": 427,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 290,
+              "size": 55483384
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 94,
+              "size": 55444976
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 43,
+              "size": 52221216
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.19-e36d8e37",
+          "name": "bootc-installer v2026.09.19-e36d8e37",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.19-e36d8e37",
+          "published_at": "2026-09-19T08:56:41Z",
+          "prerelease": false,
+          "total_downloads": 13,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 6,
+              "size": 55486200
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 4,
+              "size": 52221008
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 55450768
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.18-0506c284",
+          "name": "bootc-installer v2026.09.18-0506c284",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.18-0506c284",
+          "published_at": "2026-09-18T18:18:24Z",
+          "prerelease": false,
+          "total_downloads": 25,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 16,
+              "size": 56178848
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 6,
+              "size": 52325360
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 56143144
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.18-123ae271",
+          "name": "bootc-installer v2026.09.18-123ae271",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.18-123ae271",
+          "published_at": "2026-09-18T12:51:19Z",
+          "prerelease": false,
+          "total_downloads": 28,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 15,
+              "size": 56180464
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 9,
+              "size": 56141128
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 4,
+              "size": 52324192
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.18-3d7b5cd5",
+          "name": "bootc-installer v2026.09.18-3d7b5cd5",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.18-3d7b5cd5",
+          "published_at": "2026-09-18T06:13:05Z",
+          "prerelease": false,
+          "total_downloads": 17,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 11,
+              "size": 92278624
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 3,
+              "size": 88458160
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 92240048
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.18-2c09df82",
+          "name": "bootc-installer v2026.09.18-2c09df82",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.18-2c09df82",
+          "published_at": "2026-09-18T04:42:41Z",
+          "prerelease": false,
+          "total_downloads": 37,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 19,
+              "size": 92271848
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 14,
+              "size": 92233520
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 4,
+              "size": 88459384
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.18-bdb9f3ed",
+          "name": "bootc-installer v2026.09.18-bdb9f3ed",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.18-bdb9f3ed",
+          "published_at": "2026-09-18T02:12:26Z",
+          "prerelease": false,
+          "total_downloads": 9,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 4,
+              "size": 92275120
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 3,
+              "size": 92245880
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 88456176
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.18-8bd109f1",
+          "name": "bootc-installer v2026.09.18-8bd109f1",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.18-8bd109f1",
+          "published_at": "2026-09-18T00:37:44Z",
+          "prerelease": false,
+          "total_downloads": 11,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 4,
+              "size": 92239944
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 4,
+              "size": 92283008
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 3,
+              "size": 88459536
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.14-9a9a913",
+          "name": "bootc-installer v2026.09.14-9a9a913",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.14-9a9a913",
+          "published_at": "2026-09-14T07:47:13Z",
+          "prerelease": false,
+          "total_downloads": 200,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 151,
+              "size": 92274312
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 26,
+              "size": 88459720
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 23,
+              "size": 92236280
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.08-2684a1d",
+          "name": "bootc-installer v2026.09.08-2684a1d",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.08-2684a1d",
+          "published_at": "2026-09-08T03:39:04Z",
+          "prerelease": false,
+          "total_downloads": 369,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 261,
+              "size": 92269600
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 74,
+              "size": 92231040
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 34,
+              "size": 88458736
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.07-f1f62e4",
+          "name": "bootc-installer v2026.09.07-f1f62e4",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.07-f1f62e4",
+          "published_at": "2026-09-07T05:29:51Z",
+          "prerelease": false,
+          "total_downloads": 40,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 35,
+              "size": 92273264
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 5,
+              "size": 88458272
+            }
+          ]
+        },
+        {
+          "tag": "latest-dev",
+          "name": "Build latest-dev",
+          "url": "https://github.com/tuna-os/installer/releases/tag/latest-dev",
+          "published_at": "2026-09-07T05:28:50Z",
+          "prerelease": true,
+          "total_downloads": 4,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 92248672
+            },
+            {
+              "name": "org.bootcinstaller.Installer.Devel.flatpak",
+              "downloads": 1,
+              "size": 7764448
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.06-9ef89e8",
+          "name": "bootc-installer v2026.09.06-9ef89e8",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.06-9ef89e8",
+          "published_at": "2026-09-06T14:52:51Z",
+          "prerelease": false,
+          "total_downloads": 17,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 12,
+              "size": 92727840
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 5,
+              "size": 88917448
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.05-a9acf76",
+          "name": "bootc-installer v2026.09.05-a9acf76",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.05-a9acf76",
+          "published_at": "2026-09-05T08:32:53Z",
+          "prerelease": false,
+          "total_downloads": 39,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 31,
+              "size": 92732816
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 8,
+              "size": 88919368
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.03-2ec8d63",
+          "name": "bootc-installer v2026.09.03-2ec8d63",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.03-2ec8d63",
+          "published_at": "2026-09-03T07:12:12Z",
+          "prerelease": false,
+          "total_downloads": 71,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 50,
+              "size": 92724440
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 21,
+              "size": 88915608
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.03-17822d4",
+          "name": "bootc-installer v2026.09.03-17822d4",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.03-17822d4",
+          "published_at": "2026-09-03T04:10:14Z",
+          "prerelease": false,
+          "total_downloads": 7,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 5,
+              "size": 92724080
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 88919832
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.03-89c4627",
+          "name": "bootc-installer v2026.09.03-89c4627",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.03-89c4627",
+          "published_at": "2026-09-03T03:30:28Z",
+          "prerelease": false,
+          "total_downloads": 7,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 4,
+              "size": 92723296
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 3,
+              "size": 88918136
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.02-f31d7fe",
+          "name": "bootc-installer v2026.09.02-f31d7fe",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.02-f31d7fe",
+          "published_at": "2026-09-02T19:21:29Z",
+          "prerelease": false,
+          "total_downloads": 13,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 10,
+              "size": 92725880
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 3,
+              "size": 88920088
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.02-ab25f0f",
+          "name": "bootc-installer v2026.09.02-ab25f0f",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.02-ab25f0f",
+          "published_at": "2026-09-02T19:18:50Z",
+          "prerelease": false,
+          "total_downloads": 7,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 4,
+              "size": 92724056
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 3,
+              "size": 88917576
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.02-06448e3",
+          "name": "bootc-installer v2026.09.02-06448e3",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.02-06448e3",
+          "published_at": "2026-09-02T18:26:13Z",
+          "prerelease": false,
+          "total_downloads": 6,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 3,
+              "size": 88918936
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 92722848
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.02-09ab6fa",
+          "name": "bootc-installer v2026.09.02-09ab6fa",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.02-09ab6fa",
+          "published_at": "2026-09-02T18:25:40Z",
+          "prerelease": false,
+          "total_downloads": 6,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 4,
+              "size": 92724808
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 88917472
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.02-b445ea06",
+          "name": "bootc-installer v2026.09.02-b445ea06",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.02-b445ea06",
+          "published_at": "2026-09-02T18:10:42Z",
+          "prerelease": false,
+          "total_downloads": 5,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 92721264
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 88917176
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.02-22be28fa",
+          "name": "bootc-installer v2026.09.02-22be28fa",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.02-22be28fa",
+          "published_at": "2026-09-02T01:12:00Z",
+          "prerelease": false,
+          "total_downloads": 31,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 27,
+              "size": 92719080
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 4,
+              "size": 88917584
+            }
+          ]
+        },
+        {
+          "tag": "v2026.09.02-99038b68",
+          "name": "bootc-installer v2026.09.02-99038b68",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.09.02-99038b68",
+          "published_at": "2026-09-02T00:20:48Z",
+          "prerelease": false,
+          "total_downloads": 6,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 4,
+              "size": 92729944
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 2,
+              "size": 88917400
+            }
+          ]
+        },
+        {
+          "tag": "v2026.08.27-5c14f178",
+          "name": "bootc-installer v2026.08.27-5c14f178",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.08.27-5c14f178",
+          "published_at": "2026-08-27T03:47:49Z",
+          "prerelease": false,
+          "total_downloads": 7,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 4,
+              "size": 92727096
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 3,
+              "size": 88919624
+            }
+          ]
+        },
+        {
+          "tag": "v2026.08.27-054e633e",
+          "name": "bootc-installer v2026.08.27-054e633e",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.08.27-054e633e",
+          "published_at": "2026-08-27T03:15:00Z",
+          "prerelease": false,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 5,
+              "size": 92730608
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 3,
+              "size": 88919624
+            }
+          ]
+        },
+        {
+          "tag": "v2026.08.24-4365b885",
+          "name": "bootc-installer v2026.08.24-4365b885",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.08.24-4365b885",
+          "published_at": "2026-08-24T13:29:49Z",
+          "prerelease": false,
+          "total_downloads": 43,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 39,
+              "size": 92723688
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 4,
+              "size": 88917488
+            }
+          ]
+        },
+        {
+          "tag": "v2026.08.23-4de073cc",
+          "name": "bootc-installer v2026.08.23-4de073cc",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.08.23-4de073cc",
+          "published_at": "2026-08-23T21:17:01Z",
+          "prerelease": false,
+          "total_downloads": 28,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 23,
+              "size": 92727280
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 5,
+              "size": 88919640
+            }
+          ]
+        },
+        {
+          "tag": "v2026.08.23-60970cd5",
+          "name": "bootc-installer v2026.08.23-60970cd5",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.08.23-60970cd5",
+          "published_at": "2026-08-23T00:29:49Z",
+          "prerelease": false,
+          "total_downloads": 10,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 5,
+              "size": 88919008
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 5,
+              "size": 93564264
+            }
+          ]
+        },
+        {
+          "tag": "v2026.08.23-6a8255e8",
+          "name": "bootc-installer v2026.08.23-6a8255e8",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.08.23-6a8255e8",
+          "published_at": "2026-08-23T00:29:48Z",
+          "prerelease": false,
+          "total_downloads": 7,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 4,
+              "size": 88918448
+            },
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 93557496
+            }
+          ]
+        },
+        {
+          "tag": "v2026.08.22-623f61f4",
+          "name": "bootc-installer v2026.08.22-623f61f4",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.08.22-623f61f4",
+          "published_at": "2026-08-22T04:14:31Z",
+          "prerelease": false,
+          "total_downloads": 7,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 4,
+              "size": 93556128
+            },
+            {
+              "name": "org.bootcinstaller.Installer-aarch64.flatpak",
+              "downloads": 3,
+              "size": 88921984
+            }
+          ]
+        },
+        {
+          "tag": "v2026.08.22-e542e06b",
+          "name": "bootc-installer v2026.08.22-e542e06b",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.08.22-e542e06b",
+          "published_at": "2026-08-22T00:17:50Z",
+          "prerelease": false,
+          "total_downloads": 3,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 93554408
+            }
+          ]
+        },
+        {
+          "tag": "v2026.08.21-8404a083",
+          "name": "bootc-installer v2026.08.21-8404a083",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.08.21-8404a083",
+          "published_at": "2026-08-21T01:02:21Z",
+          "prerelease": false,
+          "total_downloads": 9,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 9,
+              "size": 93553496
+            }
+          ]
+        },
+        {
+          "tag": "v2026.08.20-bb5bae56",
+          "name": "bootc-installer v2026.08.20-bb5bae56",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.08.20-bb5bae56",
+          "published_at": "2026-08-20T22:51:11Z",
+          "prerelease": false,
+          "total_downloads": 6,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 6,
+              "size": 93557968
+            }
+          ]
+        },
+        {
+          "tag": "v2026.08.15-5a4b051c",
+          "name": "bootc-installer v2026.08.15-5a4b051c",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.08.15-5a4b051c",
+          "published_at": "2026-08-15T15:57:00Z",
+          "prerelease": false,
+          "total_downloads": 4,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 4,
+              "size": 93550960
+            }
+          ]
+        },
+        {
+          "tag": "v2026.08.14-111305ad",
+          "name": "bootc-installer v2026.08.14-111305ad",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.08.14-111305ad",
+          "published_at": "2026-08-14T20:17:43Z",
+          "prerelease": false,
+          "total_downloads": 3,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 93555120
+            }
+          ]
+        },
+        {
+          "tag": "v2026.08.14-e0c507b1",
+          "name": "bootc-installer v2026.08.14-e0c507b1",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.08.14-e0c507b1",
+          "published_at": "2026-08-14T16:42:04Z",
+          "prerelease": false,
+          "total_downloads": 4,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 4,
+              "size": 93553544
+            }
+          ]
+        },
+        {
+          "tag": "v2026.08.14-98acb6da",
+          "name": "bootc-installer v2026.08.14-98acb6da",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.08.14-98acb6da",
+          "published_at": "2026-08-14T16:41:17Z",
+          "prerelease": false,
+          "total_downloads": 3,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 93554048
+            }
+          ]
+        },
+        {
+          "tag": "v2026.08.14-9a954545",
+          "name": "bootc-installer v2026.08.14-9a954545",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.08.14-9a954545",
+          "published_at": "2026-08-14T00:26:01Z",
+          "prerelease": false,
+          "total_downloads": 4,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 4,
+              "size": 93552808
+            }
+          ]
+        },
+        {
+          "tag": "v2026.08.10-a70dd21e",
+          "name": "bootc-installer v2026.08.10-a70dd21e",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.08.10-a70dd21e",
+          "published_at": "2026-08-10T02:46:30Z",
+          "prerelease": false,
+          "total_downloads": 3,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 93557296
+            }
+          ]
+        },
+        {
+          "tag": "v2026.08.10-e74dd4a7",
+          "name": "bootc-installer v2026.08.10-e74dd4a7",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.08.10-e74dd4a7",
+          "published_at": "2026-08-10T02:45:30Z",
+          "prerelease": false,
+          "total_downloads": 3,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 93550968
+            }
+          ]
+        },
+        {
+          "tag": "v2026.08.08-17a0d04a",
+          "name": "bootc-installer v2026.08.08-17a0d04a",
+          "url": "https://github.com/tuna-os/installer/releases/tag/v2026.08.08-17a0d04a",
+          "published_at": "2026-08-08T07:00:58Z",
+          "prerelease": false,
+          "total_downloads": 3,
+          "assets": [
+            {
+              "name": "org.bootcinstaller.Installer.flatpak",
+              "downloads": 3,
+              "size": 93558920
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iso-builder",
+      "repo": "tuna-os/iso-builder",
+      "label": "Media Writer (historical)",
+      "role": "Earlier Escape Hatch / Media Writer releases before moving to tuna-os/media-writer",
+      "archived": false,
+      "status": "available",
+      "error": null,
+      "pattern_description": "TunaOS-Media-Writer-*.{msi,msix,dmg,flatpak}",
+      "excluded_description": "SHA256SUMS, signing.json",
+      "release_count": 3,
+      "total_downloads": 71,
+      "excluded_asset_count": 6,
+      "excluded_downloads": 253,
+      "releases": [
+        {
+          "tag": "media-writer-v0.2.1",
+          "name": "TunaOS Media Writer 0.2.1",
+          "url": "https://github.com/tuna-os/iso-builder/releases/tag/media-writer-v0.2.1",
+          "published_at": "2026-12-05T08:43:57Z",
+          "prerelease": false,
+          "total_downloads": 9,
+          "assets": [
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 6,
+              "size": 7070168
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 6341504
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 1,
+              "size": 30022273
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 1,
+              "size": 87382649
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.2.0",
+          "name": "TunaOS Media Writer 0.2.0",
+          "url": "https://github.com/tuna-os/iso-builder/releases/tag/media-writer-v0.2.0",
+          "published_at": "2026-11-20T05:51:43Z",
+          "prerelease": false,
+          "total_downloads": 43,
+          "assets": [
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 29,
+              "size": 7024960
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 8,
+              "size": 86055545
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 3,
+              "size": 6302768
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 3,
+              "size": 26312639
+            }
+          ]
+        },
+        {
+          "tag": "media-writer-v0.1.0",
+          "name": "TunaOS Media Writer 0.1.0",
+          "url": "https://github.com/tuna-os/iso-builder/releases/tag/media-writer-v0.1.0",
+          "published_at": "2026-11-11T01:36:19Z",
+          "prerelease": false,
+          "total_downloads": 19,
+          "assets": [
+            {
+              "name": "TunaOS-Media-Writer-Linux-x86_64.flatpak",
+              "downloads": 7,
+              "size": 7012504
+            },
+            {
+              "name": "TunaOS-Media-Writer-Windows-x64.msi",
+              "downloads": 6,
+              "size": 81020092
+            },
+            {
+              "name": "TunaOS-Media-Writer-macOS.dmg",
+              "downloads": 5,
+              "size": 26278597
+            },
+            {
+              "name": "TunaOS-Media-Writer-Linux-aarch64.flatpak",
+              "downloads": 1,
+              "size": 6288544
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tunaOS",
+      "repo": "tuna-os/tunaOS",
+      "label": "TunaOS Live ISOs (historical)",
+      "role": "Historical prebuilt ISOs (current ISOs are built in-browser or via Escape Hatch)",
+      "archived": false,
+      "status": "available",
+      "error": null,
+      "pattern_description": "*.iso",
+      "excluded_description": "*.spdx.json, *.png, matrix-provenance*, draft releases",
+      "release_count": 3,
+      "total_downloads": 8,
+      "excluded_asset_count": 1111,
+      "excluded_downloads": 8513,
+      "releases": [
+        {
+          "tag": "gnome-20260712",
+          "name": "TunaOS gnome (20260712)",
+          "url": "https://github.com/tuna-os/tunaOS/releases/tag/gnome-20260712",
+          "published_at": "2026-07-12T22:55:23Z",
+          "prerelease": false,
+          "total_downloads": 3,
+          "assets": [
+            {
+              "name": "flounder-gnome-13-x86_64.iso",
+              "downloads": 3,
+              "size": 1514930176
+            }
+          ]
+        },
+        {
+          "tag": "niri-20260705",
+          "name": "TunaOS niri (20260705)",
+          "url": "https://github.com/tuna-os/tunaOS/releases/tag/niri-20260705",
+          "published_at": "2026-07-05T23:11:11Z",
+          "prerelease": false,
+          "total_downloads": 2,
+          "assets": [
+            {
+              "name": "grouper-niri-26.04-x86_64.iso",
+              "downloads": 2,
+              "size": 1836777472
+            }
+          ]
+        },
+        {
+          "tag": "xfce-20260705",
+          "name": "TunaOS xfce (20260705)",
+          "url": "https://github.com/tuna-os/tunaOS/releases/tag/xfce-20260705",
+          "published_at": "2026-07-05T23:11:06Z",
+          "prerelease": false,
+          "total_downloads": 3,
+          "assets": [
+            {
+              "name": "grouper-xfce-26.04-x86_64.iso",
+              "downloads": 3,
+              "size": 1869217792
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wootc",
+      "repo": "tuna-os/wootc",
+      "label": "wootc Windows Installer (archived)",
+      "role": "Legacy Windows installer superseded by Escape Hatch in tuna-os/media-writer",
+      "archived": true,
+      "status": "available",
+      "error": null,
+      "pattern_description": "*.exe",
+      "excluded_description": "deployer-*, *.efi, SHA256SUMS*, native-SHA256SUMS, *.json, *.hex",
+      "release_count": 17,
+      "total_downloads": 355,
+      "excluded_asset_count": 121,
+      "excluded_downloads": 340,
+      "releases": [
+        {
+          "tag": "v0.1.0-alpha.2",
+          "name": "v0.1.0-alpha.2",
+          "url": "https://github.com/tuna-os/wootc/releases/tag/v0.1.0-alpha.2",
+          "published_at": "2026-11-21T20:38:44Z",
+          "prerelease": false,
+          "total_downloads": 55,
+          "assets": [
+            {
+              "name": "TunaOS-Installer.exe",
+              "downloads": 22,
+              "size": 70492170
+            },
+            {
+              "name": "Bazzite-Installer.exe",
+              "downloads": 6,
+              "size": 70491064
+            },
+            {
+              "name": "Bluefin-Installer.exe",
+              "downloads": 5,
+              "size": 70497822
+            },
+            {
+              "name": "Aurora-Installer.exe",
+              "downloads": 4,
+              "size": 70497126
+            },
+            {
+              "name": "wootc-Installer-Setup.exe",
+              "downloads": 4,
+              "size": 70488885
+            },
+            {
+              "name": "TunaOS-Installer-Setup.exe",
+              "downloads": 3,
+              "size": 70492170
+            },
+            {
+              "name": "wootc-legacy.exe",
+              "downloads": 3,
+              "size": 14324224
+            },
+            {
+              "name": "wootc.exe",
+              "downloads": 3,
+              "size": 70488885
+            },
+            {
+              "name": "Bazzite-Installer-Setup.exe",
+              "downloads": 2,
+              "size": 70491064
+            },
+            {
+              "name": "Bluefin-Installer-Setup.exe",
+              "downloads": 2,
+              "size": 70497822
+            },
+            {
+              "name": "Aurora-Installer-Setup.exe",
+              "downloads": 1,
+              "size": 70497126
+            }
+          ]
+        },
+        {
+          "tag": "auto-v20260831-37152bc",
+          "name": "auto-v20260831-37152bc",
+          "url": "https://github.com/tuna-os/wootc/releases/tag/auto-v20260831-37152bc",
+          "published_at": "2026-08-31T15:32:30Z",
+          "prerelease": true,
+          "total_downloads": 20,
+          "assets": [
+            {
+              "name": "wootc.exe",
+              "downloads": 7,
+              "size": 12465152
+            },
+            {
+              "name": "Bluefin-Installer.exe",
+              "downloads": 5,
+              "size": 12465152
+            },
+            {
+              "name": "Aurora-Installer.exe",
+              "downloads": 3,
+              "size": 12465152
+            },
+            {
+              "name": "Bazzite-Installer.exe",
+              "downloads": 3,
+              "size": 12465152
+            },
+            {
+              "name": "TunaOS-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            }
+          ]
+        },
+        {
+          "tag": "auto-v20260830-37152bc",
+          "name": "auto-v20260830-37152bc",
+          "url": "https://github.com/tuna-os/wootc/releases/tag/auto-v20260830-37152bc",
+          "published_at": "2026-08-30T13:26:49Z",
+          "prerelease": true,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "Aurora-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "Bluefin-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "TunaOS-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "Bazzite-Installer.exe",
+              "downloads": 1,
+              "size": 12465152
+            },
+            {
+              "name": "wootc.exe",
+              "downloads": 1,
+              "size": 12465152
+            }
+          ]
+        },
+        {
+          "tag": "auto-v20260829-d140476",
+          "name": "auto-v20260829-d140476",
+          "url": "https://github.com/tuna-os/wootc/releases/tag/auto-v20260829-d140476",
+          "published_at": "2026-08-29T13:59:23Z",
+          "prerelease": true,
+          "total_downloads": 13,
+          "assets": [
+            {
+              "name": "Aurora-Installer.exe",
+              "downloads": 3,
+              "size": 12465152
+            },
+            {
+              "name": "TunaOS-Installer.exe",
+              "downloads": 3,
+              "size": 12465152
+            },
+            {
+              "name": "wootc.exe",
+              "downloads": 3,
+              "size": 12465152
+            },
+            {
+              "name": "Bazzite-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "Bluefin-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            }
+          ]
+        },
+        {
+          "tag": "auto-v20260828-d140476",
+          "name": "auto-v20260828-d140476",
+          "url": "https://github.com/tuna-os/wootc/releases/tag/auto-v20260828-d140476",
+          "published_at": "2026-08-28T21:36:53Z",
+          "prerelease": true,
+          "total_downloads": 9,
+          "assets": [
+            {
+              "name": "Aurora-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "Bluefin-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "TunaOS-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "wootc.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "Bazzite-Installer.exe",
+              "downloads": 1,
+              "size": 12465152
+            }
+          ]
+        },
+        {
+          "tag": "auto-v20260827-d140476",
+          "name": "auto-v20260827-d140476",
+          "url": "https://github.com/tuna-os/wootc/releases/tag/auto-v20260827-d140476",
+          "published_at": "2026-08-27T18:59:20Z",
+          "prerelease": true,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "Bluefin-Installer.exe",
+              "downloads": 3,
+              "size": 12465152
+            },
+            {
+              "name": "wootc.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "Aurora-Installer.exe",
+              "downloads": 1,
+              "size": 12465152
+            },
+            {
+              "name": "Bazzite-Installer.exe",
+              "downloads": 1,
+              "size": 12465152
+            },
+            {
+              "name": "TunaOS-Installer.exe",
+              "downloads": 1,
+              "size": 12465152
+            }
+          ]
+        },
+        {
+          "tag": "auto-v20260826-d140476",
+          "name": "auto-v20260826-d140476",
+          "url": "https://github.com/tuna-os/wootc/releases/tag/auto-v20260826-d140476",
+          "published_at": "2026-08-26T08:44:59Z",
+          "prerelease": true,
+          "total_downloads": 8,
+          "assets": [
+            {
+              "name": "Bazzite-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "Bluefin-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "wootc.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "Aurora-Installer.exe",
+              "downloads": 1,
+              "size": 12465152
+            },
+            {
+              "name": "TunaOS-Installer.exe",
+              "downloads": 1,
+              "size": 12465152
+            }
+          ]
+        },
+        {
+          "tag": "auto-v20260825-05925ae",
+          "name": "auto-v20260825-05925ae",
+          "url": "https://github.com/tuna-os/wootc/releases/tag/auto-v20260825-05925ae",
+          "published_at": "2026-08-25T08:38:56Z",
+          "prerelease": true,
+          "total_downloads": 15,
+          "assets": [
+            {
+              "name": "Aurora-Installer.exe",
+              "downloads": 3,
+              "size": 12465152
+            },
+            {
+              "name": "Bazzite-Installer.exe",
+              "downloads": 3,
+              "size": 12465152
+            },
+            {
+              "name": "Bluefin-Installer.exe",
+              "downloads": 3,
+              "size": 12465152
+            },
+            {
+              "name": "TunaOS-Installer.exe",
+              "downloads": 3,
+              "size": 12465152
+            },
+            {
+              "name": "wootc.exe",
+              "downloads": 3,
+              "size": 12465152
+            }
+          ]
+        },
+        {
+          "tag": "auto-v20260824-7b7ea75",
+          "name": "auto-v20260824-7b7ea75",
+          "url": "https://github.com/tuna-os/wootc/releases/tag/auto-v20260824-7b7ea75",
+          "published_at": "2026-08-24T10:05:26Z",
+          "prerelease": true,
+          "total_downloads": 14,
+          "assets": [
+            {
+              "name": "Aurora-Installer.exe",
+              "downloads": 3,
+              "size": 12465152
+            },
+            {
+              "name": "Bazzite-Installer.exe",
+              "downloads": 3,
+              "size": 12465152
+            },
+            {
+              "name": "TunaOS-Installer.exe",
+              "downloads": 3,
+              "size": 12465152
+            },
+            {
+              "name": "wootc.exe",
+              "downloads": 3,
+              "size": 12465152
+            },
+            {
+              "name": "Bluefin-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            }
+          ]
+        },
+        {
+          "tag": "auto-v20260824-233e45e",
+          "name": "auto-v20260824-233e45e",
+          "url": "https://github.com/tuna-os/wootc/releases/tag/auto-v20260824-233e45e",
+          "published_at": "2026-08-24T08:56:05Z",
+          "prerelease": true,
+          "total_downloads": 10,
+          "assets": [
+            {
+              "name": "Aurora-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "Bazzite-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "Bluefin-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "TunaOS-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "wootc.exe",
+              "downloads": 2,
+              "size": 12465152
+            }
+          ]
+        },
+        {
+          "tag": "auto-v20260824-9434465",
+          "name": "auto-v20260824-9434465",
+          "url": "https://github.com/tuna-os/wootc/releases/tag/auto-v20260824-9434465",
+          "published_at": "2026-08-24T04:10:47Z",
+          "prerelease": true,
+          "total_downloads": 12,
+          "assets": [
+            {
+              "name": "Bazzite-Installer.exe",
+              "downloads": 3,
+              "size": 12465152
+            },
+            {
+              "name": "Bluefin-Installer.exe",
+              "downloads": 3,
+              "size": 12465152
+            },
+            {
+              "name": "Aurora-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "TunaOS-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "wootc.exe",
+              "downloads": 2,
+              "size": 12465152
+            }
+          ]
+        },
+        {
+          "tag": "auto-v20260824-4fd4bc8",
+          "name": "auto-v20260824-4fd4bc8",
+          "url": "https://github.com/tuna-os/wootc/releases/tag/auto-v20260824-4fd4bc8",
+          "published_at": "2026-08-24T02:25:51Z",
+          "prerelease": true,
+          "total_downloads": 12,
+          "assets": [
+            {
+              "name": "Bluefin-Installer.exe",
+              "downloads": 3,
+              "size": 12465152
+            },
+            {
+              "name": "wootc.exe",
+              "downloads": 3,
+              "size": 12465152
+            },
+            {
+              "name": "Aurora-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "Bazzite-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "TunaOS-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            }
+          ]
+        },
+        {
+          "tag": "auto-v20260823-7038af2",
+          "name": "auto-v20260823-7038af2",
+          "url": "https://github.com/tuna-os/wootc/releases/tag/auto-v20260823-7038af2",
+          "published_at": "2026-08-23T15:50:44Z",
+          "prerelease": true,
+          "total_downloads": 10,
+          "assets": [
+            {
+              "name": "Aurora-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "Bazzite-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "Bluefin-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "TunaOS-Installer.exe",
+              "downloads": 2,
+              "size": 12465152
+            },
+            {
+              "name": "wootc.exe",
+              "downloads": 2,
+              "size": 12465152
+            }
+          ]
+        },
+        {
+          "tag": "auto-v20260823-9748e0a",
+          "name": "auto-v20260823-9748e0a",
+          "url": "https://github.com/tuna-os/wootc/releases/tag/auto-v20260823-9748e0a",
+          "published_at": "2026-08-23T03:54:57Z",
+          "prerelease": true,
+          "total_downloads": 10,
+          "assets": [
+            {
+              "name": "Aurora-Installer.exe",
+              "downloads": 2,
+              "size": 12464640
+            },
+            {
+              "name": "Bazzite-Installer.exe",
+              "downloads": 2,
+              "size": 12464640
+            },
+            {
+              "name": "Bluefin-Installer.exe",
+              "downloads": 2,
+              "size": 12464640
+            },
+            {
+              "name": "TunaOS-Installer.exe",
+              "downloads": 2,
+              "size": 12464640
+            },
+            {
+              "name": "wootc.exe",
+              "downloads": 2,
+              "size": 12464640
+            }
+          ]
+        },
+        {
+          "tag": "auto-v20260823-7fb2398",
+          "name": "auto-v20260823-7fb2398",
+          "url": "https://github.com/tuna-os/wootc/releases/tag/auto-v20260823-7fb2398",
+          "published_at": "2026-08-23T00:46:50Z",
+          "prerelease": true,
+          "total_downloads": 10,
+          "assets": [
+            {
+              "name": "Aurora-Installer.exe",
+              "downloads": 2,
+              "size": 12464640
+            },
+            {
+              "name": "Bazzite-Installer.exe",
+              "downloads": 2,
+              "size": 12464640
+            },
+            {
+              "name": "Bluefin-Installer.exe",
+              "downloads": 2,
+              "size": 12464640
+            },
+            {
+              "name": "TunaOS-Installer.exe",
+              "downloads": 2,
+              "size": 12464640
+            },
+            {
+              "name": "wootc.exe",
+              "downloads": 2,
+              "size": 12464640
+            }
+          ]
+        },
+        {
+          "tag": "auto-v20260822-0f49867",
+          "name": "auto-v20260822-0f49867",
+          "url": "https://github.com/tuna-os/wootc/releases/tag/auto-v20260822-0f49867",
+          "published_at": "2026-08-22T16:08:25Z",
+          "prerelease": true,
+          "total_downloads": 10,
+          "assets": [
+            {
+              "name": "Aurora-Installer.exe",
+              "downloads": 2,
+              "size": 12462080
+            },
+            {
+              "name": "Bazzite-Installer.exe",
+              "downloads": 2,
+              "size": 12462080
+            },
+            {
+              "name": "Bluefin-Installer.exe",
+              "downloads": 2,
+              "size": 12462080
+            },
+            {
+              "name": "TunaOS-Installer.exe",
+              "downloads": 2,
+              "size": 12462080
+            },
+            {
+              "name": "wootc.exe",
+              "downloads": 2,
+              "size": 12462080
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.0-alpha.1",
+          "name": "v0.1.0-alpha.1",
+          "url": "https://github.com/tuna-os/wootc/releases/tag/v0.1.0-alpha.1",
+          "published_at": "2026-08-22T10:42:51Z",
+          "prerelease": false,
+          "total_downloads": 131,
+          "assets": [
+            {
+              "name": "wootc.exe",
+              "downloads": 35,
+              "size": 12460544
+            },
+            {
+              "name": "TunaOS-Installer.exe",
+              "downloads": 30,
+              "size": 12460544
+            },
+            {
+              "name": "Aurora-Installer.exe",
+              "downloads": 25,
+              "size": 12460544
+            },
+            {
+              "name": "Bazzite-Installer.exe",
+              "downloads": 22,
+              "size": 12460544
+            },
+            {
+              "name": "Bluefin-Installer.exe",
+              "downloads": 19,
+              "size": 12460544
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

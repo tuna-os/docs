@@ -284,8 +284,8 @@ status: ${status || 'unknown'}
 //
 // Anything that reads this as "the tree is generated" is reading a fact about
 // how the file was produced. That is deliberately not the same question as
-// "does this file link to GitHub", which is what ste-lint used to ask and which
-// any hand-written page may answer yes to.
+// "does this file link to GitHub", which any hand-written page may answer yes
+// to.
 //
 // The matcher is written out rather than derived from the template, so a change
 // to frontmatter() does not silently change what counts as generated. The test
