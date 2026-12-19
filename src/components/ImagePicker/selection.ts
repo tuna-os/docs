@@ -335,14 +335,15 @@ export function getDeliveryRoute(
     };
   }
   const isoUrl = getIsoUrl(sel, isoNames);
+  const builderPlatform = sel.product === 'tunaos' ? platform : undefined;
   if (isoUrl && (platform !== 'aarch64' || sel.product !== 'tunaos')) {
-    return {kind: 'prebuilt', url: isoUrl, builderUrl: getBuilderUrl(imageName)};
+    return {kind: 'prebuilt', url: isoUrl, builderUrl: getBuilderUrl(imageName, builderPlatform)};
   }
   if (isoUrl && sel.product === 'tunaos') {
     // Published ISOs are x86-64 builds: an ARM64 pick must not offer them.
     return {kind: 'unsupported', reason: 'no-prebuilt', builderUrl: presetUrl};
   }
-  return {kind: 'unsupported', reason: 'no-prebuilt', builderUrl: getBuilderUrl(imageName)};
+  return {kind: 'unsupported', reason: 'no-prebuilt', builderUrl: getBuilderUrl(imageName, builderPlatform)};
 }
 
 export function getDocsUrl(sel: Selection): string {
