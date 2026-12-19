@@ -34,6 +34,9 @@ jobs:
           node scripts/build-contributors.mjs
           node scripts/__tests__/contributors-wall.test.mjs
           node scripts/__tests__/contributors-data.test.mjs
+          node scripts/build-downstream.mjs
+          node scripts/__tests__/downstream.test.mjs
+          node scripts/__tests__/downstream-data.test.mjs
 
       - name: Create refresh PR
         id: cpr
@@ -42,7 +45,9 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           branch: automation/update-contributors
           delete-branch: true
-          add-paths: src/data/contributors.json
+          add-paths: |
+            src/data/contributors.json
+            src/data/downstream-forks.json
           commit-message: 'chore: refresh merged-PR contributor credits'
           title: 'chore: refresh merged-PR contributor credits'
           body: |

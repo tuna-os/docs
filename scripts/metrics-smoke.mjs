@@ -77,6 +77,7 @@ try {
   await page.goto(`http://localhost:${port}/downstream`);
   assert.equal(await page.getByRole('heading', {name: 'Downstream builders and forks'}).count(), 1);
   assert.equal(await page.getByRole('table', {name: 'Fork summary across tracked tuna-os repositories'}).count(), 1);
+  assert.equal(await page.getByRole('columnheader', {name: 'Archived'}).count(), 1);
   const downstreamAudit = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   assert.deepEqual(downstreamAudit.violations.map(value => value.id), []);
   unavailable = true; await visit(); assert.match(await page.locator('main').innerText(), /Missing data is not zero adoption/);

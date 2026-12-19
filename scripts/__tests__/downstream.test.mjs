@@ -2,6 +2,7 @@
 // summary counts, freshness/availability warnings, opt-out filtering,
 // and snapshot builder using fixture data (no network calls).
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {
   classifyFork,
   downstreamWarnings,
@@ -269,5 +270,24 @@ assert.deepEqual(summarizeRepoForks(sortForks(snapshot.forks)), {
   unavailable: 1,
   archived: 1,
 });
+
+// Weekly refresh workflow regenerates and validates the downstream snapshot.
+const updateWorkflow = readFileSync(
+  new URL('../../.github/workflows/update-contributors.yml', import.meta.url),
+  'utf8',
+);
+assert.match(updateWorkflow, /node scripts\/build-downstream\.mjs/);
+assert.match(updateWorkflow, /node scripts\/__tests__\/downstream\.test\.mjs/);
+assert.match(updateWorkflow, /node scripts\/__tests__\/downstream-data\.test\.mjs/);
+assert.match(updateWorkflow, /src\/data\/downstream-forks\.json/);
+
+// RepositoryForksTable displays the Archived column and DownstreamMethodology names the weekly refresh workflow.
+const downstreamComponent = readFileSync(
+  new URL('../../src/components/DownstreamForks/index.tsx', import.meta.url),
+  'utf8',
+);
+assert.match(downstreamComponent, /<th scope="col">Archived<\/th>/);
+assert.match(downstreamComponent, /repo\.summary\.archived/);
+assert.match(downstreamComponent, /update-contributors/);
 
 console.log('downstream unit tests: OK');
