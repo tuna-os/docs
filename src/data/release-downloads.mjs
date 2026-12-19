@@ -209,7 +209,7 @@ export function buildReleaseDownloadsSnapshot(repoResults, now = Date.now()) {
   return {
     schema: 1,
     source: 'github-releases-api',
-    refresh_cadence: 'daily',
+    refresh_cadence: 'manually',
     generated_at: new Date(now).toISOString(),
     status,
     repos,

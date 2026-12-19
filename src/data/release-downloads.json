@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "github-releases-api",
-  "refresh_cadence": "daily",
+  "refresh_cadence": "manually",
   "generated_at": "2026-12-12T16:25:09.496Z",
   "status": "available",
   "repos": [

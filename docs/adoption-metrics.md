@@ -86,6 +86,7 @@ GitHub Releases API for `tuna-os/media-writer`, `tuna-os/installer`,
 Each repository uses an explicit filename allowlist for user installers and
 ISOs. It skips draft releases, SPDX SBOM files, checksums, signature
 files, boot files, and release images. The data file
-`src/data/release-downloads.json` updates each day via
-`scripts/build-release-downloads.mjs` with no API token in browser code. The
+`src/data/release-downloads.json` is regenerated manually with
+`npm run release-downloads` (`scripts/build-release-downloads.mjs`); no workflow
+writes to the repository and no API token reaches browser code. The
 page marks missing or stale data as unavailable and never as zero.
