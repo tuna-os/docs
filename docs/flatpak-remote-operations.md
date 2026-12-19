@@ -76,15 +76,15 @@ cross-repository index commit, they pass the org secret
 secret is the private half of a write deploy key on `tuna-os/docs`. Its scope
 is one repository, Git contents read and write over SSH, and no GitHub API
 access. It cannot open or merge pull requests, change settings, or read another
-repository.
+repository. The central builder in this repository uses the same deploy key.
 
-`FLATPAK_INDEX_TOKEN` is a legacy token. The shared action and the central
-builder in this repository read it only when no key is set. Issue #483 tracks
-its removal.
+`FLATPAK_INDEX_TOKEN` is a legacy token. The retired shared
+`publish-flatpak-index` action reads it only when no key is set; the central
+builder in this repository no longer uses it.
 
-Each index commit that the shared action makes ends with `Source-Repository`,
-`Source-Workflow` and `Source-Run` trailers. To find the run that changed the
-index, use this command:
+Each index commit that the shared action or the central builder makes ends with
+`Source-Repository`, `Source-Workflow` and `Source-Run` trailers. To find the
+run that changed the index, use this command:
 
 ```bash
 git log --format='%h %(trailers:key=Source-Run,valueonly)' -- static/flatpak/index/static

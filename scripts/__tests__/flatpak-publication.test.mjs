@@ -129,7 +129,15 @@ if [ "$1" = copy ] && [ "$TEST_FAIL_COPY" = 1 ]; then exit 1; fi
       TEST_FAIL_COPY: options.failCopy ? '1' : '0',
       GITHUB_TOKEN: 'fixture-token',
       GITHUB_ACTOR: 'fixture-actor',
-      FLATPAK_INDEX_TOKEN: 'fixture-token',
+      GITHUB_REPOSITORY: 'tuna-os/docs',
+      GITHUB_WORKFLOW_REF: 'tuna-os/docs/.github/workflows/build-flatpaks.yml@refs/heads/main',
+      GITHUB_SERVER_URL: 'https://github.com',
+      GITHUB_RUN_ID: '12345',
+      GITHUB_RUN_ATTEMPT: '1',
+      FLATPAK_INDEX_DEPLOY_KEY: options.noDeployKey ? '' : 'fixture-deploy-key',
+      GIT_CONFIG_COUNT: '1',
+      GIT_CONFIG_KEY_0: `url.${remote}.insteadOf`,
+      GIT_CONFIG_VALUE_0: 'git@github.com:tuna-os/docs.git',
       REGISTRY: 'ghcr.io/tuna-os',
     };
     let result;
@@ -138,6 +146,8 @@ if [ "$1" = copy ] && [ "$TEST_FAIL_COPY" = 1 ]; then exit 1; fi
       if (result.status !== 0) break; // Actions skips subsequent steps on failure.
     }
     const after = git(remote, 'rev-parse', 'main');
+    const commitMessage = git(remote, 'log', '-1', '--format=%B', 'main');
+    const pushUrl = command(realGit, ['config', '--get', 'remote.origin.pushurl'], join(work, 'index-repo')).stdout.trim();
     const candidateHead = git(join(work, 'index-repo'), 'rev-parse', 'HEAD');
     const index = JSON.parse(git(remote, 'show', 'main:static/flatpak/index/static'));
     let uploads = '';
@@ -145,7 +155,7 @@ if [ "$1" = copy ] && [ "$TEST_FAIL_COPY" = 1 ]; then exit 1; fi
       if (error.code !== 'ENOENT') throw error;
     }
     const files = git(remote, 'ls-tree', '-r', '--name-only', 'main');
-    return {result, before, after, candidateHead, index, uploads, digests, files};
+    return {result, before, after, candidateHead, commitMessage, pushUrl, index, uploads, digests, files};
   } finally {
     rmSync(root, {recursive: true, force: true});
   }
@@ -154,9 +164,14 @@ if [ "$1" = copy ] && [ "$TEST_FAIL_COPY" = 1 ]; then exit 1; fi
 test('valid candidates publish both separate OCI layouts and the enriched index', () => {
   assert.equal(steps.length, 4, 'exercise each publication phase');
   assert.doesNotMatch(workflow, /merge-multiple: true/, 'keep each OCI layout separate');
-  const {result, before, after, index, uploads, digests, files} = publish();
+  assert.doesNotMatch(workflow, /FLATPAK_INDEX_TOKEN/, 'remove legacy PAT fallback from central builder');
+  const {result, before, after, commitMessage, pushUrl, index, uploads, digests, files} = publish();
   assert.equal(result.status, 0, result.stderr);
   assert.notEqual(after, before);
+  assert.equal(pushUrl, 'git@github.com:tuna-os/docs.git');
+  assert.match(commitMessage, /^Source-Repository: tuna-os\/docs$/m);
+  assert.match(commitMessage, /^Source-Workflow: tuna-os\/docs\/\.github\/workflows\/build-flatpaks\.yml@refs\/heads\/main$/m);
+  assert.match(commitMessage, /^Source-Run: https:\/\/github\.com\/tuna-os\/docs\/actions\/runs\/12345\/attempts\/1$/m);
   assert.equal(index.Results.length, 2);
   for (const entry of index.Results) {
     assert.equal(entry.Images[0].Digest, digests.get(entry.Name));
@@ -190,6 +205,14 @@ test('failed registry upload prevents committing or pushing the candidate index'
   const {result, before, after, candidateHead, uploads} = publish({failCopy: true});
   assert.notEqual(result.status, 0);
   assert.match(uploads, /copy oci:/);
+  assert.equal(after, before);
+  assert.equal(candidateHead, before, 'candidate must not be committed');
+});
+
+test('missing deploy key fails before committing or pushing the candidate index', () => {
+  const {result, before, after, candidateHead} = publish({noDeployKey: true});
+  assert.notEqual(result.status, 0);
+  assert.match(result.stdout + result.stderr, /FLATPAK_INDEX_DEPLOY_KEY is not available/);
   assert.equal(after, before);
   assert.equal(candidateHead, before, 'candidate must not be committed');
 });

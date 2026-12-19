@@ -160,28 +160,30 @@ jobs:
 
       # A failed validation, index update, or registry upload skips this step.
       # A concurrent main update makes the push fail; never force the candidate.
+      # FLATPAK_INDEX_DEPLOY_KEY is a write deploy key on tuna-os/docs only:
+      # Git contents read/write over SSH, no GitHub API access, and allowed by
+      # the "required checks (deploy-key publisher bypass)" ruleset. Unlike a
+      # GITHUB_TOKEN push, a push with it still triggers deploy-flatpak.yml.
       - name: Publish validated index
         working-directory: index-repo
         env:
           FLATPAK_INDEX_DEPLOY_KEY: ${{ secrets.FLATPAK_INDEX_DEPLOY_KEY }}
-          FLATPAK_INDEX_TOKEN: ${{ secrets.FLATPAK_INDEX_TOKEN }}
         run: |
-          # Push with the docs write deploy key, which the "required checks
-          # (deploy-key publisher bypass)" ruleset lets through. The legacy
-          # token is the fallback; neither ever lands in the remote URL.
-          if [ -n "$FLATPAK_INDEX_DEPLOY_KEY" ]; then
-            key="$RUNNER_TEMP/index-deploy-key"
-            known="$RUNNER_TEMP/github-known-hosts"
-            (umask 077 && printf '%s\n' "$FLATPAK_INDEX_DEPLOY_KEY" > "$key")
-            # GitHub's published SSH host key, pinned rather than scanned.
-            echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$known"
-            git config --local core.sshCommand \
-              "ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
-            git remote set-url --push origin git@github.com:tuna-os/docs.git
-          else
-            git config --local http.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$FLATPAK_INDEX_TOKEN" | base64 -w0)"
+          set -euo pipefail
+          if [ -z "$FLATPAK_INDEX_DEPLOY_KEY" ]; then
+            echo "::error::FLATPAK_INDEX_DEPLOY_KEY is not available to ${GITHUB_REPOSITORY}" >&2
+            exit 1
           fi
+          keydir="$(mktemp -d)"
+          trap 'rm -rf "$keydir"' EXIT
+          (umask 077; printf '%s\n' "$FLATPAK_INDEX_DEPLOY_KEY" > "$keydir/deploy_key")
+          # github.com's published host keys (https://api.github.com/meta, ssh_keys).
+          printf 'github.com %s\n' \
+            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" \
+            "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=" \
+            > "$keydir/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $keydir/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$keydir/known_hosts"
+          git remote set-url --push origin git@github.com:tuna-os/docs.git
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
@@ -189,6 +191,9 @@ jobs:
           if git diff --cached --quiet; then
             echo "No index changes"
           else
-            git commit -m "chore(flatpak): update OCI index from centralized builder"
-            git push origin main
+            git commit -m "chore(flatpak): update OCI index from centralized builder" \
+              -m "$(printf 'Source-Repository: %s\nSource-Workflow: %s\nSource-Run: %s' \
+                "$GITHUB_REPOSITORY" "$GITHUB_WORKFLOW_REF" \
+                "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}")"
+            git push origin HEAD:main
           fi
