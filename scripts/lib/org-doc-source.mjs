@@ -7,6 +7,8 @@
 // the transforms in org-doc-transform.mjs and owns every destination write.
 
 import {execSync} from 'node:child_process';
+import {existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSync} from 'node:fs';
+import {join, sep} from 'node:path';
 
 const ORG = 'tuna-os';
 
@@ -198,14 +200,87 @@ function sleepSync(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
+// The root files the sync copies besides README.md, when a repo has no
+// ROOT_DOC_FILTER entry.
+const ROOT_DOC_NAMES = ['ARCHITECTURE', 'CONTRIBUTING', 'ROADMAP', 'TODO', 'SECURITY', 'SPEC'];
+
+// isSourceFile reports whether `path` is a regular file inside the clone at
+// `dir`. A symbolic link in a source repository names a path on the machine
+// that runs the sync. Reading through it would copy that file into a page, and
+// the page goes into a public pull request.
+function isSourceFile(dir, path) {
+  try {
+    return lstatSync(path).isFile() && realpathSync(path).startsWith(realpathSync(dir) + sep);
+  } catch {
+    return false;
+  }
+}
+
+// readRepoSource collects eligible Markdown and RST source documents from a
+// cloned repository directory into a plain snapshot object before any
+// transformation or destination planning occurs.
+function readRepoSource(dir, {
+  rootFilter = null,
+  skipDocsDir = false,
+  docsSubdir = 'docs',
+  subdirReadmes = [],
+} = {}) {
+  const readmePath = join(dir, 'README.md');
+  const readme = isSourceFile(dir, readmePath) ? readFileSync(readmePath, 'utf8') : null;
+
+  const rootDocs = [];
+  for (const file of readdirSync(dir).sort()) {
+    const upper = file.replace(/\.(md|rst)$/, '');
+    if (file === 'README.md') continue;
+    if (rootFilter !== null) {
+      if (!rootFilter.includes(file)) continue;
+    } else if (!ROOT_DOC_NAMES.includes(upper)) {
+      continue;
+    }
+    const fullPath = join(dir, file);
+    if (!isSourceFile(dir, fullPath)) continue;
+    rootDocs.push({file, upper, content: readFileSync(fullPath, 'utf8')});
+  }
+
+  const docsFiles = [];
+  const docsPath = join(dir, docsSubdir);
+  if (!skipDocsDir && existsSync(docsPath) && statSync(docsPath).isDirectory()) {
+    const docNames = readdirSync(docsPath, {withFileTypes: true})
+      .filter((entry) => entry.isFile() && entry.name !== 'SUMMARY.md' && /\.(md|rst)$/.test(entry.name))
+      .map((entry) => entry.name)
+      .filter((name) => isSourceFile(dir, join(docsPath, name)))
+      .sort();
+    for (const file of docNames) {
+      docsFiles.push({file, content: readFileSync(join(docsPath, file), 'utf8')});
+    }
+  }
+
+  const subdirSources = [];
+  for (const sub of subdirReadmes) {
+    const subReadme = join(dir, sub.dir, 'README.md');
+    if (!isSourceFile(dir, subReadme)) continue;
+    subdirSources.push({
+      dir: sub.dir,
+      slug: sub.slug,
+      label: sub.label,
+      content: readFileSync(subReadme, 'utf8'),
+    });
+  }
+
+  return {readme, rootDocs, docsSubdir, docsFiles, subdirReadmes: subdirSources};
+}
+
 export {
   ORG,
   PER_PAGE,
   DEFAULT_PAGE_SIZE,
   RETRY_DELAY_MS,
+  ROOT_DOC_NAMES,
   cloneRepo,
   listOrgRepos,
   orgPublicRepoCount,
   checkListing,
   discoverRepos,
+  isSourceFile,
+  readRepoSource,
 };

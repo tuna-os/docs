@@ -8,12 +8,14 @@ Each day, the sync copies pages from projects in `tuna-os` into this site.
 Fix copied content in its source repository. Direct edits to generated pages
 can be lost on the next sync.
 
-The implementation has five main parts:
+The implementation has seven main parts:
 
 - [Workflow](https://github.com/tuna-os/docs/blob/main/.github/workflows/sync-org-docs.yml): schedule, build, and sync PR.
-- [Sync script](https://github.com/tuna-os/docs/blob/main/scripts/sync-org-docs.mjs): filters, copies, and removals.
-- [Transform helpers](https://github.com/tuna-os/docs/blob/main/scripts/lib/org-doc-transform.mjs): changes to links, HTML cleanup, and page metadata.
-- [Source adapter](https://github.com/tuna-os/docs/blob/main/scripts/lib/org-doc-source.mjs): repository discovery, count checks, retry policy, and shallow clones.
+- [Sync script](https://github.com/tuna-os/docs/blob/main/scripts/sync-org-docs.mjs): configuration, composition, and run summary.
+- [Source adapter](https://github.com/tuna-os/docs/blob/main/scripts/lib/org-doc-source.mjs): repository discovery, count checks, retry policy, shallow clones, and source reads.
+- [Transform helpers](https://github.com/tuna-os/docs/blob/main/scripts/lib/org-doc-transform.mjs): changes to links, HTML cleanup, page metadata, and document mapping.
+- [Reconciliation planner](https://github.com/tuna-os/docs/blob/main/scripts/lib/org-doc-reconcile.mjs): destination plans for writes, removals, conflicts, and case collisions.
+- [MDX guard](https://github.com/tuna-os/docs/blob/main/scripts/lib/org-doc-mdx.mjs): MDX checks and CommonMark fallback marks.
 - [Sync configuration](https://github.com/tuna-os/docs/blob/main/scripts/sync-org-docs.config.json): protected directories, their rationale, and root-document filters.
 
 ## How sync works

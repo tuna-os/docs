@@ -15,7 +15,7 @@
 //   node scripts/__tests__/sync-org-docs.test.mjs
 
 import { strict as assert } from 'node:assert';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -27,24 +27,32 @@ import {
   isSyncedIndex,
   getStatusBanner,
   readmeIndex,
+  slugify,
+  docOutputNames,
+  transformRepoDocs,
 } from '../lib/org-doc-transform.mjs';
 import {
   filesToRemove,
   isRootDoc,
+  planRepoReconciliation,
+  readExistingTargetFiles,
+  applyRepoPlan,
+  findCaseCollisions,
+} from '../lib/org-doc-reconcile.mjs';
+import {
   markUnparseable,
   syncedPagePaths,
   unwrapMdxCodeBlocks,
   rejectExpressions,
   rejectUnlistedElements,
   withFormatMd,
-  slugify,
-  findCaseCollisions,
-  docOutputNames,
-} from '../sync-org-docs.mjs';
+} from '../lib/org-doc-mdx.mjs';
 import {
   listOrgRepos,
   checkListing,
   discoverRepos,
+  isSourceFile,
+  readRepoSource,
   PER_PAGE,
   DEFAULT_PAGE_SIZE,
   RETRY_DELAY_MS,
@@ -1282,6 +1290,144 @@ test('gives up after a second attempt that is still short', () => {
   assert.equal(result.attempts, 2);
   assert.equal(result.fatal.length, 1);
   assert.match(result.fatal[0], /truncated/);
+});
+
+// ── readRepoSource, transformRepoDocs, planRepoReconciliation ──────────────────
+
+console.log('\nreconciliation planner & source/transform contracts');
+
+test('readRepoSource collects eligible docs and rejects escaping symlinks', () => {
+  const root = mkdtempSync(join(tmpdir(), 'source-snap-'));
+  const cloneDir = join(root, 'repo');
+  const outside = join(root, 'outside');
+  try {
+    mkdirSync(join(cloneDir, 'docs'), {recursive: true});
+    mkdirSync(join(cloneDir, 'icefish'), {recursive: true});
+    mkdirSync(outside, {recursive: true});
+    writeFileSync(join(outside, 'secret.md'), 'SECRET');
+    writeFileSync(join(cloneDir, 'README.md'), '# Repo\n\nBody\n');
+    writeFileSync(join(cloneDir, 'ROADMAP.md'), '# Roadmap\n\nPlans\n');
+    writeFileSync(join(cloneDir, 'NOTES.md'), 'Ignored\n');
+    writeFileSync(join(cloneDir, 'docs/SUMMARY.md'), 'Ignored summary\n');
+    writeFileSync(join(cloneDir, 'docs/guide.md'), '# Guide\n\nSteps\n');
+    symlinkSync(join(outside, 'secret.md'), join(cloneDir, 'SECURITY.md'));
+    symlinkSync(join(outside, 'secret.md'), join(cloneDir, 'docs/escape.md'));
+    writeFileSync(join(cloneDir, 'icefish/README.md'), '# Icefish\n\nSubdir\n');
+
+    assert.equal(isSourceFile(cloneDir, join(cloneDir, 'README.md')), true);
+    assert.equal(isSourceFile(cloneDir, join(cloneDir, 'SECURITY.md')), false);
+
+    const snap = readRepoSource(cloneDir, {
+      subdirReadmes: [{dir: 'icefish', slug: 'icefish', label: 'icefish'}],
+    });
+    assert.equal(snap.readme, '# Repo\n\nBody\n');
+    assert.deepEqual(snap.rootDocs.map((d) => d.file), ['ROADMAP.md']);
+    assert.deepEqual(snap.docsFiles.map((d) => d.file), ['guide.md']);
+    assert.deepEqual(snap.subdirReadmes.map((s) => s.slug), ['icefish']);
+  } finally {
+    rmSync(root, {recursive: true, force: true});
+  }
+});
+
+asyncTest('transformRepoDocs maps a source snapshot to destination-relative files without fs', async () => {
+  const {desiredFiles, subdirWrites} = await transformRepoDocs({
+    readme: '# Example\n\nSee [Guide](docs/guide.md).\n',
+    rootDocs: [{file: 'ROADMAP.md', upper: 'ROADMAP', content: '# Roadmap\n\nNext\n'}],
+    docsSubdir: 'docs',
+    docsFiles: [
+      {file: 'README.md', content: '# Nested\n\nHello\n'},
+      {file: 'roadmap.md', content: '# Docs roadmap\n\nDetails\n'},
+    ],
+    subdirReadmes: [{dir: 'icefish', slug: 'icefish', label: 'icefish', content: '# Icefish\n\nHi\n'}],
+  }, {
+    repo: 'example',
+    branch: 'dev',
+    slug: 'example',
+    label: 'Example',
+    status: 'alpha',
+  });
+
+  assert.deepEqual(desiredFiles.map((f) => f.file), ['index.md', 'ROADMAP.md', 'docs-README.md', 'docs-roadmap.md']);
+  assert.ok(isSyncedIndex(desiredFiles[0].content));
+  assert.ok(desiredFiles[0].content.includes('https://github.com/tuna-os/example/blob/dev/docs/guide.md'));
+  assert.equal(desiredFiles[0].pageId, 'example/index');
+  assert.equal(desiredFiles[2].source, 'docs/README.md');
+  assert.equal(subdirWrites.length, 1);
+  assert.equal(subdirWrites[0].slug, 'icefish');
+  assert.equal(subdirWrites[0].pageId, 'icefish/index');
+});
+
+test('planRepoReconciliation returns writes, deletions, conflicts, and provenance pages', () => {
+  const plan = planRepoReconciliation({
+    slug: 'example',
+    desiredFiles: [
+      {file: 'ROADMAP.md', content: 'new roadmap', source: 'ROADMAP.md', pageId: 'example/ROADMAP'},
+    ],
+    subdirWrites: [
+      {slug: 'sub', file: 'index.md', content: 'sub index', source: 'sub/README.md', pageId: 'sub/index'},
+    ],
+    existingFiles: ['index.md', 'ROADMAP.md', 'OLD-PAGE.md'],
+    readIndexContent: () => '# Hand-authored index\n',
+  });
+
+  assert.equal(plan.handAuthored, false);
+  assert.deepEqual(plan.writes.map((w) => w.file), ['ROADMAP.md']);
+  assert.deepEqual(plan.deletions, ['OLD-PAGE.md']);
+  assert.deepEqual(plan.conflicts, ['index.md']);
+  assert.deepEqual(plan.pages, {
+    'example/ROADMAP': 'ROADMAP.md',
+    'sub/index': 'sub/README.md',
+  });
+});
+
+test('planRepoReconciliation returns an empty plan for hand-authored directories', () => {
+  const plan = planRepoReconciliation({
+    slug: 'mariner',
+    desiredFiles: [{file: 'index.md', content: 'x', source: 'README.md', pageId: 'mariner/index'}],
+    existingFiles: ['index.md', 'custom.md'],
+    handAuthored: true,
+  });
+  assert.equal(plan.handAuthored, true);
+  assert.deepEqual(plan.writes, []);
+  assert.deepEqual(plan.deletions, []);
+  assert.deepEqual(plan.conflicts, []);
+  assert.deepEqual(plan.pages, {});
+});
+
+test('applyRepoPlan writes desired files, removes deletions, and preserves conflicts and subdirs', () => {
+  const root = mkdtempSync(join(tmpdir(), 'apply-plan-'));
+  try {
+    const dest = join(root, 'docs');
+    const targetDir = join(dest, 'example');
+    mkdirSync(join(targetDir, 'img'), {recursive: true});
+    writeFileSync(join(targetDir, 'index.md'), '# Hand-authored\n');
+    writeFileSync(join(targetDir, 'OBSOLETE.md'), 'old');
+    writeFileSync(join(targetDir, 'img/diagram.png'), 'png');
+
+    const existingFiles = readExistingTargetFiles(targetDir);
+    assert.deepEqual(existingFiles.sort(), ['OBSOLETE.md', 'index.md']);
+
+    const plan = planRepoReconciliation({
+      slug: 'example',
+      desiredFiles: [{file: 'guide.md', content: '# Guide\n', source: 'docs/guide.md', pageId: 'example/guide'}],
+      subdirWrites: [{slug: 'sub', file: 'index.md', content: '# Sub\n', source: 'sub/README.md', pageId: 'sub/index'}],
+      existingFiles,
+      readIndexContent: () => readFileSync(join(targetDir, 'index.md'), 'utf8'),
+    });
+
+    const result = applyRepoPlan(dest, plan);
+    assert.deepEqual(result.writtenPaths, [
+      join(dest, 'example', 'guide.md'),
+      join(dest, 'sub', 'index.md'),
+    ]);
+    assert.equal(readFileSync(join(targetDir, 'guide.md'), 'utf8'), '# Guide\n');
+    assert.equal(readFileSync(join(dest, 'sub', 'index.md'), 'utf8'), '# Sub\n');
+    assert.equal(existsSync(join(targetDir, 'OBSOLETE.md')), false);
+    assert.equal(existsSync(join(targetDir, 'index.md')), true);
+    assert.equal(existsSync(join(targetDir, 'img/diagram.png')), true);
+  } finally {
+    rmSync(root, {recursive: true, force: true});
+  }
 });
 
 // ── sync config: scripts/sync-org-docs.config.json ───────────────────────────
