@@ -56,6 +56,7 @@ try {
   await jsonPage.waitForLoadState();
   assert.match(await jsonPage.locator('body').innerText(), /\"schema\":\s*1/);
   await jsonPage.close();
+  await visit();
   assert.equal(await page.getByRole('heading', {name: 'Downstream builders and forks'}).count(), 1);
   assert.equal(await page.getByRole('heading', {name: 'Featured downstream builders'}).count(), 1);
   for (const issueUrl of [
