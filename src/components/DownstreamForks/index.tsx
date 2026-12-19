@@ -37,6 +37,7 @@ export type RepoSummary = {
   html_url: string;
   status: 'available' | 'unavailable';
   forks_count: number | null;
+  excluded_count: number | null;
   summary: {
     total_active: number;
     diverged: number;
@@ -302,6 +303,7 @@ export function RepositoryForksTable({feed = FEED}: {feed?: DownstreamFeed}): Re
             <th scope="col">Repository</th>
             <th scope="col">Default branch</th>
             <th scope="col">Active forks</th>
+            <th scope="col">Excluded forks</th>
             <th scope="col">Diverged</th>
             <th scope="col">Contribution vehicles</th>
             <th scope="col">Unavailable comparisons</th>
@@ -317,6 +319,7 @@ export function RepositoryForksTable({feed = FEED}: {feed?: DownstreamFeed}): Re
               </th>
               <td>{repo.default_branch ?? 'Unavailable'}</td>
               <td>{repo.summary ? repo.summary.total_active.toLocaleString() : 'Unavailable'}</td>
+              <td>{repo.excluded_count === null ? 'Unavailable' : repo.excluded_count.toLocaleString()}</td>
               <td>{repo.summary ? repo.summary.diverged.toLocaleString() : 'Unavailable'}</td>
               <td>{repo.summary ? repo.summary.contribution_vehicles.toLocaleString() : 'Unavailable'}</td>
               <td>{repo.summary ? repo.summary.unavailable.toLocaleString() : 'Unavailable'}</td>
@@ -335,7 +338,7 @@ export function DownstreamMethodology({curated = CURATED}: {curated?: CuratedCon
         This snapshot is built at build or refresh time by <code>scripts/build-downstream.mjs</code> using public GitHub repository and branch comparison APIs. Client pages load static committed JSON only and ship no GitHub tokens.
       </p>
       <p>
-        Each non-archived fork is compared against its upstream default branch (or a curated downstream branch override in <code>src/data/downstream-curated.json</code>). Forks with commits ahead classify as diverged. Forks with zero commits ahead classify as contribution vehicles and appear only in aggregate counts. Maintainer forks listed in <code>excluded_owners</code> are excluded from external active counts.
+        Each non-archived fork is compared against its upstream default branch (or a curated downstream branch override in <code>src/data/downstream-curated.json</code>). Forks with commits ahead classify as diverged. Forks with zero commits ahead classify as contribution vehicles and appear only in aggregate counts. Maintainer forks listed in <code>excluded_owners</code> (including upstream-organisation forks such as <code>projectbluefin</code>) and opted-out owners are excluded from active counts; the Excluded forks column shows how many forks were left out so each repository's GitHub fork total reconciles.
       </p>
       <p>
         When a repository fetch or branch comparison fails, its counts are labelled <code>Unavailable</code> and never filled with zero. Snapshots older than 14 days display a stale warning.

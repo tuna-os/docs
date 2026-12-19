@@ -1,0 +1,36 @@
+0 verbose cli /usr/bin/node-24 /usr/lib/node_modules_24/npm/bin/npm-cli.js
+1 info using npm@11.19.1
+2 info using node@v24.22.3
+3 silly config load:file:/usr/lib/node_modules_24/npm/npmrc
+4 silly config load:file:/workspace/.npmrc
+5 silly config load:file:/etc/npmrc
+6 verbose title npm exec tsc --noEmit -p .
+7 verbose argv "exec" "--" "tsc" "--noEmit" "-p" "."
+8 verbose logfile logs-max:10 dir:/workspace/.npm/_logs/2026-12-19T06_15_25_570Z-
+9 verbose logfile /workspace/.npm/_logs/2026-12-19T06_15_25_570Z-debug-0.log
+10 silly logfile done cleaning log files
+11 silly packumentCache heap:2348810240 maxSize:587202560 maxEntrySize:293601280
+12 http fetch GET 200 https://registry.npmjs.org/tsc 487ms (cache miss)
+13 silly packumentCache heap:2348810240 maxSize:587202560 maxEntrySize:293601280
+14 silly packumentCache heap:2348810240 maxSize:587202560 maxEntrySize:293601280
+15 warn exec The following package was not found and will be installed: tsc@2.0.4
+16 silly idealTree buildDeps
+17 silly fetch manifest tsc@2.0.4
+18 silly packumentCache full:https://registry.npmjs.org/tsc cache-miss
+19 http fetch GET 200 https://registry.npmjs.org/tsc 130ms (cache miss)
+20 silly packumentCache full:https://registry.npmjs.org/tsc set size:undefined disposed:false
+21 silly placeDep ROOT tsc@2.0.4 OK for:  want: 2.0.4
+22 silly reify moves {}
+23 silly audit bulk request { tsc: [ '2.0.4' ] }
+24 http cache tsc@https://registry.npmjs.org/tsc/-/tsc-2.0.4.tgz 0ms (cache hit)
+25 silly tarball no local data for tsc@https://registry.npmjs.org/tsc/-/tsc-2.0.4.tgz. Extracting by manifest.
+26 http fetch POST 200 https://registry.npmjs.org/-/npm/v1/security/advisories/bulk 96ms
+27 silly audit report {}
+28 http fetch GET 200 https://registry.npmjs.org/tsc/-/tsc-2.0.4.tgz 94ms (cache miss)
+29 warn deprecated tsc@2.0.4: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+30 verbose cwd /workspace
+31 verbose os Linux 7.3.5-200.1.utah1.fc44.x86_64
+32 verbose node v24.22.3
+33 verbose npm  v11.19.1
+34 verbose exit 1
+35 verbose code 1

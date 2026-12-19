@@ -22,7 +22,8 @@
     "docs"
   ],
   "excluded_owners": [
-    "hanthor"
+    "hanthor",
+    "projectbluefin"
   ],
   "opt_out": [],
   "featured": [

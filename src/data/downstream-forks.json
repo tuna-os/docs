@@ -10,6 +10,7 @@
       "html_url": "https://github.com/tuna-os/tunaOS",
       "status": "available",
       "forks_count": 10,
+      "excluded_count": 0,
       "summary": {
         "total_active": 11,
         "diverged": 1,
@@ -24,6 +25,7 @@
       "html_url": "https://github.com/tuna-os/installer",
       "status": "available",
       "forks_count": 2,
+      "excluded_count": 0,
       "summary": {
         "total_active": 2,
         "diverged": 1,
@@ -38,12 +40,13 @@
       "html_url": "https://github.com/tuna-os/fisherman",
       "status": "available",
       "forks_count": 9,
+      "excluded_count": 6,
       "summary": {
         "total_active": 3,
         "diverged": 1,
         "contribution_vehicles": 2,
         "unavailable": 0,
-        "archived": 1
+        "archived": 0
       }
     },
     {
@@ -52,6 +55,7 @@
       "html_url": "https://github.com/tuna-os/gtk-office-suite",
       "status": "available",
       "forks_count": 5,
+      "excluded_count": 0,
       "summary": {
         "total_active": 5,
         "diverged": 1,
@@ -66,6 +70,7 @@
       "html_url": "https://github.com/tuna-os/tromso",
       "status": "available",
       "forks_count": 5,
+      "excluded_count": 0,
       "summary": {
         "total_active": 5,
         "diverged": 1,
@@ -80,6 +85,7 @@
       "html_url": "https://github.com/tuna-os/brussels",
       "status": "available",
       "forks_count": 2,
+      "excluded_count": 0,
       "summary": {
         "total_active": 2,
         "diverged": 0,
@@ -94,6 +100,7 @@
       "html_url": "https://github.com/tuna-os/bluefin-cli",
       "status": "available",
       "forks_count": 6,
+      "excluded_count": 1,
       "summary": {
         "total_active": 5,
         "diverged": 0,
@@ -108,6 +115,7 @@
       "html_url": "https://github.com/tuna-os/tacklebox",
       "status": "available",
       "forks_count": 1,
+      "excluded_count": 0,
       "summary": {
         "total_active": 1,
         "diverged": 0,
@@ -122,9 +130,10 @@
       "html_url": "https://github.com/tuna-os/media-writer",
       "status": "available",
       "forks_count": 11,
+      "excluded_count": 11,
       "summary": {
-        "total_active": 1,
-        "diverged": 1,
+        "total_active": 0,
+        "diverged": 0,
         "contribution_vehicles": 0,
         "unavailable": 0,
         "archived": 0
@@ -136,6 +145,7 @@
       "html_url": "https://github.com/tuna-os/corral",
       "status": "available",
       "forks_count": 4,
+      "excluded_count": 0,
       "summary": {
         "total_active": 5,
         "diverged": 0,
@@ -150,6 +160,7 @@
       "html_url": "https://github.com/tuna-os/blueshell",
       "status": "available",
       "forks_count": 6,
+      "excluded_count": 0,
       "summary": {
         "total_active": 6,
         "diverged": 1,
@@ -164,6 +175,7 @@
       "html_url": "https://github.com/tuna-os/compass",
       "status": "available",
       "forks_count": 3,
+      "excluded_count": 0,
       "summary": {
         "total_active": 3,
         "diverged": 0,
@@ -178,6 +190,7 @@
       "html_url": "https://github.com/tuna-os/bst-image-template",
       "status": "available",
       "forks_count": 0,
+      "excluded_count": 0,
       "summary": {
         "total_active": 0,
         "diverged": 0,
@@ -192,6 +205,7 @@
       "html_url": "https://github.com/tuna-os/spindle",
       "status": "available",
       "forks_count": 2,
+      "excluded_count": 1,
       "summary": {
         "total_active": 1,
         "diverged": 0,
@@ -206,6 +220,7 @@
       "html_url": "https://github.com/tuna-os/tuna-desktop",
       "status": "available",
       "forks_count": 1,
+      "excluded_count": 1,
       "summary": {
         "total_active": 0,
         "diverged": 0,
@@ -220,6 +235,7 @@
       "html_url": "https://github.com/tuna-os/ohio",
       "status": "available",
       "forks_count": 0,
+      "excluded_count": 0,
       "summary": {
         "total_active": 0,
         "diverged": 0,
@@ -234,6 +250,7 @@
       "html_url": "https://github.com/tuna-os/docs",
       "status": "available",
       "forks_count": 9,
+      "excluded_count": 0,
       "summary": {
         "total_active": 9,
         "diverged": 1,
@@ -244,90 +261,6 @@
     }
   ],
   "forks": [
-    {
-      "owner": "projectbluefin",
-      "repo": "media-writer",
-      "full_name": "projectbluefin/media-writer",
-      "upstream_repo": "media-writer",
-      "branch": "main",
-      "fork_date": "2026-12-04T20:51:48Z",
-      "last_push": "2026-12-12T16:01:51Z",
-      "ahead_by": 244,
-      "behind_by": 159,
-      "compare_status": "diverged",
-      "classification": "diverged",
-      "archived": false,
-      "html_url": "https://github.com/projectbluefin/media-writer",
-      "commit_subjects": [
-        "fix(bootc-migrate): let the migrated system start with Secure Boot on (#473)",
-        "chore(deps): update taiki-e/install-action action to v2.90.17 (#480)",
-        "chore(deps): update boto to v1.44.23 (#479)",
-        "fix: report wizard failures without a long wait (#475)",
-        "fix(bootc-migrate): say when a rollback leaves the old system's signing key trusted (#478)",
-        "fix(bootc-migrate): ext4 loopback store on every btrfs and check kernel verity logs (#488)",
-        "chore(deps): update dependency wrangler to v4.172.0 (#493)",
-        "docs: add Hive coexistence guidance for non-Hive agents (#489)",
-        "feat: tell whether a fix from the original project is already here (#492)",
-        "chore(deps): update rust crate tokio to v1.54.2 (#499)",
-        "chore(deps): update dependency wrangler to v4.172.1 (#498)",
-        "fix(bootc-migrate): guide users through the Secure Boot key screen and skip counting unimported data (#490)",
-        "chore(ci): remove the optional Cloudflare upload from the ISO build (#497)",
-        "ci(linux): retry test tool downloads when the network drops (#476)",
-        "docs: list the real download files in the project overview (#506)",
-        "ci(windows): report audit source drift instead of failing on it (#500)",
-        "docs(linux): stop saying releases ship the Linux bundle (#508)",
-        "chore(deps): update quay.io/fedora/fedora:45 docker digest to 880882b (#511)",
-        "ci(linux): stop saying releases attach SHA256SUMS in build summary (#510)",
-        "docs: document the TUI test driver check in the testing guide (#516)",
-        "fix(bootc-migrate): spare TPM slots bound by a signed policy or pcrlock (#519)",
-        "fix(bootc-migrate): wipe the temporary TPM slot only after the boot order change succeeds (#520)",
-        "fix: let missed Secure Boot approval show again (#518)",
-        "docs: say Universal Blue Bluefin images are supported as sources to move from (#521)",
-        "docs: say older Universal Blue Bluefin systems can be migrated from (#523)"
-      ],
-      "files_changed": [
-        ".acmm.yml",
-        ".agent/boundaries.yml",
-        ".claude/settings.json",
-        ".claude/skills/check-review-feedback/SKILL.md",
-        ".editorconfig",
-        ".github/ISSUE_TEMPLATE/media-writer.md",
-        ".github/labeler.yml",
-        ".github/prompts/README.md",
-        ".github/prompts/ci-triage.md",
-        ".github/prompts/docs-update.md",
-        ".github/prompts/release-prep.md",
-        ".github/prompts/screenshots-refresh.md",
-        ".github/pull_request_template.md",
-        ".github/scripts/test_collect_screenshots.py",
-        ".github/workflows/actionlint.yml",
-        ".github/workflows/actions-security.yml",
-        ".github/workflows/actions.lock",
-        ".github/workflows/ai-audit.yml",
-        ".github/workflows/bootc-migrate-ci.yml",
-        ".github/workflows/bootc-migrate-e2e-single.yml",
-        ".github/workflows/bootc-migrate-e2e-tests.yml",
-        ".github/workflows/catalog.yml",
-        ".github/workflows/ci-alert.yml",
-        ".github/workflows/govulncheck.yml",
-        ".github/workflows/helper.yml",
-        ".github/workflows/iso-builder-catalog-refresh.yml",
-        ".github/workflows/iso-builder-ci-reaper.yml",
-        ".github/workflows/iso-builder-ci.yml",
-        ".github/workflows/iso-builder-strict-reuse.yml",
-        ".github/workflows/linux.yml",
-        ".github/workflows/macos-bootsahi-app-build.yml",
-        ".github/workflows/macos-bootstrap-boot.yml",
-        ".github/workflows/macos-build-bootstrap-image.yml",
-        ".github/workflows/macos-move.yml",
-        ".github/workflows/macos-selftest.yml",
-        ".github/workflows/nightly-compliance.yml",
-        ".github/workflows/release.yml",
-        ".github/workflows/screenshots.yml",
-        ".github/workflows/scripts.yml",
-        ".github/workflows/ste.yml"
-      ]
-    },
     {
       "owner": "whelanh",
       "repo": "tromso_x",
@@ -354,7 +287,7 @@
         "Still trying to get a bootable ghcr.io image",
         "docs: create AGENTS.md with project guidelines and build troubleshooting procedures",
         "docs: add build status tracking and next steps documentation",
-        "oci: adopt Dakota self-contained pattern — no parent OCI, simple /usr/etc merge, podman squash-and-push",
+        "oci: adopt Dakota self-contained pattern \u2014 no parent OCI, simple /usr/etc merge, podman squash-and-push",
         "docs: update AGENTS.md, BUILD-STATUS.md, README.md to reflect Dakota self-contained pattern",
         "bootc first-boot fixes: aurora-sysusers service, /var/home tmpfiles, useradd defaults",
         "fix: remove HOME=/var/home from /etc/default/useradd",
@@ -1577,23 +1510,6 @@
       "classification": "contribution-vehicle",
       "archived": false,
       "html_url": "https://github.com/sideeffffect/tunaOS",
-      "commit_subjects": [],
-      "files_changed": []
-    },
-    {
-      "owner": "projectbluefin",
-      "repo": "fisherman",
-      "full_name": "projectbluefin/fisherman",
-      "upstream_repo": "fisherman",
-      "branch": "dev",
-      "fork_date": "2026-05-28T05:49:37Z",
-      "last_push": "2026-09-08T03:03:03Z",
-      "ahead_by": null,
-      "behind_by": null,
-      "compare_status": "unavailable",
-      "classification": "archived",
-      "archived": true,
-      "html_url": "https://github.com/projectbluefin/fisherman",
       "commit_subjects": [],
       "files_changed": []
     }

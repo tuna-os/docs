@@ -136,6 +136,7 @@ export async function collectDownstreamSnapshot({
           html_url: `https://github.com/${org}/${repoName}`,
           status: 'unavailable',
           forks_count: null,
+          excluded_count: null,
           summary: null,
         });
         continue;
@@ -149,6 +150,7 @@ export async function collectDownstreamSnapshot({
         html_url: `https://github.com/${org}/${repoName}`,
         status: 'unavailable',
         forks_count: null,
+        excluded_count: null,
         summary: null,
       });
       continue;
@@ -165,6 +167,7 @@ export async function collectDownstreamSnapshot({
         html_url: repoInfo.html_url ?? `https://github.com/${org}/${repoName}`,
         status: 'unavailable',
         forks_count: null,
+        excluded_count: null,
         summary: null,
       });
       continue;
@@ -172,10 +175,14 @@ export async function collectDownstreamSnapshot({
 
     availableRepos += 1;
     const repoForks = [];
+    let excludedCount = 0;
     for (const fork of rawForks) {
       const owner = fork.owner?.login ?? '';
       const fullName = fork.full_name ?? `${owner}/${fork.name}`;
-      if (!owner || isExcludedTarget(owner, fullName, curated)) continue;
+      if (!owner || isExcludedTarget(owner, fullName, curated)) {
+        excludedCount += 1;
+        continue;
+      }
 
       const branch =
         branchOverrides.get(`${repoName.toLowerCase()}:${fullName.toLowerCase()}`) ??
@@ -250,6 +257,7 @@ export async function collectDownstreamSnapshot({
       html_url: repoInfo.html_url ?? `https://github.com/${org}/${repoName}`,
       status: 'available',
       forks_count: repoInfo.forks_count ?? rawForks.length,
+      excluded_count: excludedCount,
       summary: summarizeRepoForks(repoForks),
     });
   }

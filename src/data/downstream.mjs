@@ -318,19 +318,20 @@ export function validateDownstreamFeed(feed) {
   }
 
   for (const repo of feed.repos) {
-    assertKeys(repo, ['repo', 'default_branch', 'html_url', 'status', 'forks_count', 'summary'], 'repo');
+    assertKeys(repo, ['repo', 'default_branch', 'html_url', 'status', 'forks_count', 'excluded_count', 'summary'], 'repo');
     assertNonEmptyString(repo.repo, 'repo.repo');
     assertNonEmptyString(repo.html_url, 'repo.html_url');
     if (repo.status !== 'available' && repo.status !== 'unavailable') {
       throw new Error('Invalid repo.status');
     }
     if (repo.status === 'unavailable') {
-      if (repo.default_branch !== null || repo.forks_count !== null || repo.summary !== null) {
+      if (repo.default_branch !== null || repo.forks_count !== null || repo.excluded_count !== null || repo.summary !== null) {
         throw new Error('Unavailable repo must not zero-fill counts');
       }
     } else {
       assertNonEmptyString(repo.default_branch, 'repo.default_branch');
       assertNonNegativeInt(repo.forks_count, 'repo.forks_count');
+      assertNonNegativeInt(repo.excluded_count, 'repo.excluded_count');
       assertKeys(
         repo.summary,
         ['total_active', 'diverged', 'contribution_vehicles', 'unavailable', 'archived'],

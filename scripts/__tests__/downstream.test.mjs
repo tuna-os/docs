@@ -177,6 +177,11 @@ const brokenRepo = snapshot.repos.find((r) => r.repo === 'broken-repo');
 assert.equal(brokenRepo.status, 'unavailable');
 assert.equal(brokenRepo.summary, null);
 
+// Forks hidden by excluded_owners/opt_out are counted, so forks_count reconciles.
+assert.equal(snapshot.repos.find((r) => r.repo === 'tunaOS').excluded_count, 2);
+assert.equal(snapshot.repos.find((r) => r.repo === 'installer').excluded_count, 0);
+assert.equal(snapshot.repos.find((r) => r.repo === 'broken-repo').excluded_count, null);
+
 // tunaOS repo counts: 1 diverged, 1 contribution-vehicle, 1 unavailable, 1 archived.
 const tunaOsRepo = snapshot.repos.find((r) => r.repo === 'tunaOS');
 assert.deepEqual(tunaOsRepo.summary, {
