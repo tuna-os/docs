@@ -79,6 +79,26 @@ from `services/countme/src/allowlist.json` in tuna-os/tunaos. When supported
 images change, regenerate it with `node scripts/sync-adoption-categories.mjs`
 and the path to that file. The proxy rejects new categories until you update the website allowlist.
 
+## Contributor metrics
+
+The [adoption dashboard](/metrics#contributors) also shows how many unique
+humans contribute each month across public `tuna-os` repositories.
+
+- **What counts:** Each unique human account on GitHub with a pull request
+  that merged in that UTC month. This includes all public `tuna-os`
+  repositories, forks, and archived projects. It ignores pull requests that did
+  not merge and commits from upstream forks.
+- **Bot and agent filter:** GitHub App accounts (`[bot]` or API type `Bot`)
+  and `-bot` logins stay in a separate table. Known automation and AI-agent
+  accounts (`tuna-reef-hive`, `hanthor-hive-agent`, `dependabot`, `renovate`,
+  and `github-actions`) stay separate too. They never enter human totals.
+- **Snapshot schedule and privacy:** `scripts/build-contributor-metrics.mjs`
+  writes `src/data/contributor-metrics.json` every Monday at 06:00 UTC through
+  `.github/workflows/update-contributors.yml`. Browsers read the static file
+  with no GitHub API calls and no tokens. The page adds no cookies or visitor
+  analytics. Snapshots older than eight days show a stale warning, and missing
+  data shows as `Unavailable`.
+
 ## Release downloads
 
 The [adoption dashboard](/metrics#downloads) also shows download counts from the

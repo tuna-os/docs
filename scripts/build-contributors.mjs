@@ -12,61 +12,15 @@
 // and a curated blocklist of automation + AI-agent accounts. Extend
 // EXTRA_BOT_LOGINS below when a new bot shows up on the wall.
 import {writeFileSync} from 'node:fs';
+import {
+  isHumanContributor as isHumanAccount,
+  parseExtraBotLogins,
+} from '../src/data/contributor-metrics.mjs';
 
-const BLOCKED_EXACT = new Set(
-  [
-    // dependency / CI automation
-    'renovate',
-    'renovate-bot',
-    'dependabot',
-    'github-actions',
-    'codecov',
-    'codecov-io',
-    'mergify',
-    'mergify-bot',
-    'bors',
-    'bors-bot',
-    'greenkeeper',
-    'greenkeeper-bot',
-    'allcontributors',
-    'all-contributors',
-    'pre-commit-ci',
-    'semantic-release-bot',
-    // AI coding agents that open PRs under their own login
-    'claude',
-    'claude-bot',
-    'claude-code-bot',
-    'copilot',
-    'copilot-sweeper',
-    'sweep',
-    'sweep-bot',
-    'devin',
-    'devin-ai',
-    'cursor',
-    'cursor-bot',
-    'codex',
-    'gemini-cli',
-    'goose',
-    'aider',
-    'opencode',
-    'kilocode',
-    'antigravity',
-    ...(process.env.EXTRA_BOT_LOGINS ?? '')
-      .split(',')
-      .map((s) => s.trim().toLowerCase())
-      .filter(Boolean),
-  ].map((s) => s.toLowerCase()),
-);
+const EXTRA_BOT_LOGINS = parseExtraBotLogins(process.env.EXTRA_BOT_LOGINS);
 
 export function isHumanContributor(login, type) {
-  if (!login || typeof login !== 'string') return false;
-  const lower = login.toLowerCase();
-  if (type === 'Bot') return false;
-  if (lower.endsWith('[bot]')) return false;
-  if (BLOCKED_EXACT.has(lower)) return false;
-  // Defensive: <name>-bot / <name>[bot] variants not in the list above.
-  if (/-bot$/.test(lower)) return false;
-  return true;
+  return isHumanAccount(login, type, EXTRA_BOT_LOGINS);
 }
 
 export function mergeContributors(perRepo) {

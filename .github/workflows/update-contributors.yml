@@ -32,8 +32,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           node scripts/build-contributors.mjs
+          node scripts/build-contributor-metrics.mjs
           node scripts/__tests__/contributors-wall.test.mjs
           node scripts/__tests__/contributors-data.test.mjs
+          node scripts/__tests__/contributor-metrics.test.mjs
+          node scripts/__tests__/contributor-metrics-data.test.mjs
           node scripts/build-downstream.mjs
           node scripts/__tests__/downstream.test.mjs
           node scripts/__tests__/downstream-data.test.mjs
@@ -47,6 +50,7 @@ jobs:
           delete-branch: true
           add-paths: |
             src/data/contributors.json
+            src/data/contributor-metrics.json
             src/data/downstream-forks.json
           commit-message: 'chore: refresh merged-PR contributor credits'
           title: 'chore: refresh merged-PR contributor credits'
