@@ -1,0 +1,36 @@
+# Audits the production dependency tree in package-lock.json for known
+# advisories. Fails on high/critical findings, except the explicit allowlist
+# in scripts/npm-audit-gate.mjs (websocket-driver: sockjs, pulled in by
+# webpack-dev-server, pins a vulnerable release until it allows a fixed one).
+
+name: npm audit
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/npm-audit-gate.mjs'
+      - '.github/workflows/npm-audit.yml'
+  schedule:
+    - cron: '0 7 * * 1'  # weekly, Mondays 07:00 UTC
+  workflow_dispatch:
+
+jobs:
+  audit:
+    name: npm audit (high, production)
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '26'
+
+      - name: Run npm audit
+        run: node scripts/npm-audit-gate.mjs
