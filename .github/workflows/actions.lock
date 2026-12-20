@@ -30,6 +30,9 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
         - 'actions/setup-python@v7.1.0'
+    '.github/workflows/npm-audit.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-node@v7.2.0'
     '.github/workflows/sync-org-docs.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
