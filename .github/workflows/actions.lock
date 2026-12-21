@@ -65,6 +65,11 @@ dependencies:
         commit: 'sha1-9000827ccba6bdab643e8b6fd33ac0654aef8333'
         owner_id: 44036562
         repo_id: 192626254
+    'actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea':
+        ref: 'v7.0.1'
+        commit: 'sha1-60a0d83039c74a4aee543508d2ffcb1c3799cdea'
+        owner_id: 44036562
+        repo_id: 205262760
     'actions/setup-node@v7.2.0':
         ref: 'v7.2.0'
         commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
@@ -85,6 +90,8 @@ dependencies:
         commit: 'sha1-5a1091511ad55cbe89839c7260b706298ca349f7'
         owner_id: 8226205
         repo_id: 200299178
+        uses:
+            - 'actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea'
     'flatpak/flatpak-github-actions@v6.8':
         ref: 'v6.8'
         commit: 'sha1-79327416609af08178ad73b352877e51450790b3'
