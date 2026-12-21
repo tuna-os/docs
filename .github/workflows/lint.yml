@@ -218,7 +218,14 @@ jobs:
           done
 
       - name: Run frontend data unit tests
-        run: npm run test:unit
+        run: npm run test:unit -- --coverage
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@5a1091511ad55cbe89839c7260b706298ca349f7 # v5.5.1
+        with:
+          files: coverage/lcov.info
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: true
 
       - name: Check documented install commands
         run: npm run check-install-commands
