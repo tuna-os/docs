@@ -73,7 +73,7 @@ jobs:
               case "$f" in
                 docs/* | scripts/* | worker/* | src/* | package.json | package-lock.json | \
                 vitest.config.mts | sidebars.ts | justfile | .github/scripts/* | .markdownlint-budget | \
-                .github/workflows/lint.yml) lint=true ;;
+                .github/workflows/*) lint=true ;;
                 */*) ;;
                 *.md) lint=true ;;
               esac

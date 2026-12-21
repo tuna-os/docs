@@ -19,7 +19,7 @@ REQUIREMENT = re.compile(
 )
 INSTALL = re.compile(
     r"(?:^|[;&|]\s*|\b)(?:python3?\s+-m\s+)?pip3?\s+install\b"
-    r"|(?:^|[;&|]\s*)npm\s+(?:install|i|ci)\b"
+    r"|(?:^|[;&|]\s*)npm\s+(?:install|i|ci|exec)\b"
     r"|(?:^|[;&|]\s*)npx\s+\S"
 )
 
@@ -131,6 +131,17 @@ def exact_pip_version(spec: str) -> bool:
             spec,
         )
     )
+
+
+def run_directory(root: Path, job: dict, step: dict) -> Path:
+    defaults = job.get("defaults") or {}
+    run_defaults = defaults.get("run") or {}
+    directory = (
+        step.get("working-directory")
+        or run_defaults.get("working-directory")
+        or "."
+    )
+    return root / str(directory)
 
 
 def npm_package_name(spec: str) -> str:
@@ -248,12 +259,7 @@ def check_npm_command(
             package = packages[0]
             if exact_npm_version(package):
                 return []
-            directory = Path(
-                step.get("working-directory")
-                or job.get("defaults", {}).get("run", {}).get("working-directory")
-                or "."
-            )
-            lock_path = root / directory / "package-lock.json"
+            lock_path = root / "package-lock.json"
             prior_ci = any(
                 isinstance(previous, dict)
                 and "run" in previous
@@ -274,17 +280,51 @@ def check_npm_command(
         command = words[index + 1]
         args = words[index + 2 :]
         if command == "ci":
-            directory = Path(
-                step.get("working-directory")
-                or job.get("defaults", {}).get("run", {}).get("working-directory")
-                or "."
-            )
             if not any(
-                (root / directory / filename).is_file()
+                (root / filename).is_file()
                 for filename in ("package-lock.json", "npm-shrinkwrap.json")
             ):
-                return [f"npm ci in {directory} has no committed lockfile"]
+                return [f"npm ci in {root} has no committed lockfile"]
             return []
+        if command == "exec":
+            packages = []
+            index = 0
+            while index < len(args):
+                arg = args[index]
+                if arg == "--":
+                    if not packages:
+                        package = next(
+                            (
+                                candidate
+                                for candidate in args[index + 1 :]
+                                if not candidate.startswith("-")
+                            ),
+                            None,
+                        )
+                        if package:
+                            packages.append(package)
+                    break
+                if arg in {"--package", "-p"}:
+                    if index + 1 < len(args):
+                        packages.append(args[index + 1])
+                        index += 2
+                        continue
+                elif arg.startswith("--package="):
+                    packages.append(arg.split("=", 1)[1])
+                elif not arg.startswith("-"):
+                    packages.append(arg)
+                index += 1
+            if not packages:
+                return []
+            if level == 1:
+                return [
+                    f"npm exec can install {', '.join(packages)} at run time; use npm ci and a local executable"
+                ]
+            return [
+                f"{spec} is executed with no exact version"
+                for spec in packages
+                if not exact_npm_version(spec)
+            ]
         if command in {"install", "i"}:
             if level == 1:
                 return ["a privileged job must use npm ci from a committed lockfile"]
@@ -318,12 +358,15 @@ def check(workflow_dir: Path, root: Path | None = None) -> list[str]:
                 for line_number, text in install_lines(str(step["run"])):
                     if re.search(
                         r"(?:^|[;&|]\s*)npm\s+(?:install|i|ci)\b|"
+                        r"(?:^|[;&|]\s*)npm\s+exec\b|"
                         r"(?:^|[;&|]\s*)npx\s+\S",
                         text,
                     ):
-                        messages = check_npm(text, level, repo_root, job, step, step_index)
+                        directory = run_directory(repo_root, job, step)
+                        messages = check_npm(text, level, directory, job, step, step_index)
                     else:
-                        messages = check_pip(text, level, repo_root)
+                        directory = run_directory(repo_root, job, step)
+                        messages = check_pip(text, level, directory)
                     for message in messages:
                         findings.append(
                             f"{path.name}: jobs.{job_name}.steps[{step_index}] "

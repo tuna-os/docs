@@ -1,5 +1,7 @@
+import re
 import subprocess
 import sys
+from fnmatch import fnmatch
 from pathlib import Path
 
 
@@ -130,6 +132,31 @@ jobs:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def test_secret_job_rejects_unpinned_npm_exec_package(tmp_path):
+    workflow = """\
+jobs:
+  deploy:
+    steps:
+      - run: npm exec --yes --package=foo@latest -- foo
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+"""
+    result = run_check(tmp_path, workflow, "--strict")
+    assert result.returncode == 1
+    assert "foo@latest" in result.stdout + result.stderr
+
+
+def test_unprivileged_npm_exec_accepts_exact_package_version(tmp_path):
+    workflow = """\
+jobs:
+  build:
+    steps:
+      - run: npm exec --yes --package=foo@1.2.3 -- foo
+"""
+    result = run_check(tmp_path, workflow, "--strict")
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def test_pip_in_secret_job_requires_hashes_for_every_requirement(tmp_path):
     workflow = """\
 jobs:
@@ -144,6 +171,52 @@ jobs:
         workflow,
         "--strict",
         requirements="pytest==8.4.2\n",
+    )
+    assert result.returncode == 1
+    assert "no SHA-256 for every requirement" in result.stdout + result.stderr
+
+
+def test_pip_requirements_resolve_from_step_working_directory(tmp_path):
+    workflow = """\
+jobs:
+  deploy:
+    steps:
+      - run: python3 -m pip install --require-hashes -r requirements.txt
+        working-directory: subdir
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+"""
+    (tmp_path / "subdir").mkdir()
+    (tmp_path / "subdir" / "requirements.txt").write_text("pytest>=8.4\n")
+    result = run_check(
+        tmp_path,
+        workflow,
+        "--strict",
+        requirements="pytest==8.4.2 --hash=sha256:0123456789abcdef\n",
+    )
+    assert result.returncode == 1
+    assert "no SHA-256 for every requirement" in result.stdout + result.stderr
+
+
+def test_pip_requirements_resolve_from_job_working_directory(tmp_path):
+    workflow = """\
+jobs:
+  deploy:
+    defaults:
+      run:
+        working-directory: subdir
+    steps:
+      - run: python3 -m pip install --require-hashes -r requirements.txt
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+"""
+    (tmp_path / "subdir").mkdir()
+    (tmp_path / "subdir" / "requirements.txt").write_text("pytest>=8.4\n")
+    result = run_check(
+        tmp_path,
+        workflow,
+        "--strict",
+        requirements="pytest==8.4.2 --hash=sha256:0123456789abcdef\n",
     )
     assert result.returncode == 1
     assert "no SHA-256 for every requirement" in result.stdout + result.stderr
@@ -172,3 +245,12 @@ def test_report_only_returns_success_for_findings(tmp_path):
     result = run_check(tmp_path, workflow)
     assert result.returncode == 0
     assert "outside the #1037 rule" in result.stdout
+
+
+def test_workflow_changes_select_lint_job():
+    workflow = (ROOT / ".github" / "workflows" / "lint.yml").read_text()
+    lint_selection = workflow.split("case \"$f\" in", 1)[1].split("esac", 1)[0]
+    match = re.search(r"(?m)^\s*(\.github/workflows/\S+)\)\s+lint=true", lint_selection)
+    assert match
+    workflow_pattern = match.group(1)
+    assert fnmatch(".github/workflows/workers-build.yml", workflow_pattern)
