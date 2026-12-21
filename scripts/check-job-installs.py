@@ -97,15 +97,21 @@ def requirement_mode(path: Path) -> str:
 
 def install_lines(run: str) -> list[tuple[int, str]]:
     found = []
-    for number, line in enumerate(run.splitlines(), 1):
+    lines = run.splitlines()
+    index = 0
+    while index < len(lines):
+        number = index + 1
+        line = lines[index]
         stripped = line.strip()
         if not stripped or stripped.startswith("#"):
+            index += 1
             continue
-        if found and found[-1][1].rstrip().endswith("\\"):
-            old_number, old_line = found[-1]
-            found[-1] = (old_number, old_line.rstrip()[:-1] + " " + stripped)
-        elif INSTALL.search(line):
+        while line.rstrip().endswith("\\") and index + 1 < len(lines):
+            line = line.rstrip()[:-1] + " " + lines[index + 1].strip()
+            index += 1
+        if INSTALL.search(line):
             found.append((number, line))
+        index += 1
     return found
 
 

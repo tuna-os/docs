@@ -74,6 +74,22 @@ jobs:
     assert "use npm ci" in result.stdout + result.stderr
 
 
+def test_secret_job_rejects_npm_install_split_across_continuation(tmp_path):
+    workflow = """\
+jobs:
+  deploy:
+    steps:
+      - run: |
+          npm \\
+            install evil
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+"""
+    result = run_check(tmp_path, workflow, "--strict")
+    assert result.returncode == 1
+    assert "use npm ci" in result.stdout + result.stderr
+
+
 def test_secret_job_rejects_indented_npx_in_multiline_run(tmp_path):
     workflow = """\
 jobs:
