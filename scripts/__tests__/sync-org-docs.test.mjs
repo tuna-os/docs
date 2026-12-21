@@ -214,6 +214,18 @@ test('keeps real HTML elements, closing tags and code', () => {
   assert.equal(sanitizeHtml(md), md);
 });
 
+test('preserves the img tag and attributes from a picture block', () => {
+  const src = '<picture><source srcset="dark.png"><img src="light.png" alt="Logo"></picture>\n';
+  assert.equal(sanitizeHtml(src), '<img src="light.png" alt="Logo" />\n');
+});
+
+test('does not rewrite picture or aligned div markup in code', () => {
+  const fenced = '```html\n<picture><img src="x.png" alt="X"></picture>\n<div align="center">\n```\n';
+  const inline = '`<picture><img src="x.png" alt="X"></picture> <div align="center">`';
+  assert.equal(sanitizeHtml(fenced), fenced);
+  assert.equal(sanitizeHtml(inline), inline);
+});
+
 test('splits one-line details/summary across lines', () => {
   const out = sanitizeHtml('<details><summary>More</summary>\n\ntext\n\n</details>\n');
   assert.match(out, /<details>\n<summary>More<\/summary>/);
