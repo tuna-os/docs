@@ -34,11 +34,20 @@ def job_level(job: dict, workflow: dict) -> int:
     ):
         return 1
 
-    text = yaml.safe_dump(job, default_flow_style=False)
+    text = yaml.safe_dump(
+        {"workflow_env": workflow.get("env"), "job": job},
+        default_flow_style=False,
+    )
     if re.search(r"secrets\s*:\s*inherit\b", text):
         return 1
-    secrets = re.findall(r"secrets\.([A-Za-z_][A-Za-z0-9_-]*)", text)
-    return 1 if any(name.upper() != "GITHUB_TOKEN" for name in secrets) else 2
+    for match in re.finditer(
+        r"\bsecrets\s*(?:\.\s*([A-Za-z_][A-Za-z0-9_-]*)|\[\s*([^\]]+)\s*\])",
+        text,
+    ):
+        name = (match.group(1) or match.group(2)).strip().strip("'\"")
+        if name.upper() != "GITHUB_TOKEN":
+            return 1
+    return 2
 
 
 def requirement_mode(path: Path) -> str:
@@ -89,13 +98,6 @@ def install_lines(run: str) -> list[tuple[int, str]]:
         elif INSTALL.search(line):
             found.append((number, line))
     return found
-
-
-def shell_words(line: str) -> list[str]:
-    try:
-        return shlex.split(line, comments=True)
-    except ValueError:
-        return line.split()
 
 
 def shell_commands(text: str) -> list[list[str]]:
@@ -154,9 +156,6 @@ def npm_package_name(spec: str) -> str:
 
 
 def pip_arguments(words: list[str]) -> list[str] | None:
-    for stop in ("&&", "||", "|", ";", "&"):
-        if stop in words:
-            words = words[: words.index(stop)]
     for index, word in enumerate(words):
         if word in {"pip", "pip3"} and words[index + 1 : index + 2] == ["install"]:
             return words[index + 2 :]
@@ -169,10 +168,15 @@ def pip_arguments(words: list[str]) -> list[str] | None:
 
 
 def check_pip(text: str, level: int, root: Path) -> list[str]:
-    args = pip_arguments(shell_words(text))
-    if args is None:
-        return []
+    findings = []
+    for words in shell_commands(text):
+        args = pip_arguments(words)
+        if args is not None:
+            findings.extend(check_pip_arguments(args, level, root))
+    return findings
 
+
+def check_pip_arguments(args: list[str], level: int, root: Path) -> list[str]:
     require_hashes = "--require-hashes" in args
     files = []
     packages = []

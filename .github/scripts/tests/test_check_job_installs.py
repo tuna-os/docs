@@ -106,6 +106,34 @@ jobs:
     assert "use npm ci" in result.stdout + result.stderr
 
 
+def test_workflow_secret_environment_makes_job_privileged(tmp_path):
+    workflow = """\
+env:
+  TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+jobs:
+  build:
+    steps:
+      - run: npm install markdownlint-cli@0.49.1
+"""
+    result = run_check(tmp_path, workflow, "--strict")
+    assert result.returncode == 1
+    assert "use npm ci" in result.stdout + result.stderr
+
+
+def test_indexed_secret_reference_makes_job_privileged(tmp_path):
+    workflow = """\
+jobs:
+  build:
+    env:
+      TOKEN: ${{ secrets['DEPLOY_TOKEN'] }}
+    steps:
+      - run: npm install markdownlint-cli@0.49.1
+"""
+    result = run_check(tmp_path, workflow, "--strict")
+    assert result.returncode == 1
+    assert "use npm ci" in result.stdout + result.stderr
+
+
 def test_github_token_only_does_not_make_job_privileged(tmp_path):
     workflow = """\
 jobs:
@@ -238,6 +266,25 @@ jobs:
         requirements="pytest==8.4.2 --hash=sha256:0123456789abcdef\n",
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_pip_checks_every_chained_install(tmp_path):
+    workflow = """\
+jobs:
+  deploy:
+    steps:
+      - run: python3 -m pip install --require-hashes -r requirements.txt && python3 -m pip install evil
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+"""
+    result = run_check(
+        tmp_path,
+        workflow,
+        "--strict",
+        requirements="pytest==8.4.2 --hash=sha256:0123456789abcdef\n",
+    )
+    assert result.returncode == 1
+    assert "must use pip --require-hashes" in result.stdout + result.stderr
 
 
 def test_report_only_returns_success_for_findings(tmp_path):
