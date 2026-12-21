@@ -4,6 +4,8 @@ import sys
 from fnmatch import fnmatch
 from pathlib import Path
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[3]
 CHECKER = ROOT / "scripts" / "check-job-installs.py"
@@ -233,6 +235,109 @@ jobs:
 """
     lockfile = '{"packages":{"node_modules/playwright":{"version":"1.0.0"}}}'
     result = run_check(tmp_path, workflow, "--strict", lockfile=lockfile)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+FOO_LOCKFILE = '{"packages":{"node_modules/foo":{"version":"1.2.3"}}}'
+
+
+@pytest.mark.parametrize(
+    "workflow",
+    [
+        pytest.param(
+            """\
+jobs:
+  build:
+    steps:
+      - run: npm ci
+        working-directory: subdir
+      - run: npx foo
+""",
+            id="step-working-directory",
+        ),
+        pytest.param(
+            """\
+jobs:
+  build:
+    defaults:
+      run:
+        working-directory: subdir
+    steps:
+      - run: npm ci
+      - run: npx foo
+        working-directory: .
+""",
+            id="job-default",
+        ),
+        pytest.param(
+            """\
+defaults:
+  run:
+    working-directory: subdir
+jobs:
+  build:
+    steps:
+      - run: npm ci
+      - run: npx foo
+        working-directory: .
+""",
+            id="workflow-default",
+        ),
+        pytest.param(
+            """\
+jobs:
+  build:
+    steps:
+      - run: cd subdir && npm ci
+      - run: npx foo
+""",
+            id="cd-before-npm-ci",
+        ),
+        pytest.param(
+            """\
+jobs:
+  build:
+    steps:
+      - run: npm ci --prefix subdir
+      - run: npx foo
+""",
+            id="npm-prefix",
+        ),
+        pytest.param(
+            """\
+jobs:
+  build:
+    steps:
+      - run: npm ci
+      - run: cd subdir && npx foo
+""",
+            id="cd-before-npx",
+        ),
+    ],
+)
+def test_npx_rejects_npm_ci_from_another_directory(tmp_path, workflow):
+    (tmp_path / "subdir").mkdir()
+    (tmp_path / "subdir" / "package-lock.json").write_text("{}")
+    result = run_check(tmp_path, workflow, "--strict", lockfile=FOO_LOCKFILE)
+    assert result.returncode == 1
+    assert "npx foo runs the newest upload" in result.stdout + result.stderr
+
+
+def test_npx_accepts_npm_ci_from_the_same_subdirectory(tmp_path):
+    workflow = """\
+defaults:
+  run:
+    working-directory: subdir
+jobs:
+  build:
+    steps:
+      - run: npm ci
+      - run: npx foo
+        working-directory: ./subdir/
+"""
+    (tmp_path / "subdir").mkdir()
+    (tmp_path / "subdir" / "package-lock.json").write_text(FOO_LOCKFILE)
+    result = run_check(tmp_path, workflow, "--strict", lockfile=False)
     assert result.returncode == 0, result.stdout + result.stderr
 
 

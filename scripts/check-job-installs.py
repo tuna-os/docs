@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shlex
 import sys
@@ -22,6 +23,8 @@ INSTALL = re.compile(
     r"|(?:^|[;&|]\s*)\s*(?:sudo\s+)?npm\s+(?:install|i|add|ci|exec)\b"
     r"|(?:^|[;&|]\s*)\s*npx\s+\S"
 )
+NPM_CI = re.compile(r"(?:^|[;&|]\s*)npm\s+ci\b((?:\\\n|[^;&|\n])*)")
+CHANGES_DIRECTORY = re.compile(r"\b(?:cd|pushd)\s")
 
 
 def job_level(job: dict, workflow: dict) -> int:
@@ -150,15 +153,22 @@ def exact_pip_version(spec: str) -> bool:
     )
 
 
-def run_directory(root: Path, job: dict, step: dict) -> Path:
-    defaults = job.get("defaults") or {}
-    run_defaults = defaults.get("run") or {}
-    directory = (
-        step.get("working-directory")
-        or run_defaults.get("working-directory")
-        or "."
+def run_directory(root: Path, workflow: dict, job: dict, step: dict) -> Path:
+    directory = step.get("working-directory")
+    for scope in (job, workflow):
+        run_defaults = (scope.get("defaults") or {}).get("run") or {}
+        directory = directory or run_defaults.get("working-directory")
+    return Path(os.path.normpath(root / str(directory or ".")))
+
+
+def installs_in_step_directory(run: str) -> bool:
+    """Return whether npm ci installs in the step's own working directory."""
+    if CHANGES_DIRECTORY.search(run):
+        return False
+    return any(
+        not re.search(r"(?:^|\s)(?:--prefix|-C)\b", match.group(1))
+        for match in NPM_CI.finditer(run)
     )
-    return root / str(directory)
 
 
 def npm_package_name(spec: str) -> str:
@@ -275,7 +285,7 @@ def check_pip_arguments(args: list[str], level: int, root: Path) -> list[str]:
 
 
 def check_npm_command(
-    words: list[str], level: int, root: Path, job: dict, step: dict, step_index: int
+    words: list[str], level: int, root: Path, run: str, ci_directories: set[Path]
 ) -> list[str]:
     if "npx" in words:
         args = words[words.index("npx") + 1 :]
@@ -301,12 +311,7 @@ def check_npm_command(
             if exact_npm_version(package):
                 return []
             lock_path = root / "package-lock.json"
-            prior_ci = any(
-                isinstance(previous, dict)
-                and "run" in previous
-                and re.search(r"(?:^|[;&|]\s*)npm\s+ci\b", str(previous["run"]))
-                for previous in (job.get("steps") or [])[:step_index]
-            )
+            prior_ci = root in ci_directories and not CHANGES_DIRECTORY.search(run)
             if prior_ci and lock_path.is_file():
                 lock = json.loads(lock_path.read_text(encoding="utf-8"))
                 package_name = npm_package_name(package)
@@ -368,11 +373,13 @@ def check(workflow_dir: Path, root: Path | None = None) -> list[str]:
             if not isinstance(job, dict):
                 continue
             level = job_level(job, document)
+            ci_directories = set()
             for step_index, step in enumerate(job.get("steps") or []):
                 if not isinstance(step, dict) or "run" not in step:
                     continue
-                for line_number, text in install_lines(str(step["run"])):
-                    directory = run_directory(repo_root, job, step)
+                run = str(step["run"])
+                directory = run_directory(repo_root, document, job, step)
+                for line_number, text in install_lines(run):
                     messages = []
                     for words in shell_commands(text):
                         pip_args = pip_arguments(words)
@@ -382,7 +389,7 @@ def check(workflow_dir: Path, root: Path | None = None) -> list[str]:
                             )
                         messages.extend(
                             check_npm_command(
-                                words, level, directory, job, step, step_index
+                                words, level, directory, run, ci_directories
                             )
                         )
                     for message in messages:
@@ -390,6 +397,8 @@ def check(workflow_dir: Path, root: Path | None = None) -> list[str]:
                             f"{path.name}: jobs.{job_name}.steps[{step_index}] "
                             f"(run line {line_number}): {message}"
                         )
+                if installs_in_step_directory(run):
+                    ci_directories.add(directory)
     return findings
 
 
