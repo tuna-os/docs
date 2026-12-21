@@ -383,6 +383,26 @@ jobs:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def test_wildcard_version_requirements_are_not_exact_pins(tmp_path):
+    workflow = """\
+jobs:
+  build:
+    steps:
+      - run: python3 -m pip install -r requirements.txt
+"""
+    result = run_check(
+        tmp_path,
+        workflow,
+        "--strict",
+        requirements="demo==1.2.*\n",
+    )
+    assert result.returncode == 1
+    assert (
+        "requirements.txt has an unpinned requirement"
+        in result.stdout + result.stderr
+    )
+
+
 def test_editable_vcs_requirement_is_not_mistaken_for_pinned(tmp_path):
     workflow = """\
 jobs:

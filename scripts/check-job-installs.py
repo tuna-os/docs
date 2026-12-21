@@ -74,6 +74,7 @@ def requirement_mode(path: Path) -> str:
         if match:
             current = {
                 "operator": match.group(2),
+                "version": match.group(3),
                 "hashed": "--hash=" in line,
             }
             entries.append(current)
@@ -86,7 +87,10 @@ def requirement_mode(path: Path) -> str:
         return "unpinned"
     if all(entry["hashed"] for entry in entries):
         return "hashed"
-    if all(entry["operator"] == "==" for entry in entries):
+    if all(
+        entry["operator"] == "==" and "*" not in entry["version"]
+        for entry in entries
+    ):
         return "pinned"
     return "unpinned"
 
