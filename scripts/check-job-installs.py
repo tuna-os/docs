@@ -288,6 +288,10 @@ def check_npm_command(
             return []
         if packages:
             package = packages[0]
+            if level == 1:
+                return [
+                    f"npx {package} can install at run time; use npm ci and a local executable"
+                ]
             if exact_npm_version(package):
                 return []
             lock_path = root / "package-lock.json"
