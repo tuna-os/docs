@@ -6,7 +6,12 @@ export default defineConfig({
     include: ['src/**/*.test.ts'],
     coverage: {
       provider: 'v8',
-      reporter: ['lcov'],
+      reporter: ['lcov', 'text-summary'],
+      // Raise the floor as coverage grows. Do not lower it to merge a change.
+      thresholds: {
+        lines: 63,
+        statements: 60,
+      },
     },
   },
 });

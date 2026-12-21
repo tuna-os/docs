@@ -230,13 +230,6 @@ jobs:
       - name: Check synced doc trees are reachable from the sidebar
         run: npm run check-sidebar-coverage
 
-      - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v5.5.1
-        with:
-          files: coverage/lcov.info
-          token: ${{ secrets.CODECOV_TOKEN }}
-          fail_ci_if_error: false
-
   link-check:
     needs: changes
     if: needs.changes.outputs.lint == 'true'
