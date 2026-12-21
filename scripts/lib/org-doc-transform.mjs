@@ -42,10 +42,13 @@ function sanitizeHtml(content) {
   // back onto ten upstream repos which would only regress the next time
   // somebody writes ordinary markdown.
   let c = content;
-  // Replace <picture>...</picture> blocks with just the img tag
-  c = c.replace(/<picture>[\s\S]*?<img\s[^>]*alt="([^"]*)"[^>]*>[\s\S]*?<\/picture>/gi, '![]');
-  // Remove align attributes on divs that confuse MDX
-  c = c.replace(/<div\s+align="[^"]*">/gi, '<div>');
+  c = onProse(c, (s) =>
+    s
+      // Keep the image and its attributes while dropping the <picture> wrapper.
+      .replace(/<picture>[\s\S]*?(<img\b[^>]*>)[\s\S]*?<\/picture>/gi, '$1')
+      // Remove align attributes on divs that confuse MDX.
+      .replace(/<div\s+align="[^"]*">/gi, '<div>'),
+  );
   // A link whose destination holds a `<placeholder>` host, such as
   // `[the address](https://corral.<tailnet>.ts.net)`, is correct GFM and a
   // dead link on GitHub too. The escape below turns `<tailnet>` into an entity
