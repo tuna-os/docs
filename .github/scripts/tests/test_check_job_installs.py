@@ -186,6 +186,61 @@ jobs:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def test_secret_job_rejects_unpinned_npx_package_equals_with_lockfile(tmp_path):
+    workflow = """\
+jobs:
+  deploy:
+    steps:
+      - run: npm ci
+      - run: npx --yes --package=foo@latest -- foo
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+"""
+    lockfile = '{"packages":{"node_modules/foo":{"version":"1.2.3"}}}'
+    result = run_check(tmp_path, workflow, "--strict", lockfile=lockfile)
+    assert result.returncode == 1
+    assert "foo@latest" in result.stdout + result.stderr
+
+
+def test_secret_job_rejects_unpinned_npx_package_short_option(tmp_path):
+    workflow = """\
+jobs:
+  deploy:
+    steps:
+      - run: npx --yes -p foo@latest -- foo
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+"""
+    result = run_check(tmp_path, workflow, "--strict")
+    assert result.returncode == 1
+    assert "foo@latest" in result.stdout + result.stderr
+
+
+def test_secret_job_rejects_unpinned_npx_separate_package_option(tmp_path):
+    workflow = """\
+jobs:
+  deploy:
+    steps:
+      - run: npx --yes --package foo@latest -- foo
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+"""
+    result = run_check(tmp_path, workflow, "--strict")
+    assert result.returncode == 1
+    assert "foo@latest" in result.stdout + result.stderr
+
+
+def test_unprivileged_npx_accepts_exact_package_version(tmp_path):
+    workflow = """\
+jobs:
+  build:
+    steps:
+      - run: npx --package=foo@1.2.3 -- foo
+"""
+    result = run_check(tmp_path, workflow, "--strict")
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def test_secret_job_rejects_unpinned_npm_exec_package(tmp_path):
     workflow = """\
 jobs:

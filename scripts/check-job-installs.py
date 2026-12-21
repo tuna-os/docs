@@ -172,6 +172,33 @@ def pip_arguments(words: list[str]) -> list[str] | None:
     return None
 
 
+def npm_package_specs(args: list[str]) -> tuple[list[str], list[str]]:
+    explicit = []
+    positional = []
+    command = []
+    index = 0
+    while index < len(args):
+        arg = args[index]
+        if arg == "--":
+            command = [
+                candidate
+                for candidate in args[index + 1 :]
+                if not candidate.startswith("-")
+            ][:1]
+            break
+        if arg in {"--package", "-p"}:
+            if index + 1 < len(args):
+                explicit.append(args[index + 1])
+                index += 2
+                continue
+        elif arg.startswith("--package="):
+            explicit.append(arg.split("=", 1)[1])
+        elif not arg.startswith("-"):
+            positional.append(arg)
+        index += 1
+    return explicit, positional or command
+
+
 def check_pip_arguments(args: list[str], level: int, root: Path) -> list[str]:
     require_hashes = "--require-hashes" in args
     files = []
@@ -242,9 +269,19 @@ def check_npm_command(
 ) -> list[str]:
     if "npx" in words:
         args = words[words.index("npx") + 1 :]
+        explicit, packages = npm_package_specs(args)
+        if explicit:
+            if level == 1:
+                return [
+                    f"npx can install {', '.join(explicit)} at run time; use npm ci and a local executable"
+                ]
+            return [
+                f"{spec} is executed with no exact version"
+                for spec in explicit
+                if not exact_npm_version(spec)
+            ]
         if "--no-install" in args:
             return []
-        packages = [arg for arg in args if not arg.startswith("-")]
         if packages:
             package = packages[0]
             if exact_npm_version(package):
@@ -277,33 +314,8 @@ def check_npm_command(
                 return [f"npm ci in {root} has no committed lockfile"]
             return []
         if command == "exec":
-            packages = []
-            index = 0
-            while index < len(args):
-                arg = args[index]
-                if arg == "--":
-                    if not packages:
-                        package = next(
-                            (
-                                candidate
-                                for candidate in args[index + 1 :]
-                                if not candidate.startswith("-")
-                            ),
-                            None,
-                        )
-                        if package:
-                            packages.append(package)
-                    break
-                if arg in {"--package", "-p"}:
-                    if index + 1 < len(args):
-                        packages.append(args[index + 1])
-                        index += 2
-                        continue
-                elif arg.startswith("--package="):
-                    packages.append(arg.split("=", 1)[1])
-                elif not arg.startswith("-"):
-                    packages.append(arg)
-                index += 1
+            explicit, packages = npm_package_specs(args)
+            packages = explicit or packages
             if not packages:
                 return []
             if level == 1:
