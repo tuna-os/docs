@@ -60,8 +60,8 @@ try {
 
   assert.deepEqual(
     findMissingDocs(new Set(['plain', 'component', 'nested/index', 'nested', 'missing']), docsDir),
-    ['missing'],
-    'doc ids resolve to .md, .mdx, or directory index files',
+    ['missing', 'nested'],
+    'doc ids must match a .md or .mdx file exactly',
   );
 } finally {
   rmSync(docsFixtureDir, {recursive: true, force: true});

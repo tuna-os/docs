@@ -122,8 +122,7 @@ function isReachable(slug, sidebarIds) {
 
 function findMissingDocs(sidebarIds, docsDir = DOCS_DIR) {
   return [...sidebarIds].filter((id) =>
-    !['.md', '.mdx'].some((ext) => existsSync(join(docsDir, `${id}${ext}`))) &&
-    !['.md', '.mdx'].some((ext) => existsSync(join(docsDir, id, `index${ext}`))),
+    !['.md', '.mdx'].some((ext) => existsSync(join(docsDir, `${id}${ext}`))),
   ).sort();
 }
 
@@ -172,7 +171,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     for (const id of missingDocs) {
       console.error(`  ${id}`);
     }
-    console.error('Each id must resolve to docs/<id>.md, docs/<id>.mdx, or docs/<id>/index.md(x).');
+    console.error('Each id must resolve to docs/<id>.md or docs/<id>.mdx.');
   }
   if (unreachable.length > 0) {
     console.error('The following synced docs/<slug>/ trees have files but no id reachable from sidebars.ts:');
