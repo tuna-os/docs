@@ -75,8 +75,5 @@ jobs:
       - name: Verify site accessibility audit
         run: npm run a11y
 
-      - name: Install Wrangler
-        run: npm install --global wrangler@4 # zizmor: ignore[adhoc-packages] major is pinned; a lockfile entry would change the build
-
       - name: Validate the Worker deployment
-        run: wrangler deploy --dry-run
+        run: npx --no-install wrangler deploy --dry-run
