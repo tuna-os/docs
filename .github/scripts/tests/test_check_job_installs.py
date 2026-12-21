@@ -771,3 +771,14 @@ def test_every_form_of_secret_access_makes_job_privileged(tmp_path, value):
     result = run_check(tmp_path, workflow, "--strict")
     assert result.returncode == 1
     assert "use npm ci" in result.stdout
+
+
+def test_this_repository_meets_the_install_policy():
+    result = subprocess.run(
+        [sys.executable, str(CHECKER), "--strict"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr

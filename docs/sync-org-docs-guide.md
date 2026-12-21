@@ -282,7 +282,7 @@ fourth line checks the synced pages again, as the workflow does after the fixes:
 ```bash
 node scripts/sync-org-docs.mjs
 mapfile -t synced < <( { git diff --name-only -- 'docs/**/*.md'; git ls-files --others --exclude-standard -- 'docs/**/*.md'; } | sort -u)
-[ "${#synced[@]}" -eq 0 ] || npx --yes markdownlint-cli@0.49.1 --fix "${synced[@]}" --disable MD034
+[ "${#synced[@]}" -eq 0 ] || npx --no-install markdownlint --fix "${synced[@]}" --disable MD034
 node scripts/sync-org-docs.mjs --recheck
 git diff --stat
 git diff -- docs/

@@ -60,7 +60,7 @@ just build         # run this whenever a change can affect the generated site
 | --- | --- |
 | `changes` | Nothing by itself — it reads the diff and decides which jobs below run. A job that its `if:` skips reports success |
 | `js-syntax` | Yes — `node --check` on every script, runs `scripts/__tests__/*.test.mjs`, `scripts/checks/*.mjs` and the Vitest data tests (`npm run test:unit`), plus `check-install-commands` and `check-sidebar-coverage` |
-| `python-tests` | Yes — the Flatpak Python unit tests under `.github/scripts/tests/` (`just test-python`) |
+| `python-tests` | Yes — the Flatpak Python unit tests under `.github/scripts/tests/` (`just test-python`), and the workflow install policy (`scripts/check-job-installs.py --strict`) |
 | `markdown-lint` | Against `.markdownlint-budget`, with `markdownlint-cli` pinned in the workflow. Synced `docs/<slug>/` trees (`scripts/synced-trees.mjs`) are not counted. `just lint` prints the same findings but does not compare them to the budget |
 | `link-check` | Yes — broken internal `.md` links fail the job |
 | `pinned-source` | The build-health source pin and the schemas copied from tuna-os/tunaOS. Runs only when those inputs change, and is not a required check |
