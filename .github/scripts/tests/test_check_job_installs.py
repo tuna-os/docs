@@ -634,3 +634,140 @@ def test_workflow_changes_select_lint_job():
     assert match
     workflow_pattern = match.group(1)
     assert fnmatch(".github/workflows/workers-build.yml", workflow_pattern)
+
+
+SECRET_ENV = """\
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+"""
+
+
+def one_step_workflow(command, privileged=False):
+    body = "".join(f"          {line}\n" for line in command.splitlines())
+    return (
+        "jobs:\n  build:\n    steps:\n      - run: |\n"
+        + body
+        + (SECRET_ENV if privileged else "")
+    )
+
+
+@pytest.mark.parametrize("privileged", [True, False])
+@pytest.mark.parametrize(
+    "command",
+    [
+        "if true; then npm install evil; fi",
+        "for i in 1 2; do npx evil; done",
+        "! npm install evil",
+        "{ npm install evil; }",
+        "CI=1 npm install evil",
+        "CI=1 npx evil",
+        "env CI=1 npm install evil",
+        "npm -g install evil",
+        "npm --global install evil",
+        "npm --prefix dir install evil",
+        "npm --prefix=dir install evil",
+        "npm -C dir --silent i evil",
+        "npm --registry https://example.com exec evil",
+        "npm --package=evil exec -- foo",
+        "npm x evil",
+        "npm isntall evil",
+        "sudo npx evil",
+        "sudo -E npm install evil",
+        "sudo -u root npm install evil",
+        "time npm install evil",
+        "timeout 60 npx evil",
+        "/usr/bin/npm install evil",
+        "(npm install evil)",
+        "x=$(npx evil)",
+        'x="$(npx evil)"',
+        'x="$(echo "$(npx evil)")"',
+        "x=`npx evil`",
+        'x="$(npx evil\n)"',
+        "diff <(npx evil) file",
+        "case $x in a) npm install evil ;; esac",
+        "echo a#b && npm install evil",
+        "echo '# title' && npm install evil",
+        "npm ci # don't resolve\nnpm install evil",
+        'bash -c "npm install evil"',
+        "npx evil --no-install",
+        "npx evil -p other@1.2.3",
+        "pip -q install evil",
+        "pip --proxy http://example.com install evil",
+        "sudo -H python3.12 -m pip install evil",
+        "x=$(pip3 install evil)",
+    ],
+)
+def test_finds_installs_in_every_shell_position(tmp_path, command, privileged):
+    workflow = one_step_workflow(command, privileged)
+    result = run_check(tmp_path, workflow, "--strict")
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "1 install site(s)" in result.stdout, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "echo npm install evil",
+        'echo "run npm install evil"',
+        "true # npm install evil",
+        "true # $(npx evil)",
+        "command -v npm",
+        "npm --silent run install",
+        "npm --prefix install run build",
+        "npm --version",
+        "npx --version",
+    ],
+)
+def test_ignores_commands_that_install_nothing(tmp_path, command):
+    result = run_check(tmp_path, one_step_workflow(command, True), "--strict")
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_npm_option_values_are_not_packages(tmp_path):
+    workflow = one_step_workflow("npm --prefix dir install --loglevel error foo@1.2.3")
+    result = run_check(tmp_path, workflow, "--strict")
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("command", ["npm --prefix sub ci", "npm ci -C sub"])
+def test_npm_ci_needs_a_lockfile_in_the_prefix_directory(tmp_path, command):
+    result = run_check(tmp_path, one_step_workflow(command), "--strict")
+    assert result.returncode == 1
+    assert "no committed lockfile" in result.stdout
+
+
+@pytest.mark.parametrize(
+    ("command", "accepted"),
+    [
+        ("npm ci", True),
+        ("if true; then npm ci; fi", True),
+        ("CI=1 npm ci", True),
+        ("npm --silent ci", True),
+        ("npm --prefix subdir ci", False),
+        ("npm --prefix=subdir ci", False),
+        ("echo npm ci", False),
+        ("true # && npm ci", False),
+    ],
+)
+def test_prior_npm_ci_is_found_like_any_other_command(tmp_path, command, accepted):
+    (tmp_path / "subdir").mkdir()
+    (tmp_path / "subdir" / "package-lock.json").write_text("{}")
+    workflow = one_step_workflow(command) + "      - run: npx foo\n"
+    result = run_check(tmp_path, workflow, "--strict", lockfile=FOO_LOCKFILE)
+    assert (result.returncode == 0) is accepted, result.stdout + result.stderr
+
+
+def test_pip_short_constraint_option_takes_a_file(tmp_path):
+    workflow = one_step_workflow("pip install foo==1.0 -c requirements.txt")
+    result = run_check(tmp_path, workflow, "--strict", requirements="bar==2.0\n")
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("value", ["toJSON(secrets)", "toJSON( secrets )", "SECRETS.TOKEN"])
+def test_every_form_of_secret_access_makes_job_privileged(tmp_path, value):
+    workflow = one_step_workflow("npm install foo@1.2.3", True).replace(
+        "secrets.TOKEN", value
+    )
+    result = run_check(tmp_path, workflow, "--strict")
+    assert result.returncode == 1
+    assert "use npm ci" in result.stdout

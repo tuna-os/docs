@@ -18,12 +18,41 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 REQUIREMENT = re.compile(
     r"^([A-Za-z0-9][A-Za-z0-9._-]*)\s*(==|===|~=|>=|<=|>|<|!=)\s*([^\s\\;]+)"
 )
-INSTALL = re.compile(
-    r"(?:^|[;&|]\s*|\b)(?:python3?\s+-m\s+)?pip3?\s+install\b"
-    r"|(?:^|[;&|]\s*)\s*(?:sudo\s+)?npm\s+(?:install|i|add|ci|exec)\b"
-    r"|(?:^|[;&|]\s*)\s*npx\s+\S"
+# A shell comment, after any run of quoted strings, escapes and plain characters.
+COMMENT = re.compile(
+    r"""((?:\\.|'[^']*'|"(?:\\.|[^"\\])*"|[^'"\\#]|(?<=[^\s;&|()])#)*)"""
+    r"(?<![^\s;&|()])#.*"
 )
-NPM_CI = re.compile(r"(?:^|[;&|]\s*)npm\s+ci\b((?:\\\n|[^;&|\n])*)")
+SUBSTITUTION = re.compile(r"\$\(([^()]*)\)|`([^`]*)`")
+SHELLS = {"bash", "dash", "eval", "sh", "zsh"}
+NPM_SUBCOMMANDS = {
+    "ci": {
+        "ci", "clean-install", "ic", "install-clean", "isntall-clean",
+        "cit", "install-ci-test", "clean-install-test", "sit",
+    },
+    "exec": {"exec", "x"},
+    "install": {
+        "install", "add", "i", "in", "ins", "inst", "insta", "instal", "isnt",
+        "isnta", "isntal", "isntall", "install-test", "it",
+    },
+}
+NPM_PREFIX_OPTIONS = {"--prefix", "-C"}
+# npm options that take the next word as their value.
+NPM_VALUE_OPTIONS = NPM_PREFIX_OPTIONS | {
+    "--access", "--before", "--ca", "--cache", "--cafile", "--cpu", "--depth",
+    "--fetch-retries", "--fetch-timeout", "--globalconfig", "--https-proxy",
+    "--include", "--install-strategy", "--libc", "--location", "-L",
+    "--loglevel", "--maxsockets", "--node-options", "--noproxy", "--omit",
+    "--only", "--os", "--otp", "--package", "--proxy", "--registry", "--scope",
+    "--script-shell", "--tag", "--user-agent", "--userconfig", "--workspace",
+    "-w",
+}
+PIP_VALUE_OPTIONS = {
+    "--target", "-t", "--prefix", "--root", "--python", "--platform",
+    "--index-url", "-i", "--extra-index-url", "--find-links", "-f",
+    "--trusted-host", "--cert", "--client-cert", "--proxy", "--retries",
+    "--timeout", "--exists-action", "--log", "--cache-dir", "--src",
+}
 CHANGES_DIRECTORY = re.compile(r"\b(?:cd|pushd)\s")
 
 
@@ -43,9 +72,15 @@ def job_level(job: dict, workflow: dict) -> int:
     )
     if re.search(r"secrets\s*:\s*inherit\b", text):
         return 1
+    # The whole context, as in toJSON(secrets), holds every secret.
+    if re.search(
+        r"\$\{\{[^}]*\bsecrets\b(?!\s*(?:\.\s*[A-Za-z_]|\[))", text, re.IGNORECASE
+    ):
+        return 1
     for match in re.finditer(
         r"\bsecrets\s*(?:\.\s*([A-Za-z_][A-Za-z0-9_-]*)|\[\s*([^\]]+)\s*\])",
         text,
+        re.IGNORECASE,
     ):
         name = (match.group(1) or match.group(2)).strip().strip("'\"")
         if name.upper() != "GITHUB_TOKEN":
@@ -98,37 +133,127 @@ def requirement_mode(path: Path) -> str:
     return "unpinned"
 
 
-def install_lines(run: str) -> list[tuple[int, str]]:
+def logical_lines(run: str) -> list[tuple[int, str]]:
+    """Return each non-comment line and its number, with continuations joined."""
     found = []
     lines = run.splitlines()
     index = 0
     while index < len(lines):
         number = index + 1
         line = lines[index]
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            index += 1
-            continue
-        while line.rstrip().endswith("\\") and index + 1 < len(lines):
-            line = line.rstrip()[:-1] + " " + lines[index + 1].strip()
-            index += 1
-        if INSTALL.search(line):
-            found.append((number, line))
+        if not line.strip().startswith("#"):
+            while line.rstrip().endswith("\\") and index + 1 < len(lines):
+                line = line.rstrip()[:-1] + " " + lines[index + 1].strip()
+                index += 1
+            if line.strip():
+                found.append((number, line))
         index += 1
     return found
 
 
-def shell_commands(text: str) -> list[list[str]]:
-    lexer = shlex.shlex(text, posix=True, punctuation_chars=";&|")
+def split_words(text: str) -> list[str]:
+    lexer = shlex.shlex(text, posix=True, punctuation_chars=";&|()")
     lexer.whitespace_split = True
-    lexer.commenters = "#"
+    lexer.commenters = ""
+    return list(lexer)
+
+
+def shell_commands(text: str) -> list[list[str]]:
+    """Split a line into simple commands, including those in substitutions."""
+    comment = COMMENT.match(text)
+    if comment:
+        text = comment.group(1)
+
+    nested = []
+
+    def take(match: re.Match) -> str:
+        nested.append(match.group(1) or match.group(2) or "")
+        return "$_"
+
+    # Innermost first, so that nested substitutions are all taken out.
+    replaced = 1
+    while replaced:
+        text, replaced = SUBSTITUTION.subn(take, text)
+
+    try:
+        words = split_words(text)
+    except ValueError:
+        # A quoted string that spans lines: read its text as commands too.
+        words = split_words(re.sub(r"""['"\\]""", " ", text))
+
     commands = [[]]
-    for word in lexer:
-        if word and all(character in ";&|" for character in word):
+    for word in words:
+        if word and all(character in ";&|()" for character in word):
             commands.append([])
         else:
             commands[-1].append(word)
+    for command in commands:
+        if any(program_name(word) in SHELLS for word in command):
+            nested.extend(word for word in command if re.search(r"\s", word))
+    for inner in nested:
+        commands.extend(shell_commands(inner))
     return [command for command in commands if command]
+
+
+def program_name(word: str) -> str:
+    return "" if "=" in word else word.rsplit("/", 1)[-1]
+
+
+def find_program(words: list[str], pattern: str) -> tuple[str, list[str]] | None:
+    """Return the first matching program in a simple command, and its arguments.
+
+    The program can follow a keyword, an assignment or a wrapper such as sudo,
+    so any position counts, unless the words are only printed.
+    """
+    for index, word in enumerate(words):
+        name = program_name(word)
+        if name in {"echo", "printf"}:
+            return None
+        if re.fullmatch(pattern, name):
+            return name, words[index + 1 :]
+    return None
+
+
+def split_subcommand(
+    args: list[str], value_options: set[str]
+) -> tuple[str, list[str], list[str]]:
+    """Return the first positional word, the options before it, and the rest."""
+    index = 0
+    while index < len(args) and args[index].startswith("-") and args[index] != "--":
+        index += 2 if args[index] in value_options else 1
+    return (args[index] if index < len(args) else ""), args[:index], args[index + 1 :]
+
+
+def npm_command(words: list[str]) -> tuple[str, list[str]] | None:
+    """Return npx, ci, exec or install and its arguments, if the words run one."""
+    found = find_program(words, "npm|npx")
+    if found is None:
+        return None
+    name, args = found
+    if name == "npx":
+        # Words after the package belong to the program that npx runs.
+        value_options = NPM_VALUE_OPTIONS | {"-p"}
+        package, options, rest = split_subcommand(args, value_options)
+        if package == "--":
+            return name, [*options, package, *rest]
+        return name, [*options, package] if package else options
+    word, options, rest = split_subcommand(args, NPM_VALUE_OPTIONS)
+    for subcommand, aliases in NPM_SUBCOMMANDS.items():
+        if word in aliases:
+            return subcommand, [*options, *rest]
+    return None
+
+
+def npm_directory(directory: Path, args: list[str]) -> Path:
+    """Return the package directory, which --prefix or -C can change."""
+    for index, arg in enumerate(args):
+        if arg == "--":
+            break
+        if arg in NPM_PREFIX_OPTIONS and index + 1 < len(args):
+            directory = directory / args[index + 1]
+        elif arg.startswith("--prefix="):
+            directory = directory / arg.split("=", 1)[1]
+    return Path(os.path.normpath(directory))
 
 
 def exact_npm_version(spec: str) -> bool:
@@ -161,14 +286,16 @@ def run_directory(root: Path, workflow: dict, job: dict, step: dict) -> Path:
     return Path(os.path.normpath(root / str(directory or ".")))
 
 
-def installs_in_step_directory(run: str) -> bool:
-    """Return whether npm ci installs in the step's own working directory."""
+def npm_ci_directories(run: str, directory: Path) -> set[Path]:
+    """Return the directories in which a step runs npm ci."""
     if CHANGES_DIRECTORY.search(run):
-        return False
-    return any(
-        not re.search(r"(?:^|\s)(?:--prefix|-C)\b", match.group(1))
-        for match in NPM_CI.finditer(run)
-    )
+        return set()
+    return {
+        npm_directory(directory, found[1])
+        for _, text in logical_lines(run)
+        for words in shell_commands(text)
+        if (found := npm_command(words)) and found[0] == "ci"
+    }
 
 
 def npm_package_name(spec: str) -> str:
@@ -181,15 +308,11 @@ def npm_package_name(spec: str) -> str:
 
 
 def pip_arguments(words: list[str]) -> list[str] | None:
-    for index, word in enumerate(words):
-        if word in {"pip", "pip3"} and words[index + 1 : index + 2] == ["install"]:
-            return words[index + 2 :]
-        if (
-            word in {"python", "python3"}
-            and words[index + 1 : index + 4] == ["-m", "pip", "install"]
-        ):
-            return words[index + 4 :]
-    return None
+    found = find_program(words, r"pip[0-9.]*")
+    if found is None:
+        return None
+    subcommand, options, rest = split_subcommand(found[1], PIP_VALUE_OPTIONS)
+    return [*options, *rest] if subcommand == "install" else None
 
 
 def npm_package_specs(args: list[str]) -> tuple[list[str], list[str]]:
@@ -213,6 +336,8 @@ def npm_package_specs(args: list[str]) -> tuple[list[str], list[str]]:
                 continue
         elif arg.startswith("--package="):
             explicit.append(arg.split("=", 1)[1])
+        elif arg in NPM_VALUE_OPTIONS:
+            index += 1
         elif not arg.startswith("-"):
             positional.append(arg)
         index += 1
@@ -224,31 +349,25 @@ def check_pip_arguments(args: list[str], level: int, root: Path) -> list[str]:
     files = []
     packages = []
     unknown = []
-    value_options = {
-        "--target", "-t", "--prefix", "--root", "--python", "--platform",
-        "--index-url", "-i", "--extra-index-url", "--find-links", "-f",
-        "--trusted-host", "--cert", "--client-cert", "--proxy", "--retries",
-        "--timeout", "--exists-action", "--log", "--cache-dir", "--src",
-    }
     flags = {
         "-q", "--quiet", "-v", "--verbose", "-U", "--upgrade", "--user",
         "--no-deps", "--no-cache-dir", "--pre", "--prefer-binary",
         "--disable-pip-version-check", "--no-input", "--no-warn-script-location",
         "--no-warn-conflicts", "--break-system-packages", "--force-reinstall",
         "--ignore-installed", "--no-compile", "--no-build-isolation",
-        "--use-pep517", "--check-build-dependencies", "--compile", "-c",
+        "--use-pep517", "--check-build-dependencies", "--compile",
         "--no-index", "--isolated", "--require-virtualenv",
     }
     index = 0
     while index < len(args):
         arg = args[index]
-        if arg in {"-r", "--requirement", "--constraint"}:
+        if arg in {"-r", "--requirement", "-c", "--constraint"}:
             if index + 1 < len(args):
                 files.append(args[index + 1])
                 index += 2
                 continue
             unknown.append(arg)
-        elif arg in value_options:
+        elif arg in PIP_VALUE_OPTIONS:
             index += 2
             continue
         elif arg.startswith("--requirement=") or arg.startswith("--constraint="):
@@ -287,8 +406,12 @@ def check_pip_arguments(args: list[str], level: int, root: Path) -> list[str]:
 def check_npm_command(
     words: list[str], level: int, root: Path, run: str, ci_directories: set[Path]
 ) -> list[str]:
-    if "npx" in words:
-        args = words[words.index("npx") + 1 :]
+    found = npm_command(words)
+    if found is None:
+        return []
+    command, args = found
+    root = npm_directory(root, args)
+    if command == "npx":
         explicit, packages = npm_package_specs(args)
         if explicit:
             if level == 1:
@@ -320,44 +443,37 @@ def check_npm_command(
             return [f"npx {package} runs the newest upload; pin it or use a lockfile-installed package"]
         return []
 
-    for index, word in enumerate(words):
-        if word != "npm" or index + 1 >= len(words):
-            continue
-        command = words[index + 1]
-        args = words[index + 2 :]
-        if command == "ci":
-            if not any(
-                (root / filename).is_file()
-                for filename in ("package-lock.json", "npm-shrinkwrap.json")
-            ):
-                return [f"npm ci in {root} has no committed lockfile"]
+    if command == "ci":
+        if not any(
+            (root / filename).is_file()
+            for filename in ("package-lock.json", "npm-shrinkwrap.json")
+        ):
+            return [f"npm ci in {root} has no committed lockfile"]
+        return []
+    if command == "exec":
+        explicit, packages = npm_package_specs(args)
+        packages = explicit or packages
+        if not packages:
             return []
-        if command == "exec":
-            explicit, packages = npm_package_specs(args)
-            packages = explicit or packages
-            if not packages:
-                return []
-            if level == 1:
-                return [
-                    f"npm exec can install {', '.join(packages)} at run time; use npm ci and a local executable"
-                ]
+        if level == 1:
             return [
-                f"{spec} is executed with no exact version"
-                for spec in packages
-                if not exact_npm_version(spec)
+                f"npm exec can install {', '.join(packages)} at run time; use npm ci and a local executable"
             ]
-        if command in {"install", "i", "add"}:
-            if level == 1:
-                return ["a privileged job must use npm ci from a committed lockfile"]
-            packages = [arg for arg in args if not arg.startswith("-")]
-            if not packages:
-                return ["npm install resolves the package tree at run time; use npm ci"]
-            return [
-                f"{spec} is installed with no exact version"
-                for spec in packages
-                if not exact_npm_version(spec)
-            ]
-    return []
+        return [
+            f"{spec} is executed with no exact version"
+            for spec in packages
+            if not exact_npm_version(spec)
+        ]
+    if level == 1:
+        return ["a privileged job must use npm ci from a committed lockfile"]
+    _, packages = npm_package_specs(args)
+    if not packages:
+        return ["npm install resolves the package tree at run time; use npm ci"]
+    return [
+        f"{spec} is installed with no exact version"
+        for spec in packages
+        if not exact_npm_version(spec)
+    ]
 
 
 def check(workflow_dir: Path, root: Path | None = None) -> list[str]:
@@ -379,7 +495,7 @@ def check(workflow_dir: Path, root: Path | None = None) -> list[str]:
                     continue
                 run = str(step["run"])
                 directory = run_directory(repo_root, document, job, step)
-                for line_number, text in install_lines(run):
+                for line_number, text in logical_lines(run):
                     messages = []
                     for words in shell_commands(text):
                         pip_args = pip_arguments(words)
@@ -397,8 +513,7 @@ def check(workflow_dir: Path, root: Path | None = None) -> list[str]:
                             f"{path.name}: jobs.{job_name}.steps[{step_index}] "
                             f"(run line {line_number}): {message}"
                         )
-                if installs_in_step_directory(run):
-                    ci_directories.add(directory)
+                ci_directories |= npm_ci_directories(run, directory)
     return findings
 
 
