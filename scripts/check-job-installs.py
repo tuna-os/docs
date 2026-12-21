@@ -167,15 +167,6 @@ def pip_arguments(words: list[str]) -> list[str] | None:
     return None
 
 
-def check_pip(text: str, level: int, root: Path) -> list[str]:
-    findings = []
-    for words in shell_commands(text):
-        args = pip_arguments(words)
-        if args is not None:
-            findings.extend(check_pip_arguments(args, level, root))
-    return findings
-
-
 def check_pip_arguments(args: list[str], level: int, root: Path) -> list[str]:
     require_hashes = "--require-hashes" in args
     files = []
@@ -239,16 +230,6 @@ def check_pip_arguments(args: list[str], level: int, root: Path) -> list[str]:
         if not exact_pip_version(spec):
             findings.append(f"{spec} is installed with no exact version")
     return findings
-
-
-def check_npm(
-    text: str, level: int, root: Path, job: dict, step: dict, step_index: int
-) -> list[str]:
-    return [
-        message
-        for words in shell_commands(text)
-        for message in check_npm_command(words, level, root, job, step, step_index)
-    ]
 
 
 def check_npm_command(
@@ -360,17 +341,19 @@ def check(workflow_dir: Path, root: Path | None = None) -> list[str]:
                 if not isinstance(step, dict) or "run" not in step:
                     continue
                 for line_number, text in install_lines(str(step["run"])):
-                    if re.search(
-                        r"(?:^|[;&|]\s*)npm\s+(?:install|i|ci)\b|"
-                        r"(?:^|[;&|]\s*)npm\s+exec\b|"
-                        r"(?:^|[;&|]\s*)npx\s+\S",
-                        text,
-                    ):
-                        directory = run_directory(repo_root, job, step)
-                        messages = check_npm(text, level, directory, job, step, step_index)
-                    else:
-                        directory = run_directory(repo_root, job, step)
-                        messages = check_pip(text, level, directory)
+                    directory = run_directory(repo_root, job, step)
+                    messages = []
+                    for words in shell_commands(text):
+                        pip_args = pip_arguments(words)
+                        if pip_args is not None:
+                            messages.extend(
+                                check_pip_arguments(pip_args, level, directory)
+                            )
+                        messages.extend(
+                            check_npm_command(
+                                words, level, directory, job, step, step_index
+                            )
+                        )
                     for message in messages:
                         findings.append(
                             f"{path.name}: jobs.{job_name}.steps[{step_index}] "

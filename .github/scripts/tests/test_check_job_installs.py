@@ -287,6 +287,20 @@ jobs:
     assert "must use pip --require-hashes" in result.stdout + result.stderr
 
 
+def test_mixed_manager_commands_check_each_install(tmp_path):
+    workflow = """\
+jobs:
+  deploy:
+    steps:
+      - run: python3 -m pip install evil && npm ci
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+"""
+    result = run_check(tmp_path, workflow, "--strict")
+    assert result.returncode == 1
+    assert "must use pip --require-hashes" in result.stdout + result.stderr
+
+
 def test_report_only_returns_success_for_findings(tmp_path):
     workflow = "jobs:\n  build:\n    steps:\n      - run: npm install markdownlint-cli\n"
     result = run_check(tmp_path, workflow)
