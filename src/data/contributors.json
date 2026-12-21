@@ -1,11 +1,11 @@
 {
   "org": "tuna-os",
-  "generated_at": "2026-12-07T19:05:36.147Z",
+  "generated_at": "2026-12-21T14:54:24.310Z",
   "contributors": [
     {
       "login": "hanthor",
       "id": 5840441,
-      "merged_prs": 8012,
+      "merged_prs": 9177,
       "repos": [
         "tunaOS",
         "docs",
@@ -22,7 +22,6 @@
         "bootc-migrate",
         "flatpak-index",
         "gtk-office-suite",
-        "mariner",
         "changelog-action",
         "branding",
         "remora",
@@ -54,16 +53,28 @@
         "tuta-unofficial-sdk",
         "tuna-mail",
         "proton-unofficial-sdk",
-        "media-writer",
+        "escape-hatch",
         "tuna-system",
         "icefish",
-        "ohio"
+        "ohio",
+        "speechd-spiel",
+        "gnome-online-accounts",
+        "valent",
+        "bst-image-template",
+        "tuna-auth",
+        "tuna-remote",
+        "bootables",
+        "gnome-extensions-store",
+        "agents",
+        "ci",
+        "hive-lite",
+        "cluster"
       ]
     },
     {
       "login": "thatguywob",
       "id": 343366780,
-      "merged_prs": 161,
+      "merged_prs": 171,
       "repos": [
         "tunaOS",
         "docs",
@@ -80,7 +91,8 @@
         "gtk-office-suite",
         "dualcut",
         "iso-builder",
-        "gnome-hive-monitor"
+        "gnome-hive-monitor",
+        "tuna-desktop"
       ]
     },
     {
@@ -103,19 +115,23 @@
     {
       "login": "repires",
       "id": 867660,
-      "merged_prs": 34,
+      "merged_prs": 45,
       "repos": [
+        "tunaOS",
         "docs",
         "bluefin-cli",
         ".github",
         "Tavern",
-        "blueshell"
+        "blueshell",
+        "corral",
+        "escape-hatch",
+        "gnome-extensions-store"
       ]
     },
     {
       "login": "HuntedRaven7",
       "id": 128195750,
-      "merged_prs": 29,
+      "merged_prs": 38,
       "repos": [
         "docs",
         "tromso",

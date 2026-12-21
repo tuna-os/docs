@@ -3,19 +3,19 @@
   "org": "tuna-os",
   "methodology": "merged-prs-utc-month-v1",
   "refresh_cadence": "weekly",
-  "generated_at": "2026-12-13T06:54:21.450Z",
+  "generated_at": "2026-12-21T14:54:24.475Z",
   "status": "available",
   "repo_scope": {
-    "total_repos": 64,
-    "scanned_repos": 64,
+    "total_repos": 70,
+    "scanned_repos": 70,
     "failed_repos": []
   },
   "totals": {
     "unique_humans": 14,
-    "human_merged_prs": 8956,
+    "human_merged_prs": 9548,
     "unique_bots": 7,
-    "bot_merged_prs": 6160,
-    "repos_with_human_prs": 54
+    "bot_merged_prs": 7255,
+    "repos_with_human_prs": 62
   },
   "months": [
     {
@@ -150,21 +150,22 @@
       "month": "2026-12",
       "unique_humans": 5,
       "cumulative_humans": 14,
-      "human_merged_prs": 1462,
+      "human_merged_prs": 2054,
       "unique_bots": 5,
-      "bot_merged_prs": 623
+      "bot_merged_prs": 1718
     }
   ],
   "bot_accounts": [
     {
       "login": "renovate[bot]",
       "type": "Bot",
-      "merged_prs": 3358,
+      "merged_prs": 3413,
       "repos": [
         ".github",
         "Tavern",
         "bluefin-cli",
         "blueshell",
+        "bootables",
         "bootc-migrate",
         "bootsahi",
         "branding",
@@ -177,6 +178,7 @@
         "finupdate",
         "fisherman",
         "flatpak-index",
+        "gnome-extensions-store",
         "gnome-hive-monitor",
         "gtk-office-suite",
         "hive-operator",
@@ -190,6 +192,7 @@
         "tacklebox",
         "tromso",
         "tuna-desktop",
+        "tuna-remote",
         "tuna-system",
         "tunaOS",
         "tunaos-packages",
@@ -200,7 +203,7 @@
     {
       "login": "hanthor-hive-agent[bot]",
       "type": "Bot",
-      "merged_prs": 1968,
+      "merged_prs": 2464,
       "repos": [
         ".github",
         "Tavern",
@@ -212,12 +215,14 @@
         "branding",
         "brussels",
         "bst-ci",
+        "bst-image-template",
         "ccleft",
         "changelog-action",
         "compass",
         "corral",
         "docs",
         "dualcut",
+        "escape-hatch",
         "finupdate",
         "fisherman",
         "flatpak-index",
@@ -240,7 +245,9 @@
         "spindle",
         "tacklebox",
         "tromso",
+        "tuna-auth",
         "tuna-desktop",
+        "tuna-system",
         "tunaOS",
         "tunaos-packages",
         "wootc"
@@ -249,22 +256,27 @@
     {
       "login": "tuna-reef-hive[bot]",
       "type": "Bot",
-      "merged_prs": 439,
+      "merged_prs": 977,
       "repos": [
         ".github",
         "Tavern",
         "bluefin-cli",
         "blueshell",
+        "bootables",
         "ccleft",
+        "ci",
+        "cluster",
         "compass",
         "corral",
         "docs",
         "dualcut",
         "escape-hatch",
         "flatpak-index",
+        "gnome-extensions-store",
         "gnome-hive-monitor",
         "gtk-office-suite",
         "hive",
+        "hive-lite",
         "hive-operator",
         "icefish",
         "lifafa",
@@ -275,18 +287,21 @@
         "quickcast",
         "spindle",
         "tuna-mail",
+        "tuna-remote",
         "tuta-unofficial-sdk"
       ]
     },
     {
       "login": "github-actions[bot]",
       "type": "Bot",
-      "merged_prs": 268,
+      "merged_prs": 273,
       "repos": [
         ".github",
         "bluefin-cli",
         "compass",
         "docs",
+        "escape-hatch",
+        "gnome-extensions-store",
         "gtk-office-suite",
         "installer",
         "ohio",
@@ -299,7 +314,7 @@
     {
       "login": "dependabot[bot]",
       "type": "Bot",
-      "merged_prs": 102,
+      "merged_prs": 103,
       "repos": [
         "blueshell",
         "bst-image-template",
