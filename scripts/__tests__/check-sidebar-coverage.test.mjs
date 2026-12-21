@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync, mkdirSync, writeFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {extractSidebarIds, isReachable, findMarkdownFiles} from '../check-sidebar-coverage.mjs';
+import {extractSidebarIds, isReachable, findMarkdownFiles, findMissingDocs} from '../check-sidebar-coverage.mjs';
 
 // --- extractSidebarIds -----------------------------------------------------
 
@@ -46,6 +46,25 @@ try {
   assert.deepEqual(found, ['/index.md', '/nested/page.mdx'], 'only .md/.mdx files are found, recursively');
 } finally {
   rmSync(fixtureDir, {recursive: true, force: true});
+}
+
+// --- findMissingDocs --------------------------------------------------------
+
+const docsFixtureDir = mkdtempSync(join(tmpdir(), 'sidebar-docs-test-'));
+try {
+  const docsDir = join(docsFixtureDir, 'docs');
+  mkdirSync(join(docsDir, 'nested'), {recursive: true});
+  writeFileSync(join(docsDir, 'plain.md'), '# plain');
+  writeFileSync(join(docsDir, 'component.mdx'), '# component');
+  writeFileSync(join(docsDir, 'nested', 'index.md'), '# nested');
+
+  assert.deepEqual(
+    findMissingDocs(new Set(['plain', 'component', 'nested/index', 'nested', 'missing']), docsDir),
+    ['missing'],
+    'doc ids resolve to .md, .mdx, or directory index files',
+  );
+} finally {
+  rmSync(docsFixtureDir, {recursive: true, force: true});
 }
 
 console.log('check-sidebar-coverage.test.mjs: all assertions passed');
