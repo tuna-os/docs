@@ -203,7 +203,7 @@ const sidebars: SidebarsConfig = {
           'architecture', 'site-architecture', 'tunaos/building', 'tunaos/platform-engineering',
           'tunaos/live-iso-generation', 'tunaos/ci-cd', 'sync-org-docs-guide']},
         {type: 'category', label: 'Tromsø', items: ['tromso/SPEC', 'tromso/ROADMAP', 'tromso/SECURITY', 'tromso/CONTRIBUTING', 'tromso/ci-and-iso-pipeline']},
-        {type: 'category', label: 'Brussels', items: ['brussels/docs-README', 'brussels/CONTRIBUTING', 'brussels/ROADMAP', 'brussels/SECURITY', 'brussels/ci-and-iso-pipeline', 'brussels/signing', 'brussels/winblues']},
+        {type: 'category', label: 'Brussels', items: ['brussels/docs-README', 'brussels/CONTRIBUTING', 'brussels/ROADMAP', 'brussels/SECURITY', 'brussels/ci-and-iso-pipeline', 'brussels/signing']},
         {type: 'category', label: 'Ohio', items: ['ohio/SECURITY', 'ohio/CONTRIBUTING', 'ohio/build', 'ohio/ci', 'ohio/workflow', 'ohio/live-iso', 'ohio/oci-assembly', 'ohio/patches', 'ohio/pr-checklist', 'ohio/feedback-loop', 'ohio/tunaos-live-iso', 'ohio/speech', 'ohio/branding']},
         {type: 'category', label: 'Tacklebox', items: ['tacklebox/ARCHITECTURE', 'tacklebox/github-iso-setup', 'tacklebox/TODO', 'tacklebox/ROADMAP', 'tacklebox/SECURITY', 'tacklebox/CONTRIBUTING', 'tacklebox/opfs-streaming-handoff']},
         {type: 'category', label: 'Corral', items: [

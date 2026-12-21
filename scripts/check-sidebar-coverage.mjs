@@ -19,7 +19,7 @@
 // recorded in NOT_NAVIGABLE below, which makes "deliberately no nav entry"
 // distinguishable from "forgotten".
 
-import {readFileSync, readdirSync, statSync} from 'node:fs';
+import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {isSyncedIndex} from './lib/org-doc-transform.mjs';
@@ -79,6 +79,20 @@ const NOT_NAVIGABLE = new Set([
   'athens',
 ]);
 
+// These sidebar entries are staged for docs from sync PR #920. Until those
+// files arrive locally, sidebars.ts filters them at build time; keep the
+// planned navigation while explicitly allowing these known future docs.
+const DOCS_NOT_YET_SYNCED = new Set([
+  'bst-image-template/index',
+  'bst-image-template/desktops',
+  'bst-image-template/iso',
+  'bst-image-template/layered',
+  'bst-image-template/signing',
+  'bst-image-template/reference',
+  'tuna-auth/index',
+  'tuna-auth/SECURITY',
+]);
+
 // Extract every quoted doc id from sidebars.ts. This intentionally does not
 // parse the file as TypeScript: ids appear as plain string literals (bare
 // ['intro', 'faq'] entries, {id: '...'} object fields, {type: 'doc', id:
@@ -104,6 +118,12 @@ function isReachable(slug, sidebarIds) {
     if (id.startsWith(prefix)) return true;
   }
   return false;
+}
+
+function findMissingDocs(sidebarIds, docsDir = DOCS_DIR) {
+  return [...sidebarIds].filter((id) =>
+    !['.md', '.mdx'].some((ext) => existsSync(join(docsDir, `${id}${ext}`))),
+  ).sort();
 }
 
 // Only slugs whose index.md carries the generated frontmatter produced by
@@ -141,7 +161,18 @@ function checkCoverage() {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const sidebarSource = readFileSync(SIDEBARS_PATH, 'utf8');
+  const sidebarIds = extractSidebarIds(sidebarSource);
+  const missingDocs = findMissingDocs(sidebarIds, DOCS_DIR)
+    .filter((id) => !DOCS_NOT_YET_SYNCED.has(id));
   const unreachable = checkCoverage();
+  if (missingDocs.length > 0) {
+    console.error('The following doc ids in sidebars.ts do not resolve to a file under docs/:');
+    for (const id of missingDocs) {
+      console.error(`  ${id}`);
+    }
+    console.error('Each id must resolve to docs/<id>.md or docs/<id>.mdx.');
+  }
   if (unreachable.length > 0) {
     console.error('The following synced docs/<slug>/ trees have files but no id reachable from sidebars.ts:');
     for (const {slug, fileCount} of unreachable.sort((a, b) => b.fileCount - a.fileCount)) {
@@ -152,10 +183,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       'entry, or add the slug to NOT_NAVIGABLE in scripts/check-sidebar-coverage.mjs ' +
       'with a one-line reason if it should deliberately stay unlisted.',
     );
+  }
+  if (missingDocs.length > 0 || unreachable.length > 0) {
     process.exitCode = 1;
   } else {
-    console.log('All synced doc trees are reachable from sidebars.ts.');
+    console.log('All sidebar doc ids resolve and all synced doc trees are reachable.');
   }
 }
 
-export {extractSidebarIds, isReachable, findMarkdownFiles, syncedSlugs, checkCoverage, NOT_NAVIGABLE};
+export {extractSidebarIds, isReachable, findMarkdownFiles, findMissingDocs, syncedSlugs, checkCoverage, NOT_NAVIGABLE};
