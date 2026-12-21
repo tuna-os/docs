@@ -19,8 +19,8 @@ REQUIREMENT = re.compile(
 )
 INSTALL = re.compile(
     r"(?:^|[;&|]\s*|\b)(?:python3?\s+-m\s+)?pip3?\s+install\b"
-    r"|(?:^|[;&|]\s*)(?:sudo\s+)?npm\s+(?:install|i|add|ci|exec)\b"
-    r"|(?:^|[;&|]\s*)npx\s+\S"
+    r"|(?:^|[;&|]\s*)\s*(?:sudo\s+)?npm\s+(?:install|i|add|ci|exec)\b"
+    r"|(?:^|[;&|]\s*)\s*npx\s+\S"
 )
 
 

@@ -57,6 +57,40 @@ jobs:
     assert "use npm ci" in result.stdout + result.stderr
 
 
+def test_secret_job_rejects_indented_npm_install_in_multiline_run(tmp_path):
+    workflow = """\
+jobs:
+  deploy:
+    steps:
+      - run: |
+          if true; then
+            npm install evil
+          fi
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+"""
+    result = run_check(tmp_path, workflow, "--strict")
+    assert result.returncode == 1
+    assert "use npm ci" in result.stdout + result.stderr
+
+
+def test_secret_job_rejects_indented_npx_in_multiline_run(tmp_path):
+    workflow = """\
+jobs:
+  deploy:
+    steps:
+      - run: |
+          if true; then
+            npx evil
+          fi
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+"""
+    result = run_check(tmp_path, workflow, "--strict")
+    assert result.returncode == 1
+    assert "npx evil" in result.stdout + result.stderr
+
+
 def test_unprivileged_npm_add_needs_exact_version(tmp_path):
     workflow = """\
 jobs:
