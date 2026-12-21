@@ -19,7 +19,7 @@ REQUIREMENT = re.compile(
 )
 INSTALL = re.compile(
     r"(?:^|[;&|]\s*|\b)(?:python3?\s+-m\s+)?pip3?\s+install\b"
-    r"|(?:^|[;&|]\s*)npm\s+(?:install|i|ci|exec)\b"
+    r"|(?:^|[;&|]\s*)(?:sudo\s+)?npm\s+(?:install|i|add|ci|exec)\b"
     r"|(?:^|[;&|]\s*)npx\s+\S"
 )
 
@@ -56,6 +56,7 @@ def requirement_mode(path: Path) -> str:
         return "missing"
 
     entries = []
+    unsupported = False
     current = None
     for raw in path.read_text(encoding="utf-8").splitlines():
         line = raw.strip()
@@ -66,6 +67,7 @@ def requirement_mode(path: Path) -> str:
                 current["hashed"] = True
             continue
         if line.startswith("-"):
+            unsupported = True
             current = None
             continue
         match = REQUIREMENT.match(line)
@@ -76,7 +78,10 @@ def requirement_mode(path: Path) -> str:
             }
             entries.append(current)
         else:
+            unsupported = True
             current = None
+    if unsupported:
+        return "unpinned"
     if not entries:
         return "unpinned"
     if all(entry["hashed"] for entry in entries):
@@ -310,7 +315,7 @@ def check_npm_command(
                 for spec in packages
                 if not exact_npm_version(spec)
             ]
-        if command in {"install", "i"}:
+        if command in {"install", "i", "add"}:
             if level == 1:
                 return ["a privileged job must use npm ci from a committed lockfile"]
             packages = [arg for arg in args if not arg.startswith("-")]

@@ -43,6 +43,32 @@ jobs:
     assert "use npm ci" in result.stdout + result.stderr
 
 
+def test_secret_job_rejects_sudo_npm_install(tmp_path):
+    workflow = """\
+jobs:
+  deploy:
+    steps:
+      - run: sudo npm install evil
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+"""
+    result = run_check(tmp_path, workflow, "--strict")
+    assert result.returncode == 1
+    assert "use npm ci" in result.stdout + result.stderr
+
+
+def test_unprivileged_npm_add_needs_exact_version(tmp_path):
+    workflow = """\
+jobs:
+  build:
+    steps:
+      - run: npm add evil
+"""
+    result = run_check(tmp_path, workflow, "--strict")
+    assert result.returncode == 1
+    assert "no exact version" in result.stdout + result.stderr
+
+
 def test_secret_job_can_run_npx_without_installing(tmp_path):
     workflow = """\
 jobs:
@@ -266,6 +292,25 @@ jobs:
         requirements="pytest==8.4.2 --hash=sha256:0123456789abcdef\n",
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_editable_vcs_requirement_is_not_mistaken_for_pinned(tmp_path):
+    workflow = """\
+jobs:
+  deploy:
+    steps:
+      - run: python3 -m pip install --require-hashes -r requirements.txt
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+"""
+    result = run_check(
+        tmp_path,
+        workflow,
+        "--strict",
+        requirements="foo==1.0 --hash=sha256:0123456789abcdef\n-e git+https://example.com/bar.git\n",
+    )
+    assert result.returncode == 1
+    assert "no SHA-256 for every requirement" in result.stdout + result.stderr
 
 
 def test_pip_checks_every_chained_install(tmp_path):
