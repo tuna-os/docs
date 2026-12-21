@@ -98,6 +98,19 @@ def shell_words(line: str) -> list[str]:
         return line.split()
 
 
+def shell_commands(text: str) -> list[list[str]]:
+    lexer = shlex.shlex(text, posix=True, punctuation_chars=";&|")
+    lexer.whitespace_split = True
+    lexer.commenters = "#"
+    commands = [[]]
+    for word in lexer:
+        if word and all(character in ";&|" for character in word):
+            commands.append([])
+        else:
+            commands[-1].append(word)
+    return [command for command in commands if command]
+
+
 def exact_npm_version(spec: str) -> bool:
     _, separator, version = spec.rpartition("@")
     return bool(
@@ -216,7 +229,16 @@ def check_pip(text: str, level: int, root: Path) -> list[str]:
 def check_npm(
     text: str, level: int, root: Path, job: dict, step: dict, step_index: int
 ) -> list[str]:
-    words = shell_words(text)
+    return [
+        message
+        for words in shell_commands(text)
+        for message in check_npm_command(words, level, root, job, step, step_index)
+    ]
+
+
+def check_npm_command(
+    words: list[str], level: int, root: Path, job: dict, step: dict, step_index: int
+) -> list[str]:
     if "npx" in words:
         args = words[words.index("npx") + 1 :]
         if "--no-install" in args:

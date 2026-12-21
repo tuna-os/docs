@@ -55,6 +55,20 @@ jobs:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def test_secret_job_checks_installs_chained_after_npx_no_install(tmp_path):
+    workflow = """\
+jobs:
+  deploy:
+    steps:
+      - run: npx --no-install wrangler deploy && npm install evil
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+"""
+    result = run_check(tmp_path, workflow, "--strict")
+    assert result.returncode == 1
+    assert "use npm ci" in result.stdout + result.stderr
+
+
 def test_npm_ci_requires_a_lockfile(tmp_path):
     result = run_check(
         tmp_path,
