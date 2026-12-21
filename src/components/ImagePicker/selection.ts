@@ -23,7 +23,7 @@ import {
 // exists.
 
 export type Variant = string;
-export type Desktop = 'gnome' | 'gnome50' | 'kde' | 'cosmic' | 'niri' | 'pantheon';
+export type Desktop = 'gnome' | 'gnome50' | 'kde' | 'cosmic' | 'niri' | 'xfce' | 'pantheon';
 export type Edition = 'standard' | 'nvidia' | 'hwe' | 'cachyos';
 export type Product = 'tunaos' | 'dakota' | 'tromso' | 'xfce';
 export type StepId = 'product' | 'variant' | 'desktop' | 'edition' | 'result';
@@ -122,6 +122,11 @@ export const DESKTOP_OPTIONS: Option<Desktop>[] = [
     value: 'niri',
     label: 'Niri',
     description: 'Unique scrollable tiling Wayland compositor. For the keyboard-driven power user.',
+  },
+  {
+    value: 'xfce',
+    label: 'XFCE',
+    description: 'The classic lightweight desktop, now on Wayland with the new xfwl4 compositor.',
   },
   {
     value: 'pantheon',

@@ -53,6 +53,15 @@ test('variant list covers every published, non-rolling variant (not a hardcoded 
   }
 });
 
+test('desktop options cover every desktop published by each variant', () => {
+  for (const variant of VARIANTS) {
+    const available = sel.getDesktopOptions(variant.id).map((option) => option.value);
+    for (const {tag} of variant.desktops) {
+      assert.ok(available.includes(tag), `${variant.id} publishes ${tag}, which should be available in the picker`);
+    }
+  }
+});
+
 test('step flow for a full tunaOS variant with desktops and editions', () => {
   const s = {product: 'tunaos', variant: 'albacore', desktop: 'gnome', edition: 'hwe'};
   assert.equal(sel.getNextStep('product', s), 'variant');
