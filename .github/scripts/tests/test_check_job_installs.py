@@ -449,6 +449,20 @@ jobs:
     )
 
 
+def test_variable_pip_version_is_not_an_exact_pin(tmp_path):
+    workflow = """\
+jobs:
+  build:
+    steps:
+      - run: python3 -m pip install demo==$DEMO_VERSION
+"""
+    result = run_check(tmp_path, workflow, "--strict")
+    assert result.returncode == 1
+    assert "demo==$DEMO_VERSION is installed with no exact version" in (
+        result.stdout + result.stderr
+    )
+
+
 def test_editable_vcs_requirement_is_not_mistaken_for_pinned(tmp_path):
     workflow = """\
 jobs:
