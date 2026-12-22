@@ -141,6 +141,7 @@ const sidebars: SidebarsConfig = {
   contributeSidebar: [
     {type: 'ref', id: 'intro', label: '← TunaOS docs'},
     'contribute',
+    'donate-compute',
     {
       type: 'category',
       label: 'TunaOS images',
