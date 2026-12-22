@@ -53,16 +53,20 @@ test('no authored page asks for a USB stick that is too small', () => {
 
 // The variants publish one tag per desktop. Their `latest` tag is an image of
 // 2026-03-12 that nothing updates, and it fails the keyless check. These
-// images have one desktop each and do publish `latest`.
+// images have one desktop each and do publish `latest`. A warning block may name
+// the old tags, because readers of older guides still have them.
 const PUBLISHES_LATEST = new Set(['brussels', 'tromso', 'xfce-linux']);
 const staleLatest = (text) =>
-  [...text.matchAll(/ghcr\.io\/tuna-os\/([\w-]+):latest\b/g)]
+  [...text.replace(/^:::warning\b[\s\S]*?^:::$/gm, '').matchAll(/ghcr\.io\/tuna-os\/([\w-]+):latest\b/g)]
     .filter((match) => !PUBLISHES_LATEST.has(match[1]))
     .map((match) => match[0]);
 
 test('staleLatest reads the image references of a page', () => {
   assert.deepEqual(staleLatest('FROM ghcr.io/tuna-os/albacore:latest'), ['ghcr.io/tuna-os/albacore:latest']);
   assert.deepEqual(staleLatest('ghcr.io/tuna-os/albacore:gnome ghcr.io/tuna-os/brussels:latest'), []);
+  const warning = ':::warning[Old]\n\nghcr.io/tuna-os/albacore:latest\n\n:::\n';
+  assert.deepEqual(staleLatest(warning), []);
+  assert.deepEqual(staleLatest(`${warning}FROM ghcr.io/tuna-os/bonito:latest`), ['ghcr.io/tuna-os/bonito:latest']);
 });
 
 test('no authored page uses the stale latest tag of a variant', () => {

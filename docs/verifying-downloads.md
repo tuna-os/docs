@@ -49,6 +49,15 @@ When valid, `cosign` prints the certificate claims, issuer URL, and confirmation
 Do not use `--key cosign.pub` with an image. Current images have no key
 signature, so that check stops with `expected key signature, not certificate`.
 
+:::warning[Do not use the old `latest` images]
+
+Older versions of our guides used `ghcr.io/tuna-os/albacore:latest`,
+`ghcr.io/tuna-os/bonito:latest` and `ghcr.io/tuna-os/yellowfin:latest`. Those
+images are from 2026-03-12, and the keyless check fails on them. Use a tag that
+names a desktop, such as `gnome`.
+
+:::
+
 ---
 
 ## 3. Inspect Software Bills of Materials (SBOM)
