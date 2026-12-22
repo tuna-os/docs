@@ -32,7 +32,23 @@ function onProse(content, fn) {
     .join('');
 }
 
+// sanitizeHtml repeats its passes until the text stops changing.
+//
+// Removing markup can join the text on each side of it into new markup:
+// `<!-<!-- -->- x -->` loses the inner comment and becomes `<!-- x -->`. One
+// round left that for MDX to read. The loop ends because each change removes
+// or escapes markup, or puts a tag in the form that no pass matches again.
 function sanitizeHtml(content) {
+  let previous;
+  let c = content;
+  do {
+    previous = c;
+    c = sanitizeHtmlOnce(c);
+  } while (c !== previous);
+  return c;
+}
+
+function sanitizeHtmlOnce(content) {
   // Make GitHub-flavoured markdown parse as MDX.
   //
   // The source repos are not wrong: `<details><summary>x</summary>`, autolinks
@@ -500,5 +516,6 @@ export {
   getStatusBanner,
   slugify,
   docOutputNames,
+  transformSubpage,
   transformRepoDocs,
 };
