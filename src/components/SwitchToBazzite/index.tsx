@@ -36,7 +36,7 @@ const STATUS_COPY = {
   },
 } as const;
 
-const RELEASES = 'https://github.com/tuna-os/media-writer/releases/latest';
+const RELEASES = 'https://github.com/tuna-os/escape-hatch/releases/latest';
 const STATUS_RECORD =
   'https://github.com/tuna-os/media-writer/blob/main/windows/docs/status.md';
 const BAZZITE_SITE = 'https://bazzite.gg';
