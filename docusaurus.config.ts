@@ -12,12 +12,16 @@ import {MAIN_VARIANTS} from './src/data/variants';
 // /switch-to-bazzite waits for Universal Blue's approval of the Bazzite mark.
 const UNLISTED_ROUTES = ['/switch-to-bazzite'];
 
-// One search index per top-level docs section. A single index for the whole
+// These sections are part of the TunaOS docs, so they stay in the ROOT index.
+// A search from any reader page then finds the guides and the install steps.
+const READER_SECTIONS = new Set(['flatpak', 'guides', 'gurnard', 'icefish', 'install-guide', 'tunaos']);
+
+// One search index per project tree. A single index for the whole
 // site outgrew the 25 MiB Cloudflare Workers asset limit (search-index.json
-// reached 25.5 MiB), so each docs/<section> gets its own search context and
-// file. Pages outside every section (home, landing pages) keep the ROOT index.
+// reached 25.5 MiB), so each project's docs/<slug> gets its own search context
+// and file. All other pages keep the ROOT index.
 const SEARCH_CONTEXTS = readdirSync('docs', {withFileTypes: true})
-  .filter((entry) => entry.isDirectory())
+  .filter((entry) => entry.isDirectory() && !READER_SECTIONS.has(entry.name))
   .map((entry) => `docs/${entry.name}`)
   .sort();
 
@@ -67,6 +71,8 @@ const config: Config = {
         {
           docs: {
             sidebarPath: './sidebars.ts',
+            // The build notes of the install video are not pages of the guide.
+            exclude: ['install-guide/video/**'],
             editUrl:
               'https://github.com/tuna-os/docs/tree/main/',
           },
@@ -169,8 +175,16 @@ const config: Config = {
               to: 'docs/intro',
             },
             {
-              label: 'System Requirements',
-              to: 'docs/system-requirements',
+              label: 'Project docs',
+              to: 'docs/project-docs',
+            },
+            {
+              label: 'Contribute',
+              to: 'docs/contribute',
+            },
+            {
+              label: 'Troubleshooting',
+              to: 'docs/troubleshooting',
             },
             {
               label: 'Blog',

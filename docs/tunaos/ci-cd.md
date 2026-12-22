@@ -1,6 +1,6 @@
 ---
 sidebar_position: 6
-title: "ci cd"
+title: "CI and releases"
 ---
 
 TunaOS uses GitHub Actions for automated building, testing, and distribution of container images and ISO artifacts.

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "xfce-linux-iso"
-title: "xfce-linux-iso"
+sidebar_label: "XFCE Linux ISO"
+title: "XFCE Linux ISO"
 hide_title: true
 
 status: archived

@@ -1,9 +1,7 @@
 ---
 sidebar_position: 7
-title: "AI/ML Development"
+title: "AI and ML development"
 ---
-
-# 🤖 AI/ML Development on TunaOS
 
 TunaOS `-nvidia` variants ship NVIDIA drivers and CUDA pre-installed, making them ready for GPU-accelerated AI/ML workloads out of the box. This guide covers setting up and running common AI/ML tools.
 
@@ -98,12 +96,22 @@ Run AI/ML containers with GPU passthrough:
 ```bash
 # PyTorch container
 podman run --rm --device nvidia.com/gpu=all \
-  ghcr.io/pytorch/pytorch:latest \
+  docker.io/pytorch/pytorch:latest \
   python3 -c "import torch; print(torch.cuda.is_available())"
 
-# Ollama in a container
-podman run -d --device nvidia.com/gpu=all -p 11434:11434 \
-  ollama/ollama
+# Ollama in a container, with its models in a volume
+podman run -d --device nvidia.com/gpu=all -v ollama:/root/.ollama \
+  -p 11434:11434 --name ollama docker.io/ollama/ollama
+```
+
+The `nvidia.com/gpu` device needs the NVIDIA container toolkit and a CDI
+specification on the host. Check that the device name resolves before you start
+the container. See [GPU and CUDA setup](../gpu-cuda-setup-guide.md).
+
+To see and control containers in a window, install Podman Desktop:
+
+```bash
+flatpak install flathub io.podman_desktop.PodmanDesktop
 ```
 
 ## NCCL and Multi-GPU

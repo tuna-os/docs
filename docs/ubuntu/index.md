@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "ubuntu"
-title: "ubuntu"
+sidebar_label: "Ubuntu"
+title: "Ubuntu"
 hide_title: true
 
 status: archived

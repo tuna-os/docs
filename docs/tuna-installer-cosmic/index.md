@@ -1,11 +1,19 @@
 ---
 sidebar_position: 1
-sidebar_label: "tuna-installer-cosmic"
-title: "tuna-installer-cosmic"
+sidebar_label: "COSMIC installer"
+title: "COSMIC installer"
 hide_title: true
 
-status: unknown
+status: archived
 ---
+
+:::caution[Archived]
+
+The COSMIC installer moved to `frontends/cosmic/` in
+[tuna-os/installer](https://github.com/tuna-os/installer). See the
+[TunaOS installer](../bootc-installer/index.md) docs.
+This page is kept for historical reference only.
+:::
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/tuna-os/tuna-installer-cosmic/main/docs/screenshots/walkthrough.gif"

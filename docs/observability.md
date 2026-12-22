@@ -1,4 +1,7 @@
-# Operational Observability Assessment and Telemetry Guidelines
+---
+title: Site logs and diagnostics
+sidebar_label: Logs and diagnostics
+---
 
 This document outlines the observability posture and build diagnostic rules for the `tuna-os/docs` website.
 

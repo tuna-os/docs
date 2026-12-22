@@ -1,6 +1,6 @@
 ---
 sidebar_position: 1
-sidebar_label: "tuna-mail"
+sidebar_label: "Tuna Mail"
 title: "Tuna Mail"
 
 status: unknown

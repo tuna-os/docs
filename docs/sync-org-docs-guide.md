@@ -70,7 +70,7 @@ claim that the source has no newer commits.
 The sync generates `src/data/synced-docs.json` from the files it copies,
 including renamed pages. This is a checked snapshot, not a project registry.
 Protected pages have no generated source entry. Existing pages gain entries
-on the next successful sync; the first snapshot is for rust-atomicwrites.
+on the next successful sync; a page without an entry shows no indicator.
 
 If a refresh fails, the sync retains the prior revision, paths, content, and
 fetch time. It records a stale/error status. The indicator then reports the failed
@@ -103,9 +103,14 @@ An entry in `ROOT_DOC_FILTER` replaces the default selection of root files.
 comment, the current loop copies only files directly inside that directory.
 It does not copy nested folders or image assets.
 
-Contributors maintain navigation in `sidebars.ts` by hand. A new project can
-have generated pages without a sidebar entry. Use `npm run check-sidebar-coverage`
-to find generated project trees that readers cannot reach from the sidebar.
+The title of a page is its first heading, or its filename when it has none.
+
+`scripts/lib/docs-nav.mjs` builds the navigation of the project pages from the
+files on disk and `src/data/project-nav.mjs`. It lists the pages for readers
+first and puts all others under **Developer docs**. A project that is not in the
+data file appears under **More
+projects**, so a new repository needs no change here. `npm run check-sidebar-coverage`
+fails if a page is in no sidebar.
 
 ### Ownership and removals
 
@@ -113,7 +118,7 @@ Contributors write pages at the top level of `docs/`, including this guide,
 in this repository. `HAND_AUTHORED` protects each listed directory from
 writes and removals. `SKIP_DOCS_DIR` excludes a source's documentation folder
 but still copies selected documents from the root. For example, its `tunaOS` entry
-protects pages such as `docs/tunaos/introduction.md`. The source README still
+protects pages such as `docs/tunaos/building.md`. The source README still
 supplies `docs/tunaos/index.md`.
 
 For each repository it syncs, the script compares existing direct files
@@ -221,7 +226,6 @@ Trace the change through these steps:
 3. Inspect the latest sync PR for the generated file. If the sync or build
    fails, the workflow skips the PR step. A no-change run creates no new PR.
 4. Confirm that the sync PR merged and the production deployment succeeded.
-   If the page exists by URL but has no navigation entry, update `sidebars.ts`.
 
 For an archived repository, a successful sync does not refresh or delete its
 pages. Review a removal or an archive notice in this repository instead.
@@ -243,7 +247,8 @@ A rename of only the generated copy leaves the source unchanged.
 
 The sync discovers new active repositories automatically. A root `README.md`
 supplies their index without an entry in `PROJECTS`. Check the generated
-output, add a sidebar entry, and review the project's status and label.
+output, put the project in a group in `src/data/project-nav.mjs`, and review its
+status and label. When a repository is archived, move it to `ARCHIVED` there.
 
 The settings in `scripts/sync-org-docs.mjs` and
 `scripts/sync-org-docs.config.json` have distinct purposes:

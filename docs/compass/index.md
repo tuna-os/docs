@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "compass"
-title: "compass"
+sidebar_label: "Compass"
+title: "Compass"
 hide_title: true
 
 status: unknown

@@ -67,7 +67,7 @@ podman run --rm --device nvidia.com/gpu=all \
 
 Pick a CUDA image tag that matches the CUDA version in the `nvidia-smi` output or older.
 
-For a long-lived setup, use a toolbox or Distrobox container. See the [AI development quickstart](./guides/AI-DEVELOPMENT-QUICKSTART.md) for more.
+For a long-lived setup, use a toolbox or Distrobox container. See [AI and ML development](./tunaos/ai-ml-development.md) for more.
 
 :::note
 The CDI spec file must exist for `--device nvidia.com/gpu=all` to work. This guide does not confirm where TunaOS creates it. If the command fails with an unknown device error, see the section on problems.

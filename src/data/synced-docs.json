@@ -1,12 +1,4 @@
 {
-  "rust-atomicwrites": {
-    "revision": "7e18cf3045168c9e57368470d9d9dfb582d67d8a",
-    "lastSuccessfulFetch": "2026-12-07T17:53:11.823Z",
-    "status": "ok",
-    "pages": {
-      "rust-atomicwrites/index": "README.md"
-    }
-  },
   "tunaOS": {
     "revision": "9a33f2ce98c9660628a43c5bbf5d5212682f0f3e",
     "lastSuccessfulFetch": "2026-12-07T17:52:49.227Z",
@@ -213,7 +205,6 @@
     "lastSuccessfulFetch": "2026-12-02T01:20:40.898Z",
     "status": "ok",
     "pages": {
-      "bootc-migrate/index": "README.md",
       "bootc-migrate/CONTRIBUTING": "CONTRIBUTING.md",
       "bootc-migrate/ROADMAP": "ROADMAP.md",
       "bootc-migrate/architecture": "docs/architecture.md",
@@ -338,7 +329,6 @@
     "lastSuccessfulFetch": "2026-12-02T01:20:45.626Z",
     "status": "ok",
     "pages": {
-      "bootsahi/index": "README.md",
       "bootsahi/CONTRIBUTING": "CONTRIBUTING.md",
       "bootsahi/ROADMAP": "ROADMAP.md",
       "bootsahi/D2-JSON-MACHINE-MODE": "docs/D2-JSON-MACHINE-MODE.md",
@@ -482,14 +472,6 @@
       "hive-operator/upstream-ccusage": "docs/upstream-ccusage.md"
     }
   },
-  "rdocx": {
-    "revision": "9e9cbd5e8447d7a7f50e19dd9193e8b3ac5960b5",
-    "lastSuccessfulFetch": "2026-12-07T17:53:08.720Z",
-    "status": "ok",
-    "pages": {
-      "rdocx/index": "README.md"
-    }
-  },
   "compass": {
     "revision": "078321082fa685212e9412c8319f0c7e2566ae01",
     "lastSuccessfulFetch": "2026-12-07T17:53:10.348Z",
@@ -515,33 +497,6 @@
       "quickcast/ROADMAP": "ROADMAP.md",
       "quickcast/SECURITY": "SECURITY.md",
       "quickcast/ARCHITECTURE": "docs/ARCHITECTURE.md"
-    }
-  },
-  "libcosmic": {
-    "revision": "ed6bffbd8cff8233f9dee5915a474b5599bd402c",
-    "lastSuccessfulFetch": "2026-12-07T17:53:11.472Z",
-    "status": "ok",
-    "pages": {
-      "libcosmic/index": "README.md"
-    }
-  },
-  "iced": {
-    "revision": "a34895c8bc57810c30beceac2ecda08be1c20846",
-    "lastSuccessfulFetch": "2026-12-07T17:53:12.622Z",
-    "status": "ok",
-    "pages": {
-      "iced/index": "README.md",
-      "iced/CONTRIBUTING": "CONTRIBUTING.md",
-      "iced/ROADMAP": "ROADMAP.md"
-    }
-  },
-  "PaperWM": {
-    "revision": "b72c9beba8c6482d988383dd37ff85093c632b63",
-    "lastSuccessfulFetch": "2026-11-20T09:18:43.182Z",
-    "status": "ok",
-    "pages": {
-      "paperwm/index": "README.md",
-      "paperwm/CONTRIBUTING": "CONTRIBUTING.md"
     }
   },
   "ccleft": {
@@ -714,15 +669,6 @@
       "bootc-installer/live-iso": "docs/live-iso.md"
     }
   },
-  "media-writer": {
-    "revision": "de69c0d888e60c8720b1a49049f3e1000bde6ee6",
-    "lastSuccessfulFetch": "2026-12-07T17:53:26.565Z",
-    "status": "ok",
-    "pages": {
-      "media-writer/index": "README.md",
-      "media-writer/migrators": "docs/migrators.md"
-    }
-  },
   "tuna-system": {
     "revision": "edcc2a6ef81579692f5dbcc34b16269aa37701ed",
     "lastSuccessfulFetch": "2026-12-07T17:53:27.043Z",
@@ -808,21 +754,16 @@
       "libspeechprovider/index": "README.md"
     }
   },
-  "gnome-online-accounts": {
-    "revision": "653cd4c2aa348225d0b98e23b65aac68214c7857",
-    "lastSuccessfulFetch": "2026-12-07T17:53:33.443Z",
+  "escape-hatch": {
+    "revision": "433bd8cadb427d0fb8efd295926fc9d75fed3dff",
+    "lastSuccessfulFetch": "2026-12-22T11:32:13.551Z",
     "status": "ok",
     "pages": {
-      "gnome-online-accounts/index": "README.md"
-    }
-  },
-  "valent": {
-    "revision": "df82168bc37ad1ec700c66b0f0f5dfd7a07be485",
-    "lastSuccessfulFetch": "2026-12-07T17:53:34.145Z",
-    "status": "ok",
-    "pages": {
-      "valent/index": "README.md",
-      "valent/CONTRIBUTING": "CONTRIBUTING.md"
+      "media-writer/index": "README.md",
+      "media-writer/migrators": "docs/migrators.md",
+      "media-writer/testing": "docs/testing.md",
+      "bootc-migrate/index": "bootc-migrate/README.md",
+      "bootsahi/index": "macos/README.md"
     }
   }
 }

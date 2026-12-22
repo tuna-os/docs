@@ -1,4 +1,8 @@
-# Evaluating TunaOS in a VM
+---
+title: Run TunaOS in a virtual machine
+sidebar_label: Try TunaOS in a VM
+description: Install TunaOS in a virtual machine to try it. Nothing on your computer changes.
+---
 
 The lowest-friction way to try TunaOS is a virtual machine. Nothing touches your
 existing disk, you can snapshot before every experiment, and undoing the whole
@@ -32,11 +36,9 @@ browser. Select the image, then save the ISO. The
 [browser quickstart](../iso-builder/browser-quickstart.md) gives the browser,
 memory and disk requirements.
 
-The recommended image is **Yellowfin (AlmaLinux Kitten 10) with GNOME**,
-`ghcr.io/tuna-os/yellowfin:gnome`.
-
-If you are unsure which variant to evaluate, start with **Yellowfin** with
-GNOME — see [Choosing Your TunaOS Variant](../choosing-a-variant.md).
+If you do not know which image to try, read
+[Getting started](../getting-started.md#1-choose-your-variant-and-desktop). It
+names the recommended one. The examples on this page use Yellowfin.
 
 To try a different desktop after the install, switch to it with
 [bootc-migrate](/docs/bootc-migrate), for example

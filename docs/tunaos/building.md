@@ -1,6 +1,6 @@
 ---
 sidebar_position: 5
-title: "building"
+title: "Build an image"
 ---
 
 TunaOS images are built with **podman** and the **just** command runner using multi-stage Containerfiles.

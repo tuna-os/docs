@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "quickcast"
-title: "quickcast"
+sidebar_label: "Quickcast"
+title: "Quickcast"
 hide_title: true
 
 status: unknown

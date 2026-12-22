@@ -169,7 +169,7 @@ path above to test the full desktop.
    or the [COSMIC](cosmic-quickstart.md) and [Niri](niri-quickstart.md) guides
    for those desktops.
 5. If something fails, check the [FAQ](faq.md) and
-   [problem diagnosis guide](tunaos/troubleshooting.md). Ask in
+   [troubleshooting guide](troubleshooting.md). Ask in
    [Matrix](https://matrix.to/#/%23tunaos:reilly.asia) or report a problem in
    [TunaOS issues](https://github.com/tuna-os/tunaOS/issues). Include your
    hardware, image from `bootc status`, and the steps that led to the problem.

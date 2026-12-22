@@ -1,6 +1,6 @@
 ---
 sidebar_position: 1
-sidebar_label: "Dakota (Bluefin)"
+sidebar_label: "Dakota (Project Bluefin)"
 title: "Dakota (Bluefin)"
 ---
 

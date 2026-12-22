@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "flatpark"
-title: "flatpark"
+sidebar_label: "FlatPark"
+title: "FlatPark"
 hide_title: true
 
 status: unknown

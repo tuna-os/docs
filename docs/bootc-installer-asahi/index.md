@@ -4,8 +4,15 @@ sidebar_label: "bootc-installer-asahi"
 title: "bootc-installer-asahi"
 hide_title: true
 
-status: unknown
+status: archived
 ---
+
+:::caution[Archived]
+
+This is the old name of Bootsahi, which is now part of Escape Hatch. See
+[Bootsahi](../bootsahi/index.md).
+This page is kept for historical reference only.
+:::
 
 The Apple Silicon (Asahi Linux) installer path for TunaOS-family bootc images
 — and anyone else's (Dakota, Bluefin, Bazzite): a macOS-driven install flow

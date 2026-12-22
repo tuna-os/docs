@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "suite-common-rust"
-title: "suite-common-rust"
+sidebar_label: "suite-common (early Rust crate)"
+title: "suite-common (early Rust crate)"
 hide_title: true
 
 status: unknown

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "corral"
-title: "corral"
+sidebar_label: "Corral"
+title: "Corral"
 hide_title: true
 
 status: unknown

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "suite-common"
-title: "suite-common"
+sidebar_label: "suite-common (Python)"
+title: "suite-common (Python)"
 hide_title: true
 
 status: unknown

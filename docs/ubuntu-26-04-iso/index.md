@@ -1,6 +1,6 @@
 ---
 sidebar_position: 1
-sidebar_label: "ubuntu-26.04-iso"
+sidebar_label: "Ubuntu 26.04 ISO"
 title: "ubuntu-26.04-iso"
 hide_title: true
 
