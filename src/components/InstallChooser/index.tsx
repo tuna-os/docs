@@ -369,11 +369,12 @@ function OhioDownload(): ReactNode {
   return (
     <>
       <h3 id="ohio" className={styles.subTitle}>
-        Ohio (preview)
+        Ohio (alpha)
       </h3>
       <p className={styles.text}>
-        Ohio is Dakota with Tuna Desktop instead of GNOME Shell. It is pre-alpha: use a
-        virtual machine or a computer you can reinstall.
+        Ohio is Dakota with Tuna Desktop instead of GNOME Shell. It is the image we recommend
+        for the Tuna desktop. It is an alpha: use a virtual machine or a computer you can
+        reinstall.
       </p>
       <div className={clsx(page.btnRow, page.btnRowLeft, styles.actions)}>
         <a className={clsx('button', page.btnGhost, page.btnSmall)} href={OHIO_BUILDER_URL}>

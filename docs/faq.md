@@ -41,7 +41,7 @@ See [How we test the install](validation.mdx) for the grid and the limits.
 - Most cells have no installer run. The grid on [How we test the install](validation.mdx) shows which.
 - The new installer is not the default download. [ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md) sets 14 green nightly runs as one exit criterion. The nightly run is off.
 - The install progress bar does not move during the copy ([tunaOS#5167](https://github.com/tuna-os/tunaOS/issues/5167)).
-- Tromsø has an old image and no installer run. Athens has no public image. Brussels has no second image for the rollback stage. See [sibling images](siblings.md).
+- Tromsø fails the first stage of the installer test. Athens has no public image. See [sibling images](siblings.md).
 - [Ubuntu Core Desktop](ubuntu-core-desktop.md) builds and boots in CI. We do not publish it.
 - We do not support Apple Silicon Macs. We do not support laptops that use the Snapdragon X Elite.
 

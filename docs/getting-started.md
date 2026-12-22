@@ -6,20 +6,37 @@ sidebar_position: 2
 
 Start here to choose an image and a way to try it. If you have no preference,
 download **[Dakota](/dakota)**, the image we recommend on the home page.
-If you want a TunaOS bootc image (a whole system that updates as one image),
-choose **Bonito with the Tuna desktop**. You can
+If you want another desktop, take the image in the table below. You can
 [test it in a VM](#test-in-a-vm-first) first.
 You can make these choices in a few minutes; the download and installation
 will take longer.
 
 ## 1. Choose your variant and desktop
 
-Follow these three questions in order. Keep your choice from each step.
+Pick the desktop you like, then take the image we recommend for it.
+
+| Desktop | We recommend | Regular image |
+| --- | --- | --- |
+| Tuna | [Ohio](/download#ohio) (alpha) | [Bonito](/variants#bonito) |
+| GNOME | [Dakota](/dakota) | [Bonito](/variants#bonito) |
+| KDE Plasma | [Bonito](/variants#bonito) | The same |
+| COSMIC | [Razorfin](https://razorfin.org) | [Bonito](/variants#bonito) |
+| XFCE | [Bonito](/variants#bonito) | The same |
+| Pantheon | [Marlin](/variants#marlin) | The same |
+| niri | None yet: the desktop does not start properly | None yet |
+
+Ohio is an alpha for `x86_64` computers: use a virtual machine or a computer
+you can reinstall. [Get Ohio](/download#ohio) explains how to make its
+installer. If you take a recommended image, skip to
+[step 2](#2-choose-your-start-path).
+
+The regular images are bootc images (a whole system that updates as one image)
+on several Linux bases. To choose one, follow these three questions in order.
+Keep your choice from each step.
 
 1. **Which base and update pace do you want?**
-   - Unsure? Download **[Dakota](/dakota)** and skip the other questions. For a
-     TunaOS bootc image, choose **[Bonito](bonito.md)** (Fedora 44). It is the
-     most tested path, but it is a beta with Fedora's newer kernel and tools.
+   - Unsure? Choose **[Bonito](bonito.md)** (Fedora 44). It is a beta with
+     Fedora's newer kernel and tools.
    - Want a stable enterprise base? Choose **[Albacore](albacore.md)**
      (AlmaLinux 10).
    - Want newer packages on an enterprise base for development? Choose
@@ -46,9 +63,9 @@ Follow these three questions in order. Keep your choice from each step.
    - Want keyboard-driven tiling? Choose **[Niri](niri-quickstart.md)**.
    - Want to try System76's desktop? Choose **[COSMIC](cosmic-quickstart.md)**.
    - Prefer a lightweight classic desktop? Check **XFCE** availability.
-     For Pantheon, see **[Gurnard](gurnard-pantheon.md)**.
+     For Pantheon, choose **[Marlin](marlin.md)**.
 
-For example, the default choice in a VM leads to **Bonito + regular + Tuna**.
+For example, the unsure answers lead to **Bonito + regular + Tuna**.
 A developer on a new laptop may choose **Yellowfin + HWE + GNOME**.
 See the [desktop comparison](desktop-comparison.md) for more detail.
 
@@ -69,13 +86,15 @@ a Project Bluefin image with [its own ISO download](/dakota).
 Use this path to install on a physical machine.
 
 1. Back up your files. The installer can erase the selected disk.
-2. Get Escape Hatch from [Downloads](/download) and choose your image. The
-   default is **Bonito with the Tuna desktop**. To check the image, see
+2. Get Escape Hatch from [Downloads](/download) and choose your image. Its
+   default is the regular image, **Bonito with the Tuna desktop**. It cannot
+   write an Ohio USB drive yet: [build the Ohio ISO](/download#ohio) instead.
+   To check the image, see
    [Verify an ISO](verifying-downloads.md#1-verify-an-iso).
 3. Choose your USB drive. Escape Hatch makes the installer and writes it there.
    Check the destination: this erases that USB drive. If you have an ISO from the
-   [ISO builder](https://iso.tunaos.org) or the Dakota ISO, write it with Rufus
-   or another image writer instead.
+   [ISO builder](https://iso.tunaos.org), such as the Ohio ISO, or the Dakota
+   ISO, write it with Rufus or another image writer instead.
 4. Boot the USB from your firmware's boot menu. Review the
    [Secure Boot guide](secure-boot.md) if it does not boot.
 5. Follow the [installation guide](/download) and
@@ -89,7 +108,8 @@ Read the [bootc-migrate guide](bootc-migrate/index.md) to install the tool and
 check its source-system, filesystem, and backend support. For a system that uses a package manager instead of bootc, use the fresh
 install path.
 
-For Bonito with the Tuna desktop, check the migration before making changes:
+For Ohio, follow [Get Ohio](/download#ohio). For the regular image, Bonito with
+the Tuna desktop, check the migration before making changes:
 
 ```bash
 sudo bootc-migrate --target-image ghcr.io/tuna-os/bonito:tuna --dry-run
@@ -113,8 +133,9 @@ the two systems' `/var` trees do not stay in sync.
 
 Use this path to try the desktop on a virtual disk, separate from your host OS.
 
-1. Open the [ISO builder](https://iso.tunaos.org), choose Bonito with the Tuna
-   desktop, and save the ISO. To check the image, see
+1. For the Tuna desktop, [build the Ohio ISO](/download#ohio) and save it. For a
+   regular image, open the [ISO builder](https://iso.tunaos.org) and choose it
+   there. To check the image, see
    [Verify an ISO](verifying-downloads.md#1-verify-an-iso). To try Dakota, use
    [its ISO](/dakota) instead.
 2. Create a VM in virt-manager or your hypervisor. Set **UEFI firmware**,

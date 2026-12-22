@@ -12,9 +12,32 @@ This guide helps you pick the variant for your hardware, your stability needs an
 
 ---
 
+## The image we recommend for each desktop
+
+Pick the desktop you like, then take the image in its row. The
+[home page](/#desktops) gives the same choices.
+
+| Desktop | We recommend | Regular image |
+| --- | --- | --- |
+| Tuna | [Ohio](/download#ohio) (alpha) | [Bonito](/variants#bonito) |
+| GNOME | [Dakota](/dakota) | [Bonito](/variants#bonito) |
+| KDE Plasma | [Bonito](/variants#bonito) | The same |
+| COSMIC | [Razorfin](https://razorfin.org) | [Bonito](/variants#bonito) |
+| XFCE | [Bonito](/variants#bonito) | The same |
+| Pantheon | [Marlin](/variants#marlin) | The same |
+| niri | None yet: the desktop does not start properly | None yet |
+
+Ohio and Dakota are built from source with BuildStream. Ohio is an alpha for
+`x86_64` computers: use a virtual machine or a computer you can reinstall.
+Dakota belongs to Project Bluefin, and Razorfin is a community project. The
+regular images are the TunaOS variants on this page. Take one if you want a
+certain Linux base, or if you do not want an alpha.
+
+---
+
 ## Quick Decision Paths
 
-If you are not sure where to start, follow these recommended paths:
+To choose a regular image by its base, follow these paths:
 
 - **Workstation / Daily Driver:** Choose **[Albacore](/variants#albacore)** (AlmaLinux 10). It has a 10-year enterprise support lifecycle, and optional `-nvidia` or `-hwe` (Hardware Enablement) kernel editions.
 - **Developer / Fresh Packages on Enterprise Base:** Choose **[Yellowfin](/variants#yellowfin)** (AlmaLinux Kitten 10). It tracks newer packages and kernels ahead of stable Enterprise Linux and keeps enterprise compatibility.
@@ -24,7 +47,7 @@ If you are not sure where to start, follow these recommended paths:
 - **Arch Linux:** Choose **[Marlin](/variants#marlin)** (Arch Linux). Newest packages on a composefs bootc base with continuous updates.
 - **Apple Silicon Macs:** TunaOS is not available yet. See [Apple Silicon Macs](apple-silicon.md).
 
-> **Not sure?** The download we recommend is **[Dakota](https://projectbluefin.dev/dakota-live-latest.iso)**, the flagship on the homepage. If you want one of the bootc images on this page, use **[Bonito](/variants#bonito)** (Fedora 44) with the Tuna desktop. It is the most tested path. Yellowfin tracks newer packages, but no installer test has run on a Yellowfin cell yet.
+> **Not sure?** The download we recommend is **[Dakota](https://projectbluefin.dev/dakota-live-latest.iso)**, the flagship on the homepage. For the Tuna desktop, use **[Ohio](/download#ohio)** (alpha). If you want one of the regular images on this page, use **[Bonito](/variants#bonito)** (Fedora 44).
 
 ---
 
@@ -71,7 +94,7 @@ Not every base has every desktop. The grid on the [test status page](validation.
 
 ## Other images
 
-- **[Brussels, Tromsø and Athens](siblings.md)** are BuildStream desktops on GNOME OS or freedesktop-sdk. Brussels is XFCE only. Tromsø is KDE. Athens is Pantheon and has no public image.
+- **[Ohio, Brussels, Tromsø and Athens](siblings.md)** are BuildStream desktops on GNOME OS or freedesktop-sdk. Ohio is Tuna only. Brussels is XFCE only. Tromsø is KDE. Athens is Pantheon and has no public image.
 - **[Ubuntu Core Desktop](ubuntu-core-desktop.md)** is a disk image of Canonical's snap-based desktop. TunaOS builds and boot-tests it. We do not publish it.
 
 ---
