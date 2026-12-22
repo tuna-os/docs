@@ -5,6 +5,7 @@ import {
   WINDOWS_INSTALLER_URL,
   detectPlatform,
   downloadName,
+  formatSize,
   parseMediaWriter,
 } from './media-writer';
 
@@ -61,6 +62,13 @@ describe('DOWNLOAD_URLS', () => {
   it('uses the same Windows installer on the keep-Windows path', () => {
     expect(WINDOWS_INSTALLER_URL).toBe(DOWNLOAD_URLS['windows-x64']);
     expect(WINDOWS_INSTALLER_NAME).toBe(downloadName('windows-x64'));
+  });
+});
+
+describe('formatSize', () => {
+  it('gives an approximate size, because downloads.json can describe an older release', () => {
+    expect(formatSize(97882237)).toBe('about 98 MB');
+    expect(formatSize(1)).toBe('about 1 MB');
   });
 });
 

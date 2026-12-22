@@ -8,7 +8,7 @@ import OneExperience from '@site/src/components/OneExperience';
 import ShotImg from '@site/src/components/ShotImg';
 import Wordmark from '@site/src/components/Wordmark';
 import {AS_OF, ROWS, STAGES, countStates, runUrl} from '@site/src/data/experience';
-import {WINDOWS_INSTALLER_SIZE, WINDOWS_INSTALLER_URL} from '@site/src/data/media-writer';
+import {WINDOWS_INSTALLER_URL} from '@site/src/data/media-writer';
 import Icon, {type IconName} from '@site/src/components/Icon';
 import Heading from '@theme/Heading';
 
@@ -499,7 +499,7 @@ function WindowsBand(): ReactNode {
             </p>
             <div className={styles.bandFooter}>
               <a className={clsx('button', styles.btnPrimary)} href={WINDOWS_INSTALLER_URL}>
-                Download for Windows ({WINDOWS_INSTALLER_SIZE})
+                Download for Windows
               </a>{' '}
               <Link className={clsx('button', styles.btnGhostSmall)} to="/from-windows">
                 How keeping Windows works

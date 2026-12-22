@@ -6,7 +6,6 @@ import {
   DOWNLOAD_URLS,
   OS_LABEL,
   WINDOWS_INSTALLER_NAME,
-  WINDOWS_INSTALLER_SIZE,
   WINDOWS_INSTALLER_URL,
   detectPlatform,
   downloadName,
@@ -84,7 +83,8 @@ function useVisitor(): Visitor {
 function useMediaWriterRelease(): MediaWriterRelease | null {
   const [release, setRelease] = useState<MediaWriterRelease | null>(null);
   useEffect(() => {
-    // Gives only the file size and the signed flag. If this fails (offline,
+    // Gives only the file size and the signed flag, which can be those of an
+    // older release (see src/data/media-writer.ts). If this fails (offline,
     // blocked, or no CORS header), the page leaves those out. The download
     // links do not depend on it.
     const controller = new AbortController();
@@ -310,7 +310,7 @@ function WindowsCard({platform}: {platform: Platform | null}): ReactNode {
               See the full move from Windows
             </Link>
           </div>
-          <p className={styles.meta}>{WINDOWS_INSTALLER_NAME} · {WINDOWS_INSTALLER_SIZE}</p>
+          <p className={styles.meta}>{WINDOWS_INSTALLER_NAME}</p>
           <ol className={styles.steps}>
             <li>
               Open <strong>{WINDOWS_INSTALLER_NAME}</strong>. It is not code-signed yet: if Windows
