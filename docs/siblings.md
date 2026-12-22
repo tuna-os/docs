@@ -26,7 +26,7 @@ are older. `Unproven` means that no run on a current image shows it.
 | --- | --- | --- | --- | --- | --- |
 | Ohio | Tuna | Tuna | Yes, alpha | Yes | All 7 stages pass on USB and CD in run [50838111534](https://github.com/tuna-os/tunaOS/actions/runs/50838111534). |
 | Brussels | XFCE on Wayland | XFCE | Yes, alpha | Yes | All 7 stages pass on USB and CD in run [50838111534](https://github.com/tuna-os/tunaOS/actions/runs/50838111534). |
-| Tromsø | KDE Plasma 6 | KDE Plasma | Yes, alpha | Yes | All 7 stages pass on USB and CD in run [49894364359](https://github.com/tuna-os/tunaOS/actions/runs/49894364359), with a fix that is newer than the published installer image. |
+| Tromsø | KDE Plasma 6 | KDE Plasma | Yes, alpha | Yes | All 7 stages pass on USB and CD in run [51103135224](https://github.com/tuna-os/tromso/actions/runs/51103135224). |
 | Athens | Pantheon | - | No | No | Unproven: no run |
 | Icefish | GNOME, KDE, COSMIC, niri, XFCE | - | Yes, but see below | Yes | Unproven: no installer medium |
 
