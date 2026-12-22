@@ -21,17 +21,17 @@ Pick the desktop you like, then take the image in its row. The
 | --- | --- | --- |
 | Tuna | [Ohio](/download#ohio) (alpha) | [Bonito](/variants#bonito) |
 | GNOME | [Dakota](/dakota) | [Bonito](/variants#bonito) |
-| KDE Plasma | [Bonito](/variants#bonito) | The same |
+| KDE Plasma | [Tromsø](/download#tromso) (alpha) | [Bonito](/variants#bonito) |
 | COSMIC | [Razorfin](https://razorfin.org) | [Bonito](/variants#bonito) |
-| XFCE | [Bonito](/variants#bonito) | The same |
+| XFCE | [Brussels](/download#brussels) (alpha) | [Bonito](/variants#bonito) |
 | Pantheon | [Marlin](/variants#marlin) | The same |
 | niri | None yet: the desktop does not start properly | None yet |
 
-Ohio and Dakota are built from source with BuildStream, like
-[Brussels and Tromsø](siblings.md). This family is the flagship. The table still
-names a regular image where the BuildStream one is not ready. Ohio is an alpha for
-`x86_64` computers: use a virtual machine or a computer you can reinstall.
-Dakota belongs to Project Bluefin, and Razorfin is a community project. The
+Ohio, Dakota, Tromsø and Brussels are built from source with BuildStream. This
+family is the flagship. Pantheon still has a regular image, because
+[Athens](siblings.md#athens) has no public image yet. Ohio, Tromsø and Brussels
+are alphas for `x86_64` computers: use a virtual machine or a computer you can
+reinstall. [Sibling images](siblings.md) has the test results. Dakota belongs to Project Bluefin, and Razorfin is a community project. The
 regular images are the TunaOS variants on this page. Take one if you want a
 certain Linux base, or if you do not want an alpha.
 
@@ -49,7 +49,7 @@ To choose a regular image by its base, follow these paths:
 - **Arch Linux:** Choose **[Marlin](/variants#marlin)** (Arch Linux). Newest packages on a composefs bootc base with continuous updates.
 - **Apple Silicon Macs:** TunaOS is not available yet. See [Apple Silicon Macs](apple-silicon.md).
 
-> **Not sure?** The download we recommend is **[Dakota](https://projectbluefin.dev/dakota-live-latest.iso)**, the first download on the homepage. For the Tuna desktop, use **[Ohio](/download#ohio)** (alpha). If you want one of the regular images on this page, use **[Bonito](/variants#bonito)** (Fedora 44).
+> **Not sure?** The download we recommend is **[Dakota](https://projectbluefin.dev/dakota-live-latest.iso)**, the first download on the homepage. For another desktop, use the image in [the table above](#the-image-we-recommend-for-each-desktop). If you want one of the regular images on this page, use **[Bonito](/variants#bonito)** (Fedora 44).
 
 ---
 

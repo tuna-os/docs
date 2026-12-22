@@ -41,7 +41,7 @@ See [How we test the install](validation.mdx) for the grid and the limits.
 - Most cells have no installer run. The grid on [How we test the install](validation.mdx) shows which.
 - The new installer is not the default download. [ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md) sets 14 green nightly runs as one exit criterion. The nightly run is off.
 - The install progress bar does not move during the copy ([tunaOS#5167](https://github.com/tuna-os/tunaOS/issues/5167)).
-- Tromsø fails the first stage of the installer test. Athens has no public image. See [sibling images](siblings.md).
+- Tromsø and Brussels are alphas. Athens has no public image. See [sibling images](siblings.md).
 - Snapper, the image made of Ubuntu snaps, is experimental and not ready for daily use. It replaces the retired [Ubuntu Core Desktop](ubuntu-core-desktop.md) image.
 - We do not support Apple Silicon Macs. We do not support laptops that use the Snapdragon X Elite.
 
@@ -89,9 +89,9 @@ Yes, with [Escape Hatch](https://tunaos.org/from-windows). It installs TunaOS ne
 | Gentoo | Guppy | Gentoo Linux |
 | Tuna | [Ohio](/download#ohio) (alpha, recommended), or any `:tuna` tag | GNOME OS, or any |
 | GNOME | [Dakota](/dakota) (recommended), or any `:gnome` tag | GNOME OS, or any |
-| KDE Plasma | Bonito (recommended), any other `:kde` tag, or Tromsø (alpha, fails the installer test) | Fedora 44, or any |
+| KDE Plasma | [Tromsø](/download#tromso) (alpha, recommended), or any `:kde` tag | freedesktop-sdk, or any |
 | COSMIC | [Razorfin](https://razorfin.org) (recommended), or any `:cosmic` tag | Bazzite, or any |
-| XFCE (lightweight) | Bonito (recommended), any other `:xfce` tag, or Brussels (alpha) | Fedora 44, or any |
+| XFCE (lightweight) | [Brussels](/download#brussels) (alpha, recommended), or any `:xfce` tag | GNOME OS, or any |
 | Pantheon | Marlin (`marlin:pantheon`) | Arch Linux |
 | niri (tiling) | None yet: the desktop does not start properly | - |
 | RHEL (local build) | Redfin | RHEL 10 |
