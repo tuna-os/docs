@@ -1,4 +1,8 @@
-# Virtual machine setup
+---
+title: Virtual machine setup in detail
+sidebar_label: Advanced VM setup
+description: Firmware, storage, networking and recovery settings for TunaOS virtual machines.
+---
 
 Use a VM to compare [variants](choosing-a-variant.md), test an image update,
 or validate a deployment before you install on hardware. For a first install,

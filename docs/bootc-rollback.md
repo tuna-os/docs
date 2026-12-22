@@ -137,7 +137,7 @@ stuck deployments, or a failed rollback, see
 
 ## Further Reading
 
-- [Manage TunaOS with Bootc](tunaos/bootc-usage.md) — the full guide for bootc management
+- [Update, switch and pin images](tunaos/bootc-usage.md): the commands for daily use
 - [Bootc Resources](bootc-resources.md) — curated links and references
 - [Download and install](/download) — fresh install instructions
 - [FAQ](faq.md) — quick answers to common questions

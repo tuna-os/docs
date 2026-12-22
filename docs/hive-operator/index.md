@@ -1,11 +1,17 @@
 ---
 sidebar_position: 1
-sidebar_label: "hive-operator"
-title: "hive-operator"
+sidebar_label: "Hive Operator"
+title: "Hive Operator"
 hide_title: true
 
-status: unknown
+status: archived
 ---
+
+:::caution[Archived]
+
+The `tuna-os/hive-operator` repository is **archived**.
+This page is kept for historical reference only.
+:::
 
 A Kubernetes operator for the tuna-os Hive fleet: the rotation, healing,
 credential-sharing and pacing that currently run as ~12 shell CronJobs, modelled

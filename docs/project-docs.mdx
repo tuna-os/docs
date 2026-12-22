@@ -1,0 +1,52 @@
+---
+title: Project docs
+sidebar_label: All projects
+description: Documentation for every project in the TunaOS organization, grouped by what it does.
+---
+
+import Link from '@docusaurus/Link';
+import {useDocsSidebar} from '@docusaurus/plugin-content-docs/client';
+import {PROJECT_GROUPS} from '@site/src/data/project-nav.mjs';
+
+TunaOS is also a set of tools and apps. Each one has its own docs here. The
+[Projects page](/projects) shows what each project is for. This page is the way
+into the reference docs.
+
+To install or use the operating system itself, start at the
+[TunaOS docs](intro.md).
+
+export const ABOUT = new Map(PROJECT_GROUPS.flatMap((group) => group.projects)
+  .map((project) => [`/docs/${project.slug}`, project.about]));
+
+export const about = (item) => ABOUT.get(item.href?.replace(/\/$/, ''));
+
+export const Groups = () => {
+  const sidebar = useDocsSidebar();
+  return (sidebar?.items ?? [])
+    .filter((item) => item.type === 'category' && item.label !== 'Archived')
+    .map((group) => (
+      <section key={group.label}>
+        <h2>{group.label}</h2>
+        <ul>
+          {group.items.map((item) => (
+            <li key={item.label}>
+              <Link to={item.href}>{item.label}</Link>
+              {about(item) && `: ${about(item)}`}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ));
+};
+
+<Groups />
+
+## How these pages are made
+
+Most project pages are copied each day from the `README.md` and `docs/` folder
+of the project's repository. Pages for people who work on a project are under
+**Developer docs** in its section. To correct a page, change it in the source
+repository. See [Documentation sync](sync-org-docs-guide.md).
+
+Retired projects are under **Archived** in the sidebar. Do not install anything
+from those pages.

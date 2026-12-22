@@ -4,6 +4,19 @@ sidebar_position: 1
 
 # Welcome to TunaOS
 
+## Find what you need
+
+| You want to | Go to |
+| :--- | :--- |
+| Install TunaOS for the first time | [First-time install guide](install-guide/index.mdx) |
+| Try it without changing your computer | [Run TunaOS in a virtual machine](tunaos/evaluating-in-a-vm.md) |
+| Choose an image and a desktop | [Choose a variant](choosing-a-variant.md) |
+| Update, or go back to the previous version | [Update, switch and pin images](tunaos/bootc-usage.md) |
+| Add software | [Homebrew](tunaos/homebrew.md), [our Flatpaks](flatpak/index.mdx), or [your own image](layering.md) |
+| Fix a problem | [Troubleshooting](troubleshooting.md) |
+| Read about an app or a tool | [Project docs](project-docs.mdx) |
+| Help build TunaOS | [Contribute](contribute.md) |
+
 ## An experiment: how little can the distribution matter?
 
 TunaOS is a set of desktop operating systems that use **Bootc**. It tests one
@@ -45,7 +58,6 @@ flagship.
 | **[Skipjack](skipjack)** | CentOS Stream 10 | Upstream Testing |
 | **[Bonito](bonito)** | Fedora 44 | Newest Fedora (published for testing) |
 | **[Grouper](grouper)** | Ubuntu 26.04 | Ubuntu on bootc (beta) |
-| **[Gurnard](gurnard-pantheon)** | Ubuntu 24.04 LTS | Retired 2026-12-04; Pantheon is on Marlin |
 | **[Marlin](marlin)** | Arch Linux | Rolling packages |
 
 The [variant guide](choosing-a-variant) lists the others: Redfin, Hummingbird,

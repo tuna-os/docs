@@ -40,7 +40,8 @@ change, it opens a pull request. Do not edit them here. Edit the source
 repository instead.
 
 Hand-written pages are at the top level of `docs/` and in `blog/`. Add each
-new page to `sidebars.ts`.
+new page to `sidebars.ts`. The navigation of the copied pages is automatic: see
+[Documentation sync](sync-org-docs-guide.md).
 
 ## Deployment
 

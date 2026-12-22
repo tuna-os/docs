@@ -1,6 +1,6 @@
 ---
 sidebar_position: 1
-sidebar_label: "Brussels"
+sidebar_label: "Brussels (XFCE)"
 title: "Brussels"
 hide_title: true
 

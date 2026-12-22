@@ -1,6 +1,6 @@
 ---
 sidebar_position: 1
-sidebar_label: "Office Suite"
+sidebar_label: "Office suite"
 ---
 
 # 🏢 TunaOS Office Suite

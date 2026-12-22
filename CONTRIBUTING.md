@@ -104,7 +104,7 @@ For example, `docs/bluefin-cli/index.md` comes from the bluefin-cli README.
 Look at the sync script and the source repository to confirm a file's owner.
 
 Some project directories also contain pages written here. For example,
-this repository owns `docs/tunaos/introduction.md`, while the sync copies
+this repository owns `docs/tunaos/building.md`, while the sync copies
 that directory's `index.md` from its source. See [`AGENTS.md`](./AGENTS.md) for
 the sync rules and more detail about these mixed directories.
 
@@ -243,12 +243,10 @@ sidebar_position: 11
 # VariantName (Base Distribution)
 ```
 
-Next, add your variant page to `sidebars.ts` under the **Variants** category in
-`tutorialSidebar`:
+Next, make the page reachable:
 
-- If the variants page (`src/pages/variants.tsx`) shows a card for the variant, add a link item to that card: `{type: 'link', label: 'VariantName — Base', href: '/variants#<variant>'}`.
 - Add the variant ID to `VARIANT_DOC_IDS` in `src/pages/variants.tsx` so its card shows a **Full docs** button.
-- Add a doc item to `tutorialSidebar` under `Variants` -> `Reference docs`: `{type: 'doc', id: '<variant>', label: 'VariantName — Base'}`.
+- Add a doc item to `tutorialSidebar` in `sidebars.ts` under `Images`: `{type: 'doc', id: '<variant>', label: 'VariantName (Base)'}`.
 
 ### 2. Standard Page Structure
 
@@ -276,7 +274,7 @@ The download catalog on `/download` reads metadata from `static/iso-index.json`.
 Before you submit a pull request with a new variant page:
 
 - [ ] The file exists at `docs/<variant>.md`.
-- [ ] You added the sidebar entry to `sidebars.ts` under `Reference docs`.
+- [ ] You added the sidebar entry to `sidebars.ts` under `Images`.
 - [ ] You added the variant to `docs/choosing-a-variant.md` in the table and decision paths.
 - [ ] All internal links resolve without 404 errors.
 - [ ] Preflight checks pass: run `just preflight`.

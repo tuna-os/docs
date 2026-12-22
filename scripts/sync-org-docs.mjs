@@ -34,6 +34,7 @@ import {
   readRepoSource,
   ORG,
 } from './lib/org-doc-source.mjs';
+import {projectLabel} from './lib/docs-nav.mjs';
 import {
   isRootDoc,
   filesToRemove,
@@ -53,7 +54,8 @@ import {
 
 // Projects that get their own doc section. Add a slug → label entry to
 // give a repo a human-readable name; repos not listed here still get
-// picked up but use their raw repo name as the label.
+// picked up. They use their name in src/data/project-nav.mjs, or the raw repo
+// name when they are not there either.
 const PROJECTS = {
   tunaOS:      {label: 'TunaOS',           icon: '🐟', slug: 'tunaos',          status: 'stable'},
   tacklebox:   {label: 'Tacklebox',        icon: '🧰', slug: 'tacklebox',       status: 'stable'},
@@ -72,6 +74,10 @@ const PROJECTS = {
   // (stale GNOME version, orphaned since sync target moved to
   // docs/tunaos-packages/) and was removed rather than kept in sync.
   Tavern:      {label: 'Tavern',          icon: '🍺', slug: 'tavern',          status: 'stable'},
+  // tuna-os/media-writer was renamed to tuna-os/escape-hatch. The slug stays
+  // 'media-writer', like the /media-writer landing page, so links keep working
+  // and the old tree is not left behind beside a second copy.
+  'escape-hatch': {label: 'Escape Hatch', icon: '🛟', slug: 'media-writer', status: 'alpha'},
   'bluefin-cli': {label: 'bluefin-cli',   icon: '⌨️', slug: 'bluefin-cli',      status: 'stable'},
 };
 
@@ -84,6 +90,9 @@ const SKIP = new Set([
   'first-setup', 'thinkpad-x13s-gnome-build-meta',  // internal
   'tables', 'letters', 'decks',  // archived Python apps, superseded by gtk-office-suite
   'icefish',  // moved into tunaOS (icefish/); see SUBDIR_READMES
+  // Forks of third-party projects. Their READMEs describe the upstream project,
+  // not anything TunaOS documents; static/_redirects sends the old URLs to GitHub.
+  'iced', 'libcosmic', 'PaperWM', 'rdocx', 'rust-atomicwrites', 'gnome-online-accounts', 'valent',
 ]);
 
 // The sync config. Loaded once at startup from scripts/sync-org-docs.config.json, next
@@ -183,6 +192,11 @@ const DOCS_SUBDIR = {};
 // Icefish moved into tunaOS (tuna-os/tunaOS#5358).
 const SUBDIR_READMES = {
   tunaOS: [{dir: 'icefish', slug: 'icefish', label: 'icefish'}],
+  // The old repositories of both tools are archived.
+  'escape-hatch': [
+    {dir: 'bootc-migrate', slug: 'bootc-migrate', label: 'bootc-migrate'},
+    {dir: 'macos', slug: 'bootsahi', label: 'Bootsahi'},
+  ],
 };
 
 const DOCS_DIR = 'docs';
@@ -230,7 +244,7 @@ async function main({
   const failures = [];
 
   for (const repo of repos) {
-    const meta = PROJECTS[repo] || {label: repo, icon: '📄', slug: slugify(repo)};
+    const meta = PROJECTS[repo] || {label: projectLabel(slugify(repo)) || repo, icon: '📄', slug: slugify(repo)};
     const slug = meta.slug || slugify(repo);
 
     if (HAND_AUTHORED.has(slug)) {

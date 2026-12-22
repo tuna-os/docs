@@ -179,6 +179,13 @@ container, or a derived image. A temporary `bootc usr-overlay` resets on reboot;
 changes under `/etc` and `/var` can persist. Save temporary work before you reboot
 and retry from a clean boot if an overlay interferes with an update.
 
+If Flatpak finds no apps, run `flatpak remotes`. If Flathub is not in the list,
+add it:
+
+```bash
+flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+```
+
 ## System performance
 
 ```bash

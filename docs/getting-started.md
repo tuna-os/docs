@@ -46,7 +46,7 @@ Follow these three questions in order. Keep your choice from each step.
    - Want keyboard-driven tiling? Choose **[Niri](niri-quickstart.md)**.
    - Want to try System76's desktop? Choose **[COSMIC](cosmic-quickstart.md)**.
    - Prefer a lightweight classic desktop? Check **XFCE** availability.
-     For Pantheon, see **[Gurnard](gurnard-pantheon.md)**.
+     For Pantheon, see **[Marlin](marlin.md)**.
 
 For example, the default choice in a VM leads to **Bonito + regular + Tuna**.
 A developer on a new laptop may choose **Yellowfin + HWE + GNOME**.
@@ -147,7 +147,7 @@ path above to test the full desktop.
    or the [COSMIC](cosmic-quickstart.md) and [Niri](niri-quickstart.md) guides
    for those desktops.
 5. If something fails, check the [FAQ](faq.md) and
-   [problem diagnosis guide](tunaos/troubleshooting.md). Ask in
+   [troubleshooting guide](troubleshooting.md). Ask in
    [Matrix](https://matrix.to/#/%23tunaos:reilly.asia) or report a problem in
    [TunaOS issues](https://github.com/tuna-os/tunaOS/issues). Include your
    hardware, image from `bootc status`, and the steps that led to the problem.

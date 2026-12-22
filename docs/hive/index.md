@@ -1,11 +1,18 @@
 ---
 sidebar_position: 1
-sidebar_label: "hive"
-title: "hive"
+sidebar_label: "Hive (TunaOS fork)"
+title: "Hive (TunaOS fork)"
 hide_title: true
 
-status: unknown
+status: archived
 ---
+
+:::caution[Archived]
+
+The `tuna-os/hive` repository is **archived**. Hive itself is developed in
+[hivecommons/hive](https://github.com/hivecommons/hive).
+This page is kept for historical reference only.
+:::
 
 [![Deployment](https://img.shields.io/badge/deployment-hub.tunaos.org-6366f1?style=flat-square)](https://hub.tunaos.org)
 [![Tuna OS](https://img.shields.io/badge/website-tunaos.org-3b82f6?style=flat-square)](https://tunaos.org)

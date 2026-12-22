@@ -9,6 +9,7 @@ import {pathToFileURL} from 'node:url';
 const root = mkdtempSync(join(tmpdir(), 'sync-ownership-'));
 try {
   mkdirSync(join(root, 'scripts/lib'), {recursive: true});
+  mkdirSync(join(root, 'src/data'), {recursive: true});
   for (const file of [
     'sync-org-docs.mjs',
     'sync-org-docs.config.json',
@@ -16,6 +17,8 @@ try {
     'lib/org-doc-source.mjs',
     'lib/org-doc-reconcile.mjs',
     'lib/org-doc-mdx.mjs',
+    'lib/docs-nav.mjs',
+    '../src/data/project-nav.mjs',
   ]) {
     copyFileSync(new URL(`../${file}`, import.meta.url), join(root, 'scripts', file));
   }

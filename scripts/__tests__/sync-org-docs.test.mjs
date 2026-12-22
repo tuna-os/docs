@@ -1341,6 +1341,19 @@ test('readRepoSource collects eligible docs and rejects escaping symlinks', () =
   }
 });
 
+asyncTest('transformRepoDocs titles a docs page from its heading, then its file name', async () => {
+  const {desiredFiles} = await transformRepoDocs({
+    readme: null,
+    rootDocs: [],
+    docsFiles: [
+      {file: 'ci-cd.md', content: '# CI/CD with `just` and [Actions](https://example.org)\n\nBody.\n'},
+      {file: 'no-heading.md', content: 'Body.\n'},
+    ],
+  }, {repo: 'x', branch: 'main', slug: 'x', label: 'X'});
+  assert.match(desiredFiles[0].content, /^title: "CI\/CD with just and Actions"$/m);
+  assert.match(desiredFiles[1].content, /^title: "no heading"$/m);
+});
+
 asyncTest('transformRepoDocs maps a source snapshot to destination-relative files without fs', async () => {
   const {desiredFiles, subdirWrites} = await transformRepoDocs({
     readme: '# Example\n\nSee [Guide](docs/guide.md).\n',

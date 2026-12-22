@@ -1,32 +1,29 @@
 ---
 sidebar_position: 1
-sidebar_label: "bootsahi"
-title: "bootsahi"
+sidebar_label: "Bootsahi (Apple Silicon)"
+title: "Bootsahi"
 hide_title: true
 
 status: unknown
 ---
 
-> **Development moved to [tuna-os/media-writer](https://github.com/tuna-os/media-writer)**
-> (`macos/`). This repository keeps its history.
-
 Bootsahi is the Apple Silicon (Asahi Linux) installer path for TunaOS-family
 bootc images — and anyone else's (Dakota, Bluefin, Bazzite). It is a
-macOS-driven install flow for M1/M2 Macs. The repository is
-`tuna-os/bootsahi`.
+macOS-driven install flow for M1/M2 Macs. This tree is the `macos/`
+directory of [`tuna-os/media-writer`](https://github.com/tuna-os/media-writer).
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/tuna-os/bootsahi/main/docs/screenshots/walkthrough.gif"
+  <img src="https://raw.githubusercontent.com/tuna-os/escape-hatch/main/macos/docs/screenshots/walkthrough.gif"
        alt="The Bootsahi installer, screen by screen: welcome, choosing an image, account settings, the disk-space split, installation progress, and the recoveryOS hand-off."
        width="700" />
 </p>
 
 <p align="center">
   <em>CI renders every frame from the real SwiftUI views — see the
-  <a href="https://github.com/tuna-os/bootsahi/blob/main/docs/gui-walkthrough.md">step-by-step walkthrough</a>.</em>
+  <a href="https://github.com/tuna-os/escape-hatch/blob/main/macos/docs/gui-walkthrough.md">step-by-step walkthrough</a>.</em>
 </p>
 
-**Architecture** (see [docs/DESIGN.md](https://github.com/tuna-os/bootsahi/blob/main/docs/DESIGN.md)): we do not ship one
+**Architecture** (see [docs/DESIGN.md](https://github.com/tuna-os/escape-hatch/blob/main/macos/docs/DESIGN.md)): we do not ship one
 installer payload for each variant×desktop. We ship **one minimal payload for
 bootstrap**. Its first boot runs [fisherman](https://github.com/tuna-os/fisherman)
 to `bootc install` the image ref that the user picked in the macOS app. The catalog
@@ -36,7 +33,7 @@ before the app offers it. "Appears with no installer change" does not mean
 "appears with no verification."
 
 The catalog verifies only `bonito` and `grouper`: they passed 36/36 on
-2026-07-30 and 37/37 on 2026-11-20 ([verify-asahi runs](https://github.com/tuna-os/bootsahi/blob/main/docs/harness-results.json)). On 2026-07-30 the
+2026-07-30 and 37/37 on 2026-11-20 ([verify-asahi runs](https://github.com/tuna-os/escape-hatch/blob/main/macos/docs/harness-results.json)). On 2026-07-30 the
 other six promoted `*-asahi` tags would have left a Mac unbootable
 ([tunaOS#776](https://github.com/tuna-os/tunaOS/issues/776)).
 
@@ -50,6 +47,13 @@ by hand. CI does not generate it from harness results
 ([#70](https://github.com/tuna-os/bootc-installer-asahi/issues/70)). The
 harness sweep itself ([#41](https://github.com/tuna-os/bootc-installer-asahi/issues/41))
 produced the two verified entries above, and a maintainer closed it.
+
+The shipped app is **Escape Hatch**. After the welcome screen, the
+user picks one of two modes. **Install TunaOS on this Mac** is the Bootsahi
+flow that this page describes. **Write a USB installer** writes a qualified
+installer image to a stick through the shared helper. See
+[`macos-app/Bootsahi/README.md`](https://github.com/tuna-os/escape-hatch/blob/main/macos/macos-app/Bootsahi/README.md) for both modes.
+
 
 ## Contribute compute — no code needed
 
@@ -66,9 +70,9 @@ Never post account credentials or API keys in issues or pull requests.
 ## Status
 
 - [x] Design (docs/DESIGN.md)
-- [x] D0 scaffold: `scripts/make-payload.sh` + `build-payload.yml` — package
+- [x] D0 scaffold: `scripts/make-payload.sh` + `macos-build-payload.yml` — package
       any asahi-capable bootc image as an asahi-installer zip +
-      `installer_data.json` (wired with R2 upload step for `download.tunaos.org/asahi`)
+      `installer_data.json` (kept as a workflow artifact; no publish step)
 - [x] D0 validated against a real asahi image (`bonito:gnome-asahi`, tunaOS#774)
 - [x] D1 agent config for fisherman at first boot (`install-config.json` → unattended `bootc install`)
 - [x] D2 `--json` machine mode for asahi-installer (upstreamable)
@@ -77,7 +81,7 @@ Never post account credentials or API keys in issues or pull requests.
 
 ## Development & testing
 
-The [contributor guide](https://github.com/tuna-os/bootsahi/blob/main/CONTRIBUTING.md) has the workflow, code style, branch conventions and
+The [contributor guide](https://github.com/tuna-os/escape-hatch/blob/main/macos/CONTRIBUTING.md) has the workflow, code style, branch conventions and
 the local test matrix. The short version:
 
 ```sh

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "tuna-desktop"
-title: "tuna-desktop"
+sidebar_label: "Tuna Desktop"
+title: "Tuna Desktop"
 hide_title: true
 
 status: unknown

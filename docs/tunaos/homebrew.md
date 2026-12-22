@@ -1,9 +1,7 @@
 ---
 sidebar_position: 8
-title: "Homebrew Guide"
+title: "Install command-line tools with Homebrew"
 ---
-
-# 🍺 Using Homebrew on TunaOS
 
 Homebrew is **baked into every TunaOS image** — no installation needed. Just open a terminal and run `brew`. This guide covers day-to-day Homebrew usage on TunaOS, from installing CLI tools to managing graphical apps with Tavern.
 

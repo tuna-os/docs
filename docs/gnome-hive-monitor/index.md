@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "gnome-hive-monitor"
-title: "gnome-hive-monitor"
+sidebar_label: "GNOME Hive Monitor"
+title: "GNOME Hive Monitor"
 hide_title: true
 
 status: unknown

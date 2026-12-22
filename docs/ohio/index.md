@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "ohio"
-title: "ohio"
+sidebar_label: "Ohio (Tuna Desktop)"
+title: "Ohio (Tuna Desktop)"
 hide_title: true
 
 status: unknown

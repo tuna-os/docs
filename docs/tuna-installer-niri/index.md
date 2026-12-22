@@ -1,11 +1,19 @@
 ---
 sidebar_position: 1
-sidebar_label: "tuna-installer-niri"
-title: "tuna-installer-niri"
+sidebar_label: "Niri installer"
+title: "Niri installer"
 hide_title: true
 
-status: unknown
+status: archived
 ---
+
+:::caution[Archived]
+
+The Niri installer moved to `frontends/niri/` in
+[tuna-os/installer](https://github.com/tuna-os/installer). See the
+[TunaOS installer](../bootc-installer/index.md) docs.
+This page is kept for historical reference only.
+:::
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/tuna-os/tuna-installer-niri/main/docs/screenshots/walkthrough.gif" alt="The TunaOS niri installer, screen by screen" width="640" />

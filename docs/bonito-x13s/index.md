@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "bonito-x13s"
-title: "bonito-x13s"
+sidebar_label: "Bonito X13s"
+title: "Bonito X13s"
 hide_title: true
 
 status: archived

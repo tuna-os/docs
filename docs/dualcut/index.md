@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "dualcut"
-title: "dualcut"
+sidebar_label: "Dualcut"
+title: "Dualcut"
 hide_title: true
 
 status: unknown

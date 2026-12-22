@@ -1,6 +1,6 @@
 ---
 sidebar_position: 1
-sidebar_label: "Tromsø"
+sidebar_label: "Tromsø (KDE Plasma)"
 title: "Tromsø"
 hide_title: true
 

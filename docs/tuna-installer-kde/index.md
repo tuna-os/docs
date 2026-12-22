@@ -1,11 +1,19 @@
 ---
 sidebar_position: 1
-sidebar_label: "tuna-installer-kde"
-title: "tuna-installer-kde"
+sidebar_label: "KDE installer"
+title: "KDE installer"
 hide_title: true
 
-status: unknown
+status: archived
 ---
+
+:::caution[Archived]
+
+The KDE Plasma installer moved to `frontends/kde/` in
+[tuna-os/installer](https://github.com/tuna-os/installer). See the
+[TunaOS installer](../bootc-installer/index.md) docs.
+This page is kept for historical reference only.
+:::
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/tuna-os/tuna-installer-kde/main/docs/screenshots/walkthrough.gif" alt="The TunaOS KDE installer, screen by screen" width="640" />

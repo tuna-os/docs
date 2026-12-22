@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "dakota-iso"
-title: "dakota-iso"
+sidebar_label: "Dakota ISO"
+title: "Dakota ISO"
 hide_title: true
 
 status: archived

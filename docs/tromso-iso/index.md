@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "tromso-iso"
-title: "tromso-iso"
+sidebar_label: "Tromsø ISO"
+title: "Tromsø ISO"
 hide_title: true
 
 status: archived

@@ -297,7 +297,6 @@ journalctl --user -u cosmic-session -b
 - [System76 COSMIC Desktop](https://system76.com/cosmic) — the official project page
 - [COSMIC Epoch repository](https://github.com/pop-os/cosmic-epoch) — source code and issue tracker
 - [COSMIC Applets repository](https://github.com/pop-os/cosmic-applets) — official and community applets
-- [COSMIC desktop overview](./tunaos/cosmic-desktop.md) — an overview of COSMIC on TunaOS
 - [Desktop environment comparison](./desktop-comparison.md) — how the TunaOS desktops compare
 - [Manage images with bootc](./tunaos/bootc-usage.md) — the full bootc guide for TunaOS
 

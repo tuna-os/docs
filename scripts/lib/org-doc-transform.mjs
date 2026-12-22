@@ -305,8 +305,8 @@ function isSyncedIndex(content) {
   return SYNCED_INDEX.test(content);
 }
 
-// The title of a page from docs/ is its file name, which the source repository
-// chooses. JSON.stringify writes it as one double-quoted YAML scalar: a quote
+// The title of a page from docs/ is its first heading, or its file name when it
+// has none. The source repository chooses both. JSON.stringify writes it as one double-quoted YAML scalar: a quote
 // or a line break in the name stays inside the title and cannot add a key to
 // the front matter.
 function subFrontmatter(title, position) {
@@ -374,6 +374,22 @@ function docOutputNames(rootFiles, docFiles) {
     outputs.set(file, output);
   }
   return outputs;
+}
+
+// headingTitle returns the plain text of a leading '# Heading', or null. The
+// transform strips that heading, so the title is the only place it survives.
+// Before, every page took its file name: 'ci cd', 'rfc 4002 phased roadmap'.
+function headingTitle(raw) {
+  const match = raw.match(/^\uFEFF?(?:<!--[\s\S]*?-->\s*)*# +(.+?)\s*#*\s*(?:\n|$)/);
+  if (!match) return null;
+  const text = match[1]
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<\/?[a-z][^>]*>/gi, '')
+    .replace(/[`*]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text || null;
 }
 
 // transformSubpage applies HTML sanitization, link rewriting, title stripping,
@@ -445,7 +461,7 @@ async function transformRepoDocs(sourceSnapshot, {
     );
     for (const {file, content: raw} of [...docsFiles].sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0))) {
       const output = outputs.get(file);
-      const title = file.replace(/\.(md|rst)$/, '').replace(/[-_]/g, ' ');
+      const title = headingTitle(raw) || file.replace(/\.(md|rst)$/, '').replace(/[-_]/g, ' ');
       const content = transformSubpage(raw, {
         repo,
         branch,
@@ -496,6 +512,7 @@ export {
   onProse,
   frontmatter,
   subFrontmatter,
+  headingTitle,
   isSyncedIndex,
   getStatusBanner,
   slugify,

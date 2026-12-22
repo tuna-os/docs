@@ -27,6 +27,15 @@ The Markdown Lint job has no site dependencies. Keep the sync's ownership
 exports importable without `node_modules`; load rendering packages only when
 needed.
 
+### Navigation
+
+The docs have three sidebars, one per reader: use TunaOS (`tutorialSidebar`),
+use another project (`projectsSidebar`), and work on any of it
+(`contributeSidebar`). `sidebars.ts` lists the hand-written pages.
+`scripts/lib/docs-nav.mjs` builds the project trees from disk, so a synced page
+is always reachable. Change `src/data/project-nav.mjs` to move a project to another group,
+to put a page for readers first, or to archive a project.
+
 Hand-written pages live at the top level of `docs/` (`architecture.md`,
 `choosing-a-variant.md`, …) and in `blog/`.
 

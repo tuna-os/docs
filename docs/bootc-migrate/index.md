@@ -7,13 +7,14 @@ hide_title: true
 status: unknown
 ---
 
-[![CI](https://github.com/tuna-os/bootc-migrate/actions/workflows/ci.yml/badge.svg)](https://github.com/tuna-os/bootc-migrate/actions/workflows/ci.yml)
-[![E2E](https://github.com/tuna-os/bootc-migrate/actions/workflows/e2e-tests.yml/badge.svg?branch=main)](https://github.com/tuna-os/bootc-migrate/actions/workflows/e2e-tests.yml?query=branch%3Amain)
+[![CI](https://github.com/tuna-os/media-writer/actions/workflows/bootc-migrate-ci.yml/badge.svg)](https://github.com/tuna-os/media-writer/actions/workflows/bootc-migrate-ci.yml)
+[![E2E](https://github.com/tuna-os/media-writer/actions/workflows/bootc-migrate-e2e-tests.yml/badge.svg?branch=main)](https://github.com/tuna-os/media-writer/actions/workflows/bootc-migrate-e2e-tests.yml?query=branch%3Amain)
 
 In-place conversion tool for an OSTree-backend bootc system (for example,
 Bluefin) to a ComposeFS-backend bootc system (for example, Dakota). It keeps
 `/home`, `/var`, and `/etc` customizations, flatpaks, container storage, and
 user accounts.
+
 
 ## Contribute compute — no code needed
 
@@ -43,15 +44,28 @@ glibc systems, or `aarch64-unknown-linux-musl` on arm64 musl systems such as
 postmarketOS and Alpine:
 
 > **Release-naming note.** The project changed its repository name from
-> `bootc-migrate-composefs` to `bootc-migrate` after v0.2.0. `release.yml`
-> publishes under the new name, so from **v0.6.0** the tarball, binary, and
+> `bootc-migrate-composefs` to `bootc-migrate` after v0.2.0. The release
+> workflow publishes under the new name, so from **v0.6.0** the tarball, binary, and
 > container image are all `bootc-migrate`. The commands below reflect that.
 > To install the older v0.2.0 artifacts, substitute `bootc-migrate-composefs`
 > in the paths.
 
+> **Where releases live.** The
+> [`tuna-os/media-writer`](https://github.com/tuna-os/media-writer) monorepo
+> holds bootc-migrate in `bootc-migrate/`. Its tags for this tool are
+> `bootc-migrate-v<version>` (for example
+> `releases/download/bootc-migrate-v0.7.0/<asset>`). Its `releases/latest`
+> is Escape Hatch, not this tool, so the commands below look up the newest
+> `bootc-migrate-v*` tag. `gh release list -R tuna-os/media-writer | grep
+> bootc-migrate-v` lists them all. `tuna-os/bootc-migrate` keeps the releases
+> up to v0.6.0 under plain `v*` tags, for example
+> `https://github.com/tuna-os/bootc-migrate/releases/download/v0.6.0/bootc-migrate-x86_64-unknown-linux-gnu.tar.gz`.
+
 ```bash
+tag=$(curl -fsSL 'https://api.github.com/repos/tuna-os/media-writer/releases?per_page=100' \
+  | grep -o '"tag_name": *"bootc-migrate-v[^"]*"' | head -n1 | cut -d'"' -f4)
 curl -fsSL -o bmc.tar.gz \
-  https://github.com/tuna-os/bootc-migrate/releases/latest/download/bootc-migrate-x86_64-unknown-linux-gnu.tar.gz
+  "https://github.com/tuna-os/media-writer/releases/download/${tag}/bootc-migrate-x86_64-unknown-linux-gnu.tar.gz"
 tar xzf bmc.tar.gz
 sudo install -m755 bootc-migrate /usr/local/bin/bootc-migrate
 sudo install -m755 bootc-rebase /usr/local/bin/bootc-rebase
@@ -60,8 +74,16 @@ sudo install -m755 bootc-rebase /usr/local/bin/bootc-rebase
 On Bluefin LTS, `/usr/local` is part of the read-only `/usr`, so the
 `install` commands fail. Run the binaries from the directory where you
 unpacked them instead (`sudo ./bootc-migrate …`). Nothing later needs them on
-`PATH`: the bootloader resync hook keeps its own copy under
-`/var/lib/bootc-migrate/bin`.
+`PATH`. The migration puts a copy of the binary in
+`/var/lib/bootc-migrate/bin/` of the new system, for `rollback`. The
+bootloader resync hook also keeps its copy in that directory.
+
+Run the binary from your terminal with `sudo`. Do not start a binary in
+`/var/tmp` or `/tmp` with `systemd-run`. SELinux gives the files there the
+label `user_tmp_t`. A service cannot execute a file with this label, so the
+unit fails with "Permission denied". You can start the migration as a
+service, for example so that it continues when your SSH session stops. For
+this, install the binary to `/usr/local/bin` first, then start that copy.
 
 <details>
 <summary>…or pull the container image</summary>
@@ -74,19 +96,17 @@ podman cp bmc-extract:/usr/local/bin/bootc-migrate .
 podman rm bmc-extract
 sudo install -m755 bootc-migrate /usr/local/bin/bootc-migrate
 ```
-
 </details>
 
 <details>
 <summary>…or build from source (needs Rust)</summary>
 
 ```bash
-git clone https://github.com/tuna-os/bootc-migrate
-cd bootc-migrate
+git clone https://github.com/tuna-os/media-writer
+cd media-writer/bootc-migrate
 cargo build --release
 sudo install -m755 target/release/bootc-migrate /usr/local/bin/
 ```
-
 </details>
 
 **2. Dry-run** — makes no changes and checks that your system is ready:
@@ -126,12 +146,13 @@ That's it. For flags, rollback, recovery steps, and phase details, see
 [Usage — end-to-end walkthrough](#usage--end-to-end-walkthrough).
 On **Bluefin LTS** (XFS) or systems with **LVM / LUKS / a dedicated `/var`
 partition**, the tool handles those automatically — see
-[docs/filesystem-support.md](https://github.com/tuna-os/bootc-migrate/blob/main/docs/filesystem-support.md).
+[docs/filesystem-support.md](https://github.com/tuna-os/escape-hatch/blob/main/bootc-migrate/docs/filesystem-support.md).
 
 > **Status: CI-validated, released, and tested on real hardware.**
 > Each push to `main` runs a round-robin slice of the gating E2E cells.
 > The nightly run does all cells in `.github/e2e-scenarios.yml`.
-> Prebuilt binaries are on the [Releases](https://github.com/tuna-os/bootc-migrate/releases) page.
+> Prebuilt binaries are on the [Releases](https://github.com/tuna-os/media-writer/releases?q=bootc-migrate-v&expanded=true) page
+> (`bootc-migrate-v*` tags; v0.6.0 and older are in [`tuna-os/bootc-migrate`](https://github.com/tuna-os/bootc-migrate/releases)).
 
 ## Interactive wizard (TUI)
 
@@ -143,7 +164,7 @@ image and options. It then shows the review and live phase logs:
 sudo bootc-migrate tui
 ```
 
-![bootc-migrate TUI wizard](https://raw.githubusercontent.com/tuna-os/bootc-migrate/main/docs/images/tui-review.png)
+![bootc-migrate TUI wizard](https://raw.githubusercontent.com/tuna-os/escape-hatch/main/bootc-migrate/docs/images/tui-review.png)
 
 The image picker fetches the latest CI-published catalog, then uses a cached
 or bundled JSON snapshot if offline. It lists published Bluefin, Universal
@@ -181,7 +202,7 @@ sudo bootc-rebase rebase \
 The preview shows two reports. One covers the package host; the other covers target hardware.
 It checks UEFI boot, the root filesystem and subvolume layout, LUKS/LVM, `/boot`,
 `/home`, free space, active package transactions, and SELinux.
-The [support matrix](https://github.com/tuna-os/bootc-migrate/blob/main/docs/support-matrix.md#package-based-source-hosts) records evidence for each source distribution, filesystem, and boot mode.
+The [support matrix](https://github.com/tuna-os/escape-hatch/blob/main/bootc-migrate/docs/support-matrix.md#package-based-source-hosts) records evidence for each source distribution, filesystem, and boot mode.
 
 The completed route will use this contract:
 
@@ -280,7 +301,14 @@ Six phases (numbered 0–5 to match console output), run as one command:
   databases. It reads from the sealed mount and removes broken
   `/usr/*` symlinks. It keeps `/home` ↔ `/var/home` compatibility and
   preserves `/var`. `.origin` stores `boot_digest` and `manifest_digest`;
-  `tini` writes it.
+  `tini` writes it. It puts a copy of the running binary in
+  `/var/lib/bootc-migrate/bin/` of the new system for `rollback`, because
+  the target image does not include `bootc-migrate`.
+  The `/var` copy uses a pool of up to 4 worker threads. The same pass
+  records the identity manifest for the first-boot repair. Every 5 seconds,
+  the copy prints a line such as
+  `[phase4] 120000 files, 35.2 GB, 80000 identity records`.
+  To use one thread, set `BOOTC_MIGRATE_COPY_JOBS=1`. The maximum is 16.
 - **Phase 5 — Bootloader** — copies `systemd-bootx64.efi` from the sealed
   mount to the ESP. It confirms that current wireless devices work with the
   target kernel. It writes BLS entries and adds a stateroot mount argument
@@ -331,7 +359,7 @@ LUKS) is non-gating.
 > check before it staged anything. A host that gets past the check can still
 > read `EIO` from its root later. The fix is linux-next `dcf8811f63af`; Utah
 > plans to ship Fedora's kernel rebuilt with it. Details and measurements are
-> in [docs/support-matrix.md](https://github.com/tuna-os/bootc-migrate/blob/main/docs/support-matrix.md#utah-ostree--utah-composefs).
+> in [docs/support-matrix.md](https://github.com/tuna-os/escape-hatch/blob/main/bootc-migrate/docs/support-matrix.md#utah-ostree--utah-composefs).
 
 The target must share a base lineage with the source: its `ID_LIKE` must
 overlap yours, or both images must ship the same package manager. Bluefin,
@@ -342,7 +370,7 @@ onto openSUSE. Pass `--accept-cross-base` to migrate with the cross-family
 `/etc` policy instead. See "Cross-family targets" below.
 
 To migrate to an image you built yourself instead of a published one, see
-[docs/local-images.md](https://github.com/tuna-os/bootc-migrate/blob/main/docs/local-images.md). Serve it from a registry the
+[docs/local-images.md](https://github.com/tuna-os/escape-hatch/blob/main/bootc-migrate/docs/local-images.md). Serve it from a registry the
 machine can reach. An image that exists only in podman storage is not
 enough. The capability scan and the Phase 4/5 fallbacks read the target
 over the registry API.
@@ -450,6 +478,34 @@ the sole default with timeout 0.
 | `--force`             | Proceed past non-fatal warnings                                    |
 | `--accept-cross-base` | Migrate to a target from another OS family with the cross-family `/etc` policy (see below). `--force` does not imply it |
 | `--accept-hardware-gaps` | Migrate although the hardware check (see below) expects hardware that works today to stop working. `--force` does not imply it |
+| `--debug-boot`        | For tests only. The new boot entry gets boot diagnostics in place of your `quiet` and splash arguments: `plymouth.enable=0 systemd.log_target=console systemd.journald.forward_to_console=1 systemd.show_status=1`. There is then no boot splash and no graphical LUKS prompt, and PID 1 messages go to the console, not to the journal. `BOOTC_MIGRATE_DEBUG_BOOT=1` does the same. The tool does not read the `CI` variable |
+
+The new boot entry keeps `quiet`, `rhgb` and `splash` from your current
+command line. When your command line asks for a splash (`rhgb` or `splash`)
+and the target image ships Plymouth, the tool adds `splash`.
+
+### Image signature check
+
+Phase 2 checks that the target image was signed before it imports anything. The
+signature is the keyless cosign signature stored beside the image: a Sigstore
+bundle (the tag `sha256-<hex>`, cosign 3) or a classic signature (the tag
+`sha256-<hex>.sig`). It must chain to the vendored Sigstore trusted root
+(`crates/bootc-migrate-core/src/sigstore-trusted-root.json`), be recorded in
+the Rekor log, and name an accepted signer by exact match. GitHub Actions must
+have issued its certificate. The accepted signers are:
+
+| Image | Signer |
+|---|---|
+| `ghcr.io/projectbluefin/dakota`, `dakota-nvidia` | `publish.yml` of `projectbluefin/dakota`, on `testing` or `main` |
+| `ghcr.io/tuna-os/ohio` | `build-ohio.yml` of `tuna-os/ohio`, on `testing` |
+| Every other image | `reusable-build-image.yml` of `tuna-os/tunaOS`, on `main` (the `trustedSigners` of `catalog/catalog.json`) |
+
+The signed payload must name the manifest digest of the image. A missing or
+invalid signature, or any other signer, stops the migration before the system
+changes.
+
+To migrate to a third-party image that these signers did not sign, set
+`BOOTC_MIGRATE_ALLOW_UNSIGNED=1`. The migration then warns and skips the check.
 
 ### Hardware and firmware check
 
@@ -468,7 +524,14 @@ only the devices that use a loadable kernel module now. It does these checks:
 - **Firmware.** For each module, the tool lists the firmware files that
   your machine has. The target must ship at least one of them.
 - **CPU microcode.** Your machine can have microcode updates for its CPU.
-  Then the target must also have them.
+  Then the target must also have them. When the target has none, the
+  warning names the target image: the image must ship the microcode. Your
+  computer and your setup are not the cause.
+
+The tool does not judge the drivers that your current kernel has built in
+(PCIe ports, the ACPI embedded controller, `alarmtimer`). It also reads the
+`modules.builtin` and `modules.builtin.modinfo` files of the target kernel.
+Thus it does not report a driver that the target kernel has built in.
 
 Each result has a level:
 
@@ -517,7 +580,7 @@ deployment stores it at
 The composefs → OSTree route stores it in the new stateroot's
 `/var/lib/bootc-rebase/bootc-migrate-cross-family-report.json`, because an
 OSTree deployment root is immutable after installation. Non-gating E2E cells
-test the conversion route and `OstreeDeploy`. See [ROADMAP.md](https://github.com/tuna-os/bootc-migrate/blob/main/ROADMAP.md) and issues
+test the conversion route and `OstreeDeploy`. See [ROADMAP.md](https://github.com/tuna-os/escape-hatch/blob/main/bootc-migrate/ROADMAP.md) and issues
 [#258](https://github.com/tuna-os/bootc-migrate/issues/258),
 [#256](https://github.com/tuna-os/bootc-migrate/issues/256), and
 [#259](https://github.com/tuna-os/bootc-migrate/issues/259).
@@ -557,15 +620,28 @@ deployment stays bootable:
 
 #### Automatic rollback subcommand
 
-To return to the original OSTree deployment with the command line:
+To return to the original OSTree deployment with the command line, run the
+copy that the migration put on the new system. The target image does not
+include `bootc-migrate`:
 
 ```bash
-sudo bootc-migrate rollback --reboot
-# or via the universal re-base CLI:
-sudo bootc-rebase rollback --reboot
+sudo /var/lib/bootc-migrate/bin/bootc-migrate rollback --reboot
+# after a migration that bootc-rebase ran:
+sudo /var/lib/bootc-migrate/bin/bootc-rebase rollback --reboot
 ```
 
 This verifies prerequisites, re-orders UEFI `BootOrder` so the OSTree entry (Fedora/GRUB) takes top priority, and reboots immediately into the OSTree deployment.
+
+With Secure Boot on, rollback can find the target's key still in the MOK list.
+In that case it prints a note that shim still trusts software with that key. The
+note also gives the `mokutil --delete` command that removes the key at the next
+start. Rollback does not remove the key itself. MokManager asks you to confirm
+the deletion at the next boot.
+
+On a disk that unlocks with the TPM, the migration adds a temporary TPM2 key
+slot, and the first boot of the new system removes it. If that slot is still
+there, rollback removes it. It checks the slot first, and it never removes the
+TPM slot of the old system or a passphrase.
 
 #### Manual firmware recovery
 
@@ -598,7 +674,13 @@ these known problems: carried home files with the wrong owner or time, a
 duplicated machine-id, broken Flatpak installations, and SELinux labels.
 Other findings stay as they are; the repair log reports them. To stop the
 repair, run `sudo bootc-migrate repair --disable` before the reboot. See
-[docs/first-boot-repair.md](https://github.com/tuna-os/bootc-migrate/blob/main/docs/first-boot-repair.md).
+[docs/first-boot-repair.md](https://github.com/tuna-os/escape-hatch/blob/main/bootc-migrate/docs/first-boot-repair.md).
+
+The login screen comes after the repair. With many files in the homes, this
+can take some time. The boot splash and the console show the progress, for
+example "File check after the system migration: 45% done". Do not turn off
+the computer. If a reboot stops the repair, it starts again on the next
+boot.
 
 ### What's preserved
 
@@ -637,7 +719,7 @@ What's intentionally *not* carried forward:
 | Refused with "hardware that works on this machine today is expected to stop working" | The target image does not ship a driver or firmware that your storage, display, network or wireless hardware uses, or an out-of-tree driver such as NVIDIA | Read the `[BLOCKING]` lines. Pick an image variant that supports the hardware, or re-run with `--accept-hardware-gaps` to accept the loss |
 | Refused with "Cross-family re-base detected" | The target's `ID_LIKE` shares nothing with the host's and its package manager differs | Re-run with `--accept-cross-base` to use the cross-family `/etc` policy, or pick a target from the same family |
 | The new image boots, but `/etc` still looks like the old distribution | A cross-family migration ran with a build that predates #256 | Update the tool, boot the OSTree entry, and migrate again with `--accept-cross-base` |
-| Phase 2 fails with "podman could not refresh" on your own image | The machine cannot pull the image, or podman rejects a plain-HTTP registry | Mark the registry insecure and confirm with a manual `podman pull` — see [docs/local-images.md](https://github.com/tuna-os/bootc-migrate/blob/main/docs/local-images.md) |
+| Phase 2 fails with "podman could not refresh" on your own image | The machine cannot pull the image, or podman rejects a plain-HTTP registry | Mark the registry insecure and confirm with a manual `podman pull` — see [docs/local-images.md](https://github.com/tuna-os/escape-hatch/blob/main/bootc-migrate/docs/local-images.md) |
 | Migration went wrong and you want to undo it | Something failed mid-migration | Run `sudo bootc-migrate undo` (removes composefs boot artifacts, keeps object store) or `sudo bootc-migrate undo --full` (full cleanup including object store); then reboot into OSTree |
 
 ## Requirements
@@ -650,7 +732,7 @@ What's intentionally *not* carried forward:
 - ≥ `1.1 × ostree_repo_size` free on `/sysroot/composefs` (no reflink: 1.5×)
 - Outbound registry access for `bootc internals cfs oci pull`.
   (Phase 2 fetches the target image. Later phases read artifacts from the mount.)
-  A local registry works too — see [docs/local-images.md](https://github.com/tuna-os/bootc-migrate/blob/main/docs/local-images.md).
+  A local registry works too — see [docs/local-images.md](https://github.com/tuna-os/escape-hatch/blob/main/bootc-migrate/docs/local-images.md).
 
 ## Building
 
@@ -680,14 +762,14 @@ Overridable via env: `BASE_IMAGE`, `TARGET_IMAGE`, `DISK_SIZE`,
 The full matrix is authoritative in `.github/e2e-scenarios.yml`. The nightly
 schedule runs alternate cells, so each cell runs every other night. Each PR
 and push to `main` runs a round-robin slice of the gating cells (see the
-[test guide](https://github.com/tuna-os/bootc-migrate/blob/main/docs/testing.md)):
+[test guide](https://github.com/tuna-os/escape-hatch/blob/main/bootc-migrate/docs/testing.md)):
 
 | Cell | Base → target | Filesystem | Disk |
 |---|---|---|---|
 | composefs migration | bluefin:stable → dakota:stable | btrfs | 60G |
 | composefs migration | bluefin:lts → dakota:stable | ext4 | 60G |
 | composefs migration | bluefin:lts → dakota:stable | xfs+crypt | 60G |
-| composefs migration | bluefin:lts → dakota:stable | xfs+lvm+crypt | 60G |
+| composefs migration | bluefin:lts → dakota:stable | xfs+lvm+crypt | 80G |
 | ostree re-base | bluefin:stable → dakota:stable | btrfs | 40G |
 | GRUB2 → systemd-boot trial (`bootloader-trial`) | bluefin:lts → dakota:stable | xfs+crypt | 60G |
 | ostree re-base, GNOME→KDE (non-gating) | bluefin:stable → aurora:stable | btrfs | 40G |
@@ -716,7 +798,7 @@ place.
 
 ## Layout
 
-A Cargo workspace with three crates (see [ROADMAP.md](https://github.com/tuna-os/bootc-migrate/blob/main/ROADMAP.md)):
+A Cargo workspace with three crates (see [ROADMAP.md](https://github.com/tuna-os/escape-hatch/blob/main/bootc-migrate/ROADMAP.md)):
 
 - `crates/bootc-migrate-core` — capability library: phases, preflight checks,
   `/etc` merge (`mergetc`), OSTree scans, stream extraction, transactions,
@@ -827,18 +909,18 @@ and do not change the host.
 ## Roadmap
 
 Full milestone plans, status per issue, and design decisions live in
-[ROADMAP.md](https://github.com/tuna-os/bootc-migrate/blob/main/ROADMAP.md).
+[ROADMAP.md](https://github.com/tuna-os/escape-hatch/blob/main/bootc-migrate/ROADMAP.md).
 
 ## Contributing
 
-Contributions are welcome. See the [contributor guide](https://github.com/tuna-os/bootc-migrate/blob/main/CONTRIBUTING.md) for
-setup and [REVIEW.md](https://github.com/tuna-os/bootc-migrate/blob/main/REVIEW.md) for review rules. Run `just check` before you
-open a PR. AI contributions should follow [AGENTS.md](https://github.com/tuna-os/bootc-migrate/blob/main/AGENTS.md).
+Contributions are welcome. See the [contributor guide](https://github.com/tuna-os/escape-hatch/blob/main/bootc-migrate/CONTRIBUTING.md) for
+setup and [REVIEW.md](https://github.com/tuna-os/escape-hatch/blob/main/bootc-migrate/REVIEW.md) for review rules. Run `just check` before you
+open a PR. AI contributions should follow [AGENTS.md](https://github.com/tuna-os/escape-hatch/blob/main/bootc-migrate/AGENTS.md).
 
 ## License
 
-Licensed under either of [Apache License, Version 2.0](https://github.com/tuna-os/bootc-migrate/blob/main/LICENSE-APACHE) or
-[MIT license](https://github.com/tuna-os/bootc-migrate/blob/main/LICENSE-MIT) at your option.
+Licensed under either of [Apache License, Version 2.0](https://github.com/tuna-os/escape-hatch/blob/main/bootc-migrate/LICENSE-APACHE) or
+[MIT license](https://github.com/tuna-os/escape-hatch/blob/main/bootc-migrate/LICENSE-MIT) at your option.
 
 Any contribution you submit for inclusion in this project is dual-licensed
 as above.
