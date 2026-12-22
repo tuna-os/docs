@@ -15,8 +15,8 @@ const FeatureList: FeatureItem[] = [
     title: 'BuildStream desktops',
     description: (
       <>
-        Athens, Tromsø, Brussels and Dakota use BuildStream for their desktop
-        image recipes.
+        Ohio, Athens, Tromsø, Brussels and Dakota use BuildStream for their
+        desktop image recipes.
       </>
     ),
   },

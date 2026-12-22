@@ -82,6 +82,7 @@ Seven desktop flavors are available. A base does not have all of them.
 - **KDE Plasma**: A desktop environment with many options, for power users.
 - **COSMIC**: The new desktop environment from System76. It uses Rust.
 - **Niri**: A scrollable tiling compositor. It manages windows differently.
+  We do not recommend an image yet: the desktop does not start properly.
 - **XFCE**: The classic lightweight desktop, on the new xfwl4 Wayland compositor.
 - **Pantheon**: elementary OS's simple, minimal desktop (Marlin).
 
@@ -101,8 +102,8 @@ and distribute them:
 
 - **[Tacklebox](/docs/tacklebox)**: makes multi-boot USB drives, disk images,
   and deduplicated ISOs from OCI images.
-- **[Tromsø, Brussels and Athens](siblings)**: desktops (KDE, XFCE and
-  Pantheon) built with BuildStream. They are built on the
+- **[Ohio, Tromsø, Brussels and Athens](siblings)**: desktops (Tuna, KDE, XFCE
+  and Pantheon) built with BuildStream. They are built on the
   [Freedesktop SDK](https://freedesktop-sdk.io/) or GNOME OS, not on a distro.
   **[Dakota](/dakota)** (GNOME) is the related Bluefin image.
 - **[Ubuntu Core Desktop](ubuntu-core-desktop)**: Canonical's snap-based

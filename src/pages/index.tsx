@@ -304,13 +304,14 @@ function FitsBand(): ReactNode {
  * one friendly line each, no screenshots on this page — every card links to
  * the desktop's own upstream site for pictures, so the site stays light and
  * upstream stays the authority on its own look. The recommended images are
- * the BuildStream ones where they exist (GNOME is Dakota); where no
+ * the BuildStream ones where they exist (GNOME is Dakota, Tuna is Ohio); where no
  * BuildStream image is ready, the card names a proven bootc image as the
  * interim and says a BuildStream one is in the works — handover issues
  * track each swap. COSMIC points at Razorfin, a community project James
  * chose to recommend. niri is shown greyed out: its install passes but the
  * desktop does not come up properly yet (tunaOS#5211, high priority), so
- * it gets no download until a build passes.
+ * it gets no download until a build passes. The guides repeat these choices:
+ * scripts/__tests__/recommended-images.test.mjs checks that they agree.
  */
 type DesktopChoice = {
   name: string;
@@ -325,9 +326,9 @@ const DESKTOPS: DesktopChoice[] = [
   {
     name: 'Tuna',
     blurb: 'Our own desktop, and the one we test the most.',
-    image: 'You get: Bonito, our most tested image.',
-    get: {label: 'Get Tuna on Bonito', href: '/variants#bonito'},
-    looks: {href: '/variants#bonito'},
+    image: 'You get: Ohio, built from source with BuildStream. It is an alpha. Bonito is the regular image with Tuna.',
+    get: {label: 'Get Tuna on Ohio (alpha)', href: '/download#ohio'},
+    looks: {href: '/tuna-desktop'},
   },
   {
     name: 'GNOME',
@@ -717,7 +718,7 @@ function GridBand(): ReactNode {
         <SectionHead
           id="one-experience"
           title="One experience, many bases"
-          sub={`We test the same install on each base and desktop. ${counts.proven} cells are proven so far. Most are not. The grid shows which. New here? You do not need the grid: take the recommended download above, or Bonito with the Tuna desktop, the most proven install in the grid.`}
+          sub={`We test the same install on each base and desktop. ${counts.proven} cells are proven so far. Most are not. The grid shows which. New here? You do not need the grid: take the recommended download above, or choose your desktop.`}
         />
         <OneExperience compact />
       </div>

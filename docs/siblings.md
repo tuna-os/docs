@@ -1,28 +1,52 @@
 ---
 sidebar_position: 5
-title: Brussels, Tromsø, Athens and Icefish
+title: Ohio, Brussels, Tromsø, Athens and Icefish
 sidebar_label: Sibling images
 description: The sibling desktop images of TunaOS, and what is true of each one today.
 ---
 
-# Brussels, Tromsø, Athens and Icefish
+# Ohio, Brussels, Tromsø, Athens and Icefish
 
-Four TunaOS images are not bootc images from a Fedora, Ubuntu or Arch base.
+Five TunaOS images are not bootc images from a Fedora, Ubuntu or Arch base.
 We call them siblings. They test the same claim as the other images: the base
-should not change what you get. BuildStream builds three of them on GNOME OS or
+should not change what you get. BuildStream builds four of them on GNOME OS or
 [freedesktop-sdk](https://freedesktop-sdk.io/). Nix builds Icefish from
 [NixOS](https://nixos.org/).
 
 A sibling must meet the same standard as every other desktop. See
-[How we test the install](validation.mdx). The table below says what is true
-on 2026-11-29. `Unproven` means that no run on a current image shows it.
+[How we test the install](validation.mdx). The Ohio row says what is true on
+2026-12-22. The Brussels and Tromsø test results are from 2026-12-11. The other
+rows are older. `Unproven` means that no run on a current image shows it.
 
-| Image | Desktop | Public image | Signed | Installer test |
-| --- | --- | --- | --- | --- |
-| Brussels | XFCE on Wayland | Yes | Yes | Stages 1 to 6 pass. Stage 7 is not run. |
-| Tromsø | KDE Plasma 6 | Yes, but old | Unproven | Unproven: no run |
-| Athens | Pantheon | No | No | Unproven: no run |
-| Icefish | GNOME, KDE, COSMIC, niri, XFCE | Yes, but see below | Yes | Unproven: no installer medium |
+| Image | Desktop | Recommended for | Public image | Signed | Installer test |
+| --- | --- | --- | --- | --- | --- |
+| Ohio | Tuna | Tuna | Yes, alpha | Yes | All 7 stages pass on USB and CD in run [50838111534](https://github.com/tuna-os/tunaOS/actions/runs/50838111534). |
+| Brussels | XFCE on Wayland | - | Yes, alpha | Yes | All 7 stages pass on USB and CD in run [48408523138](https://github.com/tuna-os/tunaOS/actions/runs/48408523138). |
+| Tromsø | KDE Plasma 6 | - | Yes, alpha | Unproven | Stage 1 fails on USB and CD in run [48480782638](https://github.com/tuna-os/tromso/actions/runs/48480782638). |
+| Athens | Pantheon | - | No | No | Unproven: no run |
+| Icefish | GNOME, KDE, COSMIC, niri, XFCE | - | Yes, but see below | Yes | Unproven: no installer medium |
+
+[Choosing your variant](choosing-a-variant.md) gives the image we recommend for
+every desktop.
+
+## Ohio
+
+Ohio is [Dakota](/dakota) with Tuna Desktop in place of GNOME Shell. It is the
+image we recommend for the Tuna desktop. It is an alpha: use a virtual machine
+or a computer you can reinstall.
+
+- **Get it.** [Get Ohio](/download#ohio) explains how to build the ISO (the
+  installer in a single file) and write it to a USB stick.
+- **Image.** `ghcr.io/tuna-os/ohio:stable`, or `ohio:testing` for the daily
+  build. It is for `x86_64` computers. The signed installer images are at
+  `ghcr.io/tuna-os/ohio-installer`.
+- **Install test.** Nightly run
+  [50838111534](https://github.com/tuna-os/tunaOS/actions/runs/50838111534),
+  USB and CD. All seven stages pass, with a real switch and rollback. The grid
+  on [How we test the install](validation.mdx) has no Ohio row yet.
+- **Regular image.** [Bonito](bonito.md) also has the Tuna desktop.
+
+More: [Ohio docs](/docs/ohio).
 
 ## Brussels
 
@@ -30,19 +54,17 @@ Brussels is XFCE on Wayland, with the `xfwl4` compositor. It is XFCE only. It
 has one session and no preset user. It uses a GNOME OS runtime.
 
 - **Image.** `ghcr.io/tuna-os/brussels:latest`. An anonymous pull works. The
-  digest we tested is `sha256:9e3a69947bac`. Its build run, 46258987240, signed
-  it, and `cosign verify` passed on 2026-11-29.
+  digest we checked on 2026-11-29 is `sha256:9e3a69947bac`. Its build run,
+  46258987240, signed it, and `cosign verify` passed.
 - **Install test with a TPM.** Run
-  [46285672565](https://github.com/tuna-os/tunaOS/actions/runs/46285672565),
-  USB and CD. Stages 1 to 6 pass. An agent read the pictures. Stage 7 needs a
-  second image to switch to. Brussels has one digest, so the stage is a
-  `todo`. We did not skip it silently.
+  [48408523138](https://github.com/tuna-os/tunaOS/actions/runs/48408523138),
+  USB and CD. All seven stages pass, with the switch and rollback of stage 7.
 - **Install test without a TPM.** Run
   [46278794214](https://github.com/tuna-os/tunaOS/actions/runs/46278794214).
   Stage 4 fails. The log ties the fault to a known bug in the XFCE installer
   screens
-  ([installer#488](https://github.com/tuna-os/installer/pull/488)). Nobody
-  has fixed it yet.
+  ([installer#488](https://github.com/tuna-os/installer/pull/488)). On
+  2026-11-29 nobody had fixed it.
 - **Name.** The installer window says "GNOME OS 50". It reads the
   `os-release` of the base. A fix is a draft in the Brussels repository. Nobody
   has built it.
@@ -57,12 +79,14 @@ More: [Brussels docs](/docs/brussels).
 
 Tromsø is KDE Plasma 6 on freedesktop-sdk.
 
-- **Image.** `ghcr.io/tuna-os/tromso:latest` is old. We read digest
-  `sha256:2b89f634081f` on 2026-11-26. Its kernel is 6.19.11. It has no signed
-  systemd-boot, so we cannot say that Secure Boot works with it.
-- **Build.** The build on `main` failed in run 45899365958. A new build is in
-  progress. It has not published yet.
-- **Installer test.** None. No run covers the cell `tromso:kde`.
+- **Image.** `ghcr.io/tuna-os/tromso:latest`. The build of 2026-11-30 passed in
+  run [46425989670](https://github.com/tuna-os/tromso/actions/runs/46425989670).
+  The build workflow signs the image. We have not checked that signature.
+- **Secure Boot.** Unproven. The image we read on 2026-11-26 had no signed
+  systemd-boot. We have not read a newer one.
+- **Installer test.** Run
+  [48480782638](https://github.com/tuna-os/tromso/actions/runs/48480782638),
+  USB and CD. Stage 1 fails: the medium does not pass the live boot check.
 
 More: [Tromsø docs](/docs/tromso).
 
@@ -103,13 +127,15 @@ More: [Icefish docs](/docs/icefish).
 
 ## Dakota
 
-Dakota is a related image. It is Bluefin on GNOME OS. The Bluefin project
-owns it. TunaOS does not test it. See [Dakota](/docs/dakota).
+Dakota is a related image. It is Bluefin on GNOME OS, and the image we
+recommend for GNOME. The Bluefin project owns it. TunaOS does not test it.
+See [Dakota](/docs/dakota).
 
 ## Where the facts come from
 
-The table and the run ids come from two places. One is the status table in
+The table and the run ids come from three places. One is the grid on
+[How we test the install](validation.mdx). One is the status table in
 [retire-path.md](https://github.com/tuna-os/tunaOS/blob/main/installer-medium/docs/retire-path.md).
-The other is the run log of the installer program. A sibling can
+The last is the run log of the installer program. A sibling can
 change before this page does. A sync copies the Brussels pages under `/docs/brussels`
 from its repository. Fix them there.

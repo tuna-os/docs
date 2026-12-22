@@ -89,4 +89,12 @@ describe('BUILDSTREAM_VARIANTS', () => {
       expect(Boolean(p.buildstream.image || p.buildstream.target), `${p.id} image or target`).toBe(true);
     }
   });
+
+  it('lists Ohio as an alpha image with the Tuna desktop, and says how to get it', () => {
+    const ohio = BUILDSTREAM_VARIANTS.find((p) => p.id === 'ohio');
+    expect(ohio?.status).toBe('alpha');
+    expect(ohio?.buildstream.desktop).toBe('Tuna Desktop');
+    expect(ohio?.buildstream.image).toBe('ghcr.io/tuna-os/ohio:stable');
+    expect(ohio?.cta?.to).toBe('/download#ohio');
+  });
 });
