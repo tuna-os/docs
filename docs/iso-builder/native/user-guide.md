@@ -5,6 +5,11 @@ sidebar_label: "User Guide"
 
 # Native App User Guide
 
+:::info[This page describes an older app]
+The current TunaOS app is Escape Hatch. Get it from [the download page](/download)
+or from the [latest Escape Hatch release](https://github.com/tuna-os/escape-hatch/releases/latest).
+:::
+
 Step-by-step walkthrough of writing and managing a multi-boot USB drive
 with the [native cross-platform app](/docs/iso-builder/native). See that page for the
 high-level pitch; this page is the how-to.
@@ -18,8 +23,11 @@ high-level pitch; this page is the how-to.
 
 ## 1. Install
 
-Grab the build for your platform from the
-[tuna-os/iso-builder releases](https://github.com/tuna-os/iso-builder/releases) page:
+If you want the current app, get Escape Hatch from
+[the download page](/download) or from the
+[latest Escape Hatch release](https://github.com/tuna-os/escape-hatch/releases/latest).
+
+The file names and steps below apply only to the older app:
 
 - **Linux**: a plain binary. Needs a `tacklebox` binary reachable on
   `PATH`, or placed next to the app.
