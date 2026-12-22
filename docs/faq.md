@@ -42,7 +42,7 @@ See [How we test the install](validation.mdx) for the grid and the limits.
 - The new installer is not the default download. [ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md) sets 14 green nightly runs as one exit criterion. The nightly run is off.
 - The install progress bar does not move during the copy ([tunaOS#5167](https://github.com/tuna-os/tunaOS/issues/5167)).
 - Tromsø and Brussels are alphas. Athens has no public image. See [sibling images](siblings.md).
-- [Ubuntu Core Desktop](ubuntu-core-desktop.md) builds and boots in CI. We do not publish it.
+- Snapper, the image made of Ubuntu snaps, is experimental and not ready for daily use. It replaces the retired [Ubuntu Core Desktop](ubuntu-core-desktop.md) image.
 - We do not support Apple Silicon Macs. We do not support laptops that use the Snapdragon X Elite.
 
 ### Who builds it?

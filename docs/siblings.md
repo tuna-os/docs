@@ -103,8 +103,9 @@ Plasma. It is an alpha: use a virtual machine or a computer you can reinstall.
 - **Installer test.** Run
   [51103135224](https://github.com/tuna-os/tromso/actions/runs/51103135224),
   USB and CD. All seven stages pass, with the switch and rollback of stage 7.
-- **Signed installer image.** `ghcr.io/tuna-os/tromso-installer:tromso-kde-20261222`.
-  That run published it. `cosign verify` passed.
+- **Signed installer image.** The signed installer images are at
+  `ghcr.io/tuna-os/tromso-installer`. That run published the one of 2026-12-22,
+  and `cosign verify` passed.
 - **Known fault in older installers.** Two parts of the system could unlock an
   encrypted disk under different names. After an update, the computer could then
   stop at the disk passphrase. The installer image of 2026-12-22 has the fix
