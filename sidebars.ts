@@ -106,6 +106,7 @@ const sidebars: SidebarsConfig = {
       label: 'Images',
       collapsed: true,
       items: [
+        'siblings',
         {type: 'link', label: 'All images with downloads', href: '/variants'},
         {type: 'doc', id: 'albacore', label: 'Albacore (AlmaLinux 10)'},
         {type: 'doc', id: 'yellowfin', label: 'Yellowfin (AlmaLinux Kitten)'},
@@ -115,7 +116,6 @@ const sidebars: SidebarsConfig = {
         {type: 'doc', id: 'marlin', label: 'Marlin (Arch Linux)'},
         // Link item: the page's synced sidebar_label overrides a doc label.
         {type: 'category', label: 'Icefish (NixOS)', link: {type: 'doc', id: 'icefish/index'}, items: []},
-        'siblings',
         'ubuntu-core-desktop',
         {type: 'doc', id: 'gurnard-pantheon', label: 'Gurnard (retired)'},
       ],

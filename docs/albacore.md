@@ -10,15 +10,15 @@ Prefer a visual tour? See the **[Albacore overview →](/variants#albacore)** st
 
 **Based on:** [AlmaLinux 10.0](https://almalinux.org/blog/2025-05-27-welcoming-almalinux-10/)
 
-Albacore is the flagship stable variant of TunaOS. It gives a solid desktop for the enterprise, experience built on the AlmaLinux foundation.
+Albacore is the TunaOS image on AlmaLinux 10. It changes slowly and has long support. It is not the flagship: that is the [BuildStream family](./siblings.md).
 
 ## Who it's for
 
-Albacore is for people who want a stable desktop for work. It is a good pick for teams that need a system that works for many years. Start here if you want a daily driver you can trust.
+Albacore is for people who want a stable desktop for work. It is a good pick for teams that need a system that works for many years.
 
 ## Why choose this variant
 
-- Most stable TunaOS variant.
+- A base that changes slowly.
 - Ten-year support from AlmaLinux.
 - Best for work that must not break.
 - Choose this over newer variants when you value stability over new packages.
