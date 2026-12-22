@@ -7,8 +7,10 @@ hide_title: true
 status: alpha
 ---
 
-:::tip[Try it]
-Grab the latest build from the [tuna-os/iso-builder releases](https://github.com/tuna-os/iso-builder/releases) page. See the [User Guide](/docs/iso-builder/native/user-guide) for a full walkthrough.
+:::info[This page describes an older app]
+The current TunaOS app is Escape Hatch. Get it from [the download page](/download)
+or from the [latest Escape Hatch release](https://github.com/tuna-os/escape-hatch/releases/latest).
+The [User Guide](/docs/iso-builder/native/user-guide) is for the older app.
 :::
 
 > ⚠️ **Alpha** — unsigned builds, interfaces below will change. See [Known limits](#known-limits).

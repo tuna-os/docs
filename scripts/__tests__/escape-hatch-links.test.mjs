@@ -13,6 +13,9 @@ for (const bad of [
 ]) {
   assert.deepEqual(findProblems(`// first line\nconst A = '${bad}';`).map((p) => p.line), [2], bad);
 }
+// Markdown links, as in the native app pages.
+assert.deepEqual(findProblems(`Get it from [the releases](${LATEST}).`), []);
+assert.equal(findProblems('See [releases](https://github.com/tuna-os/iso-builder/releases) page.').length, 1);
 // A file that lost its link must not pass unseen.
 assert.equal(findProblems('const A = 1;').length, 1);
 

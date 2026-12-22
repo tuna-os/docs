@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 
-// Every Escape Hatch download button must open the current release. The app
+// Every Escape Hatch download link must open the current release. The app
 // moved from tuna-os/iso-builder to tuna-os/media-writer, now
 // tuna-os/escape-hatch, and the old iso-builder releases still exist, so a link
-// to them gives an old app without an error (#1001).
+// to them gives an old app without an error (#1001). The two native app pages
+// describe that old app, so their release links must also open Escape Hatch.
 //
 // The link check reads only this checkout. The live check then asks GitHub
 // whether releases/latest is the newest release. It is skipped when GitHub does
@@ -18,6 +19,8 @@ const FILES = [
   'src/components/InstallChooser/index.tsx',
   'src/components/SwitchToBazzite/index.tsx',
   'src/data/media-writer.ts',
+  'docs/iso-builder/native/index.md',
+  'docs/iso-builder/native/user-guide.md',
 ];
 const RELEASE_LINK = /https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/releases(?![\w-])([^\s'"`)<>]*)/g;
 
