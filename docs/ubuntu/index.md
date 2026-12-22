@@ -31,9 +31,10 @@ need:
 | Ubuntu 26.04 | Grouper | [Grouper overview](/variants#grouper) and [technical guide](/docs/grouper) |
 | Ubuntu 24.04 LTS | Gurnard | [Gurnard overview](/variants#gurnard) |
 
-Use the [download page](/download) for published ISOs. It is the canonical
-source for current artifacts; a missing variant there should not be inferred
-to have a supported "latest" build.
+TunaOS has no prebuilt ISOs. [Escape Hatch](/download) or the
+[ISO builder](https://iso.tunaos.org) in your browser makes the ISO from the
+current image. If they do not list a variant, do not assume that it has a
+supported build.
 
 ## Historical source
 

@@ -257,7 +257,7 @@ A standard variant page includes the following sections:
 3. **Features:** Key capabilities (for example, integrated Homebrew, desktop environment, kernel options).
 4. **Downloads:**
    - Container image references on GitHub Packages (`ghcr.io/tuna-os/<variant>:<tag>`).
-   - Links to live ISO files at `https://download.tunaos.org/live-isos/<variant>-<flavor>-latest.iso`.
+   - No ISO links. TunaOS has no prebuilt ISOs: link to [Download](https://tunaos.org/download) for Escape Hatch, or to the [ISO builder](https://iso.tunaos.org) in the browser.
 5. **Installation:**
    - Image pull command with `podman pull ghcr.io/tuna-os/<variant>:latest`.
    - Local ISO build steps using `just build-iso <variant>` in the `tuna-os/tunaOS` repository.
@@ -265,9 +265,10 @@ A standard variant page includes the following sections:
 
 ### 3. Download Index and ISO Links
 
-The download catalog on `/download` reads metadata from `static/iso-index.json`.
-
-- Nothing regenerates the index. ISOs ship from GHCR, and this repository no longer has the R2 index workflow (`update-iso-index.yml`).
+TunaOS publishes no ISO, raw image or other install medium. Each one is built
+in the browser ([iso.tunaos.org](https://iso.tunaos.org)) or in Escape Hatch,
+from the images on GHCR. Do not add a page, a link or a label that offers a
+published ISO. `static/iso-index.json` is empty, and nothing regenerates it.
 
 ### 4. Checklist for Pull Requests
 

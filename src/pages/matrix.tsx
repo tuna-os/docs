@@ -1,12 +1,10 @@
 import type {ReactNode} from 'react';
-import {useEffect, useState} from 'react';
 import clsx from 'clsx';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
 import BuildMatrix from '@site/src/components/BuildMatrix';
-import BuildPulse, {elapsed} from '@site/src/components/BuildPulse';
-import useIsoIndex from '@site/src/hooks/useIsoIndex';
+import BuildPulse from '@site/src/components/BuildPulse';
 import BuildStreamFamily from '@site/src/components/BuildStreamFamily';
 import {ALL_DESKTOPS} from '@site/src/data/variants';
 import {desktopLogo} from '@site/src/data/identity';
@@ -38,26 +36,18 @@ function Desktops(): ReactNode {
 }
 
 export default function Matrix(): ReactNode {
-  const index = useIsoIndex();
-  const [now, setNow] = useState<number | null>(null);
-  useEffect(() => setNow(Date.now()), [index]);
-
-  const asOf =
-    index?.generatedAt && now !== null ? `${elapsed(index.generatedAt, now)} ago` : null;
-
   return (
     <Layout
       title="Build matrix"
-      description="The TunaOS distro × desktop image grid with live ISO state, plus a separate catalog of independently built BuildStream images.">
+      description="The TunaOS distro × desktop image grid, plus a separate catalog of independently built BuildStream images.">
       <header className={page.hero}>
         <div className={clsx(page.heroInner, page.heroWide)}>
           <Heading as="h1" className={page.heroTitle}>
-            Every base, every desktop, as it stands right now
+            Every base, every desktop
           </Heading>
           <p className={page.heroLede}>
-            Fourteen base distributions × six desktops, with live ISO state from the release
-            index. The separately built BuildStream image family is listed below; its
-            products are not distro-by-desktop cells.
+            Fourteen base distributions × six desktops. The separately built BuildStream
+            image family is listed below; its products are not distro-by-desktop cells.
           </p>
         </div>
       </header>
@@ -65,7 +55,7 @@ export default function Matrix(): ReactNode {
       <main>
         <section className={clsx(page.section, page.sectionFirst)}>
           <div className={page.sectionInner}>
-            <BuildPulse index={index} />
+            <BuildPulse />
           </div>
         </section>
 
@@ -76,21 +66,18 @@ export default function Matrix(): ReactNode {
                 The matrix
               </Heading>
               <p className={page.sectionSub}>
-                Each cell is one base plus one desktop. A filled cell has a live ISO you
-                can download, shaded by how recently it was built; an outlined one is an
-                OCI image you can rebase onto. <strong>N</strong> and <strong>H</strong>
-                {' '}mark bases that also ship NVIDIA and HWE-kernel editions.
+                Each cell is one base plus one desktop. A cell with a word in it is an
+                image that you can install or switch to. <strong>N</strong> and{' '}
+                <strong>H</strong> mark bases that also ship NVIDIA and HWE-kernel editions.
+                TunaOS has no prebuilt ISOs: <Link to="/download">Escape Hatch</Link> or the{' '}
+                <a href="https://iso.tunaos.org">ISO builder</a> in your browser makes the ISO
+                from the image.
               </p>
             </div>
-            <BuildMatrix index={index} />
-            <p className={styles.asOf}>
-              {asOf
-                ? `Index regenerated ${asOf} · refreshed from the release bucket on a schedule`
-                : 'Reading the live index…'}
-            </p>
+            <BuildMatrix />
             <div className={clsx(page.btnRow, page.btnRowLeft)}>
               <Link className={clsx('button', page.btnPrimary)} to="/download">
-                Download an ISO
+                Install TunaOS
               </Link>
               <Link className={clsx('button', page.btnGhost)} to="/iso-builder">
                 Build your own

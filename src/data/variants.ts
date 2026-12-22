@@ -131,8 +131,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       text: 'AlmaLinux 10 is a 1:1 RHEL-compatible base with a 10-year lifecycle, boring in the best way.',
     }],
     flavors: [
-      {name: 'GNOME', image: 'ghcr.io/tuna-os/albacore:gnome', note: 'Live ISO published'},
-      {name: 'GNOME (HWE)', image: 'ghcr.io/tuna-os/albacore:gnome-hwe', note: 'Live ISO published'},
+      {name: 'GNOME', image: 'ghcr.io/tuna-os/albacore:gnome'},
+      {name: 'GNOME (HWE)', image: 'ghcr.io/tuna-os/albacore:gnome-hwe'},
       {name: 'KDE Plasma', image: 'ghcr.io/tuna-os/albacore:kde'},
       {name: 'COSMIC', image: 'ghcr.io/tuna-os/albacore:cosmic'},
       {name: 'Niri', image: 'ghcr.io/tuna-os/albacore:niri'},
@@ -169,8 +169,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       text: 'Newer GNOME, kernels, and toolchains before they reach stable EL, without leaving the EL ecosystem.',
     }],
     flavors: [
-      {name: 'GNOME', image: 'ghcr.io/tuna-os/yellowfin:gnome', note: 'Live ISO published'},
-      {name: 'GNOME (HWE)', image: 'ghcr.io/tuna-os/yellowfin:gnome-hwe', note: 'Live ISO published'},
+      {name: 'GNOME', image: 'ghcr.io/tuna-os/yellowfin:gnome'},
+      {name: 'GNOME (HWE)', image: 'ghcr.io/tuna-os/yellowfin:gnome-hwe'},
       {name: 'KDE Plasma', image: 'ghcr.io/tuna-os/yellowfin:kde'},
       {name: 'COSMIC', image: 'ghcr.io/tuna-os/yellowfin:cosmic'},
       {name: 'Niri', image: 'ghcr.io/tuna-os/yellowfin:niri'},

@@ -741,7 +741,7 @@ export const PROJECTS: Project[] = [
     accent2: '#0ea5e9',
     repo: 'https://github.com/tuna-os/tunaOS',
     docs: '/docs/tunaos',
-    cta: {label: 'Download ISOs', to: '/download'},
+    cta: {label: 'Install TunaOS', to: '/download'},
     stats: [
       {label: 'Variants', value: '4 bases'},
       {label: 'Desktops', value: 'GNOME · KDE · COSMIC · Niri'},
