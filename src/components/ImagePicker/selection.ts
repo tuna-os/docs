@@ -63,13 +63,13 @@ export const PRODUCT_OPTIONS: Option<Product>[] = [
   {
     value: 'tunaos',
     label: 'TunaOS',
-    description: 'Enterprise Linux desktops — Albacore, Yellowfin, Skipjack, Bonito.',
-    badge: 'Most popular',
+    description: 'Regular images on a Linux distribution: Bonito, Albacore, Yellowfin and more.',
   },
   {
     value: 'dakota',
     label: 'Dakota (Bluefin)',
     description: 'GNOME OS built from source. The reference BuildStream desktop.',
+    badge: 'Flagship',
   },
   {
     value: 'tromso',

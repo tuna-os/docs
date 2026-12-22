@@ -27,7 +27,7 @@ const SEARCH_CONTEXTS = readdirSync('docs', {withFileTypes: true})
 
 const config: Config = {
   title: 'TunaOS',
-  tagline: 'A Collection of Cloud-Native Enterprise Linux OS Images',
+  tagline: 'Linux desktops as bootc images, built from source',
   favicon: 'img/identity/emoji/tunaos.svg',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
@@ -195,6 +195,7 @@ const config: Config = {
         {
           title: 'Images',
           items: [
+            {label: 'Flagship: BuildStream images', to: '/docs/siblings'},
             ...MAIN_VARIANTS.map((v) => ({label: `${v.name} (${v.base})`, to: `/variants#${v.id}`})),
             {label: 'All variants', to: '/variants'},
             {label: 'Build matrix', to: '/matrix'},

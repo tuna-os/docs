@@ -31,30 +31,47 @@ says what is not. Read [How we test the install](validation.mdx) for the grid,
 and the [FAQ](faq.md#is-it-really-the-same-on-every-distro) for the short answer.
 
 TunaOS began as a fork of [Bluefin LTS](https://github.com/ublue-os/bluefin-lts)
-for enterprise desktops. The Enterprise Linux 10 images are still the
-flagship.
+for enterprise desktops. That is history. The flagship is now the BuildStream
+family: desktops built from source on GNOME OS or the
+[Freedesktop SDK](https://freedesktop-sdk.io/), not on a distribution.
 
 ## Why TunaOS?
 
 - **One experience**: The same installer flow, the same encryption and the
   same update model. It holds on each base that passes the test.
-- **Latest GNOME**: The newest GNOME on a stable base, with the
-  Enterprise Linux toolchain.
+- **Built from source**: BuildStream builds the flagship images from source,
+  with the same system libraries that Flatpak apps use.
 - **Baked-in Homebrew**: Homebrew is installed. You get immediate access to
   a large library of command-line tools and fonts.
 - **Bootc Technology**: Modern container technology makes the system
   immutable, reliable, and easy to reproduce.
-- **Choice of base**: AlmaLinux 10 and CentOS 10 give support for as many as
+- **Choice of base**: The regular images use a distribution. AlmaLinux 10 and CentOS 10 give support for as many as
   10 years. Fedora, Ubuntu, Debian, Arch and openSUSE give newer packages.
 - **Flathub Enabled**: Flathub is on at installation. A full set of desktop
   applications is available immediately.
 
-## Available Variants
+## The flagship: BuildStream images
+
+| Image | Desktop | Status |
+| :--- | :--- | :--- |
+| **[Dakota](/dakota)** | GNOME | Beta. A Project Bluefin image, and the download we recommend |
+| **[Ohio](/docs/ohio)** | Tuna | Alpha |
+| **[Brussels](/docs/brussels)** | XFCE | Alpha |
+| **[Tromsø](/docs/tromso)** | KDE Plasma | Alpha. It fails the installer test today |
+| **[Athens](/docs/athens)** | Pantheon | Experimental. No public image |
+
+An alpha is for a virtual machine or a computer you can reinstall. The
+[sibling images](siblings) page has the test results. Dakota is not in our installer test.
+
+## Regular images
+
+These images use a Linux distribution as the base. Take one if you want a
+certain distribution, or if you do not want an alpha.
 
 | Variant | Base OS | Target Audience |
 | :--- | :--- | :--- |
-| **[Albacore](albacore)** | AlmaLinux 10 | **Flagship** Stable Enterprise Desktop |
-| **[Yellowfin](yellowfin)** | AlmaLinux Kitten | Developers / Daily Drivers |
+| **[Albacore](albacore)** | AlmaLinux 10 | Long support, slow changes |
+| **[Yellowfin](yellowfin)** | AlmaLinux Kitten | Developers |
 | **[Skipjack](skipjack)** | CentOS Stream 10 | Upstream Testing |
 | **[Bonito](bonito)** | Fedora 44 | Newest Fedora (published for testing) |
 | **[Grouper](grouper)** | Ubuntu 26.04 | Ubuntu on bootc (beta) |
@@ -66,7 +83,7 @@ each one.
 
 ## Specialized Editions
 
-Albacore and Yellowfin are the primary variants. Each one has these editions:
+Albacore and Yellowfin have these editions:
 
 - **Regular**: The standard edition.
 - **NVIDIA**: The `-nvidia` flavor. It has NVIDIA drivers and CUDA for AI,
@@ -78,7 +95,7 @@ Albacore and Yellowfin are the primary variants. Each one has these editions:
 Seven desktop flavors are available. A base does not have all of them.
 
 - **Tuna**: The TunaOS-branded GNOME. Each variant has one.
-- **GNOME**: The default. Latest GNOME, backported to Enterprise Linux.
+- **GNOME**: The latest GNOME.
 - **KDE Plasma**: A desktop environment with many options, for power users.
 - **COSMIC**: The new desktop environment from System76. It uses Rust.
 - **Niri**: A scrollable tiling compositor. It manages windows differently.
@@ -102,10 +119,6 @@ and distribute them:
 
 - **[Tacklebox](/docs/tacklebox)**: makes multi-boot USB drives, disk images,
   and deduplicated ISOs from OCI images.
-- **[Ohio, Tromsø, Brussels and Athens](siblings)**: desktops (Tuna, KDE, XFCE
-  and Pantheon) built with BuildStream. They are built on the
-  [Freedesktop SDK](https://freedesktop-sdk.io/) or GNOME OS, not on a distro.
-  **[Dakota](/dakota)** (GNOME) is the related Bluefin image.
 - **[Ubuntu Core Desktop](ubuntu-core-desktop)**: Canonical's snap-based
   desktop. We build it and boot-test it in CI. We do not publish it.
 - **[tunaos-packages](/docs/tunaos-packages)**: the RPM build system. It

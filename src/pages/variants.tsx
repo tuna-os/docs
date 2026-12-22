@@ -263,7 +263,7 @@ export default function Variants(): ReactNode {
   return (
     <Layout
       title="Variants"
-      description="The four main TunaOS images, other distro bases, and the separately built BuildStream image family.">
+      description="The flagship BuildStream images, built from source, and the regular TunaOS images on Linux distributions.">
       <header className={page.hero}>
         <div className={page.heroInner}>
           <Heading as="h1" className={page.heroTitle}>
@@ -283,16 +283,33 @@ export default function Variants(): ReactNode {
           <div className={page.sectionInner}>
             <div className={page.sectionHead}>
               <Heading as="h2" className={page.sectionTitle}>
-                The four main images
+                The flagship: built from source
+              </Heading>
+              <p className={page.sectionSub}>
+                BuildStream builds these desktops from source, on GNOME OS or
+                freedesktop-sdk instead of a distribution. Dakota is the one to
+                download today. Ohio, Tromsø and Brussels are alphas. Athens has
+                no public image yet.
+              </p>
+            </div>
+            <div className={styles.dakotaCardWrap}>
+              <DakotaCard />
+            </div>
+            <BuildStreamFamily />
+          </div>
+        </section>
+
+        <section className={clsx(page.section, page.sectionAlt)}>
+          <div className={page.sectionInner}>
+            <div className={page.sectionHead}>
+              <Heading as="h2" className={page.sectionTitle}>
+                Regular images
               </Heading>
               <p className={page.sectionSub}>
                 All four install the same way and keep themselves up to date the
                 same way. They differ in where their software comes from, and how
                 new that software is.
               </p>
-            </div>
-            <div className={styles.dakotaCardWrap}>
-              <DakotaCard />
             </div>
             <div className={clsx(page.grid, page.gridTight)}>
               {MAIN_VARIANTS.map((v) => (
@@ -310,7 +327,7 @@ export default function Variants(): ReactNode {
           </div>
         </section>
 
-        <section className={clsx(page.section, page.sectionAlt)}>
+        <section className={page.section}>
           <div className={page.sectionInner}>
             <div className={page.sectionHead}>
               <Heading as="h2" className={page.sectionTitle}>
@@ -318,7 +335,7 @@ export default function Variants(): ReactNode {
               </Heading>
               <p className={page.sectionSub}>
                 The same desktop layer on other distributions, plus rolling-release
-                siblings. These are separate from the BuildStream projects listed below.
+                siblings. These are separate from the BuildStream images above.
               </p>
             </div>
             <div className={styles.rows}>
@@ -329,7 +346,7 @@ export default function Variants(): ReactNode {
           </div>
         </section>
 
-        <section className={page.section}>
+        <section className={clsx(page.section, page.sectionAlt)}>
           <div className={page.sectionInner}>
             <div className={page.sectionHead}>
               <Heading as="h2" className={page.sectionTitle}>
@@ -348,22 +365,6 @@ export default function Variants(): ReactNode {
             {OTHER_VARIANTS.map((v) => (
               <VariantDetailCompact key={v.id} variant={v} isoNames={isoNames} />
             ))}
-          </div>
-        </section>
-
-        <section className={clsx(page.section, page.sectionAlt)}>
-          <div className={page.sectionInner}>
-            <div className={page.sectionHead}>
-              <Heading as="h2" className={page.sectionTitle}>
-                BuildStream variants
-              </Heading>
-              <p className={page.sectionSub}>
-                Independent TunaOS image projects with their own build graphs. Athens is
-                experimental and local-only; Ohio, Tromsø and Brussels declare OCI
-                image references.
-              </p>
-            </div>
-            <BuildStreamFamily />
           </div>
         </section>
       </main>

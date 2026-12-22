@@ -73,4 +73,4 @@ These projects and communities inspire TunaOS and provide its base:
 
 ---
 
-*Join us! Every contribution, no matter how small, helps build better desktops for Enterprise Linux.*
+*Join us! Every contribution, no matter how small, helps build better Linux desktops.*

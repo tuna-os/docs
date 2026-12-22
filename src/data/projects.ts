@@ -734,9 +734,9 @@ export const PROJECTS: Project[] = [
     name: 'TunaOS',
     status: 'stable',
     category: 'os',
-    tagline: 'Enterprise Linux desktop images built with bootc.',
+    tagline: 'Desktop images built with bootc, on many Linux bases.',
     lede:
-      'TunaOS is a collection of bootc-based desktop operating systems on Enterprise Linux. The whole system is one image: an update replaces it, and the old image stays so you can roll back. GNOME, KDE, COSMIC, and Niri on AlmaLinux, CentOS Stream, and Fedora.',
+      'The regular TunaOS images are bootc desktops on Linux distributions. The flagship images are built from source with BuildStream, in their own projects. The whole system is one image: an update replaces it, and the old image stays so you can roll back. GNOME, KDE, COSMIC, and Niri on AlmaLinux, CentOS Stream, and Fedora.',
     accent: '#0056b3',
     accent2: '#0ea5e9',
     repo: 'https://github.com/tuna-os/tunaOS',
@@ -748,7 +748,7 @@ export const PROJECTS: Project[] = [
       {label: 'Built on', value: 'bootc'},
     ],
     features: [
-      {emoji: '🖥️', title: 'Four desktops', text: 'GNOME, KDE Plasma, COSMIC, and Niri. Your choice, on Enterprise Linux.'},
+      {emoji: '🖥️', title: 'Four desktops', text: 'GNOME, KDE Plasma, COSMIC, and Niri. Your choice.'},
       {emoji: '✨', title: 'Latest GNOME', text: 'We backport the latest desktop features instead of leaving you on a 3-year-old GNOME.'},
       {emoji: '🍺', title: 'Homebrew baked in', text: 'All your CLI apps and fonts are a `brew` command away.'},
       {emoji: '📦', title: 'Flathub by default', text: 'Full Flathub access from the first start.'},

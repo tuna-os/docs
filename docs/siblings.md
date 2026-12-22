@@ -13,6 +13,10 @@ should not change what you get. BuildStream builds four of them on GNOME OS or
 [freedesktop-sdk](https://freedesktop-sdk.io/). Nix builds Icefish from
 [NixOS](https://nixos.org/).
 
+The BuildStream images, with [Dakota](/dakota) from Project Bluefin, are the
+flagship of TunaOS. The flagship is where the project is going. It does not mean
+that every image is ready: read the table.
+
 A sibling must meet the same standard as every other desktop. See
 [How we test the install](validation.mdx). The Ohio row says what is true on
 2026-12-22. The Brussels and Tromsø test results are from 2026-12-11. The other
