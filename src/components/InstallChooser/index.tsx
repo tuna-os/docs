@@ -401,6 +401,52 @@ function OhioDownload(): ReactNode {
   );
 }
 
+// The other BuildStream images we recommend. The ISO builder does not list them,
+// and CI tests their signed installer images, not a browser-built ISO, so the
+// text says so.
+const ALPHA_IMAGES = [
+  {id: 'tromso', name: 'Tromsø', desktop: 'KDE Plasma'},
+  {id: 'brussels', name: 'Brussels', desktop: 'XFCE'},
+];
+
+function AlphaDownload({id, name, desktop}: (typeof ALPHA_IMAGES)[number]): ReactNode {
+  const image = `ghcr.io/tuna-os/${id}:latest`;
+  return (
+    <>
+      <h3 id={id} className={styles.subTitle}>
+        {name} (alpha)
+      </h3>
+      <p className={styles.text}>
+        {name} is the image we recommend for {desktop}, built from source. It is an alpha for{' '}
+        <code>x86_64</code> computers: use a virtual machine or a computer you can reinstall.
+        Move a bootc system to {name} and keep your files:
+      </p>
+      <pre className={page.code}>
+        <code>{`sudo bootc-migrate --target-image ${image}`}</code>
+      </pre>
+      <p className={styles.text}>
+        Or build an ISO in your browser and write it with <a href={ETCHER_URL}>balenaEtcher</a>.
+        The builder does not list {name} yet, so this link fills in the image for you. We have
+        not tested this ISO.
+      </p>
+      <div className={clsx(page.btnRow, page.btnRowLeft, styles.actions)}>
+        <a
+          className={clsx('button', page.btnGhost, page.btnSmall)}
+          href={`${BROWSER_BUILDER_URL}?image=${image}`}>
+          Build the {name} ISO
+        </a>
+      </div>
+      <p className={styles.meta}>
+        <Link to={`/${id}`}>About {name}</Link> ·{' '}
+        <Link to={`/docs/siblings#${name.toLowerCase()}`}>What works and what does not</Link>
+      </p>
+    </>
+  );
+}
+
+// The headings inside the folded card that other pages link to.
+const LINUX_CARD_IDS = ['linux', 'ohio', ...ALPHA_IMAGES.map(({id}) => id)];
+
 function LinuxCard(): ReactNode {
   // Links to /download#linux and #ohio (the FAQ, the home page) land on this card
   // open. The page scrolls to the hash before this runs, when #ohio is still
@@ -408,10 +454,10 @@ function LinuxCard(): ReactNode {
   const [open, setOpen] = useState(false);
   const details = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
-    const {hash} = window.location;
-    if ((hash !== '#linux' && hash !== '#ohio') || !details.current) return;
+    const id = window.location.hash.slice(1);
+    if (!LINUX_CARD_IDS.includes(id) || !details.current) return;
     details.current.open = true; // onToggle copies this into the state
-    document.getElementById(hash.slice(1))?.scrollIntoView();
+    document.getElementById(id)?.scrollIntoView();
   }, []);
   return (
     <section id="linux" className={styles.option} aria-labelledby="linux-title">
@@ -450,6 +496,10 @@ function LinuxCard(): ReactNode {
 
         <OhioDownload />
 
+        {ALPHA_IMAGES.map((image) => (
+          <AlphaDownload key={image.id} {...image} />
+        ))}
+
         <h3 className={styles.subTitle}>Build your own ISO</h3>
         <p className={styles.text}>
           Pick an image and your apps, and your browser builds the ISO. Nothing is uploaded.
@@ -478,7 +528,7 @@ export default function InstallChooser(): ReactNode {
   // The home page links to /download#usb, #windows and #linux. The cards are
   // <section>s, not Headings, so register their ids for the link checker.
   const brokenLinks = useBrokenLinks();
-  for (const id of ['usb', 'windows', 'linux', 'ohio']) brokenLinks.collectAnchor(id);
+  for (const id of ['usb', 'windows', ...LINUX_CARD_IDS]) brokenLinks.collectAnchor(id);
   return (
     <div className={styles.chooser}>
       <aside className={styles.notice} role="note">

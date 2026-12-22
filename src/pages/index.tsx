@@ -304,10 +304,10 @@ function FitsBand(): ReactNode {
  * one friendly line each, no screenshots on this page — every card links to
  * the desktop's own upstream site for pictures, so the site stays light and
  * upstream stays the authority on its own look. The recommended images are
- * the BuildStream ones where they exist (GNOME is Dakota, Tuna is Ohio); where no
- * BuildStream image is ready, the card names a proven bootc image as the
- * interim and says a BuildStream one is in the works — handover issues
- * track each swap. COSMIC points at Razorfin, a community project James
+ * the BuildStream ones where they exist (GNOME is Dakota, Tuna is Ohio, KDE
+ * Plasma is Tromsø, XFCE is Brussels); where there is no public BuildStream
+ * image, the card names a proven bootc image as the interim and says a
+ * BuildStream one is in the works — handover issues track each swap. COSMIC points at Razorfin, a community project James
  * chose to recommend. niri is shown greyed out: its install passes but the
  * desktop does not come up properly yet (tunaOS#5211, high priority), so
  * it gets no download until a build passes. The guides repeat these choices:
@@ -344,8 +344,8 @@ const DESKTOPS: DesktopChoice[] = [
   {
     name: 'KDE Plasma',
     blurb: "The most familiar if you're coming from Windows: a start menu, a taskbar, and lots you can tweak.",
-    image: 'You get: Bonito for now. A BuildStream KDE is in the works.',
-    get: {label: 'Get KDE on Bonito', href: '/variants#bonito'},
+    image: 'You get: Tromsø, built from source with BuildStream. It is an alpha. Bonito is the regular image with KDE.',
+    get: {label: 'Get KDE on Tromsø (alpha)', href: '/download#tromso'},
     looks: {href: 'https://kde.org/plasma-desktop/', external: true},
   },
   {
@@ -358,8 +358,8 @@ const DESKTOPS: DesktopChoice[] = [
   {
     name: 'XFCE',
     blurb: 'Light and quick, with a classic menu and panels. A good pick for an older computer.',
-    image: 'You get: Bonito for now. A BuildStream XFCE is in the works.',
-    get: {label: 'Get XFCE on Bonito', href: '/variants#bonito'},
+    image: 'You get: Brussels, built from source with BuildStream. It is an alpha. Bonito is the regular image with XFCE.',
+    get: {label: 'Get XFCE on Brussels (alpha)', href: '/download#brussels'},
     looks: {href: 'https://www.xfce.org/', external: true},
   },
   {

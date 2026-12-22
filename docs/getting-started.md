@@ -19,15 +19,15 @@ Pick the desktop you like, then take the image we recommend for it.
 | --- | --- | --- |
 | Tuna | [Ohio](/download#ohio) (alpha) | [Bonito](/variants#bonito) |
 | GNOME | [Dakota](/dakota) | [Bonito](/variants#bonito) |
-| KDE Plasma | [Bonito](/variants#bonito) | The same |
+| KDE Plasma | [Tromsø](/download#tromso) (alpha) | [Bonito](/variants#bonito) |
 | COSMIC | [Razorfin](https://razorfin.org) | [Bonito](/variants#bonito) |
-| XFCE | [Bonito](/variants#bonito) | The same |
+| XFCE | [Brussels](/download#brussels) (alpha) | [Bonito](/variants#bonito) |
 | Pantheon | [Marlin](/variants#marlin) | The same |
 | niri | None yet: the desktop does not start properly | None yet |
 
-Ohio is an alpha for `x86_64` computers: use a virtual machine or a computer
-you can reinstall. [Get Ohio](/download#ohio) explains how to make its
-installer. If you take a recommended image, skip to
+Ohio, Tromsø and Brussels are alphas for `x86_64` computers: use a virtual
+machine or a computer you can reinstall. The links in the table explain how to
+get each one. If you take a recommended image, skip to
 [step 2](#2-choose-your-start-path).
 
 The regular images are bootc images (a whole system that updates as one image)
@@ -89,7 +89,8 @@ Use this path to install on a physical machine.
 1. Back up your files. The installer can erase the selected disk.
 2. Get Escape Hatch from [Downloads](/download) and choose your image. Its
    default is the regular image, **Bonito with the Tuna desktop**. It cannot
-   write an Ohio USB drive yet: [build the Ohio ISO](/download#ohio) instead.
+   write a USB drive for Ohio, Tromsø or Brussels yet. The links in the table
+   above explain how to get those.
    To check the image, see
    [Verify an ISO](verifying-downloads.md#1-verify-an-iso).
 3. Choose your USB drive. Escape Hatch makes the installer and writes it there.
@@ -109,8 +110,8 @@ Read the [bootc-migrate guide](bootc-migrate/index.md) to install the tool and
 check its source-system, filesystem, and backend support. For a system that uses a package manager instead of bootc, use the fresh
 install path.
 
-For Ohio, follow [Get Ohio](/download#ohio). For the regular image, Bonito with
-the Tuna desktop, check the migration before making changes:
+For Ohio, Tromsø or Brussels, follow the link in the table above. For the
+regular image, Bonito with the Tuna desktop, check the migration before making changes:
 
 ```bash
 sudo bootc-migrate --target-image ghcr.io/tuna-os/bonito:tuna --dry-run

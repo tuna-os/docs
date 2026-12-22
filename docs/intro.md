@@ -57,7 +57,7 @@ family: desktops built from source on GNOME OS or the
 | **[Dakota](/dakota)** | GNOME | Beta. A Project Bluefin image, and the download we recommend |
 | **[Ohio](/docs/ohio)** | Tuna | Alpha |
 | **[Brussels](/docs/brussels)** | XFCE | Alpha |
-| **[Tromsø](/docs/tromso)** | KDE Plasma | Alpha. It fails the installer test today |
+| **[Tromsø](/docs/tromso)** | KDE Plasma | Alpha |
 | **[Athens](/docs/athens)** | Pantheon | Experimental. No public image |
 
 An alpha is for a virtual machine or a computer you can reinstall. The

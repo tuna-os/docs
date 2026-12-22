@@ -18,15 +18,15 @@ flagship of TunaOS. The flagship is where the project is going. It does not mean
 that every image is ready: read the table.
 
 A sibling must meet the same standard as every other desktop. See
-[How we test the install](validation.mdx). The Ohio row says what is true on
-2026-12-22. The Brussels and Tromsø test results are from 2026-12-11. The other
-rows are older. `Unproven` means that no run on a current image shows it.
+[How we test the install](validation.mdx). The Ohio row and the
+Brussels and Tromsø test results say what is true on 2026-12-22. The other rows
+are older. `Unproven` means that no run on a current image shows it.
 
 | Image | Desktop | Recommended for | Public image | Signed | Installer test |
 | --- | --- | --- | --- | --- | --- |
 | Ohio | Tuna | Tuna | Yes, alpha | Yes | All 7 stages pass on USB and CD in run [50838111534](https://github.com/tuna-os/tunaOS/actions/runs/50838111534). |
-| Brussels | XFCE on Wayland | - | Yes, alpha | Yes | All 7 stages pass on USB and CD in run [48408523138](https://github.com/tuna-os/tunaOS/actions/runs/48408523138). |
-| Tromsø | KDE Plasma 6 | - | Yes, alpha | Unproven | Stage 1 fails on USB and CD in run [48480782638](https://github.com/tuna-os/tromso/actions/runs/48480782638). |
+| Brussels | XFCE on Wayland | XFCE | Yes, alpha | Yes | All 7 stages pass on USB and CD in run [50838111534](https://github.com/tuna-os/tunaOS/actions/runs/50838111534). |
+| Tromsø | KDE Plasma 6 | KDE Plasma | Yes, alpha | Yes | All 7 stages pass on USB and CD in run [49894364359](https://github.com/tuna-os/tunaOS/actions/runs/49894364359), with a fix that is newer than the published installer image. |
 | Athens | Pantheon | - | No | No | Unproven: no run |
 | Icefish | GNOME, KDE, COSMIC, niri, XFCE | - | Yes, but see below | Yes | Unproven: no installer medium |
 
@@ -54,14 +54,18 @@ More: [Ohio docs](/docs/ohio).
 
 ## Brussels
 
-Brussels is XFCE on Wayland, with the `xfwl4` compositor. It is XFCE only. It
-has one session and no preset user. It uses a GNOME OS runtime.
+Brussels is XFCE on Wayland, with the `xfwl4` compositor. It is the image we
+recommend for XFCE. It is an alpha: use a virtual machine or a computer you can
+reinstall. It is XFCE only. It has one session and no preset user. It uses a
+GNOME OS runtime.
 
+- **Get it.** [Get Brussels](/download#brussels) has the commands and the ISO
+  link.
 - **Image.** `ghcr.io/tuna-os/brussels:latest`. An anonymous pull works. The
-  digest we checked on 2026-11-29 is `sha256:9e3a69947bac`. Its build run,
-  46258987240, signed it, and `cosign verify` passed.
+  digest we checked on 2026-12-22 is `sha256:5ef25664436e`, and `cosign verify`
+  passed.
 - **Install test with a TPM.** Run
-  [48408523138](https://github.com/tuna-os/tunaOS/actions/runs/48408523138),
+  [50838111534](https://github.com/tuna-os/tunaOS/actions/runs/50838111534),
   USB and CD. All seven stages pass, with the switch and rollback of stage 7.
 - **Install test without a TPM.** Run
   [46278794214](https://github.com/tuna-os/tunaOS/actions/runs/46278794214).
@@ -69,6 +73,10 @@ has one session and no preset user. It uses a GNOME OS runtime.
   screens
   ([installer#488](https://github.com/tuna-os/installer/pull/488)). On
   2026-11-29 nobody had fixed it.
+- **Root password.** The image has an empty password for `root`. A person at the
+  keyboard can log in as `root` on a text console with no password. OpenSSH
+  refuses an empty password by default. Set a password with `sudo passwd root`. See
+  [brussels#290](https://github.com/tuna-os/brussels/issues/290).
 - **Name.** The installer window says "GNOME OS 50". It reads the
   `os-release` of the base. A fix is a draft in the Brussels repository. Nobody
   has built it.
@@ -81,16 +89,25 @@ More: [Brussels docs](/docs/brussels).
 
 ## Tromsø
 
-Tromsø is KDE Plasma 6 on freedesktop-sdk.
+Tromsø is KDE Plasma 6 on freedesktop-sdk. It is the image we recommend for KDE
+Plasma. It is an alpha: use a virtual machine or a computer you can reinstall.
 
-- **Image.** `ghcr.io/tuna-os/tromso:latest`. The build of 2026-11-30 passed in
-  run [46425989670](https://github.com/tuna-os/tromso/actions/runs/46425989670).
-  The build workflow signs the image. We have not checked that signature.
+- **Get it.** [Get Tromsø](/download#tromso) has the commands and the ISO link.
+- **Image.** `ghcr.io/tuna-os/tromso:latest`. The newest one is from
+  2026-12-17, `sha256:176cf968442c`. `cosign verify` passed on 2026-12-22.
 - **Secure Boot.** Unproven. The image we read on 2026-11-26 had no signed
   systemd-boot. We have not read a newer one.
 - **Installer test.** Run
-  [48480782638](https://github.com/tuna-os/tromso/actions/runs/48480782638),
-  USB and CD. Stage 1 fails: the medium does not pass the live boot check.
+  [49894364359](https://github.com/tuna-os/tunaOS/actions/runs/49894364359),
+  USB and CD. All seven stages pass, with the switch and rollback of stage 7.
+- **Known fault in older installers.** Two parts of the system could unlock an
+  encrypted disk under different names. After an update, the computer could then
+  stop at the disk passphrase. Nightly run
+  [50838111534](https://github.com/tuna-os/tunaOS/actions/runs/50838111534)
+  failed at stage 7 on USB for this reason. The fix
+  ([tunaOS#5795](https://github.com/tuna-os/tunaOS/pull/5795)) merged on
+  2026-12-22. The signed installer image of 2026-12-12 does not have it. Until
+  there is a new one, do not encrypt the disk with that installer.
 
 More: [Tromsø docs](/docs/tromso).
 
