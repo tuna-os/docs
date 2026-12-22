@@ -54,9 +54,9 @@
     "@docusaurus/types": "3.10.2",
     "@types/react-dom": "19.3.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "markdownlint-cli": "0.49.1",
+    "markdownlint-cli": "0.50.1",
     "playwright": "^1.63.0",
-    "typescript": "~7.0.0",
+    "typescript": "~7.1.0",
     "vitest": "^5.0.5",
     "wrangler": "4.176.0"
   },
