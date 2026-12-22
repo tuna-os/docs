@@ -11,6 +11,10 @@ description: "A quick-start guide to the Niri scrollable-tiling Wayland window m
 
 TunaOS ships Niri on several bases. These are **[Bonito](/variants#bonito)** (Fedora 44), **[Yellowfin](/variants#yellowfin)** (AlmaLinux Kitten 10), **[Albacore](/variants#albacore)** (AlmaLinux 10), **[Skipjack](/variants#skipjack)** (CentOS Stream 10), and **[Marlin](/variants#marlin)** (Arch Linux).
 
+:::warning[Not ready yet]
+We do not recommend a niri image yet. The install works, but the desktop does not start properly ([tunaOS#5211](https://github.com/tuna-os/tunaOS/issues/5211)). See [the image we recommend for each desktop](choosing-a-variant.md#the-image-we-recommend-for-each-desktop).
+:::
+
 :::tip[Visual overview]
 To explore the Fedora 44 base variant that ships Niri, see the **[Bonito overview →](/variants#bonito)** page.
 :::

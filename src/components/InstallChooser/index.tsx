@@ -1,4 +1,4 @@
-import {useEffect, useState, type ReactNode} from 'react';
+import {useEffect, useRef, useState, type ReactNode} from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
@@ -369,11 +369,12 @@ function OhioDownload(): ReactNode {
   return (
     <>
       <h3 id="ohio" className={styles.subTitle}>
-        Ohio (preview)
+        Ohio (alpha)
       </h3>
       <p className={styles.text}>
-        Ohio is Dakota with Tuna Desktop instead of GNOME Shell. It is pre-alpha: use a
-        virtual machine or a computer you can reinstall.
+        Ohio is Dakota with Tuna Desktop instead of GNOME Shell. It is the image we recommend
+        for the Tuna desktop. It is an alpha: use a virtual machine or a computer you can
+        reinstall.
       </p>
       <div className={clsx(page.btnRow, page.btnRowLeft, styles.actions)}>
         <a className={clsx('button', page.btnGhost, page.btnSmall)} href={OHIO_BUILDER_URL}>
@@ -401,14 +402,21 @@ function OhioDownload(): ReactNode {
 }
 
 function LinuxCard(): ReactNode {
-  // Links to /download#linux (the FAQ, the home page) land on this card open.
+  // Links to /download#linux and #ohio (the FAQ, the home page) land on this card
+  // open. The page scrolls to the hash before this runs, when #ohio is still
+  // folded away, so open the card first and then scroll again.
   const [open, setOpen] = useState(false);
+  const details = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
-    if (window.location.hash === '#linux' || window.location.hash === '#ohio') setOpen(true);
+    const {hash} = window.location;
+    if ((hash !== '#linux' && hash !== '#ohio') || !details.current) return;
+    details.current.open = true; // onToggle copies this into the state
+    document.getElementById(hash.slice(1))?.scrollIntoView();
   }, []);
   return (
     <section id="linux" className={styles.option} aria-labelledby="linux-title">
       <details
+        ref={details}
         className={styles.advanced}
         open={open}
         onToggle={(e) => setOpen(e.currentTarget.open)}>

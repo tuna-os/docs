@@ -248,7 +248,7 @@ function Install({project}: {project: Project}): ReactNode {
 // next step rather than a directory (the full list is one click away).
 const KINDS: Record<string, string[]> = {
   apps: ['tables', 'letters', 'decks', 'mariner', 'blueshell', 'tavern', 'mandelbrot'],
-  images: ['tunaos', 'tromso', 'brussels', 'dakota'],
+  images: ['tunaos', 'ohio', 'tromso', 'brussels', 'dakota'],
   tools: ['tacklebox', 'bluefin-cli', 'corral', 'media-writer'],
 };
 
