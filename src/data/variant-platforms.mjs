@@ -29,7 +29,6 @@ export const FLAVOR_ROW_ALLOWLIST = new Map([
   ['bonito-rawhide:kde', 'Legacy repository name; the contract publishes ghcr.io/tuna-os/bonito:kde-rawhide.'],
   ['bonito-rawhide:niri', 'Legacy repository name; the contract publishes ghcr.io/tuna-os/bonito:niri-rawhide.'],
   ['bonito-rawhide:xfce', 'Legacy repository name; the contract publishes ghcr.io/tuna-os/bonito:xfce-rawhide.'],
-  ['grouper:niri', 'The tag still resolves on GHCR, but upstream removed niri: Ubuntu 26.04 has no niri package and the apt path installed nothing (tunaOS#915).'],
   ['flounder:gnome', 'The tag still resolves, but upstream turned the build off: Debian 13 GNOME cannot meet the GNOME 50 floor (tuna-os/tunaos-packages#687).'],
   ['flounder:cosmic', 'The tag still resolves, but upstream removed COSMIC: Debian has no COSMIC packages and the apt source is Ubuntu-only (tunaOS#964).'],
   ['flounder:niri', 'The tag still resolves, but upstream removed niri: the published image had no compositor (tunaOS#915).'],
@@ -37,6 +36,30 @@ export const FLAVOR_ROW_ALLOWLIST = new Map([
 ]);
 export function flavorRowAllowReason(id, tag) {
   return FLAVOR_ROW_ALLOWLIST.get(`${id}:${tag}`) ?? FLAVOR_ROW_ALLOWLIST.get(`${id}:*`) ?? null;
+}
+// Images that pages name outside the flavor rows and that the contract does
+// not publish. The key is `<repository>:<tag>`; `<repository>:*` covers a
+// project that is not a TunaOS variant and so is never in the contract.
+export const PAGE_IMAGE_ALLOWLIST = new Map([
+  ['brussels:*', 'Sibling project with its own build; not a TunaOS variant.'],
+  ['tromso:*', 'Sibling project with its own build; not a TunaOS variant.'],
+  ['xfce-linux:*', 'Repository name of the Brussels sibling project; not a TunaOS variant.'],
+  ['ohio:*', 'Separate project with its own build; not a TunaOS variant.'],
+  ['albacore:latest', 'Generic example in the layering and verification guides; the contract lists only desktop tags. Not checked against the registry.'],
+  ['bonito:latest', 'Generic example in the school lab guide; the contract lists only desktop tags. Not checked against the registry.'],
+  ['yellowfin:latest', 'Generic example in the public library guide; the contract lists only desktop tags. Not checked against the registry.'],
+  ['yellowfin:gnome-nvidia-hwe', 'Example of the combined suffix in the FAQ and the GPU guide; the contract does not list it. Not checked against the registry.'],
+]);
+const publishedImages = new Set(
+  coverage.targets.map(row => `${row.publication.repository}:${row.publication.tag}`),
+);
+// The `<repository>:<tag>` of each ghcr.io/tuna-os image in a text that the
+// contract does not publish. Placeholders such as <variant>:<tag> do not match.
+export function unpublishedImages(text) {
+  const images = text.match(/ghcr\.io\/tuna-os\/[a-z0-9._-]+:\w(?:[\w.-]*\w)?/g) ?? [];
+  return [...new Set(images)]
+    .filter(image => !publishedImages.has(image))
+    .map(image => image.slice('ghcr.io/tuna-os/'.length));
 }
 export function architectureSummary(platforms) {
   const labels = {amd64: 'AMD64', 'amd64-v2': 'AMD64 (x86-64-v2)', arm64: 'ARM64'};
