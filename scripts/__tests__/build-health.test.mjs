@@ -66,8 +66,11 @@ assert.equal(displayStatus(fixture().targets[0], fixture(), now), 'missing');
 assert.equal(displayStatus(fixture().targets[0], fixture(), now + 3600001), 'stale');
 const originalFetch = globalThis.fetch;
 const originalNow = Date.now;
+const originalError = console.error;
+const logged = [];
 try {
   Date.now = () => now;
+  console.error = (...args) => {logged.push(args.join(' '));};
   let upstream;
   globalThis.fetch = async (url, options) => {upstream = {url, options}; return new Response(JSON.stringify(fixture()), {headers: {'Content-Type': 'text/plain; charset=utf-8'}});};
   const response = await buildHealthResponse(new Request('https://tunaos.org/api/build-health?upstream=secret', {headers: {Cookie: 'secret', Authorization: 'secret'}}));
@@ -85,10 +88,21 @@ try {
     () => new Response('x'.repeat(2097153), {headers: {'Content-Type': 'application/json'}}),
     () => {throw Error('private transport failure');}]) {
     globalThis.fetch = async () => reply();
+    logged.length = 0;
     const result = await buildHealthResponse(new Request('https://tunaos.org/api/build-health'));
     assert.equal(result.status, 503); assert.equal(result.headers.get('Cache-Control'), 'no-store');
     assert.deepEqual(await result.json(), {error: 'build_health_unavailable'});
+    assert.equal(logged.length, 1, 'each failure logs its cause once');
   }
+  // The log names the cause; the public response does not.
+  assert.match(logged[0], /private transport failure/);
+  logged.length = 0;
+  globalThis.fetch = async () => new Response('404: Not Found', {status: 404, headers: {'Content-Type': 'text/plain'}});
+  const missing = await buildHealthResponse(new Request('https://tunaos.org/api/build-health'));
+  assert.equal(missing.status, 503);
+  assert.deepEqual(await missing.json(), {error: 'build_health_unavailable'});
+  assert.equal(logged.length, 1);
+  assert.match(logged[0], /\b404\b/);
   let called = false;
   globalThis.fetch = async () => {called = true; throw Error('unexpected');};
   assert.equal((await buildHealthResponse(new Request('https://tunaos.org/api/build-health', {method: 'POST'}))).status, 405);
@@ -100,5 +114,5 @@ try {
     globalThis.fetch = async () => new Response(new ReadableStream({start() {}}), {headers: {'Content-Type': 'application/json'}});
     assert.equal((await buildHealthResponse(new Request('https://tunaos.org/api/build-health'))).status, 503);
   } finally {globalThis.setTimeout = originalTimeout;}
-} finally {globalThis.fetch = originalFetch; Date.now = originalNow;}
+} finally {globalThis.fetch = originalFetch; Date.now = originalNow; console.error = originalError;}
 console.log('build health coverage, schema, evidence links, privacy and bounded proxy tests pass');

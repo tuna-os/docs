@@ -28,8 +28,8 @@ const ETCHER_URL = 'https://etcher.balena.io/';
 // The "not sure" defaults on this page point at the most proven bootc
 // image: Bonito's Tuna desktop is the grid cell with the most installer
 // runs and no caveat (src/data/experience.ts). The site's headline
-// recommendation is Dakota, but Dakota is a direct ISO download, not a
-// Escape Hatch or rebase choice, so it does not appear here.
+// recommendation is Dakota, but Dakota is a direct ISO download, not an
+// Escape Hatch or rebase choice, so the page only links to it.
 const RECOMMENDED_ISO = {
   name: 'Bonito (Fedora 44) with the Tuna desktop',
 };
@@ -246,6 +246,10 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
           <Link to="/docs/installer">Install TunaOS</Link> (about 15 minutes).
         </li>
       </ol>
+      <p className={styles.text}>
+        Our overall recommendation is <Link to="/dakota">Dakota</Link>, which is a direct ISO
+        download. Bonito with the Tuna desktop is the default inside Escape Hatch.
+      </p>
       <p className={styles.text}>
         Following the <Link to="/docs/install-guide">step-by-step guide</Link>? This page is
         the short form of its first two steps. When the stick is made, continue at{' '}

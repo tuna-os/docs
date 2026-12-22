@@ -5,7 +5,10 @@ sidebar_position: 2
 # Getting Started with TunaOS
 
 Start here to choose an image and a way to try it. If you have no preference,
-choose **Albacore with GNOME**, then [test it in a VM](#test-in-a-vm-first).
+download **[Dakota](/dakota)**, the image we recommend on the home page.
+If you want a TunaOS bootc image (a whole system that updates as one image),
+choose **Bonito with the Tuna desktop**. You can
+[test it in a VM](#test-in-a-vm-first) first.
 You can make these choices in a few minutes; the download and installation
 will take longer.
 
@@ -14,15 +17,17 @@ will take longer.
 Follow these three questions in order. Keep your choice from each step.
 
 1. **Which base and update pace do you want?**
-   - Unsure, or want a stable daily desktop? Choose **[Albacore](albacore.md)**
+   - Unsure? Download **[Dakota](/dakota)** and skip the other questions. For a
+     TunaOS bootc image, choose **[Bonito](bonito.md)** (Fedora 44). It is the
+     most tested path, but it is a beta with Fedora's newer kernel and tools.
+   - Want a stable enterprise base? Choose **[Albacore](albacore.md)**
      (AlmaLinux 10).
    - Want newer packages on an enterprise base for development? Choose
      **[Yellowfin](yellowfin.md)** (AlmaLinux Kitten).
    - Need to test upcoming Enterprise Linux changes? Choose
      **[Skipjack](skipjack.md)** (CentOS Stream).
-   - Want Fedora's newer kernel and tools, and accept a beta? Choose
-     **[Bonito](bonito.md)**. For Ubuntu, Arch, Debian, or other preferences,
-     use the [full variant guide](choosing-a-variant.md).
+   - Prefer Ubuntu, Arch, Debian, or another base? Use the
+     [full variant guide](choosing-a-variant.md).
 2. **What hardware will run it?**
    - A VM or a standard PC? Keep the regular image.
    - An older Intel/AMD CPU? Check the
@@ -34,22 +39,28 @@ Follow these three questions in order. Keep your choice from each step.
      device-specific instructions in the [variant guide](choosing-a-variant.md)
      before you choose media. An ARM image is not a universal ARM installer.
 3. **How do you want to use the desktop?**
-   - Unsure or want the default desktop? Choose **GNOME**.
+   - Unsure? Choose **Tuna**, the
+     [TunaOS version of GNOME](faq.md#what-is-the-tuna-flavor).
+   - Want standard GNOME? Choose **GNOME**.
    - Want many desktop settings? Choose **KDE Plasma**.
    - Want keyboard-driven tiling? Choose **[Niri](niri-quickstart.md)**.
    - Want to try System76's desktop? Choose **[COSMIC](cosmic-quickstart.md)**.
    - Prefer a lightweight classic desktop? Check **XFCE** availability.
      For Pantheon, see **[Gurnard](gurnard-pantheon.md)**.
 
-For example, a stable daily desktop in a VM leads to **Albacore + regular +
-GNOME**. A developer on a new laptop may choose **Yellowfin + HWE + GNOME**.
+For example, the default choice in a VM leads to **Bonito + regular + Tuna**.
+A developer on a new laptop may choose **Yellowfin + HWE + GNOME**.
 See the [desktop comparison](desktop-comparison.md) for more detail.
 
 Check the [system requirements](system-requirements.md) before you start:
 plan for at least 4 GB RAM and 20 GB of disk space on physical hardware.
 Confirm that your selected variant publishes the architecture and desktop
-you need. GNOME and GNOME-HWE have pre-built ISOs; other flavors can need
-an image switch after installation or a custom ISO.
+you need.
+
+TunaOS has no prebuilt ISOs. An ISO is a complete copy of the installer in a
+single file. Escape Hatch, from [Downloads](/download), or the
+[ISO builder](https://iso.tunaos.org) makes it from the current image. Dakota is
+a Project Bluefin image with [its own ISO download](/dakota).
 
 ## 2. Choose your start path
 
@@ -58,10 +69,13 @@ an image switch after installation or a custom ISO.
 Use this path to install on a physical machine.
 
 1. Back up your files. The installer can erase the selected disk.
-2. Open [Downloads](/download) and select your ISO. For the default choice,
-   get [Albacore GNOME](https://download.tunaos.org/live-isos/albacore-gnome-latest.iso).
-3. [Verify the download](verifying-downloads.md), then write the ISO to a USB
-   drive with Rufus or another image writer. Check the destination: the image writer erases that USB drive.
+2. Get Escape Hatch from [Downloads](/download) and choose your image. The
+   default is **Bonito with the Tuna desktop**. To check the image, see
+   [Verify an ISO](verifying-downloads.md#1-verify-an-iso).
+3. Choose your USB drive. Escape Hatch makes the installer and writes it there.
+   Check the destination: this erases that USB drive. If you have an ISO from the
+   [ISO builder](https://iso.tunaos.org) or the Dakota ISO, write it with Rufus
+   or another image writer instead.
 4. Boot the USB from your firmware's boot menu. Review the
    [Secure Boot guide](secure-boot.md) if it does not boot.
 5. Follow the [installation guide](/download) and
@@ -75,16 +89,16 @@ Read the [bootc-migrate guide](bootc-migrate/index.md) to install the tool and
 check its source-system, filesystem, and backend support. For a system that uses a package manager instead of bootc, use the fresh
 install path.
 
-For Albacore GNOME, check the migration before making changes:
+For Bonito with the Tuna desktop, check the migration before making changes:
 
 ```bash
-sudo bootc-migrate --target-image ghcr.io/tuna-os/albacore:gnome --dry-run
+sudo bootc-migrate --target-image ghcr.io/tuna-os/bonito:tuna --dry-run
 ```
 
 Resolve any reported problems, then run:
 
 ```bash
-sudo bootc-migrate --target-image ghcr.io/tuna-os/albacore:gnome
+sudo bootc-migrate --target-image ghcr.io/tuna-os/bonito:tuna
 sudo systemctl reboot
 ```
 
@@ -99,7 +113,10 @@ the two systems' `/var` trees do not stay in sync.
 
 Use this path to try the desktop on a virtual disk, separate from your host OS.
 
-1. Download and [verify](verifying-downloads.md) the Albacore ISO with regular GNOME.
+1. Open the [ISO builder](https://iso.tunaos.org), choose Bonito with the Tuna
+   desktop, and save the ISO. To check the image, see
+   [Verify an ISO](verifying-downloads.md#1-verify-an-iso). To try Dakota, use
+   [its ISO](/dakota) instead.
 2. Create a VM in virt-manager or your hypervisor. Set **UEFI firmware**,
    **2 CPU cores**, **8 GB RAM**, and a **50 GB virtual disk**. The minimum
    VM size is 4 GB RAM and 25 GB disk.
@@ -111,8 +128,8 @@ The [VM walkthrough](tunaos/evaluating-in-a-vm.md) has QEMU commands and
 host setup instructions. To inspect an OS image with a container runtime:
 
 ```bash
-podman pull ghcr.io/tuna-os/albacore:gnome
-podman image inspect ghcr.io/tuna-os/albacore:gnome
+podman pull ghcr.io/tuna-os/bonito:tuna
+podman image inspect ghcr.io/tuna-os/bonito:tuna
 ```
 
 A container image pull does not boot a desktop or create a VM. Use the ISO

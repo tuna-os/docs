@@ -108,6 +108,16 @@ test('no page links to an address that is known to be dead', () => {
   assert.deepEqual(found, []);
 });
 
+// TunaOS publishes no prebuilt ISOs, and this host had no DNS record on
+// 2026-12-22. Only pages are checked: src/utils/isoNaming.ts names the host for
+// the ISO index.
+test('no authored docs or blog page links to a prebuilt ISO', () => {
+  const found = authored
+    .filter((path) => /^(?:docs|blog)\//.test(path))
+    .filter((path) => read(path).includes('download.tunaos.org/live-isos'));
+  assert.deepEqual(found, []);
+});
+
 // Docusaurus checks Markdown links, but not a raw HTML href. A relative one
 // resolves against the page URL and is a 404.
 test('no doc page has a relative href in raw HTML', () => {
