@@ -119,6 +119,14 @@ is experimental.
   nothing on a virtual GPU without 3D.
 - **First account.** On the first start, the computer asks for a user name
   and a password in a text screen. Then the login screen opens.
+- **Security module.** The GNOME image has AppArmor, which limits what a
+  program can do. Two profiles are in enforce mode: one for the installer
+  daemon (`fishermand`) and one for the installer screens (`gnome-setup`). The
+  install-boot gate for them is proven in run
+  [51032076295](https://github.com/tuna-os/tunaOS/actions/runs/51032076295).
+  Not run: a stage 6 installer test that records the `mac` field, and a full
+  install through the installer screens under the profiles. The other Icefish
+  images have no security module.
 - **Not done.** There is no ISO and no installer yet. If an update fails,
   the computer does not go back to the last image by itself. See
   [tunaOS#5246](https://github.com/tuna-os/tunaOS/issues/5246).
