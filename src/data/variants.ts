@@ -300,7 +300,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     baseUrl: 'https://ubuntu.com',
     blurb: 'The Ubuntu you know, rebuilt on the bootc image model.',
     lede:
-      'Grouper brings the bootc model to Ubuntu, the most familiar base in Linux: whole-image updates, a composefs root, and the same desktops as every other TunaOS variant. It is experimental today.',
+      'Grouper brings the bootc model to Ubuntu, the most familiar base in Linux: whole-image updates, a composefs root, and the GNOME, KDE Plasma, COSMIC and XFCE desktops. It is experimental today.',
     accent: '#e95420',
     accent2: '#f5a623',
     stats: [
@@ -308,7 +308,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {label: 'Backend', value: 'composefs'},
       {label: 'Arch', value: 'x86_64'},
     ],
-    desktops: ALL_DESKTOPS.filter((d) => ['gnome', 'kde', 'niri', 'xfce'].includes(d.tag)),
+    desktops: ALL_DESKTOPS.filter((d) => ['gnome', 'kde', 'xfce'].includes(d.tag)),
     features: [BOOTC, HOMEBREW, FLATHUB, {
       emoji: '🧪',
       title: 'Experimental by design',
@@ -317,7 +317,6 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     flavors: [
       {name: 'GNOME', image: 'ghcr.io/tuna-os/grouper:gnome'},
       {name: 'KDE Plasma', image: 'ghcr.io/tuna-os/grouper:kde'},
-      {name: 'Niri', image: 'ghcr.io/tuna-os/grouper:niri'},
       {name: 'XFCE', image: 'ghcr.io/tuna-os/grouper:xfce'},
       {name: 'COSMIC', image: 'ghcr.io/tuna-os/grouper:cosmic'},
       {name: 'Tuna', image: 'ghcr.io/tuna-os/grouper:tuna'},

@@ -1,15 +1,18 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readdirSync, readFileSync} from 'node:fs';
 import {registerHooks} from 'node:module';
-import {dirname, join} from 'node:path';
+import {dirname, join, relative, sep} from 'node:path';
 import {pathToFileURL, fileURLToPath} from 'node:url';
 import {
   requiredVariantPlatforms,
   publishedFlavorTags,
   flavorRowAllowReason,
   FLAVOR_ROW_ALLOWLIST,
+  PAGE_IMAGE_ALLOWLIST,
+  unpublishedImages,
   architectureSummary,
 } from '../../src/data/variant-platforms.mjs';
+import {syncedTrees} from '../synced-trees.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 // variants.ts is TypeScript imported through relative .mjs paths. Node 26
@@ -99,6 +102,49 @@ for (const [key] of FLAVOR_ROW_ALLOWLIST) {
     !publishedFlavorTags(id).includes(tag),
     `${key} is allow-listed but the pinned contract publishes it now; remove the allow-list entry`,
   );
+}
+
+// The desktop cards feed the image picker, which builds an image name from each.
+for (const variant of VARIANTS) {
+  const rowDesktops = new Set(variant.flavors.map(flavor => desktopTag(imageTag(flavor.image))));
+  for (const {tag} of variant.desktops) {
+    assert.ok(rowDesktops.has(tag), `${variant.id}: desktop card ${tag} has no flavor row`);
+  }
+}
+
+// Every full image reference in the pages and data this repo owns. Synced
+// docs/<slug>/ trees are fixed upstream, and blog posts are dated records.
+assert.deepEqual(
+  unpublishedImages('ghcr.io/tuna-os/grouper:gnome, `ghcr.io/tuna-os/grouper:niri`. ghcr.io/tuna-os/<variant>:<tag>'),
+  ['grouper:niri'],
+  'a hand-written image outside the contract is reported, a published one and a placeholder are not',
+);
+const synced = new Set(syncedTrees(ROOT).map(tree => tree.split(sep).join('/')));
+const siteFiles = ['docs', 'src'].flatMap(top =>
+  readdirSync(join(ROOT, top), {recursive: true, withFileTypes: true})
+    .filter(entry => entry.isFile() && /\.(mdx?|tsx?|mjs|js|json)$/.test(entry.name))
+    .map(entry => relative(ROOT, join(entry.parentPath, entry.name)).split(sep).join('/')),
+).filter(file =>
+  !synced.has(file.split('/').slice(0, 2).join('/'))
+  && !/\.test\.\w+$/.test(file)
+  && file !== 'src/data/variant-platforms.mjs');
+for (const page of ['docs/niri-quickstart.md', 'src/data/variants.ts']) {
+  assert.ok(siteFiles.includes(page), `${page} must be scanned`);
+}
+const usedPageKeys = new Set();
+for (const file of siteFiles) {
+  for (const image of unpublishedImages(readFileSync(join(ROOT, file), 'utf8'))) {
+    if (FLAVOR_ROW_ALLOWLIST.has(image)) continue;
+    const key = [image, `${image.split(':')[0]}:*`].find(candidate => PAGE_IMAGE_ALLOWLIST.has(candidate));
+    assert.ok(
+      key,
+      `${file}: ghcr.io/tuna-os/${image} is not published by the pinned contract; remove it or allow-list it with a reason`,
+    );
+    usedPageKeys.add(key);
+  }
+}
+for (const key of PAGE_IMAGE_ALLOWLIST.keys()) {
+  assert.ok(usedPageKeys.has(key), `${key} is allow-listed but no page needs it`);
 }
 
 const source = readFileSync(new URL('../../src/data/variants.ts', import.meta.url), 'utf8');
