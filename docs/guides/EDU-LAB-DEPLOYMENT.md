@@ -54,7 +54,7 @@ Start from a published TunaOS image. Bonito gives the newest packages. Skipjack 
 Make the lab image on top of the base. Add the curriculum apps as Flatpaks. Add the lab policy. Build the image with `podman build`.
 
 ```dockerfile
-FROM ghcr.io/tuna-os/bonito:latest
+FROM ghcr.io/tuna-os/bonito:gnome
 
 # Add the curriculum apps as Flatpaks.
 RUN dnf install -y flatpak && \

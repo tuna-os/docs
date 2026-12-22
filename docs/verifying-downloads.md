@@ -7,7 +7,7 @@ description: "Verify the image behind a TunaOS ISO, inspect Software Bills of Ma
 
 # Verify TunaOS Downloads and Images
 
-TunaOS gives you several ways to check what you downloaded. This guide covers the signatures from Cosign and the Software Bills of Materials (SBOMs). It applies to ISOs, container images, and package repositories.
+TunaOS gives you several ways to check what you downloaded. This guide covers the signatures from Cosign and the Software Bills of Materials (SBOMs). It applies to ISOs and container images. It also says how TunaOS signs its package repositories.
 
 ---
 
@@ -49,32 +49,43 @@ When valid, `cosign` prints the certificate claims, issuer URL, and confirmation
 Do not use `--key cosign.pub` with an image. Current images have no key
 signature, so that check stops with `expected key signature, not certificate`.
 
-### Verify Repository Metadata Signatures (Cloudflare R2)
+### Package Repository Metadata
 
-TunaOS hosts its RPM and DEB repositories on Cloudflare R2, keyless-signed. You can check a metadata blob such as `repomd.xml` on its own:
+The RPM repositories do not use Cosign. TunaOS signs the index file
+`repomd.xml` with GPG, a different signature tool. The signature is in
+`repomd.xml.asc`, next to the index. The public key is
+[`public.gpg`](https://github.com/tuna-os/tunaos-packages/blob/main/public.gpg)
+in the packages repository.
 
-```bash
-# Download the public key
-curl -O https://raw.githubusercontent.com/tuna-os/tunaOS/main/cosign.pub
-
-cosign verify-blob \
-  --key cosign.pub \
-  --signature repomd.xml.sig \
-  repomd.xml
-```
+You cannot check this signature from outside now. On 2026-12-22 the server
+name `repo.tunaos.org` had no DNS record, so the files did not download.
 
 ---
 
 ## 3. Inspect Software Bills of Materials (SBOM)
 
-TunaOS attaches an SPDX / CycloneDX SBOM to container images during the build workflow. You can inspect the list of included packages and dependencies or scan for vulnerabilities.
+TunaOS attaches a signed SBOM in SPDX format to each container image after the build. You can inspect the list of included packages and dependencies or scan for vulnerabilities.
 
 ### Download the Image SBOM
 
-Use `cosign` to download the embedded SBOM:
+Each processor type has its own image and its own SBOM. First find the digest of
+the image for your processor. Then check the signature of its SBOM and save it:
 
 ```bash
-cosign download sbom ghcr.io/tuna-os/albacore:gnome > albacore-sbom.json
+# Install the tools
+brew install skopeo jq
+
+# Find the image for your processor. Use arm64 if the image has that type.
+IMAGE=ghcr.io/tuna-os/albacore
+DIGEST=$(skopeo inspect --raw docker://$IMAGE:gnome |
+  jq -r '[.manifests[] | select(.platform.architecture == "amd64")][0].digest')
+
+# Check the signature and save the SBOM
+cosign verify-attestation --type spdxjson \
+  --certificate-identity-regexp "https://github.com/tuna-os/" \
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+  "$IMAGE@$DIGEST" |
+  jq -rs '.[0].payload | @base64d | fromjson | .predicate' > albacore-sbom.json
 ```
 
 ### Inspect Packages with Syft

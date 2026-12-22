@@ -54,7 +54,7 @@ Start from a published TunaOS image. Yellowfin gives a familiar GNOME desktop. S
 Make the terminal image on top of the base. Add the browser as a Flatpak. Add the privacy settings. Build the image with `podman build`.
 
 ```dockerfile
-FROM ghcr.io/tuna-os/yellowfin:latest
+FROM ghcr.io/tuna-os/yellowfin:gnome
 
 # Add the browser as a Flatpak with your privacy defaults.
 RUN dnf install -y flatpak && \

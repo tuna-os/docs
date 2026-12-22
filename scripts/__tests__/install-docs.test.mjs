@@ -18,6 +18,15 @@ function files(dir, pattern) {
 }
 
 const docs = files('docs', /\.mdx?$/);
+const synced = syncedTrees(ROOT);
+// The pages this repository answers for. The sync writes the others.
+const authored = [
+  ...docs.filter((path) => !synced.some((tree) => path.startsWith(`${tree}/`))),
+  ...files('blog', /\.mdx?$/),
+  ...files('src', /\.tsx?$/),
+];
+const findInAuthored = (find) =>
+  authored.flatMap((path) => find(read(path)).map((match) => `${path}: ${match}`));
 
 // The Albacore GNOME installer image is 16,647,209,472 bytes, so it does not
 // fit on a 16 GB stick.
@@ -36,20 +45,45 @@ test('stickSizes reads the size a page asks for', () => {
 });
 
 test('no authored page asks for a USB stick that is too small', () => {
-  const synced = syncedTrees(ROOT);
-  const authored = docs.filter((path) => !synced.some((tree) => path.startsWith(`${tree}/`)));
-  const found = [...authored, ...files('src', /\.tsx?$/)]
+  const found = authored
     .flatMap((path) => stickSizes(read(path)).map((size) => ({path, size})));
   assert.ok(found.length > 0, 'no page states a stick size; update STICK_SIZE');
   assert.deepEqual(found.filter(({size}) => size < MIN_STICK_GB), []);
 });
 
-test('the verification examples use a current image tag and signature type', () => {
-  const page = read('docs/verifying-downloads.md');
-  // albacore:latest is an image of 2026-03-12 and fails the keyless check.
-  assert.doesNotMatch(page, /ghcr\.io\/tuna-os\/[\w-]+:latest/);
-  // Images are signed keylessly; a key check on one always fails.
-  assert.doesNotMatch(page, /cosign verify\s[^\n]*--key/);
+// The variants publish one tag per desktop. Their `latest` tag is an image of
+// 2026-03-12 that nothing updates, and it fails the keyless check. These
+// images have one desktop each and do publish `latest`.
+const PUBLISHES_LATEST = new Set(['brussels', 'tromso', 'xfce-linux']);
+const staleLatest = (text) =>
+  [...text.matchAll(/ghcr\.io\/tuna-os\/([\w-]+):latest\b/g)]
+    .filter((match) => !PUBLISHES_LATEST.has(match[1]))
+    .map((match) => match[0]);
+
+test('staleLatest reads the image references of a page', () => {
+  assert.deepEqual(staleLatest('FROM ghcr.io/tuna-os/albacore:latest'), ['ghcr.io/tuna-os/albacore:latest']);
+  assert.deepEqual(staleLatest('ghcr.io/tuna-os/albacore:gnome ghcr.io/tuna-os/brussels:latest'), []);
+});
+
+test('no authored page uses the stale latest tag of a variant', () => {
+  assert.deepEqual(findInAuthored(staleLatest), []);
+});
+
+// Commands that fail on what TunaOS publishes. Images are signed keylessly,
+// package metadata is signed with GPG, and an SBOM is a signed attestation.
+const deadCosign = (text) =>
+  text.replace(/\\\n\s*/g, ' ')
+    .match(/cosign (?:verify[\w-]*[^\n]*? --key\b|download sbom\b)/g) ?? [];
+
+test('deadCosign reads commands that span lines', () => {
+  assert.equal(deadCosign('cosign verify --key cosign.pub image').length, 1);
+  assert.equal(deadCosign('cosign verify-blob \\\n  --signature a.sig \\\n  --key cosign.pub \\\n  a').length, 1);
+  assert.equal(deadCosign('cosign download sbom image > sbom.json').length, 1);
+  assert.equal(deadCosign('cosign verify \\\n  --certificate-oidc-issuer "x" \\\n  image').length, 0);
+});
+
+test('no authored page has a cosign command that cannot pass', () => {
+  assert.deepEqual(findInAuthored(deadCosign), []);
 });
 
 // Docusaurus checks Markdown links, but not a raw HTML href. A relative one
