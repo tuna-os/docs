@@ -225,7 +225,7 @@ const config: Config = {
             },
             {
               label: 'Donate AI CLI time',
-              href: 'https://hub.tunaos.org/#contribute',
+              to: '/docs/donate-compute',
             },
             {
               label: 'Flatpaks',
