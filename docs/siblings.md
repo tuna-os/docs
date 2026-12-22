@@ -75,8 +75,11 @@ GNOME OS runtime.
   2026-11-29 nobody had fixed it.
 - **Root password.** The image has an empty password for `root`. A person at the
   keyboard can log in as `root` on a text console with no password. OpenSSH
-  refuses an empty password by default. Set a password with `sudo passwd root`. See
-  [brussels#290](https://github.com/tuna-os/brussels/issues/290).
+  refuses an empty password by default. A fix is in review
+  ([brussels#475](https://github.com/tuna-os/brussels/pull/475)). It locks
+  `root`. If you installed from the ISO, `root` can be the only account. Before
+  you update, set a password with `sudo passwd root`, or add a user who can use
+  `sudo`. If you do neither, the update can lock you out.
 - **Name.** The installer window says "GNOME OS 50". It reads the
   `os-release` of the base. A fix is a draft in the Brussels repository. Nobody
   has built it.
@@ -98,16 +101,15 @@ Plasma. It is an alpha: use a virtual machine or a computer you can reinstall.
 - **Secure Boot.** Unproven. The image we read on 2026-11-26 had no signed
   systemd-boot. We have not read a newer one.
 - **Installer test.** Run
-  [49894364359](https://github.com/tuna-os/tunaOS/actions/runs/49894364359),
+  [51103135224](https://github.com/tuna-os/tromso/actions/runs/51103135224),
   USB and CD. All seven stages pass, with the switch and rollback of stage 7.
+- **Signed installer image.** `ghcr.io/tuna-os/tromso-installer:tromso-kde-20261222`.
+  That run published it. `cosign verify` passed.
 - **Known fault in older installers.** Two parts of the system could unlock an
   encrypted disk under different names. After an update, the computer could then
-  stop at the disk passphrase. Nightly run
-  [50838111534](https://github.com/tuna-os/tunaOS/actions/runs/50838111534)
-  failed at stage 7 on USB for this reason. The fix
-  ([tunaOS#5795](https://github.com/tuna-os/tunaOS/pull/5795)) merged on
-  2026-12-22. The signed installer image of 2026-12-12 does not have it. Until
-  there is a new one, do not encrypt the disk with that installer.
+  stop at the disk passphrase. The installer image of 2026-12-22 has the fix
+  ([tunaOS#5795](https://github.com/tuna-os/tunaOS/pull/5795)). The one of
+  2026-12-12 does not. Do not encrypt the disk with that one.
 
 More: [Tromsø docs](/docs/tromso).
 
