@@ -41,16 +41,16 @@ export default function IsoBuilderPage(): ReactNode {
   return (
     <Layout
       title="Find an image"
-      description="Pick a TunaOS image, then download its ISO or build a custom one in your browser.">
+      description="Pick a TunaOS image, then download its installer image or build a custom ISO in your browser.">
       <header className={styles.hero}>
         <div className={styles.heroInner}>
           <Heading as="h1" className={styles.heroTitle}>
             Pick an image, then take it or build it
           </Heading>
           <p className={styles.heroLede}>
-            A few questions land you on one image. From there you can download its ISO,
-            copy the command that switches an existing system to it, or build an ISO with
-            your own apps in your browser.
+            A few questions land you on one image. From there you can download its installer
+            image, copy the command that switches an existing system to it, or build an ISO
+            with your own apps in your browser.
           </p>
         </div>
       </header>
@@ -64,7 +64,7 @@ export default function IsoBuilderPage(): ReactNode {
               </Heading>
               <p className={styles.sectionSub}>
                 Already know what you want? The{' '}
-                <Link to="/download">download page</Link> lists every published ISO, and{' '}
+                <Link to="/download">download page</Link> has the installer for every desktop, and{' '}
                 <Link to="/variants">the variants page</Link> compares the bases.
               </p>
             </div>

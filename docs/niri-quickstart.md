@@ -76,7 +76,7 @@ sudo bootc-migrate --target-image ghcr.io/tuna-os/bonito:niri
 sudo systemctl reboot
 ```
 
-Or choose the **Niri** option in the desktop picker when you install from the live ISO.
+For a fresh install, choose **Niri** in Escape Hatch on the [download page](/download). It writes the Niri installer image. Its installer has its own Niri screens.
 
 ---
 

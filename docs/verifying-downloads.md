@@ -2,7 +2,7 @@
 sidebar_position: 6.5
 sidebar_label: "Verifying downloads"
 title: "Verify TunaOS downloads and images"
-description: "Verify the image behind a TunaOS ISO, inspect Software Bills of Materials (SBOMs), and check keyless signatures with cosign."
+description: "Verify the TunaOS installer image and the image behind an older ISO, inspect Software Bills of Materials (SBOMs), and check keyless signatures with cosign."
 ---
 
 # Verify TunaOS Downloads and Images
@@ -11,12 +11,39 @@ TunaOS gives you several ways to check what you downloaded. This guide covers th
 
 ---
 
-## 1. Verify an ISO
+## 1. Verify the installer image
+
+The installer image is the default install medium. CI builds it, boots the
+exact bytes through the [seven-stage test](validation.mdx), and publishes it
+to GHCR by digest. It signs the digest with keyless cosign and attaches a
+signed qualification receipt. The
+[TunaOS user guide](https://github.com/tuna-os/tunaOS/blob/main/docs/USER-GUIDE.md#3-installing)
+names the published images.
+
+Escape Hatch, the [browser builder](https://iso.tunaos.org) and
+[`tacklebox write-medium`](tacklebox/write-medium.md) check the digest and
+the signature before they write. To check it
+yourself, replace `IMAGE@DIGEST` with the installer image and its digest:
+
+```bash
+cosign verify IMAGE@DIGEST \
+  --certificate-identity-regexp '^https://github\.com/tuna-os/tunaOS/\.github/workflows/image-installer\.yml@' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+
+cosign verify-attestation IMAGE@DIGEST \
+  --type https://tunaos.dev/installer/receipt/v1 \
+  --certificate-identity-regexp '^https://github\.com/tuna-os/tunaOS/\.github/workflows/image-installer\.yml@' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+### The older ISO
 
 TunaOS has no prebuilt ISOs, so the download server has no ISO checksum files.
-Escape Hatch or the [ISO builder](https://iso.tunaos.org) makes the ISO
-from a container image on GitHub Container Registry (GHCR). To check what went
-into your ISO, verify the signature of that container image. See
+For an image with no installer image, Escape Hatch or the
+[ISO builder](https://iso.tunaos.org) makes the
+[older ISO](installer.mdx#the-older-iso-fallback) from a container image on
+GitHub Container Registry (GHCR). To check what went into that ISO, verify the
+signature of that container image. See
 [section 2](#2-verify-container-image-signatures-with-cosign).
 
 ---

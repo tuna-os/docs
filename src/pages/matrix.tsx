@@ -90,7 +90,7 @@ export default function Matrix(): ReactNode {
             </p>
             <div className={clsx(page.btnRow, page.btnRowLeft)}>
               <Link className={clsx('button', page.btnPrimary)} to="/download">
-                Download an ISO
+                Get the installer
               </Link>
               <Link className={clsx('button', page.btnGhost)} to="/iso-builder">
                 Build your own

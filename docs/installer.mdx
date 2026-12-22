@@ -26,20 +26,26 @@ macOS and all files on it. Back up your files first. To keep Windows, use
 :::
 
 :::note[Which installer do you see?]
-TunaOS has a new, native installer. This page describes it. CI builds its
-medium and tests it ([How we test the install](validation.mdx)).
+The native installer is the default install path since 2026-12-17. This page
+describes it. CI builds its medium, the installer image, and tests it
+([How we test the install](validation.mdx)). Escape Hatch and the browser
+builder write the installer image when one exists for your desktop and base.
 
-The decision record [ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md)
-keeps the older ISO and installer as the default until the new one meets its
-exit criteria. CI publishes the new medium only on request. We did not check which installer
-the ISO from the download page uses today. Its screens can differ from this
-page.
+Where none exists yet, they make the older ISO, with the older installer. Its
+screens differ from this page. See
+[The older ISO fallback](#the-older-iso-fallback).
 :::
 
 ## What the native installer is
 
 - **One medium file.** It boots as a CD or ISO. The same file boots from a USB
-  stick that you write with `dd` or with Escape Hatch.
+  stick that you write with Escape Hatch, the browser builder,
+  [`tacklebox write-medium`](tacklebox/write-medium.md) or `dd`.
+- **Published signed.** CI publishes the medium to ghcr.io as an OCI image,
+  by digest, and signs it with keyless cosign. The writers check the digest
+  and read the stick back. The
+  [TunaOS user guide](https://github.com/tuna-os/tunaOS/blob/main/docs/USER-GUIDE.md#3-installing)
+  names the published images.
 - **CI builds it.** CI builds the medium once for each cell, which is one
   base with one desktop. It boots the result in a virtual machine.
   Nobody builds the medium on a personal computer.
@@ -170,6 +176,35 @@ Known gaps:
   previous version too. If an update causes a problem, see
   [Rollback and updates](bootc-rollback.md).
 - To change the desktop or the image later, see the [FAQ](faq.md).
+
+## The older ISO fallback
+
+The older path is an ISO with a live session, the
+[fisherman](https://github.com/tuna-os/fisherman) backend and the older
+installer screens. It stays published as a fallback for two `:stable`
+releases after the switch. Then it goes away, as
+[ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md)
+sets out.
+
+You get the older ISO in these cases:
+
+- Your desktop and base has no installer image yet. Escape Hatch and the
+  browser builder then make the older ISO.
+- You build a custom ISO with your own apps in the
+  [browser builder](https://iso.tunaos.org). The installer image has a fixed
+  set of apps. Add more apps from Flathub after the install.
+
+How to tell which one you have:
+
+- **Installer image.** Escape Hatch or the browser builder said
+  "installer image" and showed a digest. A file that the browser builder
+  saves has a name that ends in `-installer.iso`. The welcome screen of the installer matches the pictures
+  on this page.
+- **Older ISO.** The app or the builder built the file on your computer
+  before it wrote the stick.
+
+Report a cell that has no installer image in
+[GitHub Issues](https://github.com/tuna-os/tunaOS/issues).
 
 ## Problems
 
