@@ -6,10 +6,8 @@
 // to them gives an old app without an error (#1001). The two native app pages
 // describe that old app, so their release links must also open Escape Hatch.
 //
-// docs/iso-builder/index.md is not in FILES yet. The daily sync writes it from
-// the tuna-os/iso-builder README, so its release link must be fixed there. Add
-// the page once that README links to the Escape Hatch releases/latest page and
-// the sync has run. Adding it sooner fails this check on every pull request.
+// The daily sync writes docs/iso-builder/index.md from the tuna-os/iso-builder
+// README. If this check fails on that page, fix the link in that README.
 //
 // The link check reads only this checkout. The live check then asks GitHub
 // whether releases/latest is the newest release and has every file that the
@@ -25,6 +23,7 @@ const FILES = [
   'src/components/InstallChooser/index.tsx',
   'src/components/SwitchToBazzite/index.tsx',
   'src/data/media-writer.ts',
+  'docs/iso-builder/index.md',
   'docs/iso-builder/native/index.md',
   'docs/iso-builder/native/user-guide.md',
 ];

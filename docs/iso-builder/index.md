@@ -35,7 +35,7 @@ For step-by-step browser instructions and current limits, see the [browser quick
 
 **Customize apps and settings** (or `?customize=1`) opens the full builder. It offers any image and platform, Flatpaks, system packages ([remora](https://github.com/tuna-os/remora)), custom repos and a custom registry relay. It also has the build-on-your-computer fallback.
 
-**TunaOS Media Writer** ([`desktop/`](https://github.com/tuna-os/iso-builder/blob/main/desktop/README.md)) is the native app for macOS (SwiftUI), Windows (WinUI 3) and Linux (GTK4/libadwaita, Flatpak). It builds the same image on your computer with the same engine and writes it to a USB stick. Downloads: the latest [`media-writer-v*` release](https://github.com/tuna-os/iso-builder/releases); `downloads.json` links them from iso.tunaos.org at deploy time.
+**[Escape Hatch](https://github.com/tuna-os/escape-hatch)** (formerly TunaOS Media Writer) is the native app for macOS, Windows and Linux. Besides moving a computer to TunaOS, it writes the installer image to a USB stick with the same tacklebox engine. Downloads: the [latest release](https://github.com/tuna-os/escape-hatch/releases/latest); `downloads.json` links them from iso.tunaos.org at deploy time.
 
 ---
 
