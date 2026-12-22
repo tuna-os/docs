@@ -103,10 +103,9 @@ function Hero(): ReactNode {
  * Bluefin built from source on GNOME OS — over the bootc images the test
  * grid covers. Dakota has no cell in src/data/experience.ts, so this card
  * claims no installer proof for it and says so on the page; the grid below
- * remains the evidence for the bootc images. Note the tension this leaves:
- * src/data/variants.ts flags Albacore `recommended`, and the download page
- * recommends a Yellowfin image that has no installer run at all. Those are
- * James's to align; this card follows his call.
+ * remains the evidence for the bootc images. The download page recommends
+ * Bonito with the Tuna desktop, because Dakota is a direct ISO download and
+ * not a choice in Escape Hatch. That page says so and links to Dakota.
  */
 function RecommendedBand(): ReactNode {
   return (

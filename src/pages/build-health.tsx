@@ -1,4 +1,5 @@
 import {useEffect, useState, type ReactNode} from 'react';
+import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import useBaseUrl from '@docusaurus/useBaseUrl';
@@ -49,7 +50,7 @@ export default function BuildHealthPage(): ReactNode {
       <p>Every required image appears here, including targets with no build or package evidence. The latest attempt and the last verified publication have separate records.</p>
       <p><a href={feedUrl}>Build health JSON feed</a></p>
       {state.status === 'loading' && <p role="status">Loading the build health feed…</p>}
-      {state.status === 'unavailable' && <div role="alert"><strong>Build health unavailable</strong><p>{state.error} Missing data does not mean builds are healthy.</p></div>}
+      {state.status === 'unavailable' && <div role="alert"><strong>Build health unavailable</strong><p>{state.error} Missing data does not mean builds are healthy.</p><p>The feed may not be published yet. See the <Link to="/matrix">build matrix</Link> for the current builds.</p></div>}
       {feed && <>
         <p>Feed generated: <Timestamp value={feed.generatedAt} />. Source: <code>{feed.sourceRevision}</code></p>
         <p>Required targets: <strong>{rows.filter(row => row.required).length}</strong>. Scheduled targets: {rows.filter(row => row.scheduled).length}. Collection: <strong>{feed.collection.status}</strong>.</p>

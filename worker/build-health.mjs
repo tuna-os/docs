@@ -12,7 +12,7 @@ export async function buildHealthResponse(request) {
     const response = await Promise.race([fetch(upstream, {method: 'GET', headers: {Accept: 'application/json'}, redirect: 'manual', signal: controller.signal}), deadline]);
     // GitHub raw content uses text/plain; JSON is still validated independently.
     const contentType = response.headers.get('content-type')?.split(';')[0].trim();
-    if (response.status !== 200 || !['application/json', 'text/plain'].includes(contentType) || !response.body) throw Error('Unavailable build health');
+    if (response.status !== 200 || !['application/json', 'text/plain'].includes(contentType) || !response.body) throw Error(`Unavailable build health (upstream HTTP ${response.status})`);
     const declaredSize = response.headers.get('content-length');
     if (declaredSize !== null && (!/^\d+$/.test(declaredSize) || Number(declaredSize) > 2 * 1024 * 1024)) throw Error('Oversize build health');
     reader = response.body.getReader();
@@ -29,7 +29,9 @@ export async function buildHealthResponse(request) {
     for (const chunk of chunks) {bytes.set(chunk, offset); offset += chunk.length;}
     const feed = parseBuildHealth(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
     return new Response(request.method === 'HEAD' ? null : JSON.stringify(feed), {headers});
-  } catch {
+  } catch (error) {
+    // Logged for operators only; the public response stays generic.
+    console.error('build health:', error instanceof Error ? error.message : String(error));
     controller.abort();
     if (reader) {try {await Promise.race([reader.cancel(), deadline]);} catch { /* transport already closed */ }}
     return new Response(request.method === 'HEAD' ? null : JSON.stringify({error: 'build_health_unavailable'}), {status: 503, headers: {...headers, 'Retry-After': '300'}});
