@@ -230,7 +230,7 @@ function DakotaDetail(): ReactNode {
           Dakota
         </Heading>
         <span className={page.chip}>Recommended</span>
-        <a className={styles.detailBase} href="https://projectbluefin.dev" target="_blank" rel="noreferrer">
+        <a className={styles.detailBase} href="https://projectbluefin.io" target="_blank" rel="noreferrer">
           A Project Bluefin image
         </a>
       </div>

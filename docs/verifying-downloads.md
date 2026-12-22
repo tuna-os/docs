@@ -41,30 +41,22 @@ To check an official image against the identity that GitHub Actions signs with:
 cosign verify \
   --certificate-identity-regexp "https://github.com/tuna-os/" \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-  ghcr.io/tuna-os/albacore:latest
+  ghcr.io/tuna-os/albacore:gnome
 ```
 
 When valid, `cosign` prints the certificate claims, issuer URL, and confirmation that the signature is valid.
 
-### Verify with the Public Key
-
-TunaOS also provides a `cosign.pub` public key in the root of the [TunaOS repository](https://github.com/tuna-os/tunaOS).
-
-To verify with `cosign.pub`:
-
-```bash
-# Download the public key
-curl -O https://raw.githubusercontent.com/tuna-os/tunaOS/main/cosign.pub
-
-# Verify the container image
-cosign verify --key cosign.pub ghcr.io/tuna-os/albacore:latest
-```
+Do not use `--key cosign.pub` with an image. Current images have no key
+signature, so that check stops with `expected key signature, not certificate`.
 
 ### Verify Repository Metadata Signatures (Cloudflare R2)
 
 TunaOS hosts its RPM and DEB repositories on Cloudflare R2, keyless-signed. You can check a metadata blob such as `repomd.xml` on its own:
 
 ```bash
+# Download the public key
+curl -O https://raw.githubusercontent.com/tuna-os/tunaOS/main/cosign.pub
+
 cosign verify-blob \
   --key cosign.pub \
   --signature repomd.xml.sig \
@@ -82,7 +74,7 @@ TunaOS attaches an SPDX / CycloneDX SBOM to container images during the build wo
 Use `cosign` to download the embedded SBOM:
 
 ```bash
-cosign download sbom ghcr.io/tuna-os/albacore:latest > albacore-sbom.json
+cosign download sbom ghcr.io/tuna-os/albacore:gnome > albacore-sbom.json
 ```
 
 ### Inspect Packages with Syft
@@ -94,7 +86,7 @@ Use [Syft](https://github.com/anchore/syft) to inspect packages in the image:
 brew install syft
 
 # View package list
-syft ghcr.io/tuna-os/albacore:latest
+syft ghcr.io/tuna-os/albacore:gnome
 ```
 
 ### Scan for Vulnerabilities with Grype
@@ -109,7 +101,7 @@ brew install grype
 grype sbom:albacore-sbom.json
 
 # Or scan the container image directly
-grype ghcr.io/tuna-os/albacore:latest
+grype ghcr.io/tuna-os/albacore:gnome
 ```
 
 ---
