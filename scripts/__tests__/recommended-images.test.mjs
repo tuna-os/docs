@@ -20,7 +20,7 @@ function homepageCards(source) {
     const text = card.match(/^ {4}image: (['"])(.*)\1,$/m)?.[2] ?? '';
     return {
       name: card.match(/^ {4}name: '([^']+)'/m)?.[1],
-      image: text.match(/^You get: ([\p{L}]+)/u)?.[1] ?? null,
+      image: text.match(/^You get: ([\p{L}-]+)/u)?.[1] ?? null,
       alpha: /\balpha\b/i.test(text),
       href: card.match(/get: \{[\s\S]*?href: '([^']+)'/)?.[1] ?? null,
     };
@@ -52,12 +52,15 @@ test('tableRows reads the table with the named columns', () => {
   assert.deepEqual(tableRows(text, ['D']), []);
 });
 
-test('the home page recommends Ohio for Tuna and Dakota for GNOME', () => {
+test('the home page recommends the BuildStream images for Tuna, GNOME and COSMIC', () => {
   const card = (name) => cards.find((c) => c.name === name);
   assert.equal(card('Tuna')?.image, 'Ohio');
   assert.equal(card('Tuna')?.alpha, true, 'the Tuna card must say that Ohio is alpha');
   assert.equal(card('Tuna')?.href, '/download#ohio');
   assert.equal(card('GNOME')?.image, 'Dakota');
+  assert.equal(card('COSMIC')?.image, 'cosmic-build-meta');
+  assert.equal(card('COSMIC')?.alpha, true, 'the COSMIC card must say that it is alpha');
+  assert.equal(card('COSMIC')?.href, '/download#cosmic');
 });
 
 test('every home page card with an image has a way to get it', () => {

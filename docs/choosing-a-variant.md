@@ -22,15 +22,16 @@ Pick the desktop you like, then take the image in its row. The
 | Tuna | [Ohio](/download#ohio) (alpha) | [Bonito](/variants#bonito) |
 | GNOME | [Dakota](/dakota) | [Bonito](/variants#bonito) |
 | KDE Plasma | [Bonito](/variants#bonito) | The same |
-| COSMIC | [Razorfin](https://razorfin.org) | [Bonito](/variants#bonito) |
+| COSMIC | [cosmic-build-meta](/download#cosmic) (alpha) | [Bonito](/variants#bonito) |
 | XFCE | [Bonito](/variants#bonito) | The same |
 | Pantheon | [Marlin](/variants#marlin) | The same |
 | niri | None yet: the desktop does not start properly | None yet |
 
-Ohio and Dakota are built from source with BuildStream. Ohio is an alpha for
-`x86_64` computers: use a virtual machine or a computer you can reinstall.
-Dakota belongs to Project Bluefin, and Razorfin is a community project. The
-regular images are the TunaOS variants on this page. Take one if you want a
+Ohio, Dakota and cosmic-build-meta are built from source with BuildStream. Ohio
+and cosmic-build-meta are alphas for `x86_64` computers: use a virtual machine
+or a computer you can reinstall. Dakota belongs to Project Bluefin, and
+cosmic-build-meta belongs to the community team that makes
+[Razorfin](https://razorfin.org). The regular images are the TunaOS variants on this page. Take one if you want a
 certain Linux base, or if you do not want an alpha.
 
 ---

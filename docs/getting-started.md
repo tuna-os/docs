@@ -20,14 +20,14 @@ Pick the desktop you like, then take the image we recommend for it.
 | Tuna | [Ohio](/download#ohio) (alpha) | [Bonito](/variants#bonito) |
 | GNOME | [Dakota](/dakota) | [Bonito](/variants#bonito) |
 | KDE Plasma | [Bonito](/variants#bonito) | The same |
-| COSMIC | [Razorfin](https://razorfin.org) | [Bonito](/variants#bonito) |
+| COSMIC | [cosmic-build-meta](/download#cosmic) (alpha) | [Bonito](/variants#bonito) |
 | XFCE | [Bonito](/variants#bonito) | The same |
 | Pantheon | [Marlin](/variants#marlin) | The same |
 | niri | None yet: the desktop does not start properly | None yet |
 
-Ohio is an alpha for `x86_64` computers: use a virtual machine or a computer
-you can reinstall. [Get Ohio](/download#ohio) explains how to make its
-installer. If you take a recommended image, skip to
+Ohio and cosmic-build-meta are alphas for `x86_64` computers: use a virtual
+machine or a computer you can reinstall. [Get Ohio](/download#ohio) and
+[Get COSMIC](/download#cosmic) explain how to make their installers. If you take a recommended image, skip to
 [step 2](#2-choose-your-start-path).
 
 The regular images are bootc images (a whole system that updates as one image)

@@ -17,6 +17,9 @@ import {
 import {X13S_BUILDER_URL, X13S_GUIDE_URL, X13S_REPORT_URL} from '@site/src/data/x13s';
 const OHIO_BUILDER_URL = 'https://iso.tunaos.org/?image=ghcr.io/tuna-os/ohio:stable';
 const OHIO_SWITCH_COMMAND = 'sudo bootc switch ghcr.io/tuna-os/ohio:stable';
+const COSMIC_BUILDER_URL =
+  'https://iso.tunaos.org/?image=ghcr.io/razorfinos-org/cosmic:nightly';
+const COSMIC_SWITCH_COMMAND = 'sudo bootc switch ghcr.io/razorfinos-org/cosmic:nightly';
 const ESCAPE_HATCH_URL = 'https://github.com/tuna-os/escape-hatch';
 import FactoryHealth from '@site/src/components/FactoryHealth';
 import page from '@site/src/css/page.module.css';
@@ -401,15 +404,47 @@ function OhioDownload(): ReactNode {
   );
 }
 
+function CosmicDownload(): ReactNode {
+  return (
+    <>
+      <h3 id="cosmic" className={styles.subTitle}>
+        COSMIC from cosmic-build-meta (alpha)
+      </h3>
+      <p className={styles.text}>
+        This is the image we recommend for the COSMIC desktop. The community team that makes{' '}
+        <a href="https://razorfin.org">Razorfin</a> builds it from source with BuildStream. It is
+        an alpha for x86_64 computers: use a virtual machine or a computer you can reinstall.
+        Turn off Secure Boot first, because the image is not signed for it.
+      </p>
+      <div className={clsx(page.btnRow, page.btnRowLeft, styles.actions)}>
+        <a className={clsx('button', page.btnGhost, page.btnSmall)} href={COSMIC_BUILDER_URL}>
+          Build the COSMIC ISO
+        </a>
+      </div>
+      <p className={styles.text}>
+        The builder does not list this image, so this link fills it in for you. The builder calls
+        it a custom image. Write the ISO with <a href={ETCHER_URL}>balenaEtcher</a>. Or switch a
+        bootc system to it and keep your files:
+      </p>
+      <pre className={page.code}>
+        <code>{COSMIC_SWITCH_COMMAND}</code>
+      </pre>
+      <p className={styles.meta}>
+        <a href="https://github.com/RazorfinOS-org/cosmic-build-meta">About cosmic-build-meta</a>
+      </p>
+    </>
+  );
+}
+
 function LinuxCard(): ReactNode {
-  // Links to /download#linux and #ohio (the FAQ, the home page) land on this card
-  // open. The page scrolls to the hash before this runs, when #ohio is still
-  // folded away, so open the card first and then scroll again.
+  // Links to /download#linux, #ohio and #cosmic (the FAQ, the home page) land on
+  // this card open. The page scrolls to the hash before this runs, when the
+  // section is still folded away, so open the card first and then scroll again.
   const [open, setOpen] = useState(false);
   const details = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const {hash} = window.location;
-    if ((hash !== '#linux' && hash !== '#ohio') || !details.current) return;
+    if (!['#linux', '#ohio', '#cosmic'].includes(hash) || !details.current) return;
     details.current.open = true; // onToggle copies this into the state
     document.getElementById(hash.slice(1))?.scrollIntoView();
   }, []);
@@ -449,6 +484,7 @@ function LinuxCard(): ReactNode {
         <X13sDownload />
 
         <OhioDownload />
+        <CosmicDownload />
 
         <h3 className={styles.subTitle}>Build your own ISO</h3>
         <p className={styles.text}>
@@ -478,7 +514,7 @@ export default function InstallChooser(): ReactNode {
   // The home page links to /download#usb, #windows and #linux. The cards are
   // <section>s, not Headings, so register their ids for the link checker.
   const brokenLinks = useBrokenLinks();
-  for (const id of ['usb', 'windows', 'linux', 'ohio']) brokenLinks.collectAnchor(id);
+  for (const id of ['usb', 'windows', 'linux', 'ohio', 'cosmic']) brokenLinks.collectAnchor(id);
   return (
     <div className={styles.chooser}>
       <aside className={styles.notice} role="note">

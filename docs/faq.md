@@ -90,7 +90,7 @@ Yes, with [Escape Hatch](https://tunaos.org/from-windows). It installs TunaOS ne
 | Tuna | [Ohio](/download#ohio) (alpha, recommended), or any `:tuna` tag | GNOME OS, or any |
 | GNOME | [Dakota](/dakota) (recommended), or any `:gnome` tag | GNOME OS, or any |
 | KDE Plasma | Bonito (recommended), any other `:kde` tag, or Tromsø (alpha, fails the installer test) | Fedora 44, or any |
-| COSMIC | [Razorfin](https://razorfin.org) (recommended), or any `:cosmic` tag | Bazzite, or any |
+| COSMIC | [cosmic-build-meta](/download#cosmic) (alpha, recommended), or any `:cosmic` tag | freedesktop-sdk, or any |
 | XFCE (lightweight) | Bonito (recommended), any other `:xfce` tag, or Brussels (alpha) | Fedora 44, or any |
 | Pantheon | Marlin (`marlin:pantheon`) | Arch Linux |
 | niri (tiling) | None yet: the desktop does not start properly | - |
