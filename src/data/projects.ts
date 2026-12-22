@@ -227,7 +227,7 @@ export const PROJECTS: Project[] = [
       {emoji: '🔁', title: 'BuildStream pipeline', text: 'The project maintains its own pinned build graph and CI checks.'},
       {emoji: '🎨', title: 'Tromsø and KDE Plasma', text: 'The mark references Tromsø Bridge and the northern lights. The wordmark names KDE Plasma. This is original TunaOS artwork, not a KDE or Aurora Linux logo.'},
       {emoji: '🐳', title: 'bootc OCI image', text: 'The project publishes a bootc OCI image at <code>ghcr.io/tuna-os/tromso</code>.'},
-      {emoji: '🖥️', title: 'BuildStream family', text: 'Tromsø, Brussels, and Athens are separately built TunaOS image projects with different desktops and runtimes.'},
+      {emoji: '🖥️', title: 'BuildStream family', text: 'Ohio, Tromsø, Brussels, and Athens are separately built TunaOS image projects with different desktops and runtimes.'},
     ],
     install: [
       {label: 'Build from source', code: 'git clone https://github.com/tuna-os/tromso.git\ncd tromso\njust build'},
@@ -791,21 +791,32 @@ export const PROJECTS: Project[] = [
     icon: 'layers',
     emoji: '🌾',
     name: 'Ohio',
-    status: 'experimental',
+    status: 'alpha',
     category: 'os',
-    tagline: 'The BuildStream project that builds Bluefin.',
+    tagline: 'Tuna Desktop, built with BuildStream for TunaOS.',
     lede:
-      'Ohio is the BuildStream recipe behind Bluefin, a sibling of Dakota, Tromsø, Brussels and Athens. It builds the GNOME flagship image from source.',
+      'Ohio is Dakota with Tuna Desktop in place of GNOME Shell. BuildStream builds it from source on GNOME OS. It is the image we recommend for the Tuna desktop. It is an alpha: use a virtual machine or a computer you can reinstall.',
     accent: '#713f12',
     accent2: '#eab308',
     repo: 'https://github.com/tuna-os/ohio',
+    cta: {label: 'Get Ohio', to: '/download#ohio'},
+    buildstream: {
+      base: 'GNOME OS',
+      desktop: 'Tuna Desktop',
+      image: 'ghcr.io/tuna-os/ohio:stable',
+    },
+    stats: [
+      {label: 'Desktop', value: 'Tuna Desktop'},
+      {label: 'Built with', value: 'BuildStream'},
+      {label: 'Base', value: 'GNOME OS'},
+    ],
     features: [
-      {emoji: '🧱', title: 'BuildStream', text: 'Hermetic, reproducible builds. Same inputs, same image, every time.'},
-      {emoji: '🐟', title: 'Builds Bluefin', text: 'The image recipe for the Bluefin GNOME desktop.'},
-      {emoji: '👨‍👩‍👧‍👦', title: 'One family', text: 'Shares its structure with Dakota, Tromsø, Brussels and Athens, so fixes land across all of them.'},
+      {emoji: '🐟', title: 'Tuna Desktop', text: '<a href="/tuna-desktop">Tuna Desktop</a> replaces GNOME Shell. The login screen and the first-start setup run on it too.'},
+      {emoji: '🧱', title: 'Built from source', text: 'Ohio follows the <a href="/dakota">Dakota</a> recipe and merges its changes regularly. BuildStream builds the image.'},
+      {emoji: '🐳', title: 'Two image tags', text: '<code>ghcr.io/tuna-os/ohio:stable</code> is the tag to use. <code>ohio:testing</code> is the daily build. Both are for <code>x86_64</code> computers.'},
     ],
     screenshots: [
-      {src: '/img/screenshots/ohio-desktop.png', alt: 'The Ohio-built image booted to its desktop, running fastfetch in a terminal'},
+      {src: '/img/screenshots/ohio-desktop.png', alt: 'Ohio in a virtual machine: the Tuna Desktop overview, with fastfetch in a terminal window'},
     ],
   },
   {

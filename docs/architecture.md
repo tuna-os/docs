@@ -78,7 +78,7 @@ Each variant has a `tuna` flavor in the matrix. It is the TunaOS-branded
 GNOME. It is the flavor that is the same on every base, so it is the one that
 tests the claim of the project. See [How we test the install](validation.mdx).
 
-Three more images are not in this table. Brussels, Tromsø and Athens come
+Four more images are not in this table. Ohio, Brussels, Tromsø and Athens come
 from BuildStream. See [sibling images](siblings.md). Ubuntu Core Desktop is a
 snap-based disk image that we build and boot-test. See
 [Ubuntu Core Desktop](ubuntu-core-desktop.md).

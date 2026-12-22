@@ -4,7 +4,7 @@
 // page moves to another image and the rest do not (#1017).
 
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readdirSync, readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
@@ -83,4 +83,44 @@ test('docs/siblings.md recommends the same images as the home page', () => {
     const expected = cards.filter((c) => c.image === row.Image).map((c) => c.name).join(', ');
     assert.equal(row['Recommended for'], expected || '-', row.Image);
   }
+});
+
+test('the FAQ table names the recommended image for each desktop', () => {
+  const rows = tableRows(read('docs/faq.md'), ['Need', 'Variant', 'Base']);
+  for (const card of cards) {
+    // The row's first word is the desktop: "Tuna", "GNOME", "KDE Plasma".
+    const row = rows.find((r) => r.Need.toLowerCase().startsWith(card.name.toLowerCase()));
+    assert.ok(row, `faq.md has no row for ${card.name}`);
+    if (card.image) assert.ok(row.Variant.includes(card.image), `${card.name}: ${row.Variant}`);
+    else assert.doesNotMatch(row.Variant, /`[^`]*:/, `${card.name} has no image to recommend`);
+  }
+});
+
+test('no guide tells the reader to choose a desktop that has no image to recommend', () => {
+  const names = cards.filter((c) => !c.image).map((c) => c.name);
+  for (const page of ['docs/choosing-a-variant.md', 'docs/getting-started.md', 'docs/faq.md']) {
+    for (const name of names) {
+      assert.doesNotMatch(read(page), new RegExp(`\\b(?:choose|or)\\s+[*[]*${name}\\b`, 'i'), page);
+    }
+  }
+});
+
+// Lists such as "Brussels, Tromsø and Athens", also across a line break.
+const SIBLING = '(?:Ohio|Brussels|Tromsø|Athens|Dakota)';
+const siblingLists = (text) =>
+  text.match(new RegExp(`${SIBLING}(?:(?:,\\s+(?:and\\s+)?|\\s+and\\s+)${SIBLING}){2,}`, 'g')) ?? [];
+
+test('siblingLists finds a list of three or more images', () => {
+  assert.deepEqual(siblingLists('Brussels, Tromsø and\nAthens come. Tromsø and Brussels.'), [
+    'Brussels, Tromsø and\nAthens',
+  ]);
+});
+
+test('every list of the BuildStream images has Ohio in it', () => {
+  const docs = readdirSync(join(ROOT, 'docs')).filter((f) => /\.mdx?$/.test(f)).map((f) => `docs/${f}`);
+  const source = readdirSync(join(ROOT, 'src'), {recursive: true})
+    .filter((f) => /\.tsx?$/.test(f)).map((f) => `src/${f}`);
+  const missing = ['AGENTS.md', 'DESIGN.md', ...docs, ...source].flatMap((file) =>
+    siblingLists(read(file)).filter((list) => !list.includes('Ohio')).map((list) => `${file}: ${list}`));
+  assert.deepEqual(missing, []);
 });

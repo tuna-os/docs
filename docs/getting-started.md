@@ -60,7 +60,8 @@ Keep your choice from each step.
      [TunaOS version of GNOME](faq.md#what-is-the-tuna-flavor).
    - Want standard GNOME? Choose **GNOME**.
    - Want many desktop settings? Choose **KDE Plasma**.
-   - Want keyboard-driven tiling? Choose **[Niri](niri-quickstart.md)**.
+   - Want keyboard-driven tiling? That is [niri](niri-quickstart.md). Pick
+     another desktop for now: the niri desktop does not start properly yet.
    - Want to try System76's desktop? Choose **[COSMIC](cosmic-quickstart.md)**.
    - Prefer a lightweight classic desktop? Check **XFCE** availability.
      For Pantheon, choose **[Marlin](marlin.md)**.

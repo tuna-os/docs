@@ -40,7 +40,7 @@ at all. It now has its own page, /from-windows, and the footer links to it.
    sidebar. Each image has its own section on `/variants`. The old image
    URLs (for example `/marlin`) go to that section through
    `static/_redirects`. BuildStream
-   products (Athens, Tromsø, and Brussels) also appear on `/variants`
+   products (Ohio, Athens, Tromsø, and Brussels) also appear on `/variants`
    and `/matrix` in their own family table, outside distro × desktop cell counts.
 4. **Name things plainly.** No pitch copy, no "blazing fast", no exclamation
    points. Say what a thing is and what it runs on.

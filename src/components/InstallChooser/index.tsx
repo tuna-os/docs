@@ -1,4 +1,4 @@
-import {useEffect, useState, type ReactNode} from 'react';
+import {useEffect, useRef, useState, type ReactNode} from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
@@ -402,14 +402,21 @@ function OhioDownload(): ReactNode {
 }
 
 function LinuxCard(): ReactNode {
-  // Links to /download#linux (the FAQ, the home page) land on this card open.
+  // Links to /download#linux and #ohio (the FAQ, the home page) land on this card
+  // open. The page scrolls to the hash before this runs, when #ohio is still
+  // folded away, so open the card first and then scroll again.
   const [open, setOpen] = useState(false);
+  const details = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
-    if (window.location.hash === '#linux' || window.location.hash === '#ohio') setOpen(true);
+    const {hash} = window.location;
+    if ((hash !== '#linux' && hash !== '#ohio') || !details.current) return;
+    details.current.open = true; // onToggle copies this into the state
+    document.getElementById(hash.slice(1))?.scrollIntoView();
   }, []);
   return (
     <section id="linux" className={styles.option} aria-labelledby="linux-title">
       <details
+        ref={details}
         className={styles.advanced}
         open={open}
         onToggle={(e) => setOpen(e.currentTarget.open)}>

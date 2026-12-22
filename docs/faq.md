@@ -87,13 +87,13 @@ Yes, with [Escape Hatch](https://tunaos.org/from-windows). It installs TunaOS ne
 | Debian | Flounder | Debian 13 (Trixie) |
 | openSUSE | Sailfin | openSUSE Tumbleweed |
 | Gentoo | Guppy | Gentoo Linux |
-| GNOME, branded for TunaOS | Any `:tuna` tag | any |
-| GNOME | Any `:gnome` tag | any |
-| KDE Plasma | Any `:kde` tag, or Tromsø (old image) | any |
-| COSMIC | Any `:cosmic` tag | any |
-| Pantheon | `marlin:pantheon` | any |
-| Lightweight | Brussels | GNOME OS (XFCE only) |
-| Tiling WM | Any `:niri` tag | any |
+| Tuna | [Ohio](/download#ohio) (alpha, recommended), or any `:tuna` tag | GNOME OS, or any |
+| GNOME | [Dakota](/dakota) (recommended), or any `:gnome` tag | GNOME OS, or any |
+| KDE Plasma | Bonito (recommended), any other `:kde` tag, or Tromsø (alpha, fails the installer test) | Fedora 44, or any |
+| COSMIC | [Razorfin](https://razorfin.org) (recommended), or any `:cosmic` tag | Bazzite, or any |
+| XFCE (lightweight) | Bonito (recommended), any other `:xfce` tag, or Brussels (alpha) | Fedora 44, or any |
+| Pantheon | Marlin (`marlin:pantheon`) | Arch Linux |
+| niri (tiling) | None yet: the desktop does not start properly | - |
 | RHEL (local build) | Redfin | RHEL 10 |
 
 > The full, current variant matrix (including experimental variants such as
@@ -151,8 +151,7 @@ Example: `ghcr.io/tuna-os/yellowfin:gnome-nvidia-hwe`
 | --- | --- | --- |
 | Modern (16GB+) | GNOME or KDE | ~1-1.2 GB |
 | Mid-range (8GB) | COSMIC or KDE | ~0.8-1 GB |
-| Older/light (4GB) | XFCE | ~600 MB |
-| Minimal/VM | XFCE or Niri | ~400-600 MB |
+| Older/light (4GB), or a small VM | XFCE | ~600 MB |
 
 **Can I switch desktop environments without a fresh installation?**
 

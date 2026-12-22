@@ -84,7 +84,7 @@ Each variant offers these desktops:
 - **GNOME:** The default desktop, with the latest GNOME backported to the enterprise bases.
 - **KDE Plasma:** The desktop with the most settings, for people who like to change them.
 - **COSMIC:** The Rust-built desktop from System76 (see the [COSMIC Quick Start](/docs/cosmic-quickstart)).
-- **Niri:** Keyboard-driven, scrollable-tiling Wayland compositor (see the [Niri Quick Start](/docs/niri-quickstart)).
+- **Niri:** Keyboard-driven, scrollable-tiling Wayland compositor (see the [Niri Quick Start](/docs/niri-quickstart)). We do not recommend an image yet: the desktop does not start properly.
 - **XFCE:** A lightweight classic desktop that runs on Wayland via the new `xfwl4` compositor.
 - **Pantheon:** elementary OS's minimal, simple desktop (on [Marlin](/variants#marlin)).
 
