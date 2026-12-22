@@ -97,7 +97,8 @@ Not every base has every desktop. The grid on the [test status page](validation.
 ## Other images
 
 - **[Ohio, Brussels, Tromsø and Athens](siblings.md)** are BuildStream desktops on GNOME OS or freedesktop-sdk. Ohio is Tuna only. Brussels is XFCE only. Tromsø is KDE. Athens is Pantheon and has no public image.
-- **[Ubuntu Core Desktop](ubuntu-core-desktop.md)** is a disk image of Canonical's snap-based desktop. TunaOS builds and boot-tests it. We do not publish it.
+- **Stingray and Snapper** are experimental Ubuntu images. Stingray follows the current Ubuntu release between two LTS releases. Snapper is made of snaps, the app packages of Ubuntu, and it is not ready for daily use. The Ubuntu LTS image is [Grouper](grouper.md), which is in beta.
+- **[Ubuntu Core Desktop](ubuntu-core-desktop.md)** is retired since 2026-12-22 and gets no more updates.
 
 ---
 

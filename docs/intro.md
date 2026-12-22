@@ -119,8 +119,6 @@ and distribute them:
 
 - **[Tacklebox](/docs/tacklebox)**: makes multi-boot USB drives, disk images,
   and deduplicated ISOs from OCI images.
-- **[Ubuntu Core Desktop](ubuntu-core-desktop)**: Canonical's snap-based
-  desktop. We build it and boot-test it in CI. We do not publish it.
 - **[tunaos-packages](/docs/tunaos-packages)**: the RPM build system. It
   adds GNOME 50 to EL10.
 - **[Tavern](/docs/tavern)** and **[bluefin-cli](/docs/bluefin-cli)**: tools
