@@ -4,7 +4,7 @@ import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
 import KeepWindowsGetStarted from '@site/src/components/KeepWindowsGetStarted';
-import {WINDOWS_INSTALLER_SIZE, WINDOWS_INSTALLER_URL} from '@site/src/data/media-writer';
+import {WINDOWS_INSTALLER_URL} from '@site/src/data/media-writer';
 import page from '@site/src/css/page.module.css';
 import styles from './from-windows.module.css';
 
@@ -143,7 +143,7 @@ export default function FromWindows(): ReactNode {
               Replace Windows: move this computer
             </a>
             <a className={clsx('button', page.btnGhost)} href={WINDOWS_INSTALLER_URL}>
-              Keep Windows: download the installer ({WINDOWS_INSTALLER_SIZE})
+              Keep Windows: download the installer
             </a>
           </div>
         </div>

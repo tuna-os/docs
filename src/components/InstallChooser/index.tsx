@@ -3,11 +3,12 @@ import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {
+  DOWNLOAD_URLS,
   OS_LABEL,
   WINDOWS_INSTALLER_NAME,
-  WINDOWS_INSTALLER_SIZE,
   WINDOWS_INSTALLER_URL,
   detectPlatform,
+  downloadName,
   formatSize,
   parseMediaWriter,
   type MediaWriterRelease,
@@ -82,8 +83,10 @@ function useVisitor(): Visitor {
 function useMediaWriterRelease(): MediaWriterRelease | null {
   const [release, setRelease] = useState<MediaWriterRelease | null>(null);
   useEffect(() => {
-    // If this fails (offline, blocked, or no CORS header), the button keeps
-    // pointing at the GitHub release page.
+    // Gives only the file size and the signed flag, which can be those of an
+    // older release (see src/data/media-writer.ts). If this fails (offline,
+    // blocked, or no CORS header), the page leaves those out. The download
+    // links do not depend on it.
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
     fetch(DOWNLOADS_URL, {cache: 'no-cache', signal: controller.signal})
@@ -154,15 +157,9 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
     platform?.kind === 'windows' || platform?.kind === 'macos' || platform?.kind === 'linux';
   const asset = desktop ? release?.assets[platform.asset] : undefined;
   const meta = [
-    release?.version && `Version ${release.version}`,
-    asset && desktop && FILE_KIND[platform.kind],
+    desktop && FILE_KIND[platform.kind],
     asset?.size && formatSize(asset.size),
   ].filter(Boolean);
-  const otherArch =
-    platform?.kind === 'linux'
-      ? release?.assets[platform.asset === 'linux-x86_64' ? 'linux-aarch64' : 'linux-x86_64']
-      : undefined;
-  const fileName = asset?.url.split('/').pop();
 
   return (
     <section id="usb" className={clsx(styles.option, styles.optionMain)} aria-labelledby="usb-title">
@@ -196,19 +193,17 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
               <pre className={page.code}>
                 <code>{FLATPAK_SETUP}</code>
               </pre>
-              {fileName && (
-                <p className={styles.text}>
-                  After the download, open the file with <strong>Software</strong>, or run{' '}
-                  <code>flatpak install ~/Downloads/{fileName}</code>.
-                </p>
-              )}
+              <p className={styles.text}>
+                After the download, open the file with <strong>Software</strong>, or run{' '}
+                <code>flatpak install ~/Downloads/{downloadName(platform.asset)}</code>.
+              </p>
               <p className={styles.text}>
                 Fedora, Linux Mint and most other systems already have Flatpak.
               </p>
             </details>
           )}
           <div className={clsx(page.btnRow, page.btnRowLeft, styles.actions)}>
-            <a className={clsx('button', page.btnPrimary)} href={asset?.url ?? RELEASES_URL}>
+            <a className={clsx('button', page.btnPrimary)} href={desktop ? DOWNLOAD_URLS[platform.asset] : RELEASES_URL}>
               {desktop ? `Get Escape Hatch for ${OS_LABEL[platform.kind]}` : 'Get Escape Hatch'}
             </a>
             <a className={clsx('button', page.btnGhost)} href={BROWSER_BUILDER_URL}>
@@ -257,9 +252,9 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
       </p>
 
       <ul className={styles.links}>
-        {otherArch && platform?.kind === 'linux' && (
+        {platform?.kind === 'linux' && (
           <li>
-            <a href={otherArch.url}>
+            <a href={DOWNLOAD_URLS[platform.asset === 'linux-x86_64' ? 'linux-aarch64' : 'linux-x86_64']}>
               {platform.asset === 'linux-x86_64' ? 'Linux on ARM (aarch64)' : 'Linux on x86_64'}
             </a>
           </li>
@@ -319,7 +314,7 @@ function WindowsCard({platform}: {platform: Platform | null}): ReactNode {
               See the full move from Windows
             </Link>
           </div>
-          <p className={styles.meta}>{WINDOWS_INSTALLER_NAME} · {WINDOWS_INSTALLER_SIZE}</p>
+          <p className={styles.meta}>{WINDOWS_INSTALLER_NAME}</p>
           <ol className={styles.steps}>
             <li>
               Open <strong>{WINDOWS_INSTALLER_NAME}</strong>. It is not code-signed yet: if Windows

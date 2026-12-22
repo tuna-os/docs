@@ -12,8 +12,9 @@
 // the sync has run. Adding it sooner fails this check on every pull request.
 //
 // The link check reads only this checkout. The live check then asks GitHub
-// whether releases/latest is the newest release. It is skipped when GitHub does
-// not answer, so CI does not depend on the network.
+// whether releases/latest is the newest release and has every file that the
+// links name. It is skipped when GitHub does not answer, so CI does not depend
+// on the network.
 
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -54,6 +55,14 @@ export function checkLinks(root = process.cwd()) {
   );
 }
 
+// The file names in the releases/latest/download/<name> links of one source file.
+export function downloadNames(text) {
+  const names = [...text.matchAll(RELEASE_LINK)]
+    .map(([, , path]) => /^\/latest\/download\/([^/]+)$/.exec(path)?.[1])
+    .filter(Boolean);
+  return [...new Set(names)];
+}
+
 // The highest media-writer-vX.Y.Z tag among the published releases, or null.
 export function newestTag(releases) {
   const versions = releases
@@ -64,8 +73,9 @@ export function newestTag(releases) {
   return versions[0]?.[0] ?? null;
 }
 
-// Returns {skipped}, {problem} or {tag}.
-export async function checkLive(fetchImpl = fetch) {
+// Returns {skipped}, {problem} or {tag}. `names` are the files that the latest
+// release must have.
+export async function checkLive(fetchImpl = fetch, names = []) {
   const get = async (path) => {
     const res = await fetchImpl(`https://api.github.com/repos/${REPO}/${path}`, {
       signal: AbortSignal.timeout(10_000),
@@ -84,12 +94,18 @@ export async function checkLive(fetchImpl = fetch) {
   if (latest.tag_name !== newest) {
     return {problem: `${REPO} releases/latest is ${latest.tag_name}, but the newest release is ${newest}`};
   }
+  const assets = new Set(latest.assets.map((a) => a.name));
+  const missing = names.filter((name) => !assets.has(name));
+  if (missing.length) {
+    return {problem: `${REPO} ${newest} has no ${missing.join(', ')}, so its download link fails`};
+  }
   return {tag: newest};
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const problems = checkLinks();
-  const live = await checkLive();
+  const names = FILES.flatMap((file) => downloadNames(readFileSync(file, 'utf8')));
+  const live = await checkLive(fetch, [...new Set(names)]);
   if (live.problem) problems.push(live.problem);
   if (problems.length) {
     console.error('Each Escape Hatch download link must open the current release:');

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {checkLinks, checkLive, findProblems, newestTag} from '../checks/check-escape-hatch-links.mjs';
+import {readFileSync} from 'node:fs';
+import {checkLinks, checkLive, downloadNames, findProblems, newestTag} from '../checks/check-escape-hatch-links.mjs';
 
 const LATEST = 'https://github.com/tuna-os/escape-hatch/releases/latest';
 
@@ -30,15 +31,32 @@ const releases = [
 assert.equal(newestTag(releases), 'media-writer-v0.26.1');
 assert.equal(newestTag([]), null);
 
-const github = (latest) => async (url) => ({
+const github = (latest, assets = []) => async (url) => ({
   ok: true,
-  json: async () => (url.endsWith('/latest') ? release(latest) : releases),
+  json: async () =>
+    url.endsWith('/latest') ? release(latest, {assets: assets.map((name) => ({name}))}) : releases,
 });
 assert.deepEqual(await checkLive(github('media-writer-v0.26.1')), {tag: 'media-writer-v0.26.1'});
 assert.ok((await checkLive(github('media-writer-v0.9.5'))).problem);
+// A releases/latest/download link gives a 404 when the release lacks its file.
+const NAMES = ['a.msi', 'b.dmg'];
+assert.deepEqual(await checkLive(github('media-writer-v0.26.1', ['b.dmg', 'a.msi', 'c.txt']), NAMES), {
+  tag: 'media-writer-v0.26.1',
+});
+const {problem} = await checkLive(github('media-writer-v0.26.1', ['a.msi']), NAMES);
+assert.match(problem, /b\.dmg/);
+assert.doesNotMatch(problem, /a\.msi/);
 // Offline or rate-limited: skip, do not fail.
 assert.ok((await checkLive(async () => { throw new Error('offline'); })).skipped);
 assert.ok((await checkLive(async () => ({ok: false, status: 403}))).skipped);
+
+assert.deepEqual(downloadNames(`['${LATEST}/download/a.msi', '${LATEST}', '${LATEST}/download/a.msi']`), ['a.msi']);
+assert.deepEqual(downloadNames(readFileSync('src/data/media-writer.ts', 'utf8')).sort(), [
+  'TunaOS-Media-Writer-Linux-aarch64.flatpak',
+  'TunaOS-Media-Writer-Linux-x86_64.flatpak',
+  'TunaOS-Media-Writer-Windows-x64.msi',
+  'TunaOS-Media-Writer-macOS.dmg',
+]);
 
 // The real sources pass.
 assert.deepEqual(checkLinks(), []);

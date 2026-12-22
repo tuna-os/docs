@@ -5,7 +5,6 @@ import Link from '@docusaurus/Link';
 import {
   detectPlatform,
   WINDOWS_INSTALLER_NAME,
-  WINDOWS_INSTALLER_SIZE,
   WINDOWS_INSTALLER_URL,
   type Platform,
 } from '@site/src/data/media-writer';
@@ -81,8 +80,7 @@ export default function KeepWindowsGetStarted(): ReactNode {
             </Heading>
             <ol className={styles.list}>
               <li>
-                <a href={WINDOWS_INSTALLER_URL}>Download {WINDOWS_INSTALLER_NAME}</a> (
-                {WINDOWS_INSTALLER_SIZE}) and open it.
+                <a href={WINDOWS_INSTALLER_URL}>Download {WINDOWS_INSTALLER_NAME}</a> and open it.
               </li>
               <li>
                 The installer is not code-signed yet. If Windows shows &quot;Windows protected your
@@ -115,7 +113,7 @@ export default function KeepWindowsGetStarted(): ReactNode {
         {!notWindows && (
           <div className={clsx(page.btnRow, page.btnRowLeft)}>
             <a className={clsx('button', page.btnPrimary)} href={WINDOWS_INSTALLER_URL}>
-              Download for Windows ({WINDOWS_INSTALLER_SIZE})
+              Download for Windows
             </a>
           </div>
         )}

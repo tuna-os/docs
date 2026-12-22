@@ -1,5 +1,13 @@
 import {describe, expect, it} from 'vitest';
-import {detectPlatform, parseMediaWriter} from './media-writer';
+import {
+  DOWNLOAD_URLS,
+  WINDOWS_INSTALLER_NAME,
+  WINDOWS_INSTALLER_URL,
+  detectPlatform,
+  downloadName,
+  formatSize,
+  parseMediaWriter,
+} from './media-writer';
 
 const UA = {
   windows:
@@ -33,6 +41,34 @@ describe('detectPlatform', () => {
 
   it('does not offer the Flatpak to ChromeOS', () => {
     expect(detectPlatform({userAgent: UA.chromeos}).kind).toBe('unknown');
+  });
+});
+
+describe('DOWNLOAD_URLS', () => {
+  it('gives every asset its file on the latest Escape Hatch release', () => {
+    const latest = 'https://github.com/tuna-os/escape-hatch/releases/latest/download';
+    expect(DOWNLOAD_URLS).toEqual({
+      'windows-x64': `${latest}/TunaOS-Media-Writer-Windows-x64.msi`,
+      macos: `${latest}/TunaOS-Media-Writer-macOS.dmg`,
+      'linux-x86_64': `${latest}/TunaOS-Media-Writer-Linux-x86_64.flatpak`,
+      'linux-aarch64': `${latest}/TunaOS-Media-Writer-Linux-aarch64.flatpak`,
+    });
+  });
+
+  it('names the file that the browser saves', () => {
+    expect(downloadName('linux-aarch64')).toBe('TunaOS-Media-Writer-Linux-aarch64.flatpak');
+  });
+
+  it('uses the same Windows installer on the keep-Windows path', () => {
+    expect(WINDOWS_INSTALLER_URL).toBe(DOWNLOAD_URLS['windows-x64']);
+    expect(WINDOWS_INSTALLER_NAME).toBe(downloadName('windows-x64'));
+  });
+});
+
+describe('formatSize', () => {
+  it('gives an approximate size, because downloads.json can describe an older release', () => {
+    expect(formatSize(97882237)).toBe('about 98 MB');
+    expect(formatSize(1)).toBe('about 1 MB');
   });
 });
 
