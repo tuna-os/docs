@@ -3,6 +3,7 @@ import snapshot from './release-downloads.json';
 import {
   RELEASE_DOWNLOAD_REPOS,
   formatDownloadCount,
+  releaseDownloadWarnings,
   summarizeReleaseDownloads,
   validateReleaseDownloads,
 } from './release-downloads.mjs';
@@ -22,5 +23,15 @@ describe('release downloads snapshot', () => {
     expect(summary.totalDownloads).not.toBeNull();
     expect(formatDownloadCount(null)).toBe('Unavailable');
     expect(formatDownloadCount(0)).toBe('0');
+  });
+
+  it('warns about a stale or invalid snapshot and never reports it as zero', () => {
+    const generated = Date.parse(snapshot.generated_at);
+    const days = 24 * 60 * 60 * 1000;
+    expect(releaseDownloadWarnings(snapshot, generated + 3 * days).join(' ')).toMatch(/48 hours old/);
+    expect(releaseDownloadWarnings({}, generated)).toEqual([
+      'Release download counts are unavailable. Missing data is not zero downloads.',
+    ]);
+    expect(summarizeReleaseDownloads({}, generated).totalDownloads).toBeNull();
   });
 });
