@@ -62,7 +62,7 @@ GNOME OS runtime.
 - **Get it.** [Get Brussels](/download#brussels) has the commands and the ISO
   link.
 - **Image.** `ghcr.io/tuna-os/brussels:latest`. An anonymous pull works. The
-  digest we checked on 2026-12-22 is `sha256:5ef25664436e`, and `cosign verify`
+  digest we checked on 2026-12-22 is `sha256:0001beb665eb`, and `cosign verify`
   passed.
 - **Install test with a TPM.** Run
   [50838111534](https://github.com/tuna-os/tunaOS/actions/runs/50838111534),
@@ -73,13 +73,13 @@ GNOME OS runtime.
   screens
   ([installer#488](https://github.com/tuna-os/installer/pull/488)). On
   2026-11-29 nobody had fixed it.
-- **Root password.** The image has an empty password for `root`. A person at the
-  keyboard can log in as `root` on a text console with no password. OpenSSH
-  refuses an empty password by default. A fix is in review
-  ([brussels#475](https://github.com/tuna-os/brussels/pull/475)). It locks
-  `root`. If you installed from the ISO, `root` can be the only account. Before
-  you update, set a password with `sudo passwd root`, or add a user who can use
-  `sudo`. If you do neither, the update can lock you out.
+- **Passwords.** In the image of 2026-12-22, `root` is locked and `sudo` asks for
+  your password. In older images `root` had an empty password, and `sudo` did
+  not ask.
+- **Before you update an older install.** The update locks `root`. If you
+  installed from an ISO, `root` can be the only account. Before you update, set
+  a password with `sudo passwd root`, or add a user who can use `sudo`. If you
+  do neither, the update can lock you out.
 - **Name.** The installer window says "GNOME OS 50". It reads the
   `os-release` of the base. A fix is a draft in the Brussels repository. Nobody
   has built it.
