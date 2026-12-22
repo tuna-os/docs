@@ -116,8 +116,8 @@ const sidebars: SidebarsConfig = {
         {type: 'doc', id: 'marlin', label: 'Marlin (Arch Linux)'},
         // Link item: the page's synced sidebar_label overrides a doc label.
         {type: 'category', label: 'Icefish (NixOS)', link: {type: 'doc', id: 'icefish/index'}, items: []},
-        'ubuntu-core-desktop',
         {type: 'doc', id: 'gurnard-pantheon', label: 'Gurnard (retired)'},
+        'ubuntu-core-desktop',
       ],
     },
     {
