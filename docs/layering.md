@@ -27,7 +27,7 @@ Before you change the base image, choose the lightest method that fits your use 
 | **Command-line tools & utilities** | [Homebrew](https://brew.sh/) | `brew install ripgrep neovim starship` |
 | **Development libraries & compilers** | **Toolbox / Distrobox** | `toolbox create && toolbox enter` |
 | **Temporary debugging / troubleshooting** | **`bootc usr-overlay`** | `sudo bootc usr-overlay && sudo dnf install strace` |
-| **Permanent system daemons, kernel modules, base packages** | **Derived bootc image** | `FROM ghcr.io/tuna-os/albacore:latest` Containerfile |
+| **Permanent system daemons, kernel modules, base packages** | **Derived bootc image** | `FROM ghcr.io/tuna-os/albacore:gnome` Containerfile |
 
 ---
 
@@ -67,7 +67,7 @@ A derived image gives you three things:
 Create a `Containerfile` that starts `FROM` an official TunaOS base:
 
 ```dockerfile
-FROM ghcr.io/tuna-os/albacore:latest
+FROM ghcr.io/tuna-os/albacore:gnome
 
 # Install additional packages into the image
 RUN dnf install -y \

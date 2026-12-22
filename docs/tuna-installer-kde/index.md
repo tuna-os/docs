@@ -12,7 +12,7 @@ status: unknown
 </p>
 
 <p align="center">
-  <em>Rendered in CI from the real wizard — see the <a href="docs/gui-walkthrough.md">walkthrough</a>.</em>
+  <em>Rendered in CI from the real wizard — see the <a href="/docs/tuna-installer-kde/gui-walkthrough">walkthrough</a>.</em>
 </p>
 
 

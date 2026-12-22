@@ -15,7 +15,7 @@ status: unknown
 
 <p align="center">
   <em>Every frame is generated in CI from the real wizard — see the
-  <a href="docs/gui-walkthrough.md">step-by-step walkthrough</a>.</em>
+  <a href="/docs/tuna-installer-xfce/gui-walkthrough">step-by-step walkthrough</a>.</em>
 </p>
 
 Classic GTK3/PyGObject wizard that drives the

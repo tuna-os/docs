@@ -15,7 +15,7 @@ status: unknown
 
 <p align="center">
   <em>Every frame is rendered in CI from the real libcosmic app — see the
-  <a href="docs/gui-walkthrough.md">step-by-step walkthrough</a>.</em>
+  <a href="/docs/tuna-installer-cosmic/gui-walkthrough">step-by-step walkthrough</a>.</em>
 </p>
 
 A real **COSMIC** application: `cosmic::Application`, the COSMIC header bar,

@@ -126,7 +126,7 @@ function PhoneNotice(): ReactNode {
   };
   return (
     <aside className={styles.notice} role="note">
-      <strong>You&apos;ll need a Windows, Mac or Linux PC and a 16 GB USB stick.</strong>{' '}
+      <strong>You&apos;ll need a Windows, Mac or Linux PC and a 32 GB USB stick.</strong>{' '}
       TunaOS installs on a desktop or laptop computer, not on a phone or tablet. Open this
       page on that computer.
       <div className={styles.noticeActions}>
@@ -178,7 +178,7 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
       </div>
       <dl className={styles.needs}>
         <dt>You need</dt>
-        <dd>A USB stick, 16 GB or larger. Everything on it is erased.</dd>
+        <dd>A USB stick, 32 GB or larger. Everything on it is erased.</dd>
       </dl>
       <EraseWarning windows={platform?.kind === 'windows'} />
 

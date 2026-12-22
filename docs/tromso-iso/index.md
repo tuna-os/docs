@@ -67,7 +67,7 @@ Builds trigger on:
 - `repository_dispatch` with type `oci-image-published` (triggered by `tuna-os/tromso`)
 - Manual `workflow_dispatch`
 
-Built ISOs are published as [GitHub Releases](https://github.com/tuna-os/tromso-iso/releases).
+The workflow published built ISOs as GitHub Releases. For current installers, see [Download](/download).
 
 ## Icons & Branding
 

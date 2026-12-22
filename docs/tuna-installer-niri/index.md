@@ -12,7 +12,7 @@ status: unknown
 </p>
 
 <p align="center">
-  <em>Rendered in CI from the real QML — see the <a href="docs/gui-walkthrough.md">walkthrough</a>.</em>
+  <em>Rendered in CI from the real QML — see the <a href="/docs/tuna-installer-niri/gui-walkthrough">walkthrough</a>.</em>
 </p>
 
 

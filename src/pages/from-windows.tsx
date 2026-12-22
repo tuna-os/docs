@@ -104,7 +104,7 @@ function ReplacePath(): ReactNode {
           The other way to replace: a USB stick
         </Heading>
         <p className={page.sectionSub}>
-          Escape Hatch can also put TunaOS on a USB stick of 16 GB or more. You
+          Escape Hatch can also put TunaOS on a USB stick of 32 GB or more. You
           start the computer from the stick and look around first. Nothing on the
           drive changes until the final Install button. The install guide covers
           this path end to end with pictures, in 45 to 90 minutes in total. It is

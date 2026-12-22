@@ -7,7 +7,7 @@ description: "Verify the image behind a TunaOS ISO, inspect Software Bills of Ma
 
 # Verify TunaOS Downloads and Images
 
-TunaOS gives you several ways to check what you downloaded. This guide covers the signatures from Cosign and the Software Bills of Materials (SBOMs). It applies to ISOs, container images, and package repositories.
+TunaOS gives you several ways to check what you downloaded. This guide covers the signatures from Cosign and the Software Bills of Materials (SBOMs). It applies to ISOs and container images.
 
 ---
 
@@ -41,48 +41,49 @@ To check an official image against the identity that GitHub Actions signs with:
 cosign verify \
   --certificate-identity-regexp "https://github.com/tuna-os/" \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-  ghcr.io/tuna-os/albacore:latest
+  ghcr.io/tuna-os/albacore:gnome
 ```
 
 When valid, `cosign` prints the certificate claims, issuer URL, and confirmation that the signature is valid.
 
-### Verify with the Public Key
+Do not use `--key cosign.pub` with an image. Current images have no key
+signature, so that check stops with `expected key signature, not certificate`.
 
-TunaOS also provides a `cosign.pub` public key in the root of the [TunaOS repository](https://github.com/tuna-os/tunaOS).
+:::warning[Do not use the old `latest` images]
 
-To verify with `cosign.pub`:
+Older versions of our guides used `ghcr.io/tuna-os/albacore:latest`,
+`ghcr.io/tuna-os/bonito:latest` and `ghcr.io/tuna-os/yellowfin:latest`. Those
+images are from 2026-03-12, and the keyless check fails on them. Use a tag that
+names a desktop, such as `gnome`.
 
-```bash
-# Download the public key
-curl -O https://raw.githubusercontent.com/tuna-os/tunaOS/main/cosign.pub
-
-# Verify the container image
-cosign verify --key cosign.pub ghcr.io/tuna-os/albacore:latest
-```
-
-### Verify Repository Metadata Signatures (Cloudflare R2)
-
-TunaOS hosts its RPM and DEB repositories on Cloudflare R2, keyless-signed. You can check a metadata blob such as `repomd.xml` on its own:
-
-```bash
-cosign verify-blob \
-  --key cosign.pub \
-  --signature repomd.xml.sig \
-  repomd.xml
-```
+:::
 
 ---
 
 ## 3. Inspect Software Bills of Materials (SBOM)
 
-TunaOS attaches an SPDX / CycloneDX SBOM to container images during the build workflow. You can inspect the list of included packages and dependencies or scan for vulnerabilities.
+TunaOS attaches a signed SBOM in SPDX format to each container image after the build. You can inspect the list of included packages and dependencies or scan for vulnerabilities.
 
 ### Download the Image SBOM
 
-Use `cosign` to download the embedded SBOM:
+Each processor type has its own image and its own SBOM. First find the digest of
+the image for your processor. Then check the signature of its SBOM and save it:
 
 ```bash
-cosign download sbom ghcr.io/tuna-os/albacore:latest > albacore-sbom.json
+# Install the tools
+brew install skopeo jq
+
+# Find the image for your processor. Use arm64 if the image has that type.
+IMAGE=ghcr.io/tuna-os/albacore
+DIGEST=$(skopeo inspect --raw docker://$IMAGE:gnome |
+  jq -r '[.manifests[] | select(.platform.architecture == "amd64")][0].digest')
+
+# Check the signature and save the SBOM
+cosign verify-attestation --type spdxjson \
+  --certificate-identity-regexp "https://github.com/tuna-os/" \
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+  "$IMAGE@$DIGEST" |
+  jq -rs '.[0].payload | @base64d | fromjson | .predicate' > albacore-sbom.json
 ```
 
 ### Inspect Packages with Syft
@@ -94,7 +95,7 @@ Use [Syft](https://github.com/anchore/syft) to inspect packages in the image:
 brew install syft
 
 # View package list
-syft ghcr.io/tuna-os/albacore:latest
+syft ghcr.io/tuna-os/albacore:gnome
 ```
 
 ### Scan for Vulnerabilities with Grype
@@ -109,7 +110,7 @@ brew install grype
 grype sbom:albacore-sbom.json
 
 # Or scan the container image directly
-grype ghcr.io/tuna-os/albacore:latest
+grype ghcr.io/tuna-os/albacore:gnome
 ```
 
 ---

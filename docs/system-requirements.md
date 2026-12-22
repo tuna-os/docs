@@ -161,7 +161,7 @@ walkthrough.
 - [ ] Verify hardware compatibility
 - [ ] Back up important data. The installer erases the full drive.
 - [ ] Check internet connection
-- [ ] Get a USB stick with 16 GB or more. The writer app erases everything on it.
+- [ ] Get a USB stick with 32 GB or more. The writer app erases everything on it.
 - [ ] Make the USB installer: see [Download and install](/download)
 
 ### Choosing Your Variant

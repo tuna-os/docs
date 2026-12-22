@@ -248,7 +248,7 @@ function FitsBand(): ReactNode {
     {
       icon: 'disc',
       name: 'A USB stick, for one path only',
-      desc: 'The USB path needs a stick of 16 GB or more, and TunaOS replaces what is on it. The keep-Windows path needs no stick at all.',
+      desc: 'The USB path needs a stick of 32 GB or more, and TunaOS replaces what is on it. The keep-Windows path needs no stick at all.',
     },
   ];
   return (
@@ -524,7 +524,7 @@ function WindowsBand(): ReactNode {
               </li>
               <li>
                 <strong>Make the stick.</strong> Our Escape Hatch app puts TunaOS on
-                a USB stick of 16 GB or more.
+                a USB stick of 32 GB or more.
               </li>
               <li>
                 <strong>Try it before you install.</strong> Start the computer from
