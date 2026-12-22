@@ -22,7 +22,7 @@ import page from '@site/src/css/page.module.css';
 import styles from './styles.module.css';
 
 const DOWNLOADS_URL = 'https://iso.tunaos.org/downloads.json';
-const RELEASES_URL = 'https://github.com/tuna-os/iso-builder/releases/latest';
+const RELEASES_URL = 'https://github.com/tuna-os/escape-hatch/releases/latest';
 const BROWSER_BUILDER_URL = 'https://iso.tunaos.org/';
 const ETCHER_URL = 'https://etcher.balena.io/';
 // The "not sure" defaults on this page point at the most proven bootc

@@ -110,5 +110,5 @@ export function formatSize(bytes: number): string {
 // the downloads.json sizes.
 export const WINDOWS_INSTALLER_NAME = 'TunaOS-Media-Writer-Windows-x64.msi';
 export const WINDOWS_INSTALLER_URL =
-  'https://github.com/tuna-os/media-writer/releases/latest/download/TunaOS-Media-Writer-Windows-x64.msi';
+  'https://github.com/tuna-os/escape-hatch/releases/latest/download/TunaOS-Media-Writer-Windows-x64.msi';
 export const WINDOWS_INSTALLER_SIZE = '94 MB';
