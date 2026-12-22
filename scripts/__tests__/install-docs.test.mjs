@@ -118,6 +118,14 @@ test('no authored docs or blog page links to a prebuilt ISO', () => {
   assert.deepEqual(found, []);
 });
 
+// ISOs are built in the browser or in Escape Hatch. The variant pages and the
+// ISO builder page said until 2026-12-22 that TunaOS published some.
+test('no page or site data says that TunaOS publishes an ISO', () => {
+  const claim = /live ISO published|every published ISO|ISOs published|for the current ISO list/i;
+  const found = authored.filter((path) => claim.test(read(path)));
+  assert.deepEqual(found, []);
+});
+
 // Docusaurus checks Markdown links, but not a raw HTML href. A relative one
 // resolves against the page URL and is a 404.
 test('no doc page has a relative href in raw HTML', () => {

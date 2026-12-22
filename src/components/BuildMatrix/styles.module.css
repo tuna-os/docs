@@ -147,7 +147,6 @@
   padding: 0.35rem;
 }
 
-.cellIso,
 .cellImage {
   display: flex;
   flex-direction: column;
@@ -156,36 +155,11 @@
   padding: 0.5rem 0.35rem;
   border-radius: 6px;
   text-decoration: none !important;
-  color: var(--tu-ink);
+  background: var(--tu-bg);
+  color: var(--tu-dim);
   transition: transform 0.15s ease, background 0.15s ease;
 }
 
-/* Ordinal freshness ramp, one hue, monotone lightness. Every step also
-   carries the word "ISO" and an age, so the ramp adds nuance rather than
-   being the only thing that speaks. */
-.cellIso {
-  background: rgba(93, 171, 240, 0.06);
-}
-
-.cellIso[data-fresh='1'] {
-  background: rgba(93, 171, 240, 0.12);
-}
-
-.cellIso[data-fresh='2'] {
-  background: rgba(93, 171, 240, 0.2);
-}
-
-.cellIso[data-fresh='3'] {
-  background: rgba(93, 171, 240, 0.3);
-}
-
-.cellImage {
-  background: var(--tu-bg);
-  color: var(--tu-dim);
-}
-
-.cellIso:hover,
-.cellIso:focus-visible,
 .cellImage:hover,
 .cellImage:focus-visible {
   transform: translateY(-1px);
@@ -193,7 +167,6 @@
   color: var(--tu-ink);
 }
 
-.cellIso:focus-visible,
 .cellImage:focus-visible {
   outline: 2px solid var(--tu-accent);
   outline-offset: 2px;
@@ -205,17 +178,6 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.cellAge {
-  font-family: var(--tu-mono);
-  font-size: 0.66rem;
-  color: var(--tu-dim);
-  font-variant-numeric: tabular-nums;
-}
-
-.cellIso .cellAge {
-  color: var(--tu-ink);
 }
 
 .cellEditions {
@@ -280,7 +242,6 @@
   gap: 0.45rem;
 }
 
-.legendSwatch,
 .legendSwatchImage,
 .legendSwatchNone,
 .legendSwatchEdition {
@@ -295,14 +256,6 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--tu-ink);
-}
-
-.legendSwatch[data-fresh='3'] {
-  background: rgba(93, 171, 240, 0.3);
-}
-
-.legendSwatch[data-fresh='1'] {
-  background: rgba(93, 171, 240, 0.12);
 }
 
 .legendSwatchImage {
@@ -371,8 +324,7 @@
   margin: 0;
 }
 
-.cardState,
-.cardStateIso {
+.cardState {
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -385,30 +337,6 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--tu-dim);
-}
-
-.cardStateIso {
-  color: var(--tu-ink);
-  background: rgba(93, 171, 240, 0.06);
-}
-
-.cardStateIso[data-fresh='1'] {
-  background: rgba(93, 171, 240, 0.12);
-}
-
-.cardStateIso[data-fresh='2'] {
-  background: rgba(93, 171, 240, 0.2);
-}
-
-.cardStateIso[data-fresh='3'] {
-  background: rgba(93, 171, 240, 0.3);
-}
-
-.cardAge {
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  font-variant-numeric: tabular-nums;
 }
 
 .cardEmpty {
@@ -444,7 +372,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cellIso,
   .cellImage {
     transition: none;
   }

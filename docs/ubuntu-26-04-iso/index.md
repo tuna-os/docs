@@ -12,8 +12,9 @@ status: archived
 The `ubuntu-26.04-iso` workflow was merged into the
 [`tuna-os/ubuntu`](https://github.com/tuna-os/ubuntu) repo, which was itself
 **archived on 2026-07-11** as Ubuntu support moved out of active development.
-The download link below no longer serves a build — check
-[tunaos.org/download](https://tunaos.org/download) for the current ISO list.
+The download link below no longer serves a build. TunaOS has no prebuilt ISOs:
+[Escape Hatch](/download) or the [ISO builder](https://iso.tunaos.org) in your
+browser makes the ISO.
 This page is kept for historical reference only.
 :::
 
@@ -31,8 +32,8 @@ systemd-boot + dmsquash-live pipeline.
 ## Download
 
 > ⚠️ **No longer served.** The Ubuntu 26.04 live ISO is no longer built or
-> published; the archived link below 404s. See
-> [tunaos.org/download](https://tunaos.org/download) for the current ISO list.
+> published; the archived link below is dead. See
+> [Download](/download) for the ways to install TunaOS.
 
 ```
 https://download.tunaos.org/ubuntu-26.04/ubuntu-26.04-live-latest.iso  # dead — archived 2026-07-11

@@ -32,15 +32,10 @@ The reusable workflow:
 
 ### Build Live ISOs
 
-ISOs are built through two paths:
-
-1. **`build-variant.yml` → `build_artifacts` job** — builds ISOs and QCOW2s as part of the main build pipeline, after all image stages complete. Uses tacklebox. Runs on weekly schedule and manual dispatch.
-
-2. **`publish-isos.yml`** — standalone ISO publishing workflow. Triggered on:
-   - Schedule (weekly, Sunday 22:00 UTC)
-   - Manual dispatch
-
-Downloads the published container image from GHCR and runs tacklebox to produce an ISO. No ISO is uploaded to Cloudflare R2; there is no scheduled R2 ISO publish.
+CI builds ISOs only to test them. It publishes none. The `build_artifacts` job
+of `build-variant.yml` builds each ISO with tacklebox and boots it in QEMU.
+Users make their own ISO in the browser ([iso.tunaos.org](https://iso.tunaos.org))
+or in [Escape Hatch](/download).
 
 ### ISO E2E Testing
 
@@ -50,7 +45,7 @@ Triggered on:
 - PRs touching ISO-related files
 - Schedule (weekly)
 
-Downloads published ISOs, boots them in QEMU+OVMF, and verifies:
+Builds the ISO on the runner, boots it in QEMU+OVMF, and verifies:
 - Live environment reaches desktop (gdm/sddm)
 - Serial console markers
 - Screenshot capture
@@ -128,6 +123,6 @@ There is no monolithic `latest` tag — each flavor has its own independent tag.
 
 ### ISOs
 
-ISOs are not published to Cloudflare R2. Get them from the GHCR image through the browser builder or the Escape Hatch.
+TunaOS publishes no ISOs. Build one from the GHCR image in the browser ([iso.tunaos.org](https://iso.tunaos.org)) or in [Escape Hatch](/download).
 
 ISO expansion to all `build_iso: true` flavors is tracked in the improvement plan.

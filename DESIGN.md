@@ -64,16 +64,11 @@ at all. It now has its own page, /from-windows, and the footer links to it.
 6. **Every list on the site derives from `src/data/`.** The nav, the footer,
    the matrix, the picker and the `/variants` catalogue read the same arrays.
    A hand-maintained second copy is how images went missing from menus before.
-7. **Build state is read, never written.** What has shipped — which ISOs
-   exist, how big they are, when they were built — comes from the ISO index
-   (`static/iso-index.json`) through `useIsoIndex`. TunaOS publishes no
-   prebuilt ISOs (#819), so the R2 bucket is empty and the index has no
-   entries. `update-iso-index.yml` was removed with the last R2 use; ISOs
-   ship from GHCR. So `/matrix` shows no live ISO for any cell. `/matrix` renders the shape of things from
-   `src/data/` immediately and the live state on arrival, and says "built;
-   live ISO state loads with the index" in between rather than asserting
-   something it cannot yet know. Never hand-write a build status into the
-   site: it would be wrong within a day and nobody would notice.
+7. **Build state is read, never written.** TunaOS publishes no prebuilt ISOs
+   (#819): each one is built in the browser or in Escape Hatch, from the images
+   on GHCR. So `/matrix` shows which images exist, from `src/data/`, and no ISO
+   state. Never hand-write a build status into the site: it would be wrong
+   within a day and nobody would notice.
 
 8. **bootc-migrate is the smarter `bootc switch`.** Anywhere the site tells
    someone to move to another image (another base, desktop or project), it

@@ -285,11 +285,11 @@ function ResultCard({sel, onReset}: {sel: Selection; onReset: () => void}) {
           </div>
         ) : platform === 'aarch64' ? (
           <div className={styles.resultNoIso}>
-            {`No prebuilt ARM64 ISO for this combination. Build one in the browser below, or install a standard ISO and run \`bootc-migrate --target-image ${imageName}\` afterward.`}
+            {`TunaOS has no prebuilt ISOs. Build this ARM64 ISO in the browser below. On a bootc system, run \`bootc-migrate --target-image ${imageName}\` instead.`}
           </div>
         ) : (
           <div className={styles.resultNoIso}>
-            {`No prebuilt ISO for this combination. Build one below, or install a standard ISO and run \`bootc-migrate --target-image ${imageName}\` afterward.`}
+            {`TunaOS has no prebuilt ISOs. Build this one in the browser below. On a bootc system, run \`bootc-migrate --target-image ${imageName}\` instead.`}
           </div>
         )}
         <a href={getBuilderUrl(imageName, platform)} className="button button--outline button--md">
