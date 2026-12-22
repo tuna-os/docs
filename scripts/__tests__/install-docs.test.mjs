@@ -69,8 +69,8 @@ test('no authored page uses the stale latest tag of a variant', () => {
   assert.deepEqual(findInAuthored(staleLatest), []);
 });
 
-// Commands that fail on what TunaOS publishes. Images are signed keylessly,
-// package metadata is signed with GPG, and an SBOM is a signed attestation.
+// Commands that fail on what TunaOS publishes. Images are signed keylessly, and
+// an SBOM is a signed attestation.
 const deadCosign = (text) =>
   text.replace(/\\\n\s*/g, ' ')
     .match(/cosign (?:verify[\w-]*[^\n]*? --key\b|download sbom\b)/g) ?? [];
@@ -84,6 +84,24 @@ test('deadCosign reads commands that span lines', () => {
 
 test('no authored page has a cosign command that cannot pass', () => {
   assert.deepEqual(findInAuthored(deadCosign), []);
+});
+
+// Addresses that returned 404 on 2026-12-22. Only the root of
+// projectbluefin.dev is dead: the Dakota ISO path on that host works.
+const deadLinks = (text) =>
+  text.match(/(?:\]\(|href[=:] ?["'])https:\/\/(?:projectbluefin\.dev\/?|github\.com\/tuna-os\/tromso-iso\/releases\b[^)"']*)(?=[)"'])/g) ?? [];
+
+test('deadLinks tells the dead root from the working ISO path', () => {
+  assert.equal(deadLinks('<a href="https://projectbluefin.dev">').length, 1);
+  assert.equal(deadLinks("href: 'https://projectbluefin.dev/'").length, 1);
+  assert.equal(deadLinks('[Releases](https://github.com/tuna-os/tromso-iso/releases)').length, 1);
+  assert.equal(deadLinks('<a href="https://projectbluefin.dev/dakota-live-latest.iso">').length, 0);
+});
+
+test('no page links to an address that is known to be dead', () => {
+  const found = [...new Set([...authored, ...docs])]
+    .flatMap((path) => deadLinks(read(path)).map((match) => `${path}: ${match}`));
+  assert.deepEqual(found, []);
 });
 
 // Docusaurus checks Markdown links, but not a raw HTML href. A relative one

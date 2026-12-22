@@ -7,7 +7,7 @@ description: "Verify the image behind a TunaOS ISO, inspect Software Bills of Ma
 
 # Verify TunaOS Downloads and Images
 
-TunaOS gives you several ways to check what you downloaded. This guide covers the signatures from Cosign and the Software Bills of Materials (SBOMs). It applies to ISOs and container images. It also says how TunaOS signs its package repositories.
+TunaOS gives you several ways to check what you downloaded. This guide covers the signatures from Cosign and the Software Bills of Materials (SBOMs). It applies to ISOs and container images.
 
 ---
 
@@ -48,17 +48,6 @@ When valid, `cosign` prints the certificate claims, issuer URL, and confirmation
 
 Do not use `--key cosign.pub` with an image. Current images have no key
 signature, so that check stops with `expected key signature, not certificate`.
-
-### Package Repository Metadata
-
-The RPM repositories do not use Cosign. TunaOS signs the index file
-`repomd.xml` with GPG, a different signature tool. The signature is in
-`repomd.xml.asc`, next to the index. The public key is
-[`public.gpg`](https://github.com/tuna-os/tunaos-packages/blob/main/public.gpg)
-in the packages repository.
-
-You cannot check this signature from outside now. On 2026-12-22 the server
-name `repo.tunaos.org` had no DNS record, so the files did not download.
 
 ---
 
