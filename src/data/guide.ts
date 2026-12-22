@@ -237,7 +237,7 @@ const TUNA: Row[] = [
 
 const APPS: Row[] = [
   ['app-linux-start', '7-start.png', 'The first page of Escape Hatch on Linux: What would you like to do, with Move this computer to TunaOS and Write a USB installer.'],
-  ['app-linux-choose', '1-choose.png', 'Choose your desktop: cards for GNOME, KDE Plasma, COSMIC, Niri and XFCE, a System list, and Continue.'],
+  ['app-linux-choose', '1-choose.png', 'Choose your desktop: cards for GNOME, KDE Plasma, COSMIC, Niri and XFCE, a System list, a row for other image-based systems, and Continue.'],
   ['app-linux-destination', '2-destination.png', 'Choose a USB stick: the stick with its label and a summary of what is on it, and a row to save the installer as a file.'],
   ['app-linux-confirm', '2-confirm-erase.png', 'The last question before the erase. It names the stick, its size and what is on it. Buttons Cancel and Erase.'],
   ['app-linux-downloading', '3-progress-downloading.png', 'Downloading TunaOS, with the amount downloaded so far and the stages Download, Build, Write and Check below.'],
