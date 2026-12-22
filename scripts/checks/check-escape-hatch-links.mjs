@@ -6,6 +6,11 @@
 // to them gives an old app without an error (#1001). The two native app pages
 // describe that old app, so their release links must also open Escape Hatch.
 //
+// docs/iso-builder/index.md is not in FILES yet. The daily sync writes it from
+// the tuna-os/iso-builder README, so its release link must be fixed there. Add
+// the page once that README links to the Escape Hatch releases/latest page and
+// the sync has run. Adding it sooner fails this check on every pull request.
+//
 // The link check reads only this checkout. The live check then asks GitHub
 // whether releases/latest is the newest release. It is skipped when GitHub does
 // not answer, so CI does not depend on the network.
