@@ -217,8 +217,18 @@ Run `npm run build` first, then run these checks before you submit:
 
 The daily sync of documentation generates many `docs/<project>/` trees from
 their source repositories. Fix documentation for a generated project in its
-source repository. The next sync overwrites direct changes here. The generated
-index page at the start of a project tree identifies the source repository.
+source repository. The next sync overwrites direct changes here.
+
+To find the source repository, open `docs/<project>/index.md`. The `source_repo`
+field in its front matter, at the top of the file, is the link to the repository:
+
+```yaml
+source_repo: https://github.com/tuna-os/bootc-installer
+```
+
+A page gets this field at its next sync. Pages of archived repositories do not
+sync again, so they can lack it. On the website, the **Source** link above the
+page text opens the source file.
 
 See the [documentation sync guide](./docs/sync-org-docs-guide.md) for details
 about discovery, changes to links, failure diagnosis, and pipeline maintenance.
