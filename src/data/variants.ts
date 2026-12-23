@@ -350,6 +350,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {name: 'Base', image: 'ghcr.io/tuna-os/hummingbird:base'},
       {name: 'GNOME', image: 'ghcr.io/tuna-os/hummingbird:gnome'},
       {name: 'COSMIC', image: 'ghcr.io/tuna-os/hummingbird:cosmic'},
+      {name: 'Tuna', image: 'ghcr.io/tuna-os/hummingbird:tuna'},
     ],
   },
   {
@@ -555,6 +556,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {name: 'GNOME', image: 'ghcr.io/tuna-os/guppy:gnome'},
       {name: 'KDE Plasma', image: 'ghcr.io/tuna-os/guppy:kde'},
       {name: 'XFCE', image: 'ghcr.io/tuna-os/guppy:xfce'},
+      {name: 'Tuna', image: 'ghcr.io/tuna-os/guppy:tuna'},
     ],
   },
 ];
