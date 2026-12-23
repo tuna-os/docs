@@ -278,8 +278,10 @@ function fixRelativeLinks(content, repo, srcDir = '', branch = 'main') {
 // Without it Docusaurus falls back to the file id, so every synced project page
 // was titled "index". `hide_title` keeps the page body as the README wrote it:
 // a README that opens with a logo or badges, not a heading, gets no extra
-// heading on top.
-function frontmatter(title, position, slug, status) {
+// heading on top. `source_repo` tells a contributor who opens the file where to
+// send a fix. It is front matter, not a line in the body, because Docusaurus
+// uses the first line of the body as the page description.
+function frontmatter(title, position, slug, status, repo) {
   return `---
 sidebar_position: ${position}
 sidebar_label: "${title}"
@@ -287,7 +289,7 @@ title: "${title}"
 hide_title: true
 
 status: ${status || 'unknown'}
----
+${repo ? `source_repo: https://github.com/${ORG}/${repo}\n` : ''}---
 
 `;
 }
@@ -312,8 +314,10 @@ status: ${status || 'unknown'}
 // through isSyncedIndex, so the two cannot drift apart quietly: edit one and
 // that test fails.
 // `mdx: {format: md}` is added after the fact by markUnparseable (below), so an
-// index it marked is still one this script wrote.
-const SYNCED_INDEX = /^---\nsidebar_position: \d+\nsidebar_label: "[^"]*"\ntitle: "[^"]*"\nhide_title: true\n\nstatus: \S+\n(?:mdx:\n  format: md\n)?---\n/;
+// index it marked is still one this script wrote. `source_repo` is optional
+// because pages written before it existed stay generated until, or without, a
+// new sync.
+const SYNCED_INDEX = /^---\nsidebar_position: \d+\nsidebar_label: "[^"]*"\ntitle: "[^"]*"\nhide_title: true\n\nstatus: \S+\n(?:source_repo: \S+\n)?(?:mdx:\n  format: md\n)?---\n/;
 
 // isSyncedIndex reports whether a document's front matter was written by this
 // script's frontmatter() rather than by a person.
@@ -361,7 +365,7 @@ async function readmeIndex(content, {repo, branch, label, position, slug, status
         (match, prefix, id) => id === anchor ? `${prefix}#` : match));
   }
   const banner = getStatusBanner(status);
-  return frontmatter(label, position, slug, status) +
+  return frontmatter(label, position, slug, status, repo) +
     (banner ? banner + '\n\n' : '') + body;
 }
 

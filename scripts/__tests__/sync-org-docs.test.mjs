@@ -134,6 +134,19 @@ asyncTest('README index retargets links to the removed H1 to the page top', asyn
   assert.doesNotMatch(out, /^# TunaOS Flatpak Index$/m);
 });
 
+asyncTest('generated index front matter links its source repository (#494)', async () => {
+  const {desiredFiles, subdirWrites} = await transformRepoDocs({
+    readme: '# Example\n\nHello.\n',
+    subdirReadmes: [{dir: 'icefish', slug: 'icefish', label: 'icefish', content: '# Icefish\n\nHi\n'}],
+  }, {repo: 'Example.repo', branch: 'main', slug: 'example-repo', label: 'Example', status: 'alpha'});
+  for (const {content} of [desiredFiles[0], subdirWrites[0]]) {
+    const [, matter] = content.match(/^---\n([\s\S]*?)\n---\n/);
+    assert.match(matter, /^source_repo: https:\/\/github\.com\/tuna-os\/Example\.repo$/m);
+    assert.ok(isSyncedIndex(content), 'the sync must still own the page');
+    assert.ok(isSyncedIndex(withFormatMd(content)), 'also after the CommonMark mark');
+  }
+});
+
 asyncTest('README title link rewrites preserve other anchors and code examples', async () => {
   const source = '# Title\n\n[Top](#title "Start") and [Other](#other)\n' +
     '[top]: #title\n\n`[Top](#title)`\n\n```md\n[Top](#title)\n```\n';
@@ -601,6 +614,13 @@ console.log('\nisSyncedIndex');
 test('matches what frontmatter() writes', () => {
   assert.ok(isSyncedIndex(frontmatter('Corral', 101, 'corral', 'stable')));
   assert.ok(isSyncedIndex(frontmatter('X', 1, 'x', null)), 'including the unknown-status default');
+});
+
+test('matches an index page written before source_repo existed', () => {
+  // Pages of archived repos are never synced again, so they keep this shape.
+  assert.ok(isSyncedIndex(
+    '---\nsidebar_position: 1\nsidebar_label: "X"\ntitle: "X"\nhide_title: true\n\nstatus: unknown\n---\n\nX.\n',
+  ));
 });
 
 test('matches an index page with its body and status banner', () => {

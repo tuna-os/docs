@@ -87,7 +87,7 @@ to refresh sources, and review its content and metadata together.
 
 | Source | Destination or rule |
 | --- | --- |
-| Root `README.md` | `docs/<slug>/index.md`, with generated front matter and an optional status banner |
+| Root `README.md` | `docs/<slug>/index.md`, with generated front matter and an optional status banner. The `source_repo` field links to the source repository |
 | Selected root documents | Same filename in `docs/<slug>/`; default names are `ARCHITECTURE`, `CONTRIBUTING`, `ROADMAP`, `TODO`, `SECURITY`, and `SPEC`, with `.md` or `.rst` extensions |
 | Files directly inside `docs/` | `.md` and `.rst` files, except `SUMMARY.md`, copied to `docs/<slug>/` |
 
