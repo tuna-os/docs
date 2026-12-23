@@ -96,15 +96,9 @@ All images are signed with cosign using keyless signing (OIDC). Signatures are p
 
 ```bash
 cosign verify \
-  --certificate-identity https://github.com/tuna-os/tunaOS/.github/workflows/reusable-build-image.yml@refs/heads/main \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity-regexp "https://github.com/tuna-os/" \
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
   ghcr.io/tuna-os/yellowfin:gnome
-```
-
-Public key available in `cosign.pub`:
-
-```bash
-cosign verify --key cosign.pub ghcr.io/tuna-os/yellowfin:gnome
 ```
 
 ## Release Publishing
