@@ -95,10 +95,19 @@ this before.
 
 If you would rather not install virt-manager, `qemu-system-x86_64` is enough.
 
-Create the disk once:
+Set the two firmware paths for your host. These are the Debian and Ubuntu
+paths; the notes below give the Fedora ones:
+
+```bash
+OVMF_CODE=/usr/share/OVMF/OVMF_CODE_4M.fd
+OVMF_VARS_TEMPLATE=/usr/share/OVMF/OVMF_VARS_4M.fd
+```
+
+Create the disk and the VM's own copy of the firmware settings once:
 
 ```bash
 qemu-img create -f qcow2 tunaos.qcow2 50G
+cp "$OVMF_VARS_TEMPLATE" tunaos-vars.fd
 ```
 
 Boot the installer. Replace `tunaos.iso` with the name of the ISO that you
@@ -107,9 +116,11 @@ saved:
 ```bash
 qemu-system-x86_64 \
   -enable-kvm \
+  -cpu host \
   -m 8192 \
   -smp 2 \
-  -bios /usr/share/OVMF/OVMF_CODE.fd \
+  -drive if=pflash,format=raw,readonly=on,file="$OVMF_CODE" \
+  -drive if=pflash,format=raw,file=tunaos-vars.fd \
   -drive file=tunaos.qcow2,format=qcow2,if=virtio \
   -cdrom tunaos.iso \
   -boot d \
@@ -121,15 +132,22 @@ Notes on the flags that matter:
 
 - `-enable-kvm` is what makes this usable rather than glacial. It needs
   `/dev/kvm`; add yourself to the `kvm` group if you get a permissions error.
-- `-bios` points at OVMF, the UEFI firmware. The path differs by host distro —
-  `/usr/share/OVMF/OVMF_CODE.fd` on Debian/Ubuntu,
-  `/usr/share/edk2/ovmf/OVMF_CODE.fd` on Fedora. Install the `ovmf` (or `edk2-ovmf`)
-  package if the file is missing.
+- `-cpu host` gives the VM the features of your real processor. QEMU's default
+  processor model leaves out features that some images need. It works only with
+  KVM.
+- The two `if=pflash` drives are OVMF, the UEFI firmware. The CODE file is the
+  firmware itself and stays read-only. The VARS file holds the VM's boot
+  entries, so each VM needs its own writable copy.
+- The firmware paths differ by host. On Fedora, use
+  `/usr/share/edk2/ovmf/OVMF_CODE.fd` and `/usr/share/edk2/ovmf/OVMF_VARS.fd`.
+  Always take both files from the same pair. Install the `ovmf` (or `edk2-ovmf`)
+  package if they are missing.
 - `virtio` for disk and network is markedly faster than the emulated defaults.
 - `-device virtio-vga-gl -display gtk,gl=on` gives accelerated graphics, which a
   GNOME desktop appreciates. Drop both if your host lacks the support.
 
 After the install finishes, drop `-cdrom` and `-boot d` to boot from the disk.
+Keep both firmware drives, and do not copy the VARS template again.
 
 ## 5. First boot
 
