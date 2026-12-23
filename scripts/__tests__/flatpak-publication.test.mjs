@@ -1,9 +1,10 @@
 // Exercise the publish job's actual shell blocks with real local Git repos,
-// OCI layouts, icon preparation and sanity checks. Only GHCR and the GitHub
-// clone URL are replaced, so failure cases cannot contact production.
+// OCI layouts, icon preparation and sanity checks. GHCR, the GitHub clone URL
+// and the shared update-flatpak-index action are replaced, so failure cases
+// cannot contact production. tuna-os/.github tests the action itself.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
@@ -12,14 +13,23 @@ import {fileURLToPath} from 'node:url';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const workflow = readFileSync(join(repo, '.github/workflows/build-flatpaks.yml'), 'utf8');
-// Read literal run blocks and working-directory values without a YAML package.
+const indexAction = 'tuna-os/.github/.github/actions/update-flatpak-index';
+// Read literal run blocks, working-directory values and index action inputs
+// without a YAML package.
 const steps = workflow.slice(workflow.indexOf('\n  publish:')).split(/(?=^      - )/m)
-  .filter(step => /^        run: \|$/m.test(step))
+  .filter(step => /^        run: \|$/m.test(step) || step.includes(`uses: ${indexAction}@`))
   .map(step => ({
     cwd: step.match(/^        working-directory: (.+)$/m)?.[1] ?? '.',
-    run: step.match(/^        run: \|\n((?:^          .*\n|^\n)+)/m)[1]
+    run: step.match(/^        run: \|\n((?:^          .*\n|^\n)+)/m)?.[1]
       .replace(/^          /gm, ''),
+    inputs: Object.fromEntries([...step.matchAll(/^          ([a-z-]+): (.+)$/gm)]
+      .map(([, key, value]) => [key, value])),
   }));
+const indexSteps = steps.filter(step => !step.run);
+// The apps that the build job uploads as oci-<name> artifacts.
+const builtApps = [...workflow.slice(0, workflow.indexOf('\n    steps:'))
+  .matchAll(/^          - name: (\S+)\n            id: (\S+)$/gm)]
+  .map(([, name, id]) => ({name, id}));
 const realGit = spawnSync('which', ['git'], {encoding: 'utf8'}).stdout.trim();
 
 function command(executable, args, cwd, env = process.env) {
@@ -66,6 +76,27 @@ function oci(dir, imageLabels) {
   return digest;
 }
 
+// Stand-in for the shared action: one entry per call, and a nonzero status when
+// the layout or a required label is missing.
+function updateIndex(work, inputs) {
+  const layout = join(work, inputs['oci-dir']);
+  const fail = stderr => ({status: 1, stdout: '', stderr});
+  if (!existsSync(join(layout, 'index.json'))) return fail(`index.json not found in ${layout}`);
+  const blob = digest => JSON.parse(readFileSync(join(layout, 'blobs/sha256', digest.split(':')[1]), 'utf8'));
+  const {digest} = JSON.parse(readFileSync(join(layout, 'index.json'), 'utf8')).manifests[0];
+  const config = blob(blob(digest).config.digest);
+  if (!config.config.Labels['org.flatpak.metadata']) return fail('Missing required label(s): org.flatpak.metadata');
+  const file = join(work, inputs['index-file']);
+  const index = JSON.parse(readFileSync(file, 'utf8'));
+  index.Results.push({Name: inputs['repo-name'], Images: [{
+    Digest: digest, MediaType: 'application/vnd.oci.image.manifest.v1+json',
+    OS: config.os, Architecture: config.architecture,
+    Tags: inputs.tags.split(' '), Labels: config.config.Labels,
+  }]});
+  writeFileSync(file, JSON.stringify(index));
+  return {status: 0, stdout: '', stderr: ''};
+}
+
 function publish(options = {}) {
   const root = mkdtempSync(join(tmpdir(), 'flatpak-publication-'));
   try {
@@ -80,11 +111,8 @@ function publish(options = {}) {
       mkdirSync(dirname(join(source, file)), {recursive: true});
       copyFileSync(join(repo, file), join(source, file));
     }
-    const updater = '.github/scripts/update-index.py';
-    mkdirSync(dirname(join(work, updater)), {recursive: true});
-    copyFileSync(join(repo, updater), join(work, updater));
-    const apps = ['alpha', 'beta'].map(name => ({
-      name: `tuna-os/${name}`, id: `org.tunaos.${name}`, archs: options.archs ?? ['amd64'],
+    const apps = builtApps.map(({name, id}) => ({
+      name: `tuna-os/${name}`, id, archs: options.archs ?? ['amd64'],
     }));
     write(join(source, 'static/flatpak/expected-apps.json'), JSON.stringify({apps}));
     write(join(source, 'static/flatpak/index/static'), JSON.stringify({Registry: 'https://ghcr.io', Results: []}));
@@ -142,7 +170,9 @@ if [ "$1" = copy ] && [ "$TEST_FAIL_COPY" = 1 ]; then exit 1; fi
     };
     let result;
     for (const step of steps) {
-      result = command('bash', ['--noprofile', '--norc', '-e', '-o', 'pipefail', '-c', step.run], join(work, step.cwd), env);
+      result = step.run
+        ? command('bash', ['--noprofile', '--norc', '-e', '-o', 'pipefail', '-c', step.run], join(work, step.cwd), env)
+        : updateIndex(work, step.inputs);
       if (result.status !== 0) break; // Actions skips subsequent steps on failure.
     }
     const after = git(remote, 'rev-parse', 'main');
@@ -161,8 +191,27 @@ if [ "$1" = copy ] && [ "$TEST_FAIL_COPY" = 1 ]; then exit 1; fi
   }
 }
 
-test('valid candidates publish both separate OCI layouts and the enriched index', () => {
-  assert.equal(steps.length, 4, 'exercise each publication phase');
+test('each built app has one shared index action step', () => {
+  assert.ok(builtApps.length > 0, 'read the build matrix');
+  assert.doesNotMatch(workflow, /update-index\.py/, 'no vendored index script');
+  assert.deepEqual(indexSteps.map(step => step.inputs), builtApps.map(({name}) => ({
+    'oci-dir': `artifacts/oci-${name}`,
+    'index-file': 'index-repo/static/flatpak/index/static',
+    'repo-name': `tuna-os/${name}`,
+    tags: 'latest',
+  })));
+});
+
+// The publish job has packages: write and reads the deploy key.
+test('the publish job pins the shared index action to a full commit SHA', () => {
+  const refs = [...workflow.slice(workflow.indexOf('\n  publish:')).matchAll(/uses: tuna-os\/\S+@(\S+)/g)]
+    .map(([, ref]) => ref);
+  assert.equal(refs.length, indexSteps.length, 'read each shared action reference');
+  for (const ref of refs) assert.match(ref, /^[0-9a-f]{40}$/);
+});
+
+test('valid candidates publish each separate OCI layout and the enriched index', () => {
+  assert.equal(steps.length, 4 + builtApps.length, 'exercise each publication phase');
   assert.doesNotMatch(workflow, /merge-multiple: true/, 'keep each OCI layout separate');
   assert.doesNotMatch(workflow, /FLATPAK_INDEX_TOKEN/, 'remove legacy PAT fallback from central builder');
   const {result, before, after, commitMessage, pushUrl, index, uploads, digests, files} = publish();
@@ -172,7 +221,7 @@ test('valid candidates publish both separate OCI layouts and the enriched index'
   assert.match(commitMessage, /^Source-Repository: tuna-os\/docs$/m);
   assert.match(commitMessage, /^Source-Workflow: tuna-os\/docs\/\.github\/workflows\/build-flatpaks\.yml@refs\/heads\/main$/m);
   assert.match(commitMessage, /^Source-Run: https:\/\/github\.com\/tuna-os\/docs\/actions\/runs\/12345\/attempts\/1$/m);
-  assert.equal(index.Results.length, 2);
+  assert.equal(index.Results.length, builtApps.length);
   for (const entry of index.Results) {
     assert.equal(entry.Images[0].Digest, digests.get(entry.Name));
     assert.match(entry.Images[0].Labels['org.freedesktop.appstream.appdata'], /icon type="remote"/);
