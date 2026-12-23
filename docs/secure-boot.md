@@ -75,17 +75,17 @@ If this directory exists, your system booted in UEFI mode.
 
 When you use the **NVIDIA** driver variant or build out-of-tree kernel modules with DKMS, the module binaries need a signature. Use a key that your system's MOK (Machine Owner Key) database trusts.
 
-### Automatic MOK Key Generation
+### Key of the NVIDIA images
 
-TunaOS generates a local MOK keypair for NVIDIA images during build or install at `/etc/pki/akmods/certs/public_key.der`.
+The NVIDIA modules in Albacore, Yellowfin, Skipjack and Bonito have a signature from Universal Blue. The image contains the public key at `/etc/pki/akmods/certs/akmods-ublue.der`.
 
 ### Enrolling the Key
 
-To enroll the TunaOS MOK key into your system's MOK database:
+To enroll this key into your system's MOK database:
 
 1. Import the key using `mokutil`:
    ```bash
-   sudo mokutil --import /etc/pki/akmods/certs/public_key.der
+   sudo mokutil --import /etc/pki/akmods/certs/akmods-ublue.der
    ```
 2. Enter a one-time password when prompted (you will need this password during reboot).
 3. Reboot your system:
@@ -94,7 +94,7 @@ To enroll the TunaOS MOK key into your system's MOK database:
    ```
 4. Upon reboot, the **MOK Management** screen (Blue Screen) will appear:
    - Select **Enroll MOK**.
-   - Select **View Key** to confirm the key details (issued to TunaOS/akmods).
+   - Select **View Key** to confirm the key details.
    - Select **Continue** and confirm with **Yes**.
    - Enter the password created in step 2.
    - Select **Reboot**.
