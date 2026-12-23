@@ -42,6 +42,7 @@ const {
   getBuilderPresetUrl,
   toDocsPlatform,
 } = await import('../../src/data/delivery-policy.mjs');
+const {baseShipsV2} = await import('../../src/data/variant-platforms.mjs');
 
 test('variant list covers every published, non-rolling variant (not a hardcoded subset)', () => {
   const ids = sel.VARIANT_OPTIONS.map((o) => o.value);
@@ -190,13 +191,17 @@ function cutoverPolicy(platform = UPSTREAM_V2) {
 
 const EMPTY_POLICY = {schemaVersion: 1, kind: 'delivery-cutover', cutover: [], retained: []};
 
-test('default platform is the v2 baseline where the variant ships one', () => {
+test('default platform is the v2 baseline only where the base image ships one', () => {
   assert.equal(sel.defaultPlatform('albacore'), 'x86_64-v2');
   assert.equal(sel.defaultPlatform('yellowfin'), 'x86_64-v2');
+  // Only two Skipjack GNOME images have a v2 build, so v2 is not its default.
+  assert.equal(sel.defaultPlatform('skipjack'), 'x86_64');
+  // Retired: no contract targets, but the old tags are x86-64 and ARM64.
+  assert.equal(sel.defaultPlatform('gurnard'), 'x86_64');
   // Behavioral cross-check against the real coverage data, not a second
   // hardcoded table: the default follows whatever the variant publishes.
   for (const v of VARIANTS) {
-    const expected = v.platforms.includes('amd64-v2')
+    const expected = baseShipsV2(v.id)
       ? 'x86_64-v2'
       : v.platforms.includes('amd64')
         ? 'x86_64'

@@ -199,8 +199,7 @@ const config: Config = {
             ...MAIN_VARIANTS.map((v) => ({label: `${v.name} (${v.base})`, to: `/variants#${v.id}`})),
             {label: 'All variants', to: '/variants'},
             {label: 'Build matrix', to: '/matrix'},
-            // Restore the 'Build health' link (/build-health) when tuna-os/tunaOS
-            // publishes docs/build-health.json. Until then the page has no data.
+            {label: 'Build health', to: '/build-health'},
             {label: 'Adoption metrics', to: '/metrics'},
           ],
         },

@@ -88,7 +88,7 @@
     ],
     "status": "available"
   },
-  "coverageDigest": "sha256:7e7b903d82acacc114b32e604a1d1a398ebac92058b957a45e95bf660a4ae18f",
+  "coverageDigest": "sha256:57e32ab025ae01116a3efcbd1ae0ef62c61a81de415605f14b92e9c60bb88e44",
   "freshnessPolicy": {
     "buildSeconds": 172800,
     "feedSeconds": 3600
@@ -181,30 +181,6 @@
     {
       "contractStatus": "missing",
       "lastVerifiedPublication": null,
-      "latestAttempt": null,
-      "measuredAt": null,
-      "packageReadiness": {
-        "status": "missing",
-        "measuredAt": null,
-        "evidence": []
-      },
-      "reasons": [
-        "required-attempt-missing"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "missing",
-      "target": {
-        "cpuBaseline": "x86-64",
-        "flavor": "base-nvidia",
-        "hardwareScope": "generic",
-        "platform": "linux/amd64",
-        "variant": "albacore"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
       "latestAttempt": {
         "evidence": [
           {
@@ -359,30 +335,6 @@
         "flavor": "cosmic-hwe",
         "hardwareScope": "generic",
         "platform": "linux/arm64",
-        "variant": "albacore"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": null,
-      "measuredAt": null,
-      "packageReadiness": {
-        "status": "missing",
-        "measuredAt": null,
-        "evidence": []
-      },
-      "reasons": [
-        "required-attempt-missing"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "missing",
-      "target": {
-        "cpuBaseline": "x86-64",
-        "flavor": "cosmic-nvidia",
-        "hardwareScope": "generic",
-        "platform": "linux/amd64",
         "variant": "albacore"
       }
     },
@@ -549,30 +501,6 @@
     {
       "contractStatus": "missing",
       "lastVerifiedPublication": null,
-      "latestAttempt": null,
-      "measuredAt": null,
-      "packageReadiness": {
-        "status": "missing",
-        "measuredAt": null,
-        "evidence": []
-      },
-      "reasons": [
-        "required-attempt-missing"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "missing",
-      "target": {
-        "cpuBaseline": "x86-64",
-        "flavor": "gnome-nvidia",
-        "hardwareScope": "generic",
-        "platform": "linux/amd64",
-        "variant": "albacore"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
       "latestAttempt": {
         "evidence": [
           {
@@ -733,30 +661,6 @@
     {
       "contractStatus": "missing",
       "lastVerifiedPublication": null,
-      "latestAttempt": null,
-      "measuredAt": null,
-      "packageReadiness": {
-        "status": "missing",
-        "measuredAt": null,
-        "evidence": []
-      },
-      "reasons": [
-        "required-attempt-missing"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "missing",
-      "target": {
-        "cpuBaseline": "x86-64",
-        "flavor": "kde-nvidia",
-        "hardwareScope": "generic",
-        "platform": "linux/amd64",
-        "variant": "albacore"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
       "latestAttempt": {
         "evidence": [
           {
@@ -911,30 +815,6 @@
         "flavor": "niri-hwe",
         "hardwareScope": "generic",
         "platform": "linux/arm64",
-        "variant": "albacore"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": null,
-      "measuredAt": null,
-      "packageReadiness": {
-        "status": "missing",
-        "measuredAt": null,
-        "evidence": []
-      },
-      "reasons": [
-        "required-attempt-missing"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "missing",
-      "target": {
-        "cpuBaseline": "x86-64",
-        "flavor": "niri-nvidia",
-        "hardwareScope": "generic",
-        "platform": "linux/amd64",
         "variant": "albacore"
       }
     },
@@ -1143,30 +1023,6 @@
         "flavor": "xfce-hwe",
         "hardwareScope": "generic",
         "platform": "linux/arm64",
-        "variant": "albacore"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": null,
-      "measuredAt": null,
-      "packageReadiness": {
-        "status": "missing",
-        "measuredAt": null,
-        "evidence": []
-      },
-      "reasons": [
-        "required-attempt-missing"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "missing",
-      "target": {
-        "cpuBaseline": "x86-64",
-        "flavor": "xfce-nvidia",
-        "hardwareScope": "generic",
-        "platform": "linux/amd64",
         "variant": "albacore"
       }
     },
@@ -4904,166 +4760,6 @@
       "latestAttempt": {
         "evidence": [
           {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38045737283/attempts/1"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 1,
-          "runId": 38045737283,
-          "sourceRevision": "1b667cd7fc4a8b9458c3df06fd327461fcd0f4da",
-          "startedAt": "2026-10-10T10:40:45Z",
-          "workflow": ".github/workflows/build-gurnard.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "blocked"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "latest-attempt-blocked"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "blocked",
-      "target": {
-        "cpuBaseline": "x86-64",
-        "flavor": "base",
-        "hardwareScope": "generic",
-        "platform": "linux/amd64",
-        "variant": "gurnard"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38045737283/attempts/1"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 1,
-          "runId": 38045737283,
-          "sourceRevision": "1b667cd7fc4a8b9458c3df06fd327461fcd0f4da",
-          "startedAt": "2026-10-10T10:40:45Z",
-          "workflow": ".github/workflows/build-gurnard.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "blocked"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "latest-attempt-blocked"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "blocked",
-      "target": {
-        "cpuBaseline": "armv8-a",
-        "flavor": "base",
-        "hardwareScope": "generic",
-        "platform": "linux/arm64",
-        "variant": "gurnard"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38045737283/attempts/1"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 1,
-          "runId": 38045737283,
-          "sourceRevision": "1b667cd7fc4a8b9458c3df06fd327461fcd0f4da",
-          "startedAt": "2026-10-10T10:40:45Z",
-          "workflow": ".github/workflows/build-gurnard.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "success"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "package-or-image-contract-blocked"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "blocked",
-      "target": {
-        "cpuBaseline": "x86-64",
-        "flavor": "pantheon",
-        "hardwareScope": "generic",
-        "platform": "linux/amd64",
-        "variant": "gurnard"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38045737283/attempts/1"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 1,
-          "runId": 38045737283,
-          "sourceRevision": "1b667cd7fc4a8b9458c3df06fd327461fcd0f4da",
-          "startedAt": "2026-10-10T10:40:45Z",
-          "workflow": ".github/workflows/build-gurnard.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "success"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "package-or-image-contract-blocked"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "blocked",
-      "target": {
-        "cpuBaseline": "armv8-a",
-        "flavor": "pantheon",
-        "hardwareScope": "generic",
-        "platform": "linux/arm64",
-        "variant": "gurnard"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
             "url": "https://github.com/tuna-os/tunaOS/actions/runs/38014578380/attempts/2"
           }
         ],
@@ -8533,6 +8229,1414 @@
     {
       "contractStatus": "missing",
       "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "blocked"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "latest-attempt-blocked"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "blocked",
+      "target": {
+        "cpuBaseline": "x86-64-v2",
+        "flavor": "base",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64/v2",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "blocked"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "latest-attempt-blocked"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "blocked",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "base",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "failed"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "latest-attempt-failed"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "failed",
+      "target": {
+        "cpuBaseline": "x86-64-v2",
+        "flavor": "cosmic-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64/v2",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "failed"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "latest-attempt-failed"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "failed",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "cosmic-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "failed"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "latest-attempt-failed"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "failed",
+      "target": {
+        "cpuBaseline": "x86-64-v2",
+        "flavor": "cosmic",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64/v2",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "failed"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "latest-attempt-failed"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "failed",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "cosmic",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "success"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "package-or-image-contract-blocked"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "blocked",
+      "target": {
+        "cpuBaseline": "x86-64-v2",
+        "flavor": "gnome-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64/v2",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "missing"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "latest-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "gnome-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "success"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "package-or-image-contract-blocked"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "blocked",
+      "target": {
+        "cpuBaseline": "x86-64-v2",
+        "flavor": "gnome",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64/v2",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "missing"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "latest-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "gnome",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "success"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "package-or-image-contract-blocked"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "blocked",
+      "target": {
+        "cpuBaseline": "x86-64-v2",
+        "flavor": "kde-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64/v2",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "success"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "package-or-image-contract-blocked"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "blocked",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "kde-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "success"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "package-or-image-contract-blocked"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "blocked",
+      "target": {
+        "cpuBaseline": "x86-64-v2",
+        "flavor": "kde",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64/v2",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "success"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "package-or-image-contract-blocked"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "blocked",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "kde",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "blocked"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "latest-attempt-blocked"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "blocked",
+      "target": {
+        "cpuBaseline": "x86-64-v2",
+        "flavor": "niri-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64/v2",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "blocked"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "latest-attempt-blocked"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "blocked",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "niri-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "blocked"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "latest-attempt-blocked"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "blocked",
+      "target": {
+        "cpuBaseline": "x86-64-v2",
+        "flavor": "niri",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64/v2",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "blocked"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "latest-attempt-blocked"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "blocked",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "niri",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v2",
+        "flavor": "tuna",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64/v2",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "tuna",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "success"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "package-or-image-contract-blocked"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "blocked",
+      "target": {
+        "cpuBaseline": "x86-64-v2",
+        "flavor": "xfce-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64/v2",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "missing"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "latest-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "xfce-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "success"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "package-or-image-contract-blocked"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "blocked",
+      "target": {
+        "cpuBaseline": "x86-64-v2",
+        "flavor": "xfce",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64/v2",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": {
+        "evidence": [
+          {
+            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
+          }
+        ],
+        "identity": {
+          "repository": "tuna-os/tunaOS",
+          "runAttempt": 2,
+          "runId": 38029192158,
+          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
+          "startedAt": "2026-10-10T08:29:31Z",
+          "workflow": ".github/workflows/build-yellowfin.yml"
+        },
+        "measuredAt": "2026-10-10T19:43:26Z",
+        "status": "missing"
+      },
+      "measuredAt": null,
+      "packageReadiness": {
+        "evidence": [],
+        "measuredAt": null,
+        "status": "missing"
+      },
+      "reasons": [
+        "latest-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "xfce",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "base",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "base-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "base-nvidia",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "cosmic",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "cosmic-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "cosmic-nvidia",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "gnome",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "gnome-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "gnome-nvidia",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "kde",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "kde-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "kde-nvidia",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "niri",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "niri-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "niri-nvidia",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "tuna",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "xfce",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "xfce-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "xfce-nvidia",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "gnome-x13s",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "bonito"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
       "latestAttempt": null,
       "measuredAt": null,
       "packageReadiness": {
@@ -8548,6 +9652,870 @@
       "status": "missing",
       "target": {
         "cpuBaseline": "x86-64",
+        "flavor": "tuna",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "guppy"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "tuna",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "guppy"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64",
+        "flavor": "tuna",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "hummingbird"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "tuna",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "hummingbird"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64",
+        "flavor": "pantheon",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "marlin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "pantheon",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "marlin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v2",
+        "flavor": "gnome",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64/v2",
+        "variant": "skipjack"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v2",
+        "flavor": "gnome-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64/v2",
+        "variant": "skipjack"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64",
+        "flavor": "base",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "stingray"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "base",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "stingray"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64",
+        "flavor": "cosmic",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "stingray"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "cosmic",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "stingray"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64",
+        "flavor": "gnome",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "stingray"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "gnome",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "stingray"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64",
+        "flavor": "kde",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "stingray"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "kde",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "stingray"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64",
+        "flavor": "tuna",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "stingray"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "tuna",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "stingray"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64",
+        "flavor": "xfce",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "stingray"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "xfce",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "stingray"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64",
+        "flavor": "base",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "wolffish"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "base",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "wolffish"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64",
+        "flavor": "cosmic",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "wolffish"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "cosmic",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "wolffish"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64",
+        "flavor": "gnome",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "wolffish"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "gnome",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "wolffish"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64",
+        "flavor": "kde",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "wolffish"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "kde",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "wolffish"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64",
+        "flavor": "niri",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "wolffish"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "niri",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "wolffish"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64",
+        "flavor": "tuna",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "wolffish"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "tuna",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "wolffish"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64",
+        "flavor": "xfce",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "wolffish"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": false,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "armv8-a",
+        "flavor": "xfce",
+        "hardwareScope": "generic",
+        "platform": "linux/arm64",
+        "variant": "wolffish"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "base",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "base-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
         "flavor": "base-nvidia",
         "hardwareScope": "generic",
         "platform": "linux/amd64",
@@ -8557,160 +10525,24 @@
     {
       "contractStatus": "missing",
       "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "blocked"
-      },
+      "latestAttempt": null,
       "measuredAt": null,
       "packageReadiness": {
-        "evidence": [],
+        "status": "missing",
         "measuredAt": null,
-        "status": "missing"
+        "evidence": []
       },
       "reasons": [
-        "latest-attempt-blocked"
+        "required-attempt-missing"
       ],
       "required": true,
       "scheduled": true,
-      "status": "blocked",
+      "status": "missing",
       "target": {
-        "cpuBaseline": "x86-64-v2",
-        "flavor": "base",
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "cosmic",
         "hardwareScope": "generic",
-        "platform": "linux/amd64/v2",
-        "variant": "yellowfin"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "blocked"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "latest-attempt-blocked"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "blocked",
-      "target": {
-        "cpuBaseline": "armv8-a",
-        "flavor": "base",
-        "hardwareScope": "generic",
-        "platform": "linux/arm64",
-        "variant": "yellowfin"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "failed"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "latest-attempt-failed"
-      ],
-      "required": true,
-      "scheduled": false,
-      "status": "failed",
-      "target": {
-        "cpuBaseline": "x86-64-v2",
-        "flavor": "cosmic-hwe",
-        "hardwareScope": "generic",
-        "platform": "linux/amd64/v2",
-        "variant": "yellowfin"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "failed"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "latest-attempt-failed"
-      ],
-      "required": true,
-      "scheduled": false,
-      "status": "failed",
-      "target": {
-        "cpuBaseline": "armv8-a",
-        "flavor": "cosmic-hwe",
-        "hardwareScope": "generic",
-        "platform": "linux/arm64",
+        "platform": "linux/amd64",
         "variant": "yellowfin"
       }
     },
@@ -8731,7 +10563,31 @@
       "scheduled": true,
       "status": "missing",
       "target": {
-        "cpuBaseline": "x86-64",
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "cosmic-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
         "flavor": "cosmic-nvidia",
         "hardwareScope": "generic",
         "platform": "linux/amd64",
@@ -8741,160 +10597,24 @@
     {
       "contractStatus": "missing",
       "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "failed"
-      },
+      "latestAttempt": null,
       "measuredAt": null,
       "packageReadiness": {
-        "evidence": [],
+        "status": "missing",
         "measuredAt": null,
-        "status": "missing"
+        "evidence": []
       },
       "reasons": [
-        "latest-attempt-failed"
-      ],
-      "required": true,
-      "scheduled": false,
-      "status": "failed",
-      "target": {
-        "cpuBaseline": "x86-64-v2",
-        "flavor": "cosmic",
-        "hardwareScope": "generic",
-        "platform": "linux/amd64/v2",
-        "variant": "yellowfin"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "failed"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "latest-attempt-failed"
-      ],
-      "required": true,
-      "scheduled": false,
-      "status": "failed",
-      "target": {
-        "cpuBaseline": "armv8-a",
-        "flavor": "cosmic",
-        "hardwareScope": "generic",
-        "platform": "linux/arm64",
-        "variant": "yellowfin"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "success"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "package-or-image-contract-blocked"
+        "required-attempt-missing"
       ],
       "required": true,
       "scheduled": true,
-      "status": "blocked",
-      "target": {
-        "cpuBaseline": "x86-64-v2",
-        "flavor": "gnome-hwe",
-        "hardwareScope": "generic",
-        "platform": "linux/amd64/v2",
-        "variant": "yellowfin"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "missing"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "latest-attempt-missing"
-      ],
-      "required": true,
-      "scheduled": false,
       "status": "missing",
       "target": {
-        "cpuBaseline": "armv8-a",
-        "flavor": "gnome-hwe",
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "gnome",
         "hardwareScope": "generic",
-        "platform": "linux/arm64",
+        "platform": "linux/amd64",
         "variant": "yellowfin"
       }
     },
@@ -8915,7 +10635,31 @@
       "scheduled": true,
       "status": "missing",
       "target": {
-        "cpuBaseline": "x86-64",
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "gnome-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
         "flavor": "gnome-nvidia",
         "hardwareScope": "generic",
         "platform": "linux/amd64",
@@ -8925,160 +10669,24 @@
     {
       "contractStatus": "missing",
       "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "success"
-      },
+      "latestAttempt": null,
       "measuredAt": null,
       "packageReadiness": {
-        "evidence": [],
+        "status": "missing",
         "measuredAt": null,
-        "status": "missing"
+        "evidence": []
       },
       "reasons": [
-        "package-or-image-contract-blocked"
+        "required-attempt-missing"
       ],
       "required": true,
       "scheduled": true,
-      "status": "blocked",
-      "target": {
-        "cpuBaseline": "x86-64-v2",
-        "flavor": "gnome",
-        "hardwareScope": "generic",
-        "platform": "linux/amd64/v2",
-        "variant": "yellowfin"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "missing"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "latest-attempt-missing"
-      ],
-      "required": true,
-      "scheduled": false,
       "status": "missing",
       "target": {
-        "cpuBaseline": "armv8-a",
-        "flavor": "gnome",
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "kde",
         "hardwareScope": "generic",
-        "platform": "linux/arm64",
-        "variant": "yellowfin"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "success"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "package-or-image-contract-blocked"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "blocked",
-      "target": {
-        "cpuBaseline": "x86-64-v2",
-        "flavor": "kde-hwe",
-        "hardwareScope": "generic",
-        "platform": "linux/amd64/v2",
-        "variant": "yellowfin"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "success"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "package-or-image-contract-blocked"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "blocked",
-      "target": {
-        "cpuBaseline": "armv8-a",
-        "flavor": "kde-hwe",
-        "hardwareScope": "generic",
-        "platform": "linux/arm64",
+        "platform": "linux/amd64",
         "variant": "yellowfin"
       }
     },
@@ -9099,7 +10707,31 @@
       "scheduled": true,
       "status": "missing",
       "target": {
-        "cpuBaseline": "x86-64",
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "kde-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
         "flavor": "kde-nvidia",
         "hardwareScope": "generic",
         "platform": "linux/amd64",
@@ -9109,160 +10741,24 @@
     {
       "contractStatus": "missing",
       "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "success"
-      },
+      "latestAttempt": null,
       "measuredAt": null,
       "packageReadiness": {
-        "evidence": [],
+        "status": "missing",
         "measuredAt": null,
-        "status": "missing"
+        "evidence": []
       },
       "reasons": [
-        "package-or-image-contract-blocked"
+        "required-attempt-missing"
       ],
       "required": true,
       "scheduled": true,
-      "status": "blocked",
+      "status": "missing",
       "target": {
-        "cpuBaseline": "x86-64-v2",
-        "flavor": "kde",
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "niri",
         "hardwareScope": "generic",
-        "platform": "linux/amd64/v2",
-        "variant": "yellowfin"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "success"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "package-or-image-contract-blocked"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "blocked",
-      "target": {
-        "cpuBaseline": "armv8-a",
-        "flavor": "kde",
-        "hardwareScope": "generic",
-        "platform": "linux/arm64",
-        "variant": "yellowfin"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "blocked"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "latest-attempt-blocked"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "blocked",
-      "target": {
-        "cpuBaseline": "x86-64-v2",
-        "flavor": "niri-hwe",
-        "hardwareScope": "generic",
-        "platform": "linux/amd64/v2",
-        "variant": "yellowfin"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "blocked"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "latest-attempt-blocked"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "blocked",
-      "target": {
-        "cpuBaseline": "armv8-a",
-        "flavor": "niri-hwe",
-        "hardwareScope": "generic",
-        "platform": "linux/arm64",
+        "platform": "linux/amd64",
         "variant": "yellowfin"
       }
     },
@@ -9283,7 +10779,31 @@
       "scheduled": true,
       "status": "missing",
       "target": {
-        "cpuBaseline": "x86-64",
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "niri-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
         "flavor": "niri-nvidia",
         "hardwareScope": "generic",
         "platform": "linux/amd64",
@@ -9293,86 +10813,6 @@
     {
       "contractStatus": "missing",
       "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "blocked"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "latest-attempt-blocked"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "blocked",
-      "target": {
-        "cpuBaseline": "x86-64-v2",
-        "flavor": "niri",
-        "hardwareScope": "generic",
-        "platform": "linux/amd64/v2",
-        "variant": "yellowfin"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "blocked"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "latest-attempt-blocked"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "blocked",
-      "target": {
-        "cpuBaseline": "armv8-a",
-        "flavor": "niri",
-        "hardwareScope": "generic",
-        "platform": "linux/arm64",
-        "variant": "yellowfin"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
       "latestAttempt": null,
       "measuredAt": null,
       "packageReadiness": {
@@ -9384,139 +10824,11 @@
         "required-attempt-missing"
       ],
       "required": true,
-      "scheduled": false,
+      "scheduled": true,
       "status": "missing",
       "target": {
-        "cpuBaseline": "x86-64-v2",
+        "cpuBaseline": "x86-64-v3",
         "flavor": "tuna",
-        "hardwareScope": "generic",
-        "platform": "linux/amd64/v2",
-        "variant": "yellowfin"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": null,
-      "measuredAt": null,
-      "packageReadiness": {
-        "status": "missing",
-        "measuredAt": null,
-        "evidence": []
-      },
-      "reasons": [
-        "required-attempt-missing"
-      ],
-      "required": true,
-      "scheduled": false,
-      "status": "missing",
-      "target": {
-        "cpuBaseline": "armv8-a",
-        "flavor": "tuna",
-        "hardwareScope": "generic",
-        "platform": "linux/arm64",
-        "variant": "yellowfin"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "success"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "package-or-image-contract-blocked"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "blocked",
-      "target": {
-        "cpuBaseline": "x86-64-v2",
-        "flavor": "xfce-hwe",
-        "hardwareScope": "generic",
-        "platform": "linux/amd64/v2",
-        "variant": "yellowfin"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "missing"
-      },
-      "measuredAt": null,
-      "packageReadiness": {
-        "evidence": [],
-        "measuredAt": null,
-        "status": "missing"
-      },
-      "reasons": [
-        "latest-attempt-missing"
-      ],
-      "required": true,
-      "scheduled": false,
-      "status": "missing",
-      "target": {
-        "cpuBaseline": "armv8-a",
-        "flavor": "xfce-hwe",
-        "hardwareScope": "generic",
-        "platform": "linux/arm64",
-        "variant": "yellowfin"
-      }
-    },
-    {
-      "contractStatus": "missing",
-      "lastVerifiedPublication": null,
-      "latestAttempt": null,
-      "measuredAt": null,
-      "packageReadiness": {
-        "status": "missing",
-        "measuredAt": null,
-        "evidence": []
-      },
-      "reasons": [
-        "required-attempt-missing"
-      ],
-      "required": true,
-      "scheduled": true,
-      "status": "missing",
-      "target": {
-        "cpuBaseline": "x86-64",
-        "flavor": "xfce-nvidia",
         "hardwareScope": "generic",
         "platform": "linux/amd64",
         "variant": "yellowfin"
@@ -9525,80 +10837,72 @@
     {
       "contractStatus": "missing",
       "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "success"
-      },
+      "latestAttempt": null,
       "measuredAt": null,
       "packageReadiness": {
-        "evidence": [],
+        "status": "missing",
         "measuredAt": null,
-        "status": "missing"
+        "evidence": []
       },
       "reasons": [
-        "package-or-image-contract-blocked"
+        "required-attempt-missing"
       ],
       "required": true,
       "scheduled": true,
-      "status": "blocked",
+      "status": "missing",
       "target": {
-        "cpuBaseline": "x86-64-v2",
+        "cpuBaseline": "x86-64-v3",
         "flavor": "xfce",
         "hardwareScope": "generic",
-        "platform": "linux/amd64/v2",
+        "platform": "linux/amd64",
         "variant": "yellowfin"
       }
     },
     {
       "contractStatus": "missing",
       "lastVerifiedPublication": null,
-      "latestAttempt": {
-        "evidence": [
-          {
-            "url": "https://github.com/tuna-os/tunaOS/actions/runs/38029192158/attempts/2"
-          }
-        ],
-        "identity": {
-          "repository": "tuna-os/tunaOS",
-          "runAttempt": 2,
-          "runId": 38029192158,
-          "sourceRevision": "7009976bcb9c6afc790a7107d8919160cd2522fc",
-          "startedAt": "2026-10-10T08:29:31Z",
-          "workflow": ".github/workflows/build-yellowfin.yml"
-        },
-        "measuredAt": "2026-10-10T19:43:26Z",
-        "status": "missing"
-      },
+      "latestAttempt": null,
       "measuredAt": null,
       "packageReadiness": {
-        "evidence": [],
+        "status": "missing",
         "measuredAt": null,
-        "status": "missing"
+        "evidence": []
       },
       "reasons": [
-        "latest-attempt-missing"
+        "required-attempt-missing"
       ],
       "required": true,
-      "scheduled": false,
+      "scheduled": true,
       "status": "missing",
       "target": {
-        "cpuBaseline": "armv8-a",
-        "flavor": "xfce",
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "xfce-hwe",
         "hardwareScope": "generic",
-        "platform": "linux/arm64",
+        "platform": "linux/amd64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "xfce-nvidia",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
         "variant": "yellowfin"
       }
     }

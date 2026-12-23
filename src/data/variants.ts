@@ -566,6 +566,8 @@ export const VARIANTS: Variant[] = VARIANT_METADATA.map(variant => {
   const platforms = requiredVariantPlatforms(variant.id) as Variant['platforms'];
   // Redfin is local-only and has no public required target declaration.
   if (!platforms.length && variant.localBuildOnly) platforms.push('amd64');
+  // Gurnard is retired: no required targets, but its old tags cover both.
+  if (!platforms.length && variant.id === 'gurnard') platforms.push('amd64', 'arm64');
   return {...variant, platforms, stats: [
     ...variant.stats.filter(stat => !['Arch', 'Microarch'].includes(stat.label)),
     {label: 'Arch', value: architectureSummary(platforms)},
