@@ -128,15 +128,16 @@ jobs:
           git clone --depth 1 --branch main \
             https://github.com/tuna-os/docs.git \
             index-repo
-          for dir in artifacts/oci-*/; do
-            app=$(basename "$dir")
-            app=${app#oci-}
-            python3 .github/scripts/update-index.py \
-              --oci-dir "${dir}" \
-              --index-file index-repo/static/flatpak/index/static \
-              --repo-name "tuna-os/${app}" \
-              --tags latest
-          done
+
+      # One step for each app in the build matrix: a step cannot loop over an
+      # action. flatpak-publication.test.mjs fails if an app has no step.
+      - name: Update candidate index for tavern
+        uses: tuna-os/.github/.github/actions/update-flatpak-index@main
+        with:
+          oci-dir: artifacts/oci-tavern
+          index-file: index-repo/static/flatpak/index/static
+          repo-name: tuna-os/tavern
+          tags: latest
 
       # Check the mutated clone, including the icon enrichment used by the
       # site build, before changing registry tags or publishing the index.

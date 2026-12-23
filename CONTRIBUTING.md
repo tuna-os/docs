@@ -108,14 +108,15 @@ this repository owns `docs/tunaos/building.md`, while the sync copies
 that directory's `index.md` from its source. See [`AGENTS.md`](./AGENTS.md) for
 the sync rules and more detail about these mixed directories.
 
-### Vendored Flatpak index script
+### Flatpak index script
 
-`.github/scripts/update-index.py` is a vendored copy of the canonical script
-in [`tuna-os/flatpak-index`](https://github.com/tuna-os/flatpak-index).
-Do not edit the copy here. Make changes in the source repository instead.
-The two copies have drifted before, and no check confirms that they match.
-For fixes that must apply to both copies, open an issue in
-[`tuna-os/flatpak-index`](https://github.com/tuna-os/flatpak-index/issues).
+This repository has no copy of `update-index.py`. `build-flatpaks.yml` runs it
+through the shared
+[`update-flatpak-index` action](https://github.com/tuna-os/.github/tree/main/.github/actions/update-flatpak-index).
+The canonical script is in
+[`tuna-os/flatpak-index`](https://github.com/tuna-os/flatpak-index).
+Report script problems in
+[its issues](https://github.com/tuna-os/flatpak-index/issues).
 
 ## Validation
 

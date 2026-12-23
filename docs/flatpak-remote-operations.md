@@ -50,7 +50,7 @@ This repository also has a [central builder](https://github.com/tuna-os/docs/blo
 We retired it: it no longer runs on a schedule, only on manual dispatch, to
 repair an existing entry. Its matrix selects the
 apps and source branches. It builds OCI artifacts, uploads them to GHCR,
-and uses this repository's `.github/scripts/update-index.py` to update the
+and uses the shared `update-flatpak-index` action to update the
 production index.
 
 The publish job validates the candidate index before it changes GHCR or the
@@ -101,11 +101,13 @@ must resolve missing secrets or account permissions.
 ### Review the candidate index
 
 Work on a branch based on current docs `main`. To generate an entry from
-a local OCI export, replace the example path and registry repository below.
+a local OCI export, clone `tuna-os/.github` beside this checkout as
+`../tuna-os-github`. Then replace the example path and registry repository below.
 Use the artifact and image you intend to publish:
 
 ```bash
-python3 .github/scripts/update-index.py \
+git clone https://github.com/tuna-os/.github ../tuna-os-github
+python3 ../tuna-os-github/.github/actions/update-flatpak-index/update-index.py \
   --oci-dir /path/to/app.oci \
   --index-file static/flatpak/index/static \
   --repo-name tuna-os/example \
@@ -236,39 +238,23 @@ docs commit, workflow run URLs, and failed check output in the incident.
 
 ## Maintain the index tooling
 
-This repository vendors `.github/scripts/update-index.py` from
-`tuna-os/flatpak-index/scripts/update-index.py`. Do not assume the copies
-match. The shared [update-flatpak-index action](https://github.com/tuna-os/.github/tree/main/.github/actions/update-flatpak-index)
-also contains a copy. The [weekly drift workflow](https://github.com/tuna-os/.github/blob/main/.github/workflows/flatpak-tooling-drift-check.yml)
-uses flatpak-index as canonical, checks the action copy, and includes docs
-in its publisher list. Check that workflow's current coverage and results
-when you change tooling. Some
-repository notes describe the previous coverage.
+This repository has no copy of `update-index.py`. The canonical script is
+`tuna-os/flatpak-index/scripts/update-index.py`. The central builder runs the
+copy in the shared [update-flatpak-index action](https://github.com/tuna-os/.github/tree/main/.github/actions/update-flatpak-index).
+The two can differ. The [drift workflow](https://github.com/tuna-os/.github/blob/main/.github/workflows/flatpak-tooling-drift-check.yml)
+compares them when it is enabled. Check its latest run before you rely on it.
 
-Before you sync the vendored file, fetch the companion repository's current
-`main` and compare the files:
-
-```bash
-git -C ../flatpak-index fetch origin main
-git -C ../flatpak-index show origin/main:scripts/update-index.py > /tmp/tuna-update-index.py
-diff -u /tmp/tuna-update-index.py .github/scripts/update-index.py
-```
-
-Review differences before you copy the file. Port any needed local fixes to the source
-and coordinate the action copy and affected application publishers. Preserve
+Make script changes in flatpak-index, then update the action copy. Preserve
 both label prefixes and replacement by architecture **and Flatpak ref** so
-apps that share a registry repository do not erase each other. A byte comparison
-can flag a change to the script description as well as its behavior. Inspect both.
+apps that share a registry repository do not erase each other.
 
-For a reviewed sync, run the docs Python tests (needs `pytest`):
+To add an app to the central builder's matrix, also add an
+`update-flatpak-index` step for it to the publish job. Then run the
+publication test:
 
 ```bash
-python3 -m pytest .github/scripts/tests
-just preflight
-just build
+node scripts/__tests__/flatpak-publication.test.mjs
 ```
 
-If the canonical script changes, also run its upstream unittest and Ruff
-checks as described in flatpak-index's contributor instructions. New
-publishers should prefer the shared tooling. A migration must update the
-workflow caller before it deletes its vendored script.
+If the canonical script changes, run its upstream unittest and Ruff
+checks as described in flatpak-index's contributor instructions.
