@@ -12,11 +12,7 @@
 import {strict as assert} from 'node:assert';
 import {test} from 'node:test';
 import {fixRelativeLinks, sanitizeHtml, transformSubpage} from '../lib/org-doc-transform.mjs';
-
-const SEED = Number(process.env.FUZZ_SEED ?? 1020);
-const RUNS = Number(process.env.FUZZ_RUNS ?? 5000);
-const MAX_TOKENS = 40;
-const MAX_GROUPS = 3;
+import {fuzzTokens} from './lib/fuzz.mjs';
 
 // Each input mixes tokens from a few groups. Tokens picked evenly from one long
 // list almost never meet the partner they need, such as a comment's two ends.
@@ -34,32 +30,7 @@ const TOKEN_GROUPS = [
   ['{', '}', '\\', '&lt;', '|', '*', '$1', '$&', '\0', 'é', '🐟', '\ud800'],
 ];
 
-// mulberry32: a small generator whose whole state is one 32-bit seed.
-function prng(seed) {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
-  };
-}
-
-function fuzz(check) {
-  const random = prng(SEED);
-  const below = (n) => Math.floor(random() * n);
-  for (let run = 0; run < RUNS; run++) {
-    const pick = (list) => list[below(list.length)];
-    const tokens = Array.from({length: 1 + below(MAX_GROUPS)}, () => pick(TOKEN_GROUPS)).flat();
-    const input = Array.from({length: 1 + below(MAX_TOKENS)}, () => pick(tokens)).join('');
-    try {
-      check(input);
-    } catch (cause) {
-      throw new Error(`seed ${SEED}, run ${run}, input ${JSON.stringify(input)}: ${cause.message}`, {cause});
-    }
-  }
-}
+const fuzz = (check) => fuzzTokens(TOKEN_GROUPS, check);
 
 test('sanitizeHtml never throws and is idempotent', () => {
   fuzz((input) => {
