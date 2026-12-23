@@ -38,8 +38,10 @@ function command(executable, args, cwd, env = process.env) {
   return result;
 }
 
+// The fixture remote is a bare repository. Allow it even when the host sets
+// safe.bareRepository=explicit.
 function git(cwd, ...args) {
-  const result = command(realGit, args, cwd);
+  const result = command(realGit, ['-c', 'safe.bareRepository=all', ...args], cwd);
   assert.equal(result.status, 0, result.stderr);
   return result.stdout.trim();
 }
