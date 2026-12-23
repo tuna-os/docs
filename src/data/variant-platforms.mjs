@@ -33,6 +33,8 @@ export const FLAVOR_ROW_ALLOWLIST = new Map([
   ['flounder:cosmic', 'The tag still resolves, but upstream removed COSMIC: Debian has no COSMIC packages and the apt source is Ubuntu-only (tunaOS#964).'],
   ['flounder:niri', 'The tag still resolves, but upstream removed niri: the published image had no compositor (tunaOS#915).'],
   ['marlin:pantheon', 'Pantheon moved from Gurnard to Marlin on 2026-12-04 and the tag still resolves; the pinned contract does not list it yet.'],
+  ['guppy:tuna', 'The tag resolves on ghcr.io; the pinned contract does not list it yet.'],
+  ['hummingbird:tuna', 'The tag resolves on ghcr.io; the pinned contract does not list it yet.'],
 ]);
 export function flavorRowAllowReason(id, tag) {
   return FLAVOR_ROW_ALLOWLIST.get(`${id}:${tag}`) ?? FLAVOR_ROW_ALLOWLIST.get(`${id}:*`) ?? null;
