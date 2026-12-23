@@ -98,7 +98,7 @@ black screen. Most other desktops started in our hosted tests without a GPU.
 - AMD Radeon cards (with AMDGPU drivers)
 
 #### For NVIDIA Variant
-- **NVIDIA GPU recommended** (GTX 1060 or newer)
+- **NVIDIA GPU**: GeForce GTX 16 series, RTX 20 series or newer. See [GPU compatibility](./gpu-cuda-setup-guide.md#gpu-compatibility)
 - CUDA support for AI/ML applications
 - Minimum 4 GB VRAM for graphics work
 - 8 GB+ VRAM recommended for AI/ML

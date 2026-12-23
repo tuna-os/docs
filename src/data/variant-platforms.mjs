@@ -56,7 +56,6 @@ export const PAGE_IMAGE_ALLOWLIST = new Map([
   ['albacore:latest', 'Generic example in the layering and verification guides; the contract lists only desktop tags. Not checked against the registry.'],
   ['bonito:latest', 'Generic example in the school lab guide; the contract lists only desktop tags. Not checked against the registry.'],
   ['yellowfin:latest', 'Generic example in the public library guide; the contract lists only desktop tags. Not checked against the registry.'],
-  ['yellowfin:gnome-nvidia-hwe', 'Example of the combined suffix in the FAQ and the GPU guide; the contract does not list it. Not checked against the registry.'],
 ]);
 const publishedImages = new Set(
   coverage.targets.map(row => `${row.publication.repository}:${row.publication.tag}`),

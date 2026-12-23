@@ -136,9 +136,8 @@ desktop × architecture matrix.
 | --- | --- |
 | `-hwe` | Hardware Enablement: newer kernel for newer hardware |
 | `-nvidia` | NVIDIA drivers + CUDA for GPU/AI workloads |
-| `-nvidia-hwe` | NVIDIA/CUDA on the HWE kernel |
 
-Example: `ghcr.io/tuna-os/yellowfin:gnome-nvidia-hwe`
+Example: `ghcr.io/tuna-os/yellowfin:gnome-nvidia`
 
 > The `-nvidia` suffix replaced the legacy `-gdx` suffix. The `-gdx` tags no
 > longer exist.
