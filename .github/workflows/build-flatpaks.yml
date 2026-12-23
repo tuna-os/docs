@@ -132,7 +132,7 @@ jobs:
       # One step for each app in the build matrix: a step cannot loop over an
       # action. flatpak-publication.test.mjs fails if an app has no step.
       - name: Update candidate index for tavern
-        uses: tuna-os/.github/.github/actions/update-flatpak-index@main
+        uses: tuna-os/.github/.github/actions/update-flatpak-index@6c76230bdd69e19634d9c74d5e3edbd8eacadd9f # main
         with:
           oci-dir: artifacts/oci-tavern
           index-file: index-repo/static/flatpak/index/static

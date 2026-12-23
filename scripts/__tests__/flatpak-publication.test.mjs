@@ -13,11 +13,11 @@ import {fileURLToPath} from 'node:url';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const workflow = readFileSync(join(repo, '.github/workflows/build-flatpaks.yml'), 'utf8');
-const indexAction = 'tuna-os/.github/.github/actions/update-flatpak-index@main';
+const indexAction = 'tuna-os/.github/.github/actions/update-flatpak-index';
 // Read literal run blocks, working-directory values and index action inputs
 // without a YAML package.
 const steps = workflow.slice(workflow.indexOf('\n  publish:')).split(/(?=^      - )/m)
-  .filter(step => /^        run: \|$/m.test(step) || step.includes(`uses: ${indexAction}`))
+  .filter(step => /^        run: \|$/m.test(step) || step.includes(`uses: ${indexAction}@`))
   .map(step => ({
     cwd: step.match(/^        working-directory: (.+)$/m)?.[1] ?? '.',
     run: step.match(/^        run: \|\n((?:^          .*\n|^\n)+)/m)?.[1]
@@ -200,6 +200,14 @@ test('each built app has one shared index action step', () => {
     'repo-name': `tuna-os/${name}`,
     tags: 'latest',
   })));
+});
+
+// The publish job has packages: write and reads the deploy key.
+test('the publish job pins the shared index action to a full commit SHA', () => {
+  const refs = [...workflow.slice(workflow.indexOf('\n  publish:')).matchAll(/uses: tuna-os\/\S+@(\S+)/g)]
+    .map(([, ref]) => ref);
+  assert.equal(refs.length, indexSteps.length, 'read each shared action reference');
+  for (const ref of refs) assert.match(ref, /^[0-9a-f]{40}$/);
 });
 
 test('valid candidates publish each separate OCI layout and the enriched index', () => {
