@@ -34,12 +34,19 @@ const imageTag = image => image.split(':').at(-1) ?? '';
 
 assert.equal(coverage.targets.length, pin.requiredCount, 'coverage copy must match the reviewed pin');
 for (const variant of variants) {
-  const expected = ['albacore', 'yellowfin'].includes(variant) ? ['amd64', 'amd64-v2', 'arm64'] : ['amd64', 'arm64'];
+  const expected = ['albacore', 'yellowfin', 'skipjack'].includes(variant) ? ['amd64', 'amd64-v2', 'arm64'] : ['amd64', 'arm64'];
   assert.deepEqual(requiredVariantPlatforms(variant), expected, `${variant} must display exact required platforms`);
 }
 assert.equal(requiredVariantPlatforms('redfin').length, 0, 'local-only variant has no fabricated public target');
 assert.equal(architectureSummary(requiredVariantPlatforms('albacore')), 'AMD64 · AMD64 (x86-64-v2) · ARM64');
 assert.equal(architectureSummary(requiredVariantPlatforms('marlin')), 'AMD64 · ARM64');
+// Gurnard is retired, so the contract has no targets for it. Its old tags still resolve.
+assert.deepEqual(requiredVariantPlatforms('gurnard'), [], 'the contract no longer lists the retired variant');
+assert.equal(
+  VARIANTS.find(variant => variant.id === 'gurnard')?.stats.find(stat => stat.label === 'Arch')?.value,
+  'AMD64 · ARM64',
+  'a retired variant keeps its architecture label',
+);
 
 for (const tag of ['gnome', 'xfce', 'tuna', 'kde-nvidia', 'xfce-nvidia']) {
   assert.ok(

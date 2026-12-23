@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {
   architectureSummary,
+  baseShipsV2,
   flavorRowAllowReason,
   publishedFlavorTags,
   requiredVariantPlatforms,
@@ -16,6 +17,15 @@ describe('variant platform contract', () => {
   it('gives nothing for an unknown variant', () => {
     expect(requiredVariantPlatforms('no-such-fish')).toEqual([]);
     expect(publishedFlavorTags('no-such-fish')).toEqual([]);
+  });
+
+  it.each([
+    ['albacore', true],
+    ['yellowfin', true],
+    ['skipjack', false],
+    ['gurnard', false],
+  ])('knows if the base image of %s has an x86-64-v2 build', (id, expected) => {
+    expect(baseShipsV2(id)).toBe(expected);
   });
 
   it('names each architecture for a reader', () => {
