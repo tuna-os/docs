@@ -56,7 +56,7 @@ just preflight
 just build
 ```
 
-`just preflight` checks types, prose, code, install commands, and tests.
+`just preflight` checks types, prose, code, install commands, sidebar coverage, and tests.
 `just build` creates the production site in `build/`.
 
 ### Opening an Issue
