@@ -164,14 +164,18 @@ findings and fails when the total exceeds
 To see findings with the same version and file selection as CI, run:
 
 ```bash
-markdownlint 'docs/**/*.md' '*.md' --ignore docs/docs/tacklebox
+ignores=(--ignore docs/docs/tacklebox)
+while IFS= read -r tree; do ignores+=(--ignore "$tree"); done < <(node scripts/synced-trees.mjs)
+markdownlint 'docs/**/*.md' '*.md' "${ignores[@]}"
 ```
 
 This command exits with a failure if it finds any violations, including
 existing ones within the budget. To compare the total with the CI budget:
 
 ```bash
-markdownlint 'docs/**/*.md' '*.md' --ignore docs/docs/tacklebox > /tmp/tunaos-markdownlint.out 2>&1
+ignores=(--ignore docs/docs/tacklebox)
+while IFS= read -r tree; do ignores+=(--ignore "$tree"); done < <(node scripts/synced-trees.mjs)
+markdownlint 'docs/**/*.md' '*.md' "${ignores[@]}" > /tmp/tunaos-markdownlint.out 2>&1
 # Continue here even if markdownlint exits with a failure.
 grep -c ' error ' /tmp/tunaos-markdownlint.out
 cat .markdownlint-budget
