@@ -1,11 +1,17 @@
 ---
 sidebar_position: 1
-sidebar_label: "protota"
-title: "protota"
+sidebar_label: "Protota"
+title: "Protota"
 hide_title: true
 
-status: unknown
+status: archived
 ---
+
+:::caution[Archived]
+
+The `tuna-os/protota` repository is **archived**.
+This page is kept for historical reference only.
+:::
 
 A mockup tool for Adwaita app UIs that obeys the GNOME HIG.
 

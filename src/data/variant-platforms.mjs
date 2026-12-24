@@ -4,6 +4,13 @@ const aliases = {'linux/amd64': 'amd64', 'linux/amd64/v2': 'amd64-v2', 'linux/ar
 export function requiredVariantPlatforms(id) {
   return [...new Set(coverage.targets.filter(row => row.target.variant === id).map(row => aliases[row.target.platform]))].sort();
 }
+// True when the variant's plain `base` image has an x86-64-v2 build. A variant
+// can ship v2 for some desktops only (Skipjack GNOME); that is not enough to
+// make v2 the default for all its images.
+export function baseShipsV2(id) {
+  return coverage.targets.some(({target}) =>
+    target.variant === id && target.flavor === 'base' && target.platform === 'linux/amd64/v2');
+}
 // The published image tags of one variant in the same reviewed contract.
 // variants.ts keeps display names and notes; this decides which image rows
 // the site may claim, so a new upstream flavor cannot be missed silently.
@@ -15,11 +22,12 @@ export function publishedFlavorTags(id) {
   )].sort();
 }
 // Flavor rows the contract does not publish, kept on purpose. The key is
-// `<variant id>:<tag>`; `<variant id>:*` covers a whole local-only variant.
+// `<variant id>:<tag>`; `<variant id>:*` covers a whole local-only or retired variant.
 // scripts/__tests__/variant-platforms.test.mjs fails on any other row, so
 // every exception carries its reason here.
 export const FLAVOR_ROW_ALLOWLIST = new Map([
   ['redfin:*', 'Local build only: RHEL terms allow no public ghcr target, so these rows use local/ refs.'],
+  ['gurnard:*', 'Retired on 2026-12-04: the old tags still resolve, but there are no new builds.'],
   ['flounder-sid:gnome', 'Legacy repository name; the contract publishes ghcr.io/tuna-os/flounder:gnome-sid.'],
   ['flounder-sid:kde', 'Legacy repository name; the contract publishes ghcr.io/tuna-os/flounder:kde-sid.'],
   ['flounder-sid:cosmic', 'Legacy repository name; the contract publishes ghcr.io/tuna-os/flounder:cosmic-sid.'],
@@ -32,23 +40,22 @@ export const FLAVOR_ROW_ALLOWLIST = new Map([
   ['flounder:gnome', 'The tag still resolves, but upstream turned the build off: Debian 13 GNOME cannot meet the GNOME 50 floor (tuna-os/tunaos-packages#687).'],
   ['flounder:cosmic', 'The tag still resolves, but upstream removed COSMIC: Debian has no COSMIC packages and the apt source is Ubuntu-only (tunaOS#964).'],
   ['flounder:niri', 'The tag still resolves, but upstream removed niri: the published image had no compositor (tunaOS#915).'],
-  ['marlin:pantheon', 'Pantheon moved from Gurnard to Marlin on 2026-12-04 and the tag still resolves; the pinned contract does not list it yet.'],
 ]);
 export function flavorRowAllowReason(id, tag) {
   return FLAVOR_ROW_ALLOWLIST.get(`${id}:${tag}`) ?? FLAVOR_ROW_ALLOWLIST.get(`${id}:*`) ?? null;
 }
 // Images that pages name outside the flavor rows and that the contract does
 // not publish. The key is `<repository>:<tag>`; `<repository>:*` covers a
-// project that is not a TunaOS variant and so is never in the contract.
+// project that is not a TunaOS variant, or a retired variant.
 export const PAGE_IMAGE_ALLOWLIST = new Map([
   ['brussels:*', 'Sibling project with its own build; not a TunaOS variant.'],
   ['tromso:*', 'Sibling project with its own build; not a TunaOS variant.'],
   ['xfce-linux:*', 'Repository name of the Brussels sibling project; not a TunaOS variant.'],
   ['ohio:*', 'Separate project with its own build; not a TunaOS variant.'],
+  ['gurnard:*', 'Retired on 2026-12-04: the old tags still resolve, but there are no new builds.'],
   ['albacore:latest', 'Generic example in the layering and verification guides; the contract lists only desktop tags. Not checked against the registry.'],
   ['bonito:latest', 'Generic example in the school lab guide; the contract lists only desktop tags. Not checked against the registry.'],
   ['yellowfin:latest', 'Generic example in the public library guide; the contract lists only desktop tags. Not checked against the registry.'],
-  ['yellowfin:gnome-nvidia-hwe', 'Example of the combined suffix in the FAQ and the GPU guide; the contract does not list it. Not checked against the registry.'],
 ]);
 const publishedImages = new Set(
   coverage.targets.map(row => `${row.publication.repository}:${row.publication.tag}`),

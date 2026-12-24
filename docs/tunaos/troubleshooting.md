@@ -1,9 +1,10 @@
 ---
 sidebar_position: 9
-title: "troubleshooting"
+title: "Build problems"
 ---
 
-Common build and runtime issues, their causes, and solutions.
+Common problems when you build TunaOS images and ISOs. For problems on an
+installed system, see [Troubleshooting](../troubleshooting.md).
 
 ## Build Failures
 
@@ -123,65 +124,6 @@ cd tacklebox && go build -o tacklebox ./cmd/tacklebox
 1. Verify the ISO boots in a VM first (`just demo-iso yellowfin gnome`)
 2. Check that your hardware supports UEFI boot (no legacy BIOS support)
 3. Ensure secure boot is configured or keys are enrolled (see [Secure Boot & UEFI Guide](../secure-boot.md))
-
-## Runtime Issues
-
-### Desktop fails to start
-
-**Symptoms:** Boot succeeds but desktop environment doesn't launch.
-
-**Diagnosis:**
-```bash
-# Check display manager status
-systemctl status gdm   # GNOME
-systemctl status sddm  # KDE
-
-# Check for failed services
-systemctl --failed
-
-# View journal
-journalctl -b -p err
-```
-
-### Flatpak apps not available
-
-**Symptoms:** Flatpak commands fail or apps are missing.
-
-**Solutions:**
-```bash
-# Verify Flathub remote
-flatpak remotes
-
-# Add Flathub if missing
-flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-
-# Repair installation
-flatpak repair
-```
-
-### Homebrew not working
-
-**Symptoms:** `brew: command not found` or brew install failures.
-
-**Solutions:**
-```bash
-# Homebrew is installed at /var/home/linuxbrew
-eval "$(/var/home/linuxbrew/bin/brew shellenv)"
-
-# Check if brew is installed
-ls /var/home/linuxbrew/bin/brew
-```
-
-### Boot fails after switch
-
-**Symptoms:** `bootc switch` succeeded but system won't boot.
-
-**Recovery:**
-```bash
-# From GRUB/systemd-boot menu, select previous deployment
-# Or from a rescue environment:
-bootc rollback
-```
 
 ## Logs and Diagnostics
 

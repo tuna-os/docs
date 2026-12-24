@@ -13,16 +13,20 @@ should not change what you get. BuildStream builds four of them on GNOME OS or
 [freedesktop-sdk](https://freedesktop-sdk.io/). Nix builds Icefish from
 [NixOS](https://nixos.org/).
 
+The BuildStream images, with [Dakota](/dakota) from Project Bluefin, are the
+flagship of TunaOS. The flagship is where the project is going. It does not mean
+that every image is ready: read the table.
+
 A sibling must meet the same standard as every other desktop. See
-[How we test the install](validation.mdx). The Ohio row says what is true on
-2026-12-22. The Brussels and Tromsø test results are from 2026-12-11. The other
-rows are older. `Unproven` means that no run on a current image shows it.
+[How we test the install](validation.mdx). The Ohio row and the
+Brussels and Tromsø test results say what is true on 2026-12-22. The other rows
+are older. `Unproven` means that no run on a current image shows it.
 
 | Image | Desktop | Recommended for | Public image | Signed | Installer test |
 | --- | --- | --- | --- | --- | --- |
 | Ohio | Tuna | Tuna | Yes, alpha | Yes | All 7 stages pass on USB and CD in run [50838111534](https://github.com/tuna-os/tunaOS/actions/runs/50838111534). |
-| Brussels | XFCE on Wayland | - | Yes, alpha | Yes | All 7 stages pass on USB and CD in run [48408523138](https://github.com/tuna-os/tunaOS/actions/runs/48408523138). |
-| Tromsø | KDE Plasma 6 | - | Yes, alpha | Unproven | Stage 1 fails on USB and CD in run [48480782638](https://github.com/tuna-os/tromso/actions/runs/48480782638). |
+| Brussels | XFCE on Wayland | XFCE | Yes, alpha | Yes | All 7 stages pass on USB and CD in run [50838111534](https://github.com/tuna-os/tunaOS/actions/runs/50838111534). |
+| Tromsø | KDE Plasma 6 | KDE Plasma | Yes, alpha | Yes | All 7 stages pass on USB and CD in run [51103135224](https://github.com/tuna-os/tromso/actions/runs/51103135224). |
 | Athens | Pantheon | - | No | No | Unproven: no run |
 | Icefish | GNOME, KDE, COSMIC, niri, XFCE | - | Yes, but see below | Yes | Unproven: no installer medium |
 
@@ -50,14 +54,18 @@ More: [Ohio docs](/docs/ohio).
 
 ## Brussels
 
-Brussels is XFCE on Wayland, with the `xfwl4` compositor. It is XFCE only. It
-has one session and no preset user. It uses a GNOME OS runtime.
+Brussels is XFCE on Wayland, with the `xfwl4` compositor. It is the image we
+recommend for XFCE. It is an alpha: use a virtual machine or a computer you can
+reinstall. It is XFCE only. It has one session and no preset user. It uses a
+GNOME OS runtime.
 
+- **Get it.** [Get Brussels](/download#brussels) has the commands and the ISO
+  link.
 - **Image.** `ghcr.io/tuna-os/brussels:latest`. An anonymous pull works. The
-  digest we checked on 2026-11-29 is `sha256:9e3a69947bac`. Its build run,
-  46258987240, signed it, and `cosign verify` passed.
+  digest we checked on 2026-12-22 is `sha256:0001beb665eb`, and `cosign verify`
+  passed.
 - **Install test with a TPM.** Run
-  [48408523138](https://github.com/tuna-os/tunaOS/actions/runs/48408523138),
+  [50838111534](https://github.com/tuna-os/tunaOS/actions/runs/50838111534),
   USB and CD. All seven stages pass, with the switch and rollback of stage 7.
 - **Install test without a TPM.** Run
   [46278794214](https://github.com/tuna-os/tunaOS/actions/runs/46278794214).
@@ -65,6 +73,13 @@ has one session and no preset user. It uses a GNOME OS runtime.
   screens
   ([installer#488](https://github.com/tuna-os/installer/pull/488)). On
   2026-11-29 nobody had fixed it.
+- **Passwords.** In the image of 2026-12-22, `root` is locked and `sudo` asks for
+  your password. In older images `root` had an empty password, and `sudo` did
+  not ask.
+- **Before you update an older install.** The update locks `root`. If you
+  installed from an ISO, `root` can be the only account. Before you update, set
+  a password with `sudo passwd root`, or add a user who can use `sudo`. If you
+  do neither, the update can lock you out.
 - **Name.** The installer window says "GNOME OS 50". It reads the
   `os-release` of the base. A fix is a draft in the Brussels repository. Nobody
   has built it.
@@ -77,16 +92,25 @@ More: [Brussels docs](/docs/brussels).
 
 ## Tromsø
 
-Tromsø is KDE Plasma 6 on freedesktop-sdk.
+Tromsø is KDE Plasma 6 on freedesktop-sdk. It is the image we recommend for KDE
+Plasma. It is an alpha: use a virtual machine or a computer you can reinstall.
 
-- **Image.** `ghcr.io/tuna-os/tromso:latest`. The build of 2026-11-30 passed in
-  run [46425989670](https://github.com/tuna-os/tromso/actions/runs/46425989670).
-  The build workflow signs the image. We have not checked that signature.
+- **Get it.** [Get Tromsø](/download#tromso) has the commands and the ISO link.
+- **Image.** `ghcr.io/tuna-os/tromso:latest`. The newest one is from
+  2026-12-17, `sha256:176cf968442c`. `cosign verify` passed on 2026-12-22.
 - **Secure Boot.** Unproven. The image we read on 2026-11-26 had no signed
   systemd-boot. We have not read a newer one.
 - **Installer test.** Run
-  [48480782638](https://github.com/tuna-os/tromso/actions/runs/48480782638),
-  USB and CD. Stage 1 fails: the medium does not pass the live boot check.
+  [51103135224](https://github.com/tuna-os/tromso/actions/runs/51103135224),
+  USB and CD. All seven stages pass, with the switch and rollback of stage 7.
+- **Signed installer image.** The signed installer images are at
+  `ghcr.io/tuna-os/tromso-installer`. That run published the one of 2026-12-22,
+  and `cosign verify` passed.
+- **Known fault in older installers.** Two parts of the system could unlock an
+  encrypted disk under different names. After an update, the computer could then
+  stop at the disk passphrase. The installer image of 2026-12-22 has the fix
+  ([tunaOS#5795](https://github.com/tuna-os/tunaOS/pull/5795)). The one of
+  2026-12-12 does not. Do not encrypt the disk with that one.
 
 More: [Tromsø docs](/docs/tromso).
 
@@ -119,6 +143,14 @@ is experimental.
   nothing on a virtual GPU without 3D.
 - **First account.** On the first start, the computer asks for a user name
   and a password in a text screen. Then the login screen opens.
+- **Security module.** The GNOME image has AppArmor, which limits what a
+  program can do. Two profiles are in enforce mode: one for the installer
+  daemon (`fishermand`) and one for the installer screens (`gnome-setup`). The
+  install-boot gate for them is proven in run
+  [51032076295](https://github.com/tuna-os/tunaOS/actions/runs/51032076295).
+  Not run: a stage 6 installer test that records the `mac` field, and a full
+  install through the installer screens under the profiles. The other Icefish
+  images have no security module.
 - **Not done.** There is no ISO and no installer yet. If an update fails,
   the computer does not go back to the last image by itself. See
   [tunaOS#5246](https://github.com/tuna-os/tunaOS/issues/5246).

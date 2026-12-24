@@ -5,10 +5,6 @@ title: "Ghostty"
 status: stable
 ---
 
-:::tip[Visual overview]
-Prefer a visual tour? See the **[Ghostty overview →](/ghostty)** page.
-:::
-
 **[Ghostty](https://ghostty.org)** is a fast, feature-rich terminal by
 Mitchell Hashimoto. It draws with the GPU, speaks the Kitty graphics
 protocol, and ships a native GTK4 app on Linux.

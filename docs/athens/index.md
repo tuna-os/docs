@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "athens"
-title: "athens"
+sidebar_label: "Athens (Pantheon)"
+title: "Athens (Pantheon)"
 hide_title: true
 
 status: unknown

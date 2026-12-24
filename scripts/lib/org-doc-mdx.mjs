@@ -13,19 +13,42 @@ import {HTML_ELEMENTS} from './org-doc-transform.mjs';
 // unwrapMdxCodeBlocks strips the ```mdx-code-block fence wrapper, leaving its
 // contents inline — exactly what Docusaurus's own MDX preprocessor does before
 // compiling any page (see @docusaurus/mdx-loader preprocessor.js, which calls
-// @docusaurus/utils unwrapMdxCodeBlocks). Copied verbatim from
+// @docusaurus/utils unwrapMdxCodeBlocks). The output must equal that of
 // @docusaurus/utils 3.10.2 lib/markdownUtils.js so the guard below compiles the
 // same text the site build will. Only the `mdx-code-block` info-string is
 // touched; an ordinary ``` code fence is left intact.
+//
+// Docusaurus matches opener, contents and closer with one lazy pattern, which
+// reads to the end of the page for every unclosed opener. Upstream pages are
+// untrusted, so this version searches for the closer separately and stops at
+// the first opener that has none: no later opener can have one either.
 function unwrapMdxCodeBlocks(content) {
-  // We only support 3/4 backticks on purpose, should be good enough
-  const regexp3 = /(?<begin>^|\r?\n)(?<indentStart>\x20*)```(?<spaces>\x20*)mdx-code-block\r?\n(?<children>.*?)\r?\n(?<indentEnd>\x20*)```(?<end>\r?\n|$)/gs;
-  const regexp4 = /(?<begin>^|\r?\n)(?<indentStart>\x20*)````(?<spaces>\x20*)mdx-code-block\r?\n(?<children>.*?)\r?\n(?<indentEnd>\x20*)````(?<end>\r?\n|$)/gs;
-  const replacer = (substring, ...args) => {
-    const groups = args.at(-1);
-    return `${groups.begin}${groups.children}${groups.end}`;
-  };
-  return content.replaceAll(regexp3, replacer).replaceAll(regexp4, replacer);
+  // Docusaurus supports only 3 and 4 backticks.
+  const threeBackticks = unwrapFences(
+    content,
+    /(?<begin>^|\r?\n)\x20*```\x20*mdx-code-block\r?\n/g,
+    /\r?\n\x20*```(?<end>\r?\n|$)/g,
+  );
+  return unwrapFences(
+    threeBackticks,
+    /(?<begin>^|\r?\n)\x20*````\x20*mdx-code-block\r?\n/g,
+    /\r?\n\x20*````(?<end>\r?\n|$)/g,
+  );
+}
+
+function unwrapFences(content, opener, closer) {
+  let result = '';
+  let position = 0;
+  for (let open = opener.exec(content); open; open = opener.exec(content)) {
+    closer.lastIndex = opener.lastIndex;
+    const close = closer.exec(content);
+    if (!close) break;
+    result += content.slice(position, open.index) + open.groups.begin
+      + content.slice(opener.lastIndex, close.index) + close.groups.end;
+    position = closer.lastIndex;
+    opener.lastIndex = position;
+  }
+  return result + content.slice(position);
 }
 
 // buildSyntax returns the syntax extensions the site build parses a page with.

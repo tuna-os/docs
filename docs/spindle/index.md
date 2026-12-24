@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "spindle"
-title: "spindle"
+sidebar_label: "Spindle"
+title: "Spindle"
 hide_title: true
 
 status: unknown

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "tromso-iso"
-title: "tromso-iso"
+sidebar_label: "Tromsø ISO"
+title: "Tromsø ISO"
 hide_title: true
 
 status: archived
@@ -10,9 +10,8 @@ status: archived
 :::caution[Archived]
 
 The `tuna-os/tromso-iso` repository was **archived on 2026-06-12**.
-Live ISOs for the KDE desktop are now built and published from the main
-[tunaOS](https://github.com/tuna-os/tunaOS) pipeline — see
-[tunaos.org/download](https://tunaos.org/download) for current builds.
+TunaOS has no prebuilt ISOs. [Escape Hatch](/download) or the
+[ISO builder](https://iso.tunaos.org) in your browser makes the ISO.
 This page is kept for historical reference only.
 :::
 

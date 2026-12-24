@@ -1,11 +1,19 @@
 ---
 sidebar_position: 1
-sidebar_label: "tuna-installer-xfce"
-title: "tuna-installer-xfce"
+sidebar_label: "XFCE installer"
+title: "XFCE installer"
 hide_title: true
 
-status: unknown
+status: archived
 ---
+
+:::caution[Archived]
+
+The XFCE installer moved to `frontends/xfce/` in
+[tuna-os/installer](https://github.com/tuna-os/installer). See the
+[TunaOS installer](../bootc-installer/index.md) docs.
+This page is kept for historical reference only.
+:::
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/tuna-os/tuna-installer-xfce/main/docs/screenshots/walkthrough.gif"

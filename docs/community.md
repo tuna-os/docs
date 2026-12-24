@@ -17,11 +17,9 @@ we proved and what we did not.
 
 ## Donate AI CLI time
 
-**[Lend your AI CLI through Hive](https://hub.tunaos.org/#contribute)**: no code needed.
+**[Donate time on your AI tool](donate-compute.md)**: no code needed.
 
-Hive coordinates AI coding agents across TunaOS's two official hives: **School** for OS and builds, and **Reef** for apps. The setup on the hub starts one ClankeR relay and runs one task at a time. It alternates eligible hives after each task. If one is empty or unavailable, the other continues. `hive.tunaos.org` is School's alias, not a third hive.
-
-You use a local, signed-in AI CLI and a container. Your provider's subscription quota or API charges apply. The guide explains the prerequisites, credential and container limits, and how to stop with Ctrl+C. Keep account secrets and API keys private; never send them to maintainers.
+Your own AI assistant takes one task at a time from two queues, **School** (operating system and builds) and **Reef** (applications), and opens the pull request from your fork. Your subscription quota or API charges apply.
 
 ## Chat & Discussion
 
@@ -75,4 +73,4 @@ These projects and communities inspire TunaOS and provide its base:
 
 ---
 
-*Join us! Every contribution, no matter how small, helps build better desktops for Enterprise Linux.*
+*Join us! Every contribution, no matter how small, helps build better Linux desktops.*

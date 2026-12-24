@@ -1,10 +1,10 @@
 ---
 sidebar_position: 1
-sidebar_label: "lifafa"
-title: "lifafa"
+sidebar_label: "Lifafa"
+title: "Lifafa"
 hide_title: true
 
-status: unknown
+status: archived
 ---
 
 > [!IMPORTANT]

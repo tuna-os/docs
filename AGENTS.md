@@ -27,6 +27,15 @@ The Markdown Lint job has no site dependencies. Keep the sync's ownership
 exports importable without `node_modules`; load rendering packages only when
 needed.
 
+### Navigation
+
+The docs have three sidebars, one per reader: use TunaOS (`tutorialSidebar`),
+use another project (`projectsSidebar`), and work on any of it
+(`contributeSidebar`). `sidebars.ts` lists the hand-written pages.
+`scripts/lib/docs-nav.mjs` builds the project trees from disk, so a synced page
+is always reachable. Change `src/data/project-nav.mjs` to move a project to another group,
+to put a page for readers first, or to archive a project.
+
 Hand-written pages live at the top level of `docs/` (`architecture.md`,
 `choosing-a-variant.md`, …) and in `blog/`.
 
@@ -44,13 +53,14 @@ deleted. Do not add apps, publishers or install instructions for it
 a correct index over there can still be stale in production until it lands
 here. `deploy-flatpak.yml` deploys on any push touching `static/flatpak/**`.
 
-`.github/scripts/update-index.py` is a **vendored copy** of flatpak-index's
-script; the two have drifted before and nothing checks that they agree.
+`build-flatpaks.yml` updates the index through the shared
+`update-flatpak-index` action in `tuna-os/.github`. Do not vendor
+`update-index.py` here again.
 
 ## What the lint gates actually enforce
 
 ```bash
-just preflight     # typecheck + lint + tests + checks + test-python + check-install-commands
+just preflight     # typecheck + lint + tests + checks + test-python + check-install-commands + check-sidebar-coverage
 just build         # run this whenever a change can affect the generated site
 ```
 

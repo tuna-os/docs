@@ -1,6 +1,7 @@
 import {VARIANTS} from '@site/src/data/variants';
 import {ISO_BASE_URL} from '@site/src/utils/isoNaming';
 import {emojiMarkFor} from '@site/src/data/identity';
+import {baseShipsV2} from '@site/src/data/variant-platforms.mjs';
 import {
   DELIVERY_POLICY,
   BUILDER_PREREQUISITES,
@@ -63,13 +64,13 @@ export const PRODUCT_OPTIONS: Option<Product>[] = [
   {
     value: 'tunaos',
     label: 'TunaOS',
-    description: 'Enterprise Linux desktops — Albacore, Yellowfin, Skipjack, Bonito.',
-    badge: 'Most popular',
+    description: 'Regular images on a Linux distribution: Bonito, Albacore, Yellowfin and more.',
   },
   {
     value: 'dakota',
     label: 'Dakota (Bluefin)',
     description: 'GNOME OS built from source. The reference BuildStream desktop.',
+    badge: 'Flagship',
   },
   {
     value: 'tromso',
@@ -282,11 +283,12 @@ export const PLATFORM_OPTIONS: Option<Platform>[] = [
   {value: 'aarch64', label: 'ARM64', description: 'For ARM64 machines such as the ThinkPad X13s and Apple Silicon VMs.'},
 ];
 
-// The platform a variant defaults to: the v2 baseline where the variant
-// ships one (Albacore, Yellowfin), else plain x86-64, else ARM64.
+// The platform a variant defaults to: the v2 baseline where the variant's
+// base image ships one (Albacore, Yellowfin), else plain x86-64, else ARM64.
+// Skipjack has v2 builds for GNOME only, so it defaults to plain x86-64.
 export function defaultPlatform(variantId: Variant | undefined): Platform {
   const meta = VARIANTS.find((v) => v.id === variantId);
-  if (meta?.platforms.includes('amd64-v2')) return 'x86_64-v2';
+  if (meta && baseShipsV2(meta.id)) return 'x86_64-v2';
   if (!meta || meta.platforms.includes('amd64')) return 'x86_64';
   return 'aarch64';
 }

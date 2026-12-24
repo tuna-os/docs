@@ -52,7 +52,7 @@ export default function WallOfFame(): ReactNode {
           ))}
         </ul>
         <p className={styles.more}>
-          <a className="button button--primary" href="https://hub.tunaos.org/#contribute">
+          <a className="button button--primary" href="/docs/donate-compute">
             Donate AI CLI time
           </a>
         </p>

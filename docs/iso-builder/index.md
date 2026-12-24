@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "iso-builder"
-title: "iso-builder"
+sidebar_label: "ISO builder"
+title: "ISO builder"
 hide_title: true
 
 status: unknown

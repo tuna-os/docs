@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "dakota-x13s"
-title: "dakota-x13s"
+sidebar_label: "Dakota X13s"
+title: "Dakota X13s"
 hide_title: true
 
 status: archived

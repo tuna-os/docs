@@ -2,14 +2,6 @@
    src/css/page.module.css; what is here is the desktop line-up and the
    index freshness note. */
 
-.asOf {
-  margin: 1.25rem 0 0;
-  font-family: var(--tu-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  color: var(--tu-dim);
-}
-
 .desktops {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

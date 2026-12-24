@@ -2,12 +2,12 @@
 title: Deployment and Development Guides
 ---
 
-TunaOS ships thirteen guides. Each one covers a use case. Pick the guide that
+TunaOS has guides for common uses. Pick the guide that
 matches your work, from local development to fleet deployment.
 
 ## Development
 
-- [AI & ML quick-start](guides/AI-DEVELOPMENT-QUICKSTART) — Build a local base for language models and container training.
+- [AI and ML development](/docs/tunaos/ai-ml-development) — Use an NVIDIA image for language models and container training.
 - [Game development quick-start](guides/GAMEDEV-QUICKSTART) — Run Godot, Blender, and Krita as Flatpaks, and build games in a container.
 - [Kernel developer quick-start](guides/KERNEL-DEVELOPER-QUICKSTART) — Build and boot a kernel on a stable host, and roll it back on failure.
 - [Linux audio and creative workstation](guides/linux-audio-creative-bootc) — Set up low-latency audio, and run audio and video tools as Flatpaks.
@@ -15,6 +15,7 @@ matches your work, from local development to fleet deployment.
 
 ## Deployment
 
+- [Platform engineering](/docs/tunaos/platform-engineering) — Manage many machines from one image registry.
 - [Enterprise remote work and thin clients](guides/ENTERPRISE-VDI-DEPLOYMENT) — Ship a stateless image to remote machines, and update the fleet from one registry.
 - [Educational computer lab](guides/EDU-LAB-DEPLOYMENT) — Update many lab machines from one place, and reset student sessions on reboot.
 - [Digital signage and kiosk fleets](guides/DIGITAL-SIGNAGE-KIOSK-DEPLOYMENT) — Push a new image tag, and every screen takes it on its next update.

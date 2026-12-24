@@ -6,7 +6,8 @@ title: "Pantheon keyboard shortcuts"
 
 # Pantheon keyboard shortcuts
 
-Gurnard uses the Pantheon desktop from elementary OS. These shortcuts are
+Marlin (`ghcr.io/tuna-os/marlin:pantheon`) and the retired Gurnard image use the
+Pantheon desktop from elementary OS. These shortcuts are
 different from GNOME's defaults. You can change them in **System Settings →
 Keyboard → Shortcuts**. On a Mac keyboard, `⌘` means the **Super** key; on most
 PC keyboards it is the Windows key.

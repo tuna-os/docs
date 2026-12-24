@@ -354,35 +354,9 @@ article.markdown .theme-code-block {
   border: 1px solid var(--tu-line);
 }
 
-.sidebar-section-label {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ifm-color-emphasis-500);
-  padding: 0.5rem 0.75rem 0.25rem;
-  margin-top: 0.75rem;
-}
-
-.sidebar-experimental::after {
-  content: "⚠";
-  margin-left: 0.4rem;
-  font-size: 0.7rem;
-  opacity: 0.6;
-}
-
-.sidebar-alpha::after {
-  content: "α";
-  margin-left: 0.4rem;
-  font-size: 0.7rem;
-  opacity: 0.6;
-}
-
-.sidebar-external::after {
-  content: "↗";
-  margin-left: 0.4rem;
-  font-size: 0.7rem;
-  opacity: 0.5;
+/* Line between the TunaOS docs and the links to the other two sidebars */
+.sidebar-divider {
+  margin: 0.75rem;
 }
 
 /* ── Aurora borealis page effect (Tromsø) ── */
@@ -611,6 +585,18 @@ article.markdown,
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--tu-accent-soft);
+}
+
+/* Capitals are for the sections. A category inside one is a page or a project
+   name, so it looks like the links around it. */
+.theme-doc-sidebar-container .menu__list .menu__list .menu__list-item-collapsible > .menu__link--sublist {
+  margin-top: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  color: inherit;
 }
 
 /* Table of contents: same treatment, on the right. */

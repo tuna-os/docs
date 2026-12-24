@@ -25,8 +25,20 @@ const authored = [
   ...files('blog', /\.mdx?$/),
   ...files('src', /\.tsx?$/),
 ];
-const findInAuthored = (find) =>
-  authored.flatMap((path) => find(read(path)).map((match) => `${path}: ${match}`));
+const findIn = (paths, find) =>
+  paths.flatMap((path) => find(read(path)).map((match) => `${path}: ${match}`));
+const findInAuthored = (find) => findIn(authored, find);
+
+// A synced tree can also hold pages that the sync does not write, such as
+// docs/tunaos/building.md (#1034). The sync records the pages that it writes.
+const syncedPages = new Set(
+  Object.values(JSON.parse(read('src/data/synced-docs.json')))
+    .flatMap(({pages}) => Object.keys(pages)),
+);
+const notSynced = [...new Set([
+  ...authored,
+  ...docs.filter((path) => !syncedPages.has(path.replace(/^docs\//, '').replace(/\.mdx?$/, ''))),
+])];
 
 // The Albacore GNOME installer image is 16,647,209,472 bytes, so it does not
 // fit on a 16 GB stick.
@@ -86,8 +98,28 @@ test('deadCosign reads commands that span lines', () => {
   assert.equal(deadCosign('cosign verify \\\n  --certificate-oidc-issuer "x" \\\n  image').length, 0);
 });
 
-test('no authored page has a cosign command that cannot pass', () => {
-  assert.deepEqual(findInAuthored(deadCosign), []);
+test('no page written here has a cosign command that cannot pass', () => {
+  assert.deepEqual(findIn(notSynced, deadCosign), []);
+});
+
+// QEMU's -bios loads the firmware code without a store for UEFI variables, so
+// boot entries do not persist. Use a CODE and a VARS pflash drive.
+const biosFirmware = (text) =>
+  text.replace(/\\\n\s*/g, ' ').match(/qemu-system-[^\n]*? -bios\b/g) ?? [];
+
+test('biosFirmware reads commands that span lines', () => {
+  assert.equal(biosFirmware('qemu-system-x86_64 \\\n  -m 8192 \\\n  -bios OVMF_CODE.fd').length, 1);
+  assert.equal(biosFirmware('qemu-system-x86_64 \\\n  -drive if=pflash,file=OVMF_CODE.fd').length, 0);
+});
+
+test('no page written here starts QEMU with -bios', () => {
+  assert.deepEqual(findIn(notSynced, biosFirmware), []);
+});
+
+// The Snapper logo has no clear license (#1034). Remove this test when there is
+// a logo that has one.
+test('no page shows the Snapper logo', () => {
+  assert.deepEqual(docs.filter((path) => read(path).includes('snapper-logo.svg')), []);
 });
 
 // Addresses that returned 404 on 2026-12-22. Only the root of
@@ -115,6 +147,14 @@ test('no authored docs or blog page links to a prebuilt ISO', () => {
   const found = authored
     .filter((path) => /^(?:docs|blog)\//.test(path))
     .filter((path) => read(path).includes('download.tunaos.org/live-isos'));
+  assert.deepEqual(found, []);
+});
+
+// ISOs are built in the browser or in Escape Hatch. The variant pages and the
+// ISO builder page said until 2026-12-22 that TunaOS published some.
+test('no page or site data says that TunaOS publishes an ISO', () => {
+  const claim = /live ISO published|every published ISO|ISOs published|for the current ISO list/i;
+  const found = authored.filter((path) => claim.test(read(path)));
   assert.deepEqual(found, []);
 });
 

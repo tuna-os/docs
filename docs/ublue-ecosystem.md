@@ -5,7 +5,7 @@ title: "Universal Blue Ecosystem"
 
 # TunaOS and the Universal Blue Ecosystem
 
-TunaOS is part of the broader **Universal Blue** ecosystem — a family of [bootc](https://github.com/bootc-dev/bootc)-based desktop operating images built on Enterprise Linux foundations.
+TunaOS is part of the broader **Universal Blue** ecosystem — a family of [bootc](https://github.com/bootc-dev/bootc)-based desktop operating system images.
 
 ## What is Universal Blue?
 
@@ -27,12 +27,12 @@ TunaOS started as a **fork of Bluefin LTS** with a focus on:
 
 | Aspect | Bluefin LTS | TunaOS |
 |---|---|---|
-| **Base OS** | AlmaLinux 10 | AlmaLinux 10 / CentOS Stream 10 / Fedora |
+| **Base OS** | AlmaLinux 10 | Built from source (BuildStream), or a distribution such as AlmaLinux or Fedora |
 | **Desktops** | GNOME | GNOME, KDE, COSMIC, Niri, XFCE |
 | **NVIDIA** | Supported | Supported (`-nvidia` variants) |
 | **Homebrew** | Optional | Baked into every image |
 | **TunaOS tools** | No | Tacklebox, Corral, Tavern, Office Suite |
-| **Target audience** | General developers | Enterprise + Platform Engineering |
+| **Target audience** | General developers | People who want a desktop, whatever the base |
 
 ## What TunaOS Shares with Universal Blue
 
@@ -44,7 +44,7 @@ TunaOS started as a **fork of Bluefin LTS** with a focus on:
 ## What Makes TunaOS Unique
 
 1. **Multi-desktop** — 5 desktop environments on one base
-2. **Enterprise Linux focus** — AlmaLinux and CentOS Stream as primary bases
+2. **Built from source**: the flagship images use BuildStream, not a distribution
 3. **Own tool ecosystem** — Tacklebox (media), Corral (VMs), Tavern (Homebrew GUI)
 4. **Rust office suite** — Tables, Decks, Letters
 5. **`-nvidia` variants** — NVIDIA/CUDA pre-configured for AI/ML
@@ -57,7 +57,7 @@ TunaOS started as a **fork of Bluefin LTS** with a focus on:
 If you use Bluefin, Aurora, or Bazzite:
 
 ```bash
-# Try TunaOS for an Enterprise Linux desktop
+# Try a regular TunaOS image
 sudo bootc switch ghcr.io/tuna-os/yellowfin:gnome
 
 # Use TunaOS tools on Universal Blue

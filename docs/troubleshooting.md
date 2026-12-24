@@ -58,9 +58,10 @@ df -h / /var /boot
   and deployment status. Try the previous boot entry if available, then seek help.
   Do not remove `/ostree`, `/sysroot`, or boot entries to force recovery.
 
-A rollback restores the image, but does not undo all changes to `/etc`, `/var`,
-or your home directory. If the problem remains on the old image, check local
-configuration and application data too. See the
+A rollback restores the image and its copy of `/etc`. Changes that you made in
+`/etc` after the update are not in the old copy. A rollback does not undo changes
+to `/var` or your home directory. If the problem remains on the old image, check
+local configuration and application data too. See the
 [bootc upgrade and rollback reference](https://bootc.dev/bootc/bootc-upgrades.7.html).
 
 If a package disappears after reboot, check which image runs. Packages
@@ -178,6 +179,13 @@ Use the [customization guide](layering.md) to choose Flatpak, Homebrew, a develo
 container, or a derived image. A temporary `bootc usr-overlay` resets on reboot;
 changes under `/etc` and `/var` can persist. Save temporary work before you reboot
 and retry from a clean boot if an overlay interferes with an update.
+
+If Flatpak finds no apps, run `flatpak remotes`. If Flathub is not in the list,
+add it:
+
+```bash
+flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+```
 
 ## System performance
 

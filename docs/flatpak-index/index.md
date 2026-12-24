@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "flatpak-index"
-title: "flatpak-index"
+sidebar_label: "flatpak-index (old Flatpak remote)"
+title: "flatpak-index (old Flatpak remote)"
 hide_title: true
 
 status: unknown

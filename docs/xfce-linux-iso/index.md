@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "xfce-linux-iso"
-title: "xfce-linux-iso"
+sidebar_label: "XFCE Linux ISO"
+title: "XFCE Linux ISO"
 hide_title: true
 
 status: archived
@@ -10,9 +10,8 @@ status: archived
 :::caution[Archived]
 
 The `tuna-os/xfce-linux-iso` repository was **archived on 2026-05-18**.
-Live ISOs for the XFCE desktop are now built and published from the main
-[tunaOS](https://github.com/tuna-os/tunaOS) pipeline — see
-[tunaos.org/download](https://tunaos.org/download) for current builds.
+TunaOS has no prebuilt ISOs. [Escape Hatch](/download) or the
+[ISO builder](https://iso.tunaos.org) in your browser makes the ISO.
 This page is kept for historical reference only.
 :::
 

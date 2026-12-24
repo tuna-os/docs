@@ -4,22 +4,38 @@ title: "User Data Backup and Retention"
 
 # User Data Backup and Retention
 
-A bootc rollback restores the system image. It does not restore your files. This guide shows what to back up and how to plan retention.
+A bootc rollback goes back to the previous system image and its copy of `/etc`. It does not change your files in `/home` or `/var`. This guide shows what to back up and how to plan retention.
 
 ## What bootc protects
 
 Updates and rollbacks change the image. See [Rollback and update problems](bootc-rollback.md). Your data lives outside the image.
 
-| Location | Kept across updates | Back up |
-| --- | --- | --- |
-| `/home` | Yes | Yes |
-| `/var` | Yes | Yes, for app data you need |
-| `/etc` | Yes | Yes, for local changes |
-| Flatpak app data under `~/.var/app` | Yes | Yes |
-| Homebrew packages | Yes | No. Save a package list instead |
-| Image contents under `/usr` | Replaced by each update | No |
+| Location | After an update | After a rollback | Back up |
+| --- | --- | --- | --- |
+| `/home` | Kept | Kept | Yes |
+| `/var` | Kept | Kept | Yes, for app data you need |
+| `/etc` | Your changes are merged into the new image | Goes back to the copy of the previous deployment | Yes, for local changes |
+| Flatpak app data under `~/.var/app` | Kept | Kept | Yes |
+| Homebrew packages | Kept | Kept | No. Save a package list instead |
+| Image contents under `/usr` | Replaced | Replaced | No |
 
-A rollback does not undo a change to your files. A failed update can still leave app data in a new format. Back up before every major update.
+### `/etc` and rollbacks
+
+Each deployment has its own copy of `/etc`. If you change a file in `/etc` after an update and then roll back, the running system does not have that change. Examples are a new user password, a saved Wi-Fi network, or a mount in `/etc/fstab`. See the [bootc rollback reference](https://bootc.dev/bootc/man/bootc-rollback.8.html).
+
+Save a copy of `/etc` before you roll back:
+
+```bash
+sudo sh -c 'umask 077; tar -C / -czf /var/etc-before-rollback.tar.gz etc'
+```
+
+The copy is in `/var`, so it is still there after the rollback. It contains password hashes and keys, so the command lets only root read it. Delete it when you do not need it.
+
+After the reboot, copy back only the files that you need. Do not replace all of `/etc`, because the other files belong to the newer image.
+
+### Files that a rollback does not restore
+
+A rollback does not undo a change in `/home` or `/var`. A failed update can leave app data in a new format. Back up before every major update.
 
 ## Choose a retention plan
 

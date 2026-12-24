@@ -105,5 +105,6 @@ tag them `gurnard` so they're easy to find. Include:
 
 ## See also
 
+- [Pantheon keyboard shortcuts](gurnard/pantheon-shortcuts.md)
 - [Gurnard overview](/variants#gurnard) — variant start page, downloads, image tags
 - [elementary OS docs](https://elementaryos.stackexchange.com/) — Pantheon questions that are not specific to Gurnard

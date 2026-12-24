@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "orca-spiel"
-title: "orca-spiel"
+sidebar_label: "Orca Spiel"
+title: "Orca Spiel"
 hide_title: true
 
 status: unknown

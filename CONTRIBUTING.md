@@ -56,7 +56,7 @@ just preflight
 just build
 ```
 
-`just preflight` checks types, prose, code, install commands, and tests.
+`just preflight` checks types, prose, code, install commands, sidebar coverage, and tests.
 `just build` creates the production site in `build/`.
 
 ### Opening an Issue
@@ -104,18 +104,19 @@ For example, `docs/bluefin-cli/index.md` comes from the bluefin-cli README.
 Look at the sync script and the source repository to confirm a file's owner.
 
 Some project directories also contain pages written here. For example,
-this repository owns `docs/tunaos/introduction.md`, while the sync copies
+this repository owns `docs/tunaos/building.md`, while the sync copies
 that directory's `index.md` from its source. See [`AGENTS.md`](./AGENTS.md) for
 the sync rules and more detail about these mixed directories.
 
-### Vendored Flatpak index script
+### Flatpak index script
 
-`.github/scripts/update-index.py` is a vendored copy of the canonical script
-in [`tuna-os/flatpak-index`](https://github.com/tuna-os/flatpak-index).
-Do not edit the copy here. Make changes in the source repository instead.
-The two copies have drifted before, and no check confirms that they match.
-For fixes that must apply to both copies, open an issue in
-[`tuna-os/flatpak-index`](https://github.com/tuna-os/flatpak-index/issues).
+This repository has no copy of `update-index.py`. `build-flatpaks.yml` runs it
+through the shared
+[`update-flatpak-index` action](https://github.com/tuna-os/.github/tree/main/.github/actions/update-flatpak-index).
+The canonical script is in
+[`tuna-os/flatpak-index`](https://github.com/tuna-os/flatpak-index).
+Report script problems in
+[its issues](https://github.com/tuna-os/flatpak-index/issues).
 
 ## Validation
 
@@ -163,14 +164,18 @@ findings and fails when the total exceeds
 To see findings with the same version and file selection as CI, run:
 
 ```bash
-markdownlint 'docs/**/*.md' '*.md' --ignore docs/docs/tacklebox
+ignores=(--ignore docs/docs/tacklebox)
+while IFS= read -r tree; do ignores+=(--ignore "$tree"); done < <(node scripts/synced-trees.mjs)
+markdownlint 'docs/**/*.md' '*.md' "${ignores[@]}"
 ```
 
 This command exits with a failure if it finds any violations, including
 existing ones within the budget. To compare the total with the CI budget:
 
 ```bash
-markdownlint 'docs/**/*.md' '*.md' --ignore docs/docs/tacklebox > /tmp/tunaos-markdownlint.out 2>&1
+ignores=(--ignore docs/docs/tacklebox)
+while IFS= read -r tree; do ignores+=(--ignore "$tree"); done < <(node scripts/synced-trees.mjs)
+markdownlint 'docs/**/*.md' '*.md' "${ignores[@]}" > /tmp/tunaos-markdownlint.out 2>&1
 # Continue here even if markdownlint exits with a failure.
 grep -c ' error ' /tmp/tunaos-markdownlint.out
 cat .markdownlint-budget
@@ -217,8 +222,18 @@ Run `npm run build` first, then run these checks before you submit:
 
 The daily sync of documentation generates many `docs/<project>/` trees from
 their source repositories. Fix documentation for a generated project in its
-source repository. The next sync overwrites direct changes here. The generated
-index page at the start of a project tree identifies the source repository.
+source repository. The next sync overwrites direct changes here.
+
+To find the source repository, open `docs/<project>/index.md`. The `source_repo`
+field in its front matter, at the top of the file, is the link to the repository:
+
+```yaml
+source_repo: https://github.com/tuna-os/bootc-installer
+```
+
+A page gets this field at its next sync. Pages of archived repositories do not
+sync again, so they can lack it. On the website, the **Source** link above the
+page text opens the source file.
 
 See the [documentation sync guide](./docs/sync-org-docs-guide.md) for details
 about discovery, changes to links, failure diagnosis, and pipeline maintenance.
@@ -243,12 +258,10 @@ sidebar_position: 11
 # VariantName (Base Distribution)
 ```
 
-Next, add your variant page to `sidebars.ts` under the **Variants** category in
-`tutorialSidebar`:
+Next, make the page reachable:
 
-- If the variants page (`src/pages/variants.tsx`) shows a card for the variant, add a link item to that card: `{type: 'link', label: 'VariantName — Base', href: '/variants#<variant>'}`.
 - Add the variant ID to `VARIANT_DOC_IDS` in `src/pages/variants.tsx` so its card shows a **Full docs** button.
-- Add a doc item to `tutorialSidebar` under `Variants` -> `Reference docs`: `{type: 'doc', id: '<variant>', label: 'VariantName — Base'}`.
+- Add a doc item to `tutorialSidebar` in `sidebars.ts` under `Images`: `{type: 'doc', id: '<variant>', label: 'VariantName (Base)'}`.
 
 ### 2. Standard Page Structure
 
@@ -259,7 +272,7 @@ A standard variant page includes the following sections:
 3. **Features:** Key capabilities (for example, integrated Homebrew, desktop environment, kernel options).
 4. **Downloads:**
    - Container image references on GitHub Packages (`ghcr.io/tuna-os/<variant>:<tag>`).
-   - Links to live ISO files at `https://download.tunaos.org/live-isos/<variant>-<flavor>-latest.iso`.
+   - No ISO links. TunaOS has no prebuilt ISOs: link to [Download](https://tunaos.org/download) for Escape Hatch, or to the [ISO builder](https://iso.tunaos.org) in the browser.
 5. **Installation:**
    - Image pull command with `podman pull ghcr.io/tuna-os/<variant>:latest`.
    - Local ISO build steps using `just build-iso <variant>` in the `tuna-os/tunaOS` repository.
@@ -267,16 +280,17 @@ A standard variant page includes the following sections:
 
 ### 3. Download Index and ISO Links
 
-The download catalog on `/download` reads metadata from `static/iso-index.json`.
-
-- Nothing regenerates the index. ISOs ship from GHCR, and this repository no longer has the R2 index workflow (`update-iso-index.yml`).
+TunaOS publishes no ISO, raw image or other install medium. Each one is built
+in the browser ([iso.tunaos.org](https://iso.tunaos.org)) or in Escape Hatch,
+from the images on GHCR. Do not add a page, a link or a label that offers a
+published ISO. `static/iso-index.json` is empty, and nothing regenerates it.
 
 ### 4. Checklist for Pull Requests
 
 Before you submit a pull request with a new variant page:
 
 - [ ] The file exists at `docs/<variant>.md`.
-- [ ] You added the sidebar entry to `sidebars.ts` under `Reference docs`.
+- [ ] You added the sidebar entry to `sidebars.ts` under `Images`.
 - [ ] You added the variant to `docs/choosing-a-variant.md` in the table and decision paths.
 - [ ] All internal links resolve without 404 errors.
 - [ ] Preflight checks pass: run `just preflight`.

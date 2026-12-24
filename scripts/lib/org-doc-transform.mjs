@@ -32,7 +32,23 @@ function onProse(content, fn) {
     .join('');
 }
 
+// sanitizeHtml repeats its passes until the text stops changing.
+//
+// Removing markup can join the text on each side of it into new markup:
+// `<!-<!-- -->- x -->` loses the inner comment and becomes `<!-- x -->`. One
+// round left that for MDX to read. The loop ends because each change removes
+// or escapes markup, or puts a tag in the form that no pass matches again.
 function sanitizeHtml(content) {
+  let previous;
+  let c = content;
+  do {
+    previous = c;
+    c = sanitizeHtmlOnce(c);
+  } while (c !== previous);
+  return c;
+}
+
+function sanitizeHtmlOnce(content) {
   // Make GitHub-flavoured markdown parse as MDX.
   //
   // The source repos are not wrong: `<details><summary>x</summary>`, autolinks
@@ -262,8 +278,10 @@ function fixRelativeLinks(content, repo, srcDir = '', branch = 'main') {
 // Without it Docusaurus falls back to the file id, so every synced project page
 // was titled "index". `hide_title` keeps the page body as the README wrote it:
 // a README that opens with a logo or badges, not a heading, gets no extra
-// heading on top.
-function frontmatter(title, position, slug, status) {
+// heading on top. `source_repo` tells a contributor who opens the file where to
+// send a fix. It is front matter, not a line in the body, because Docusaurus
+// uses the first line of the body as the page description.
+function frontmatter(title, position, slug, status, repo) {
   return `---
 sidebar_position: ${position}
 sidebar_label: "${title}"
@@ -271,7 +289,7 @@ title: "${title}"
 hide_title: true
 
 status: ${status || 'unknown'}
----
+${repo ? `source_repo: https://github.com/${ORG}/${repo}\n` : ''}---
 
 `;
 }
@@ -296,8 +314,10 @@ status: ${status || 'unknown'}
 // through isSyncedIndex, so the two cannot drift apart quietly: edit one and
 // that test fails.
 // `mdx: {format: md}` is added after the fact by markUnparseable (below), so an
-// index it marked is still one this script wrote.
-const SYNCED_INDEX = /^---\nsidebar_position: \d+\nsidebar_label: "[^"]*"\ntitle: "[^"]*"\nhide_title: true\n\nstatus: \S+\n(?:mdx:\n  format: md\n)?---\n/;
+// index it marked is still one this script wrote. `source_repo` is optional
+// because pages written before it existed stay generated until, or without, a
+// new sync.
+const SYNCED_INDEX = /^---\nsidebar_position: \d+\nsidebar_label: "[^"]*"\ntitle: "[^"]*"\nhide_title: true\n\nstatus: \S+\n(?:source_repo: \S+\n)?(?:mdx:\n  format: md\n)?---\n/;
 
 // isSyncedIndex reports whether a document's front matter was written by this
 // script's frontmatter() rather than by a person.
@@ -305,8 +325,8 @@ function isSyncedIndex(content) {
   return SYNCED_INDEX.test(content);
 }
 
-// The title of a page from docs/ is its file name, which the source repository
-// chooses. JSON.stringify writes it as one double-quoted YAML scalar: a quote
+// The title of a page from docs/ is its first heading, or its file name when it
+// has none. The source repository chooses both. JSON.stringify writes it as one double-quoted YAML scalar: a quote
 // or a line break in the name stays inside the title and cannot add a key to
 // the front matter.
 function subFrontmatter(title, position) {
@@ -345,7 +365,7 @@ async function readmeIndex(content, {repo, branch, label, position, slug, status
         (match, prefix, id) => id === anchor ? `${prefix}#` : match));
   }
   const banner = getStatusBanner(status);
-  return frontmatter(label, position, slug, status) +
+  return frontmatter(label, position, slug, status, repo) +
     (banner ? banner + '\n\n' : '') + body;
 }
 
@@ -374,6 +394,22 @@ function docOutputNames(rootFiles, docFiles) {
     outputs.set(file, output);
   }
   return outputs;
+}
+
+// headingTitle returns the plain text of a leading '# Heading', or null. The
+// transform strips that heading, so the title is the only place it survives.
+// Before, every page took its file name: 'ci cd', 'rfc 4002 phased roadmap'.
+function headingTitle(raw) {
+  const match = raw.match(/^\uFEFF?(?:<!--[\s\S]*?-->\s*)*# +(.+?)\s*#*\s*(?:\n|$)/);
+  if (!match) return null;
+  const text = match[1]
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<\/?[a-z][^>]*>/gi, '')
+    .replace(/[`*]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text || null;
 }
 
 // transformSubpage applies HTML sanitization, link rewriting, title stripping,
@@ -445,7 +481,7 @@ async function transformRepoDocs(sourceSnapshot, {
     );
     for (const {file, content: raw} of [...docsFiles].sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0))) {
       const output = outputs.get(file);
-      const title = file.replace(/\.(md|rst)$/, '').replace(/[-_]/g, ' ');
+      const title = headingTitle(raw) || file.replace(/\.(md|rst)$/, '').replace(/[-_]/g, ' ');
       const content = transformSubpage(raw, {
         repo,
         branch,
@@ -496,9 +532,11 @@ export {
   onProse,
   frontmatter,
   subFrontmatter,
+  headingTitle,
   isSyncedIndex,
   getStatusBanner,
   slugify,
   docOutputNames,
+  transformSubpage,
   transformRepoDocs,
 };

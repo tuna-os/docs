@@ -2,6 +2,27 @@
 # Old URLs of pages that were merged or removed, so links elsewhere still land
 # somewhere sensible. Keep one line per old URL; the rules run before assets.
 
+# Pages merged into another page (docs navigation cleanup, December 2026).
+/docs /docs/intro 301
+/docs/ /docs/intro 301
+/docs/tunaos/introduction /docs/intro 301
+/docs/tunaos/cosmic-desktop /docs/cosmic-quickstart 301
+/docs/guides/AI-DEVELOPMENT-QUICKSTART /docs/tunaos/ai-ml-development 301
+/docs/gurnard /docs/gurnard-pantheon 301
+
+# READMEs of third-party projects that we only fork. The site no longer copies them.
+/docs/iced https://github.com/tuna-os/iced 301
+/docs/libcosmic https://github.com/tuna-os/libcosmic 301
+/docs/paperwm https://github.com/paperwm/PaperWM 301
+/docs/rdocx https://github.com/tuna-os/rdocx 301
+/docs/rust-atomicwrites https://github.com/tuna-os/rust-atomicwrites 301
+/docs/gnome-online-accounts https://github.com/tuna-os/gnome-online-accounts 301
+/docs/valent https://github.com/tuna-os/valent 301
+/docs/iced/CONTRIBUTING https://github.com/tuna-os/iced 301
+/docs/paperwm/CONTRIBUTING https://github.com/paperwm/PaperWM 301
+/docs/valent/CONTRIBUTING https://github.com/tuna-os/valent 301
+/docs/iced/ROADMAP https://github.com/tuna-os/iced 301
+
 # The install guide was merged into the single install flow (/download).
 /docs/installation /download 301
 /docs/installation/ /download 301

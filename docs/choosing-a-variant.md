@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Choosing Your TunaOS Variant
 
-TunaOS publishes variants on several Linux bases. All of them use **bootc**: the whole system is one image. An update swaps the image, and the old image stays for a rollback. Every variant has Flathub apps and Homebrew tools.
+The flagship TunaOS images are built from source with BuildStream. TunaOS also publishes regular images on several Linux distributions. All of them use **bootc**: the whole system is one image. An update swaps the image, and the old image stays for a rollback. Every variant has Flathub apps and Homebrew tools.
 
 We test one claim: once you use the desktop, the base should matter little. The desktop, the installer, the update model, the first boot and the accessibility aim to be the same on each base. So choose a base for what still differs: the support lifetime, how new the packages are, your hardware, and the CPU architecture. Then choose a desktop. The [test status](validation.mdx) shows how far the claim holds today.
 
@@ -21,17 +21,22 @@ Pick the desktop you like, then take the image in its row. The
 | --- | --- | --- |
 | Tuna | [Ohio](/download#ohio) (alpha) | [Bonito](/variants#bonito) |
 | GNOME | [Dakota](/dakota) | [Bonito](/variants#bonito) |
-| KDE Plasma | [Bonito](/variants#bonito) | The same |
+| KDE Plasma | [Tromsø](/download#tromso) (alpha) | [Bonito](/variants#bonito) |
 | COSMIC | [cosmic-build-meta](/download#cosmic) (alpha) | [Bonito](/variants#bonito) |
-| XFCE | [Bonito](/variants#bonito) | The same |
+| XFCE | [Brussels](/download#brussels) (alpha) | [Bonito](/variants#bonito) |
 | Pantheon | [Marlin](/variants#marlin) | The same |
 | niri | None yet: the desktop does not start properly | None yet |
 
-Ohio, Dakota and cosmic-build-meta are built from source with BuildStream. Ohio
-and cosmic-build-meta are alphas for `x86_64` computers: use a virtual machine
-or a computer you can reinstall. Dakota belongs to Project Bluefin, and
+Ohio, Dakota, Tromsø and Brussels are built from source with BuildStream. This
+family is the flagship. cosmic-build-meta is built with BuildStream too.
+Pantheon still has a regular image, because
+[Athens](siblings.md#athens) has no public image yet. Ohio, Tromsø, Brussels and
+cosmic-build-meta are alphas for `x86_64` computers: use a virtual machine or a
+computer you can reinstall. [Sibling images](siblings.md) has the test results
+for Ohio, Tromsø and Brussels. Dakota belongs to Project Bluefin, and
 cosmic-build-meta belongs to the community team that makes
-[Razorfin](https://razorfin.org). The regular images are the TunaOS variants on this page. Take one if you want a
+[Razorfin](https://razorfin.org). The
+regular images are the TunaOS variants on this page. Take one if you want a
 certain Linux base, or if you do not want an alpha.
 
 ---
@@ -40,7 +45,7 @@ certain Linux base, or if you do not want an alpha.
 
 To choose a regular image by its base, follow these paths:
 
-- **Workstation / Daily Driver:** Choose **[Albacore](/variants#albacore)** (AlmaLinux 10). It has a 10-year enterprise support lifecycle, and optional `-nvidia` or `-hwe` (Hardware Enablement) kernel editions.
+- **Long Support:** Choose **[Albacore](/variants#albacore)** (AlmaLinux 10). It has a 10-year enterprise support lifecycle, and optional `-nvidia` or `-hwe` (Hardware Enablement) kernel editions.
 - **Developer / Fresh Packages on Enterprise Base:** Choose **[Yellowfin](/variants#yellowfin)** (AlmaLinux Kitten 10). It tracks newer packages and kernels ahead of stable Enterprise Linux and keeps enterprise compatibility.
 - **Upstream RHEL Preview:** Choose **[Skipjack](/variants#skipjack)** (CentOS Stream 10). It tracks the upstream CentOS Stream so you can test and preview future releases of Enterprise Linux.
 - **Newest Fedora:** Choose **[Bonito](/variants#bonito)** (Fedora 44). For users who want the latest kernel, Mesa drivers, and desktop tools.
@@ -48,7 +53,7 @@ To choose a regular image by its base, follow these paths:
 - **Arch Linux:** Choose **[Marlin](/variants#marlin)** (Arch Linux). Newest packages on a composefs bootc base with continuous updates.
 - **Apple Silicon Macs:** TunaOS is not available yet. See [Apple Silicon Macs](apple-silicon.md).
 
-> **Not sure?** The download we recommend is **[Dakota](https://projectbluefin.dev/dakota-live-latest.iso)**, the flagship on the homepage. For the Tuna desktop, use **[Ohio](/download#ohio)** (alpha). If you want one of the regular images on this page, use **[Bonito](/variants#bonito)** (Fedora 44).
+> **Not sure?** The download we recommend is **[Dakota](https://projectbluefin.dev/dakota-live-latest.iso)**, the first download on the homepage. For another desktop, use the image in [the table above](#the-image-we-recommend-for-each-desktop). If you want one of the regular images on this page, use **[Bonito](/variants#bonito)** (Fedora 44).
 
 ---
 
@@ -58,7 +63,7 @@ The table below summarizes the key attributes for each TunaOS variant:
 
 | Variant | Base Distribution | Stability / Cadence | Target Audience & Best For | Architectures | Installer test (2026-11-29) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **[Albacore](/variants#albacore)** | AlmaLinux 10 | Enterprise (10-yr lifecycle) | Daily driver, enterprise workstations | `amd64`, `amd64-v2`, `arm64` | GNOME, KDE and Tuna pass |
+| **[Albacore](/variants#albacore)** | AlmaLinux 10 | Enterprise (10-yr lifecycle) | Enterprise workstations | `amd64`, `amd64-v2`, `arm64` | GNOME, KDE and Tuna pass |
 | **[Yellowfin](/variants#yellowfin)** | AlmaLinux Kitten 10 | Fresh + Enterprise | Developers, lead developer's daily driver | `amd64`, `amd64-v2`, `arm64` | Not run |
 | **[Skipjack](/variants#skipjack)** | CentOS Stream 10 | Rolling preview | Upstream RHEL testing and contribution | `amd64`, `arm64` | Tuna passes |
 | **[Redfin](/variants#redfin)** | RHEL 10 | Enterprise (Local-build) | Enterprise workspaces (requires local build) | `amd64`, `arm64` | Not run |
@@ -82,7 +87,7 @@ The last column shows the result of the [seven-stage install test](validation.md
 Each variant offers these desktops:
 
 - **Tuna:** The TunaOS-branded GNOME desktop. Every variant has a `tuna` flavor in the build matrix. It is the flavor that the installer tests cover most. See [Tuna in the FAQ](faq.md#what-is-the-tuna-flavor).
-- **GNOME:** The default desktop, with the latest GNOME backported to the enterprise bases.
+- **GNOME:** The latest GNOME.
 - **KDE Plasma:** The desktop with the most settings, for people who like to change them.
 - **COSMIC:** The Rust-built desktop from System76 (see the [COSMIC Quick Start](/docs/cosmic-quickstart)).
 - **Niri:** Keyboard-driven, scrollable-tiling Wayland compositor (see the [Niri Quick Start](/docs/niri-quickstart)). We do not recommend an image yet: the desktop does not start properly.
@@ -96,7 +101,8 @@ Not every base has every desktop. The grid on the [test status page](validation.
 ## Other images
 
 - **[Ohio, Brussels, Tromsø and Athens](siblings.md)** are BuildStream desktops on GNOME OS or freedesktop-sdk. Ohio is Tuna only. Brussels is XFCE only. Tromsø is KDE. Athens is Pantheon and has no public image.
-- **[Ubuntu Core Desktop](ubuntu-core-desktop.md)** is a disk image of Canonical's snap-based desktop. TunaOS builds and boot-tests it. We do not publish it.
+- **Stingray and Snapper** are experimental Ubuntu images. Stingray follows the current Ubuntu release between two LTS releases. Snapper is made of snaps, the app packages of Ubuntu, and it is not ready for daily use. The Ubuntu LTS image is [Grouper](grouper.md), which is in beta.
+- **[Ubuntu Core Desktop](ubuntu-core-desktop.md)** is retired since 2026-12-22 and gets no more updates.
 
 ---
 

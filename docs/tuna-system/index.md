@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
-sidebar_label: "tuna-system"
-title: "tuna-system"
+sidebar_label: "TunaOS System"
+title: "TunaOS System"
 hide_title: true
 
 status: unknown

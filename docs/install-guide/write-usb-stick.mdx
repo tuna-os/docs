@@ -214,6 +214,20 @@ about 32 GB. If you are not sure, do the unplug test.
 3. Plug the stick in again. The row comes back.
 4. That row is your stick.
 
+## Can I write another system?
+
+Yes. Escape Hatch can also write the installers of a few other projects, such
+as Vanilla OS and Ubuntu Core Desktop. TunaOS does not make these systems.
+
+- **Linux:** On the desktop page, tap **Other Image-Based Systems**.
+- **Windows:** The systems are at the end of the **Installer image** list.
+- **macOS:** Open the **Other image-based systems** menu.
+
+The app gets the file from the project. It compares the file with the checksum
+of the project. Then it writes the stick. The installer of that project does the
+rest, so the next steps of this guide do not apply. See
+[all of these systems](https://bootables.org/systems.html).
+
 ## Which base should I take?
 
 The app shows a list called **System base**. It is the system under your
@@ -249,7 +263,7 @@ More in [Something went wrong](./troubleshooting.mdx).
 
 ## Only save a file
 
-The stick page has a row called **Save ISO file only**. It saves the file and
-does not touch a stick. You need this for a [virtual machine](./try-in-a-vm.mdx).
+The stick page can also save the installer as a file. This does not touch a stick.
+On Linux, tap **Save the Installer as a File**. On a Mac, click **Save as ISO File**. You need this for a [virtual machine](./try-in-a-vm.mdx).
 
 <StepDone id="write-usb" next={{to: '/docs/install-guide/start-from-usb', label: 'Next: Step 3, start from the stick'}} />

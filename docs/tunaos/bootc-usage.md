@@ -1,183 +1,86 @@
 ---
 sidebar_position: 6
-title: "Managing with Bootc"
+title: "Update, switch and pin images"
+description: "Day-to-day bootc commands on TunaOS: check the status, update, switch to another image, and pin a version."
 ---
 
-# 🐳 Managing TunaOS with Bootc
+TunaOS uses [bootc](https://github.com/bootc-dev/bootc). The whole system is one
+image, and an update replaces that image. The previous image stays on the disk
+so that you can go back. This page has the commands for daily use.
 
-TunaOS is built on [bootc](https://github.com/bootc-dev/bootc) — bootable container images. Everything you can do with bootc, you can do with TunaOS. This guide covers day-to-day management.
+| Task | Command |
+| --- | --- |
+| Show the current image | `bootc status` |
+| Look for an update, change nothing | `sudo bootc upgrade --check` |
+| Get an update for the next start | `sudo bootc upgrade` |
+| Change to another image | `sudo bootc switch <image>` |
+| Go back to the previous image | `sudo bootc rollback` |
 
-## Check Current Status
+An update, a switch and a rollback take effect when you restart.
+
+## Check the current image
 
 ```bash
 bootc status
 ```
 
-Shows the current deployment, the rollback target, and the container image reference:
-
-```
-$ bootc status
-● TunaOS Yellowfin GNOME
-  Image: ghcr.io/tuna-os/yellowfin:gnome
-   Boot: booted (deploying)
-  Queue: rollback → ghcr.io/tuna-os/yellowfin:gnome@sha256:abc...
-```
-
-Use `--json` for machine-readable output:
+This shows the image that runs now, the image that is ready for the next start
+(if there is one), and the previous image. For a script, use JSON:
 
 ```bash
 bootc status --json | jq '.status.booted.image.image'
 ```
 
-## Switch Between Variants
-
-TunaOS ships multiple variants. Switch between them with `bootc switch`:
+## Update
 
 ```bash
-# Switch to Albacore (AlmaLinux 10) with KDE
-sudo bootc switch ghcr.io/tuna-os/albacore:kde
-sudo systemctl reboot
-
-# Switch to Yellowfin with GNOME + NVIDIA drivers
-sudo bootc switch ghcr.io/tuna-os/yellowfin:gnome-nvidia
-sudo systemctl reboot
-
-# Switch to Skipjack with COSMIC desktop
-sudo bootc switch ghcr.io/tuna-os/skipjack:cosmic
-sudo systemctl reboot
-```
-
-The next boot fetches the new image, deploys it, and boots into it.
-
-## Update the System
-
-```bash
-# Check for updates
 sudo bootc upgrade
-
-# Apply and reboot
-sudo bootc upgrade && sudo systemctl reboot
+sudo systemctl reboot
 ```
 
-Bootc checks the registry for a newer version of your current image digest. If found, it pulls, deploys, and queues it for next boot.
+`bootc upgrade` downloads the new image and prepares it. Your running system
+does not change until you restart.
 
-### Automatic updates (systemd timer)
-
-Enable the systemd timer for automatic daily checks:
+To let the system update by itself, turn on the timer. It restarts the computer
+when it applies an update:
 
 ```bash
 sudo systemctl enable --now bootc-fetch-apply-updates.timer
-```
-
-Check timer status:
-
-```bash
 systemctl status bootc-fetch-apply-updates.timer
 ```
 
-## Rollback
+## Switch to another image
 
-If an update causes issues, rollback to the previous deployment:
-
-```bash
-# From the booted system
-sudo bootc rollback
-sudo systemctl reboot
-
-# Or during boot: select the previous entry in the systemd-boot menu
-```
-
-The `bootc status` output always shows what the rollback target is. For a worked example and troubleshooting boot failures, see the [Rollback & Update Troubleshooting](/docs/bootc-rollback) guide.
-
-## Pre-Pull Images
-
-Pre-pull an image before switching (useful for slow connections):
+`bootc switch` moves the system to a different desktop or base. It downloads
+the image, then uses it from the next start. Back up your files first. Read
+[Choose a variant](../choosing-a-variant.md) for the image names.
 
 ```bash
-podman pull ghcr.io/tuna-os/yellowfin:gnome-hwe
-sudo bootc switch ghcr.io/tuna-os/yellowfin:gnome-hwe
+# The same base, with NVIDIA drivers
+sudo bootc switch ghcr.io/tuna-os/yellowfin:gnome-nvidia
 sudo systemctl reboot
 ```
 
-## Build a Custom Derivative
+To move between bases, or from another bootc system, read the
+[bootc-migrate guide](../bootc-migrate/index.md) first. It checks the target
+before it changes anything.
 
-TunaOS images are published as standard OCI containers on `ghcr.io`. You can extend them with a custom Containerfile:
+## Pin a version
 
-```dockerfile
-# Dockerfile
-FROM ghcr.io/tuna-os/yellowfin:gnome
-
-# Install additional packages
-RUN dnf -y install --setopt=install_weak_deps=False \
-    neovim \
-    tmux \
-    htop \
-    && dnf clean all
-
-# Add custom config
-COPY ./dotfiles /etc/skel/
-COPY ./custom-theme /usr/share/themes/
-```
-
-Build and deploy:
+A tag such as `yellowfin:gnome` moves with each update. A digest names one exact
+image. Use a digest when every machine must run the same system:
 
 ```bash
-podman build -t my-custom-tunaos .
-sudo bootc switch --transport containers-storage localhost/my-custom-tunaos
+skopeo inspect docker://ghcr.io/tuna-os/yellowfin:gnome | jq -r '.Digest'
+sudo bootc switch ghcr.io/tuna-os/yellowfin@sha256:<digest>
 sudo systemctl reboot
 ```
 
-### Pushing a custom image
+A pinned system gets no updates. Switch back to the tag to get them again.
 
-```bash
-# Tag and push to your registry
-podman tag localhost/my-custom-tunaos ghcr.io/my-org/my-tunaos:latest
-podman push ghcr.io/my-org/my-tunaos:latest
+## Next steps
 
-# Switch to use the pushed image on another machine
-sudo bootc switch ghcr.io/my-org/my-tunaos:latest
-```
-
-## PIN Images by Digest
-
-For production deployments, pin to a specific image digest:
-
-```bash
-# Find the digest
-skopeo inspect docker://ghcr.io/tuna-os/yellowfin:gnome | jq '.Digest'
-
-# Switch pinned to digest
-sudo bootc switch ghcr.io/tuna-os/yellowfin@sha256:abc123...
-```
-
-This ensures every machine gets exactly the same image content.
-
-## Clean Up Old Deployments
-
-Bootc keeps the last 2 deployments by default. To manually clean up:
-
-```bash
-# Remove all but the current deployment
-sudo bootc cleanup --only-booted
-
-# Check disk usage of stored images
-podman images | grep tuna-os
-podman rmi <old-image>
-```
-
-## Troubleshooting
-
-| Problem | Command |
-|---|---|
-| Check what image is deployed | `bootc status \| grep Image` |
-| View boot logs | `journalctl -b -o short-monotonic` |
-| Manually trigger an update check | `sudo bootc upgrade --check` |
-| Cancel a staged deployment | `sudo bootc cancel` |
-| Re-install bootloader | `sudo bootc install --bootloader` |
-
-## Further Reading
-
-- [bootc-dev/bootc](https://github.com/bootc-dev/bootc) — official project
-- [Bootc Resources](/docs/bootc-resources) — curated links and references
-- [Building TunaOS images](building.md) — how TunaOS images are built
-- [Containerfile reference](https://github.com/tuna-os/tunaOS/blob/main/Containerfile.el10) — the Containerfile for the EL10 variants (the repository root has one for each base)
+- [Roll back an update](../bootc-rollback.md): a worked example, with boot problems.
+- [Add packages or build your own image](../layering.md).
+- [Troubleshooting](../troubleshooting.md#update-and-rollback-problems).
+- [bootc resources](../bootc-resources.md): upstream docs and articles.

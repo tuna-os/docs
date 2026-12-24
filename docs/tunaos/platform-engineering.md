@@ -1,9 +1,7 @@
 ---
 sidebar_position: 10
-title: "Platform Engineering"
+title: "Platform engineering"
 ---
-
-# 🏗️ Platform Engineering with TunaOS
 
 TunaOS is built for platform engineers. Every aspect — from the immutable bootc foundation to the tooling ecosystem — is designed to make infrastructure reliable, reproducible, and manageable at scale.
 

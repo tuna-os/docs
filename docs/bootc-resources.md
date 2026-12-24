@@ -78,7 +78,7 @@ so the titles are the ones the speakers gave them.
 
 ### Community Images
 
-- **[TunaOS](https://github.com/tuna-os/tunaOS)** — cloud-native Enterprise Linux desktops.
+- **[TunaOS](https://github.com/tuna-os/tunaOS)** — desktops built from source or on a Linux distribution.
   - **Yellowfin** — AlmaLinux Kitten 10
   - **Albacore** — AlmaLinux 10
   - **Bonito** — Fedora 44 (pure bootc)

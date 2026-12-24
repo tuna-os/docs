@@ -131,8 +131,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       text: 'AlmaLinux 10 is a 1:1 RHEL-compatible base with a 10-year lifecycle, boring in the best way.',
     }],
     flavors: [
-      {name: 'GNOME', image: 'ghcr.io/tuna-os/albacore:gnome', note: 'Live ISO published'},
-      {name: 'GNOME (HWE)', image: 'ghcr.io/tuna-os/albacore:gnome-hwe', note: 'Live ISO published'},
+      {name: 'GNOME', image: 'ghcr.io/tuna-os/albacore:gnome'},
+      {name: 'GNOME (HWE)', image: 'ghcr.io/tuna-os/albacore:gnome-hwe'},
       {name: 'KDE Plasma', image: 'ghcr.io/tuna-os/albacore:kde'},
       {name: 'COSMIC', image: 'ghcr.io/tuna-os/albacore:cosmic'},
       {name: 'Niri', image: 'ghcr.io/tuna-os/albacore:niri'},
@@ -169,8 +169,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       text: 'Newer GNOME, kernels, and toolchains before they reach stable EL, without leaving the EL ecosystem.',
     }],
     flavors: [
-      {name: 'GNOME', image: 'ghcr.io/tuna-os/yellowfin:gnome', note: 'Live ISO published'},
-      {name: 'GNOME (HWE)', image: 'ghcr.io/tuna-os/yellowfin:gnome-hwe', note: 'Live ISO published'},
+      {name: 'GNOME', image: 'ghcr.io/tuna-os/yellowfin:gnome'},
+      {name: 'GNOME (HWE)', image: 'ghcr.io/tuna-os/yellowfin:gnome-hwe'},
       {name: 'KDE Plasma', image: 'ghcr.io/tuna-os/yellowfin:kde'},
       {name: 'COSMIC', image: 'ghcr.io/tuna-os/yellowfin:cosmic'},
       {name: 'Niri', image: 'ghcr.io/tuna-os/yellowfin:niri'},
@@ -350,6 +350,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {name: 'Base', image: 'ghcr.io/tuna-os/hummingbird:base'},
       {name: 'GNOME', image: 'ghcr.io/tuna-os/hummingbird:gnome'},
       {name: 'COSMIC', image: 'ghcr.io/tuna-os/hummingbird:cosmic'},
+      {name: 'Tuna', image: 'ghcr.io/tuna-os/hummingbird:tuna'},
     ],
   },
   {
@@ -555,6 +556,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
       {name: 'GNOME', image: 'ghcr.io/tuna-os/guppy:gnome'},
       {name: 'KDE Plasma', image: 'ghcr.io/tuna-os/guppy:kde'},
       {name: 'XFCE', image: 'ghcr.io/tuna-os/guppy:xfce'},
+      {name: 'Tuna', image: 'ghcr.io/tuna-os/guppy:tuna'},
     ],
   },
 ];
@@ -564,6 +566,8 @@ export const VARIANTS: Variant[] = VARIANT_METADATA.map(variant => {
   const platforms = requiredVariantPlatforms(variant.id) as Variant['platforms'];
   // Redfin is local-only and has no public required target declaration.
   if (!platforms.length && variant.localBuildOnly) platforms.push('amd64');
+  // Gurnard is retired: no required targets, but its old tags cover both.
+  if (!platforms.length && variant.id === 'gurnard') platforms.push('amd64', 'arm64');
   return {...variant, platforms, stats: [
     ...variant.stats.filter(stat => !['Arch', 'Microarch'].includes(stat.label)),
     {label: 'Arch', value: architectureSummary(platforms)},
