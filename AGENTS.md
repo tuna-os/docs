@@ -60,7 +60,7 @@ here. `deploy-flatpak.yml` deploys on any push touching `static/flatpak/**`.
 ## What the lint gates actually enforce
 
 ```bash
-just preflight     # typecheck + lint + tests + checks + test-python + check-install-commands
+just preflight     # typecheck + lint + tests + checks + test-python + check-install-commands + check-sidebar-coverage
 just build         # run this whenever a change can affect the generated site
 ```
 

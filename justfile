@@ -83,5 +83,9 @@ lint:
 check-install-commands:
     node scripts/check-install-commands.mjs
 
+# Verify synced doc trees are reachable from the sidebar.
+check-sidebar-coverage:
+    npm run check-sidebar-coverage
+
 # Run the checks CI runs on PRs
-preflight: check lint test checks test-python check-install-commands
+preflight: check lint test checks test-python check-install-commands check-sidebar-coverage
