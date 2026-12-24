@@ -23,6 +23,12 @@ TunaOS images inherit their Secure Boot signatures and shim posture from their b
 | **Sailfin** | openSUSE Tumbleweed | ✅ Supported | Signed by openSUSE | Full Secure Boot support out of the box |
 | **Guppy** | Gentoo Linux | ⚠️ Manual Enrollment | Custom / Unsigned | Source-based; manual key signing required |
 
+This table shows the signed boot files that each base ships. It is not a test
+result for the TunaOS installer. With Secure Boot on, only `flounder:kde` is
+proven, in virtual machines. Every other cell (one base with one desktop) is
+unproven, `albacore:gnome` too. Real hardware: not run. See
+[the installer test with Secure Boot on](validation.mdx#installer-test-with-secure-boot-on).
+
 ---
 
 ## Verifying Boot & Secure Boot State
