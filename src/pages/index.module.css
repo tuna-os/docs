@@ -736,6 +736,8 @@
   line-height: 1.55;
 }
 
+/* Underlined: the link colour alone is too close to the text (WCAG 1.4.1). */
+.cardMeta a,
 .cardLinks a {
   color: var(--tu-accent-soft);
   text-decoration: underline;
