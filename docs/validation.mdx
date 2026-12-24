@@ -74,6 +74,33 @@ Each mark links to the newest run for that cell. These facts are in
 They come from the program log, not from a live feed. A newer run can change a
 cell before this page does.
 
+## Installer test with Secure Boot on
+
+Secure Boot is a check in your computer. It starts only programs with a
+trusted signature. This is a separate test from the marks above. A green mark
+above does not mean that the install passed with Secure Boot on.
+
+These are the records of tunaOS `main` on 2026-12-24. Both runs used virtual
+machines only (QEMU with OVMF firmware). Real hardware: not run.
+
+| Cell | Secure Boot on | Run | What the run showed |
+|---|---|---|---|
+| `flounder:kde` | proven, USB and CD | [51487071813](https://github.com/tuna-os/tunaOS/actions/runs/51487071813) | All seven stages pass. Secure Boot reads as on in the live system and the installed system. |
+| `albacore:gnome` | unproven | [51318804315](https://github.com/tuna-os/tunaOS/actions/runs/51318804315) | The stage records pass on USB and CD. One USB picture after the rollback shows only the boot splash, not the login screen. |
+| Each other cell | unproven | None | No record that proves it. |
+
+- **Pictures.** An agent opened them: 46 for `flounder:kde` and 56 for
+  `albacore:gnome`. No person has.
+- **Failed services.** The `flounder:kde` run lists three services that fail to
+  start ([tunaOS#5976](https://github.com/tuna-os/tunaOS/issues/5976)).
+- **AppArmor.** This security layer of Debian was in permissive mode. It logs
+  problems but does not block them.
+
+The sources are
+[What we can prove](https://github.com/tuna-os/tunaOS/blob/main/docs/WHAT-WE-CAN-PROVE.md)
+and
+[the Secure Boot notes](https://github.com/tuna-os/tunaOS/blob/main/installer-medium/docs/SECURE-BOOT.md#the-e2e-run-with-secure-boot-on).
+
 ## What the marks do not show
 
 - **Virtual machines only.** Every run uses QEMU. No run here used real
