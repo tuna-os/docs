@@ -789,7 +789,7 @@ export const PROJECTS: Project[] = [
   {
     id: 'ohio',
     icon: 'layers',
-    emoji: '🌾',
+    emoji: '🌽',
     name: 'Ohio',
     status: 'alpha',
     category: 'os',
