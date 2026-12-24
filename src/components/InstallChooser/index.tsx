@@ -414,7 +414,14 @@ function CosmicDownload(): ReactNode {
         This is the image we recommend for the COSMIC desktop. The community team that makes{' '}
         <a href="https://razorfin.org">Razorfin</a> builds it from source with BuildStream. It is
         an alpha for x86_64 computers: use a virtual machine or a computer you can reinstall.
-        Turn off Secure Boot first, because the image is not signed for it.
+        Turn off Secure Boot first, because the image is not signed for it. For gaming, take{' '}
+        <a href="https://razorfin.org">Razorfin</a> instead, which is built on Bazzite.
+      </p>
+      <p className={styles.text}>
+        This image is unproven. We have not tested this ISO, the switch from another system, a
+        first boot or an update. The nightly build of 2026-12-11 started to a black screen in a
+        virtual machine. The project says it has not checked its own installer on physical
+        hardware.
       </p>
       <div className={clsx(page.btnRow, page.btnRowLeft, styles.actions)}>
         <a className={clsx('button', page.btnGhost, page.btnSmall)} href={COSMIC_BUILDER_URL}>
@@ -424,7 +431,7 @@ function CosmicDownload(): ReactNode {
       <p className={styles.text}>
         The builder does not list this image, so this link fills it in for you. The builder calls
         it a custom image. Write the ISO with <a href={ETCHER_URL}>balenaEtcher</a>. Or switch a
-        bootc system to it and keep your files:
+        bootc system to it:
       </p>
       <pre className={page.code}>
         <code>{COSMIC_SWITCH_COMMAND}</code>

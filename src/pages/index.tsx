@@ -319,6 +319,7 @@ type DesktopChoice = {
   blurb: string;
   image: string;
   get?: {label: string; href: string; external?: boolean};
+  gaming?: {name: string; href: string};
   looks: {href: string; external?: boolean};
   disabled?: boolean;
 };
@@ -352,8 +353,9 @@ const DESKTOPS: DesktopChoice[] = [
   {
     name: 'COSMIC',
     blurb: 'Windows snap into tidy tiles on their own, if you like things organized.',
-    image: 'You get: cosmic-build-meta, built from source with BuildStream by the Razorfin team. It is an alpha.',
+    image: 'You get: cosmic-build-meta, built from source with BuildStream by the Razorfin team. It is an alpha and unproven.',
     get: {label: 'Get COSMIC (alpha)', href: '/download#cosmic'},
+    gaming: {name: 'Razorfin', href: 'https://razorfin.org'},
     looks: {href: 'https://system76.com/cosmic/', external: true},
   },
   {
@@ -398,6 +400,11 @@ function DesktopBand(): ReactNode {
               </Heading>
               <p className={styles.cardBlurb}>{d.blurb}</p>
               <p className={styles.cardMeta}>{d.image}</p>
+              {d.gaming && (
+                <p className={styles.cardMeta}>
+                  For gaming, take <a href={d.gaming.href}>{d.gaming.name}</a>.
+                </p>
+              )}
               <div className={styles.cardActions}>
                 {d.get &&
                   (d.get.external && !d.get.href.endsWith('.iso') ? (

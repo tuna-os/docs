@@ -39,6 +39,10 @@ cosmic-build-meta belongs to the community team that makes
 regular images are the TunaOS variants on this page. Take one if you want a
 certain Linux base, or if you do not want an alpha.
 
+cosmic-build-meta is unproven: we have not run an install, a first boot or an
+update of it. For gaming on COSMIC, take [Razorfin](https://razorfin.org),
+which is built on Bazzite.
+
 ---
 
 ## Quick Decision Paths

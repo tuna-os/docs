@@ -23,6 +23,8 @@ function homepageCards(source) {
       image: text.match(/^You get: ([\p{L}-]+)/u)?.[1] ?? null,
       alpha: /\balpha\b/i.test(text),
       href: card.match(/get: \{[\s\S]*?href: '([^']+)'/)?.[1] ?? null,
+      unproven: /\bunproven\b/i.test(text),
+      gaming: card.match(/gaming: \{[\s\S]*?href: '([^']+)'/)?.[1] ?? null,
     };
   });
 }
@@ -126,4 +128,43 @@ test('every list of the BuildStream images has Ohio in it', () => {
   const missing = ['AGENTS.md', 'DESIGN.md', ...docs, ...source].flatMap((file) =>
     siblingLists(read(file)).filter((list) => !list.includes('Ohio')).map((list) => `${file}: ${list}`));
   assert.deepEqual(missing, []);
+});
+
+// The pages that recommend cosmic-build-meta: the guides, and the section of
+// /download that the other pages link to.
+function cosmicTexts() {
+  const chooser = read('src/components/InstallChooser/index.tsx');
+  const section = chooser.match(/^function CosmicDownload\(\)[\s\S]*?^\}$/m)?.[0];
+  assert.ok(section, 'CosmicDownload is not in InstallChooser; update this test');
+  return [
+    ...['docs/choosing-a-variant.md', 'docs/getting-started.md', 'docs/faq.md']
+      .map((page) => [page, read(page).split(/\n\s*\n/)]),
+    ['/download#cosmic', [section]],
+  ];
+}
+
+test('every page that recommends cosmic-build-meta says that it is unproven', () => {
+  assert.equal(cards.find((c) => c.name === 'COSMIC')?.unproven, true, 'home page card');
+  for (const [page, blocks] of cosmicTexts()) {
+    assert.ok(blocks.some((b) => b.includes('cosmic-build-meta') && /\bunproven\b/i.test(b)), page);
+  }
+});
+
+test('every page that recommends cosmic-build-meta offers Razorfin for gaming', () => {
+  assert.equal(cards.find((c) => c.name === 'COSMIC')?.gaming, 'https://razorfin.org', 'home page card');
+  for (const [page, blocks] of cosmicTexts()) {
+    assert.ok(blocks.some((b) => /\bgaming\b/i.test(b) && b.includes('https://razorfin.org')), page);
+  }
+});
+
+// Escape Hatch and the rebase command do not cover any alpha image, so a list
+// of them that leaves one out sends its reader to the regular image.
+test('getting-started.md names every alpha image wherever it lists them', () => {
+  const alphas = cards.filter((c) => c.alpha).map((c) => c.image);
+  const lists = read('docs/getting-started.md')
+    .match(/Ohio,\s+Tromsø[^.:]*/g) ?? [];
+  assert.ok(lists.length > 0, 'getting-started.md has no list of the alphas; update this test');
+  for (const list of lists) {
+    assert.deepEqual(alphas.filter((image) => !list.includes(image)), [], list);
+  }
 });
