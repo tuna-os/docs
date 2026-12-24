@@ -50,6 +50,21 @@ const VALUES = [...FEED.matchAll(/(?<=":)(?:"(?:[^"\\]|\\.)*"|true|false|null|\d
 // The top-level fields and the healthy row. The other rows are all alike.
 const HEAD = FEED.indexOf('"target":', FEED.indexOf('"target":') + 1);
 const HEAD_VALUES = VALUES.filter(([start]) => start < HEAD);
+// Where JSON allows whitespace: before, between and after the feed's tokens.
+const GAPS = [0, ...[...FEED.matchAll(/"[^"]*"|[{}[\]:,]|[^"{}[\]:,]+/g)].map((match) => match.index + match[0].length)];
+// Where each character of each string in the feed is, keys included.
+const CHARACTERS = [...FEED.matchAll(/"[^"]*"/g)]
+  .flatMap((match) => Array.from({length: match[0].length - 2}, (_, i) => match.index + 1 + i));
+// Fields that may hold another value, each with a way to make one from a number.
+const FREE = [
+  ['runId', (n) => n + 1],
+  ['runAttempt', (n) => n + 1],
+  ['sourceRevision', (n) => n.toString(16).padStart(40, '0')],
+  ['id', (n) => `source-${n}`],
+  ['buildSeconds', () => 172800],
+  ['feedSeconds', (n) => 1 + n % 86400],
+];
+const escaped = (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`;
 
 const GROUPS = [
   ['{', '}', '[', ']', ':', ',', '"', ' ', '\t', '\n', '\r'],
@@ -84,28 +99,75 @@ test('parseBuildHealth rejects token soup with its own error', () => {
   fuzzTokens(GROUPS, check);
 });
 
+// Calls mutate with each fuzz input and a number that spreads the edits over the
+// feed without a second random source.
+function mutations(mutate) {
+  let run = 0;
+  fuzzTokens(GROUPS, (tokens) => {
+    const spread = Math.imul(++run, 0x9e3779b1) >>> 0;
+    mutate(tokens, spread, run);
+  });
+}
+
 test('parseBuildHealth holds on mutations of a valid feed', () => {
   assert.ok(check(FEED), 'the unmutated feed is not accepted');
-  let run = 0;
-  let accepted = 0;
-  fuzzTokens(GROUPS, (tokens) => {
-    // Spread the edits over the feed without a second random source.
-    const spread = Math.imul(++run, 0x9e3779b1) >>> 0;
+  mutations((tokens, spread, run) => {
     const values = spread & 2 ? HEAD_VALUES : VALUES;
     const [start, end] = values[(spread >>> 8) % values.length];
     const at = (spread >>> 4) % (spread & 4 ? HEAD : FEED.length);
-    const mutant = [
+    check([
       // Another value for one member.
       () => FEED.slice(0, start) + tokens + FEED.slice(end),
       // The same, as a string, which gets as far as the validator.
       () => FEED.slice(0, start) + JSON.stringify(tokens) + FEED.slice(end),
-      // Another member after one, often a repeated key.
+      // Another member after one.
       () => `${FEED.slice(0, end)},${tokens}${FEED.slice(end)}`,
       // Text inserted or overwritten anywhere, or the rest cut off.
       () => FEED.slice(0, at) + tokens + FEED.slice(at + (spread >>> 28)),
       () => FEED.slice(0, at) + tokens,
-    ][run % 5]();
-    if (check(mutant)) accepted++;
+    ][run % 5]());
   });
-  assert.ok(run < 100 || accepted > 0, 'no mutant was accepted');
+});
+
+// Random edits are almost never valid, so these are valid by construction. An
+// accepted feed costs a full validation and comparison, so take every tenth run.
+test('parseBuildHealth accepts a feed that is written or filled in another way', () => {
+  mutations((tokens, spread, run) => {
+    if (run % 10 !== 1) return;
+    const at = (list) => list[(spread >>> 8) % list.length];
+    const mutant = [
+      // Whitespace between two tokens.
+      () => {
+        const gap = at(GAPS);
+        const space = Array.from(tokens, (c) => ' \t\r\n'[c.charCodeAt(0) % 4]).join('');
+        return FEED.slice(0, gap) + space + FEED.slice(gap);
+      },
+      // One character of a string, written as its escape.
+      () => {
+        const i = at(CHARACTERS);
+        return FEED.slice(0, i) + escaped(FEED[i]) + FEED.slice(i + 1);
+      },
+      // Another value for a free field.
+      () => {
+        const [field, make] = at(FREE);
+        const member = new RegExp(`(?<="${field}":)(?:"[^"]*"|\\d+)`);
+        assert.match(FEED, member);
+        return FEED.replace(member, JSON.stringify(make(spread)));
+      },
+    ][(run - 1) / 10 % 3]();
+    assert.ok(check(mutant), `a valid feed was rejected: ${mutant.slice(0, 2000)}`);
+  });
+});
+
+// JSON.parse keeps only the last of two equal keys, so the scan must reject them.
+test('parseBuildHealth rejects a repeated key', () => {
+  mutations((tokens, spread, run) => {
+    if (run % 10 !== 1) return;
+    const [start, end] = VALUES[(spread >>> 8) % VALUES.length];
+    const key = /"([^"]+)":$/.exec(FEED.slice(0, start))[1];
+    // Every other time, the repeat is spelled with an escape.
+    const repeat = spread & 0x10000 ? escaped(key[0]) + key.slice(1) : key;
+    const mutant = `${FEED.slice(0, end)},"${repeat}":${FEED.slice(start, end)}${FEED.slice(end)}`;
+    assert.equal(check(mutant), undefined, `accepted a repeated key "${repeat}"`);
+  });
 });
