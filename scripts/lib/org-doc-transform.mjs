@@ -47,10 +47,22 @@ function splitFences(content) {
   const {directive} = require('micromark-extension-directive');
   const {gfm} = require('micromark-extension-gfm');
   const {comment} = require('@slorber/remark-comment');
-  const extensions = [directive(), gfm(), comment, mdxBlocks];
-  const events = postprocess(
-    parse({extensions}).document().write(preprocess()(content, null, true)),
-  );
+  const {mdxjs} = require('micromark-extension-mdxjs');
+  const read = (...syntax) => {
+    const extensions = [...syntax, directive(), gfm(), comment];
+    return postprocess(
+      parse({extensions}).document().write(preprocess()(content, null, true)),
+    );
+  };
+  // MDX's own syntax is exact, and throws on a page it cannot read, such as one
+  // with `<30s` still to escape. mdxBlocks stands in for that page. The next
+  // round of sanitizeHtml reads the escaped text with MDX's syntax again.
+  let events;
+  try {
+    events = read(mdxjs());
+  } catch {
+    events = read(mdxBlocks);
+  }
   // Cut by line: the parser's offsets leave out a byte order mark.
   const lines = content.split(/(?<=\n|\r(?!\n))/);
   const offsets = [0];
@@ -80,16 +92,16 @@ function splitFences(content) {
   return parts;
 }
 
-// mdxBlocks is what MDX changes about blocks. It has no indented code and no
-// HTML blocks, and a line that holds only tags is a block of its own. MDX's own
-// JSX parser cannot be used here: it throws on the text the sanitizer is about
-// to escape.
+// mdxBlocks is what MDX changes about blocks, for a page MDX cannot read yet.
+// There is no indented code and there are no HTML blocks, and tags that end
+// their line are a block of their own, however many lines they span.
 const mdxBlocks = {
   disable: {null: ['autolink', 'codeIndented', 'htmlFlow', 'htmlText']},
   flow: {60: {name: 'tagLine', tokenize: tokenizeTagLine}},
 };
 
 function tokenizeTagLine(effects, ok, nok) {
+  const self = this;
   let quote = null;
   return start;
 
@@ -119,8 +131,16 @@ function tokenizeTagLine(effects, ok, nok) {
   }
 
   function inside(code) {
-    // A tag over several lines is left to the paragraph rules.
-    if (code === null || code < -2) return nok(code);
+    if (code === null) return nok(code);
+    if (code < -2) { // line ending
+      effects.exit('data');
+      effects.enter('lineEnding');
+      effects.consume(code);
+      effects.exit('lineEnding');
+      return lineStart;
+    }
+    // MDX has no `<` there. Stopping keeps a page of unclosed tags quick.
+    if (code === 60 && !quote) return nok(code);
     effects.consume(code);
     if (quote) {
       if (code === quote) quote = null;
@@ -130,6 +150,23 @@ function tokenizeTagLine(effects, ok, nok) {
       return after;
     }
     return inside;
+  }
+
+  // A tag goes on to the next line, but not past a blank line, nor onto a lazy
+  // line of a blockquote or list item.
+  function lineStart(code) {
+    if (self.parser.lazy[self.now().line]) return nok(code);
+    effects.enter('data');
+    return indent(code);
+  }
+
+  function indent(code) {
+    if (code === -2 || code === -1 || code === 32) {
+      effects.consume(code);
+      return indent;
+    }
+    if (code === null || code < -2) return nok(code); // blank line
+    return inside(code);
   }
 
   function after(code) {

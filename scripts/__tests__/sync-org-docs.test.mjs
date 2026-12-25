@@ -217,6 +217,25 @@ async function buildTree(page) {
 const SCRIPT = '<script>alert(1)</script>';
 const SAMPLE = '```sh\nrun <name>\n\nrun2 <name>\n```';
 
+const MULTILINE_TAGS = [
+  '<img\n  src="https://x.io/a.png"\n  alt="a"\n/>',
+  '<a\nhref="x"></a>',
+  '<a href="x"\n/>',
+  '<a href="x"></a\n>',
+  '<div\n/>',
+  '<a title="b\nc"></a>',
+];
+const HIDDEN = `2. a\n\n   \`\`\`\n\n${SCRIPT}\n\n\`\`\`\n`;
+
+// An unclosed brace keeps MDX from reading the page, however often it is
+// sanitized, so the fallback alone must find the fences.
+test('reads a tag over several lines as a block in a page MDX cannot read', () => {
+  for (const tag of MULTILINE_TAGS) {
+    const src = `${tag}\n${HIDDEN}\na {b\n`;
+    assert.ok(sanitizeHtml(src).includes('&lt;script>'), JSON.stringify(src));
+  }
+});
+
 asyncTest('leaves a sample untouched next to the HTML of a README', async () => {
   for (const src of [
     `<details>\n<summary>Install</summary>\n${SAMPLE}\n</details>\n`,
@@ -229,6 +248,9 @@ asyncTest('leaves a sample untouched next to the HTML of a README', async () => 
     `text\n\n    \`\`\`sh\n    run <name>\n\n    run2 <name>\n    \`\`\`\n`,
     `    \`\`\`sh\n    run <name>\n\n    run2 <name>\n    \`\`\`\n`,
     `:::note\n${SAMPLE}\n:::\n`,
+    // A fence after a tag or an expression that spans several lines.
+    `<img\n  src="a.png"\n/>\n${SAMPLE}\n`,
+    `{/*\n\`\`\`\n*/}\n\n${SAMPLE}\n`,
   ]) {
     const {code} = await buildTree(sanitizeHtml(src));
     assert.deepEqual(code, ['run <name>\n\nrun2 <name>'], JSON.stringify(src));
@@ -254,6 +276,13 @@ asyncTest('does not let a fence marker hide markup from the sanitizer', async ()
     `- \`\`\`sh\n${SCRIPT}\n---\n\`\`\`\`\n\`\`\`\n`,
     `1. \`\`\`\n ${SCRIPT}\n\`\`\`sh\n`,
     `<a title="a>b"></a> <br/>\n2. a\n\n   \`\`\`\n\n${SCRIPT}\n\n\`\`\`\n`,
+    // Tags that span several lines are blocks too.
+    ...MULTILINE_TAGS.map((tag) => `${tag}\n${HIDDEN}`),
+    // So is an expression or an import.
+    `{/* a */}\n${HIDDEN}`,
+    `import a from 'b'\n\n${HIDDEN}`,
+    // Text MDX cannot read until it is escaped, after such a tag.
+    `${MULTILINE_TAGS[0]}\n${HIDDEN}\nunder <30s\n`,
   ]) {
     const out = sanitizeHtml(src);
     assert.ok(out.includes('&lt;script>'), JSON.stringify(src));
