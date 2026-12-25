@@ -9,7 +9,7 @@ description: "A quick-start guide to the Niri scrollable-tiling Wayland window m
 
 [Niri](https://github.com/YaLTeR/niri) is a modern, scrollable-tiling Wayland compositor written in Rust. It puts your windows on a single ribbon that runs sideways without end, not in fixed grid tiles and not in a stack that overlaps.
 
-TunaOS ships Niri on several bases. These are **[Bonito](/variants#bonito)** (Fedora 44), **[Yellowfin](/variants#yellowfin)** (AlmaLinux Kitten 10), **[Albacore](/variants#albacore)** (AlmaLinux 10), **[Skipjack](/variants#skipjack)** (CentOS Stream 10), **[Marlin](/variants#marlin)** (Arch Linux), Sailfin (openSUSE Tumbleweed), Wolffish (Wolfi), and Icefish (NixOS).
+TunaOS ships Niri on several bases. These are **[Bonito](/variants#bonito)** (Fedora 44), **[Yellowfin](/variants#yellowfin)** (AlmaLinux Kitten 10), **[Albacore](/variants#albacore)** (AlmaLinux 10), **[Skipjack](/variants#skipjack)** (CentOS Stream 10), **[Marlin](/variants#marlin)** (Arch Linux), Sailfin (openSUSE Tumbleweed), Wolffish (Wolfi), and [Icefish](/docs/icefish) (NixOS), which has its own page.
 
 The shell on all of them is [Dux Modular Shell](https://github.com/duxlabs-dev/dux-shell) (DMS, formerly DankMaterialShell). It draws the bar, the app launcher, the notifications, the lock screen and the wallpaper.
 
@@ -70,9 +70,6 @@ ghcr.io/tuna-os/sailfin:niri
 
 # Wolffish (Wolfi)
 ghcr.io/tuna-os/wolffish:niri
-
-# Icefish (NixOS)
-ghcr.io/tuna-os/icefish:niri
 ```
 
 ### Switching to Niri with bootc
