@@ -22,18 +22,26 @@ Pick the desktop you like, then take the image in its row. The
 | Tuna | [Ohio](/download#ohio) (alpha) | [Bonito](/variants#bonito) |
 | GNOME | [Dakota](/dakota) | [Bonito](/variants#bonito) |
 | KDE Plasma | [Tromsø](/download#tromso) (alpha) | [Bonito](/variants#bonito) |
-| COSMIC | [Razorfin](https://razorfin.org) | [Bonito](/variants#bonito) |
+| COSMIC | [cosmic-build-meta](/download#cosmic) (alpha) | [Bonito](/variants#bonito) |
 | XFCE | [Brussels](/download#brussels) (alpha) | [Bonito](/variants#bonito) |
 | Pantheon | [Marlin](/variants#marlin) | The same |
 | niri | None yet: the desktop does not start properly | None yet |
 
 Ohio, Dakota, Tromsø and Brussels are built from source with BuildStream. This
-family is the flagship. Pantheon still has a regular image, because
-[Athens](siblings.md#athens) has no public image yet. Ohio, Tromsø and Brussels
-are alphas for `x86_64` computers: use a virtual machine or a computer you can
-reinstall. [Sibling images](siblings.md) has the test results. Dakota belongs to Project Bluefin, and Razorfin is a community project. The
+family is the flagship. cosmic-build-meta is built with BuildStream too.
+Pantheon still has a regular image, because
+[Athens](siblings.md#athens) has no public image yet. Ohio, Tromsø, Brussels and
+cosmic-build-meta are alphas for `x86_64` computers: use a virtual machine or a
+computer you can reinstall. [Sibling images](siblings.md) has the test results
+for Ohio, Tromsø and Brussels. Dakota belongs to Project Bluefin, and
+cosmic-build-meta belongs to the community team that makes
+[Razorfin](https://razorfin.org). The
 regular images are the TunaOS variants on this page. Take one if you want a
 certain Linux base, or if you do not want an alpha.
+
+cosmic-build-meta is unproven: we have not run an install, a first boot or an
+update of it. For gaming on COSMIC, take [Razorfin](https://razorfin.org),
+which is built on Bazzite.
 
 ---
 

@@ -17,6 +17,9 @@ import {
 import {X13S_BUILDER_URL, X13S_GUIDE_URL, X13S_REPORT_URL} from '@site/src/data/x13s';
 const OHIO_BUILDER_URL = 'https://iso.tunaos.org/?image=ghcr.io/tuna-os/ohio:stable';
 const OHIO_SWITCH_COMMAND = 'sudo bootc switch ghcr.io/tuna-os/ohio:stable';
+const COSMIC_BUILDER_URL =
+  'https://iso.tunaos.org/?image=ghcr.io/razorfinos-org/cosmic:nightly';
+const COSMIC_SWITCH_COMMAND = 'sudo bootc switch ghcr.io/razorfinos-org/cosmic:nightly';
 const ESCAPE_HATCH_URL = 'https://github.com/tuna-os/escape-hatch';
 import FactoryHealth from '@site/src/components/FactoryHealth';
 import page from '@site/src/css/page.module.css';
@@ -401,6 +404,45 @@ function OhioDownload(): ReactNode {
   );
 }
 
+function CosmicDownload(): ReactNode {
+  return (
+    <>
+      <h3 id="cosmic" className={styles.subTitle}>
+        COSMIC from cosmic-build-meta (alpha)
+      </h3>
+      <p className={styles.text}>
+        This is the image we recommend for the COSMIC desktop. The community team that makes{' '}
+        <a href="https://razorfin.org">Razorfin</a> builds it from source with BuildStream. It is
+        an alpha for x86_64 computers: use a virtual machine or a computer you can reinstall.
+        Turn off Secure Boot first, because the image is not signed for it. For gaming, take{' '}
+        <a href="https://razorfin.org">Razorfin</a> instead, which is built on Bazzite.
+      </p>
+      <p className={styles.text}>
+        This image is unproven. We have not tested this ISO, the switch from another system, a
+        first boot or an update. The nightly build of 2026-12-11 started to a black screen in a
+        virtual machine. The project says it has not checked its own installer on physical
+        hardware.
+      </p>
+      <div className={clsx(page.btnRow, page.btnRowLeft, styles.actions)}>
+        <a className={clsx('button', page.btnGhost, page.btnSmall)} href={COSMIC_BUILDER_URL}>
+          Build the COSMIC ISO
+        </a>
+      </div>
+      <p className={styles.text}>
+        The builder does not list this image, so this link fills it in for you. The builder calls
+        it a custom image. Write the ISO with <a href={ETCHER_URL}>balenaEtcher</a>. Or switch a
+        bootc system to it:
+      </p>
+      <pre className={page.code}>
+        <code>{COSMIC_SWITCH_COMMAND}</code>
+      </pre>
+      <p className={styles.meta}>
+        <a href="https://github.com/RazorfinOS-org/cosmic-build-meta">About cosmic-build-meta</a>
+      </p>
+    </>
+  );
+}
+
 // The other BuildStream images we recommend. The ISO builder does not list them,
 // and CI tests their signed installer images, not a browser-built ISO, so the
 // text says so.
@@ -445,12 +487,12 @@ function AlphaDownload({id, name, desktop}: (typeof ALPHA_IMAGES)[number]): Reac
 }
 
 // The headings inside the folded card that other pages link to.
-const LINUX_CARD_IDS = ['linux', 'ohio', ...ALPHA_IMAGES.map(({id}) => id)];
+const LINUX_CARD_IDS = ['linux', 'ohio', 'cosmic', ...ALPHA_IMAGES.map(({id}) => id)];
 
 function LinuxCard(): ReactNode {
-  // Links to /download#linux and #ohio (the FAQ, the home page) land on this card
-  // open. The page scrolls to the hash before this runs, when #ohio is still
-  // folded away, so open the card first and then scroll again.
+  // Links to /download#linux, #ohio and #cosmic (the FAQ, the home page) land on
+  // this card open. The page scrolls to the hash before this runs, when the
+  // section is still folded away, so open the card first and then scroll again.
   const [open, setOpen] = useState(false);
   const details = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -495,6 +537,7 @@ function LinuxCard(): ReactNode {
         <X13sDownload />
 
         <OhioDownload />
+        <CosmicDownload />
 
         {ALPHA_IMAGES.map((image) => (
           <AlphaDownload key={image.id} {...image} />
