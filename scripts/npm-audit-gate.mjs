@@ -13,6 +13,10 @@ export const ALLOWED = {
   // sockjs (via webpack-dev-server) pins websocket-driver to a vulnerable
   // release and has no fixed version yet. Dev-server only; not shipped.
   'websocket-driver': 'sockjs pins a vulnerable release; no fix available',
+  // Fixed only in domutils 4.1.0 (ESM-only); css-select, htmlparser2 and
+  // cheerio as installed require 2.x or 3.x. The advisories are denial of
+  // service on hostile markup; here it parses only our own build output.
+  domutils: 'fixed only in 4.x, which its dependents do not accept; build-time only',
 };
 
 const RANK = {info: 0, low: 1, moderate: 2, high: 3, critical: 4};
