@@ -4,6 +4,8 @@
 // The command entrypoint owns repository discovery and destination mutation;
 // callers can use these helpers without loading that orchestration.
 
+import {createRequire} from 'node:module';
+
 const ORG = 'tuna-os';
 
 // onProse applies fn to the prose of a markdown document, leaving fenced code
@@ -135,47 +137,59 @@ const HTML_ELEMENTS = new Set([
   'tr', 'u', 'ul', 'var', 'video', 'wbr',
 ]);
 
-// maskCode swaps fenced blocks and inline-code spans for placeholders, and
+// maskCode swaps code blocks and inline-code spans for placeholders, and
 // returns a restore function that puts them back. A link rewrite cannot use
 // onProse: splitting at a code span cuts ![`i`](a.png) in two, and the label
 // and destination must stay in one string.
 //
-// A fence may sit in a list or a blockquote, so any indent counts. As in
-// CommonMark, a fence nobody closes runs to the end of the document.
+// A Markdown parser says what is code. Where a fence or a span ends depends on
+// the block around it, which a regex over lines does not know.
 function maskCode(content) {
-  const saved = [];
-  const hold = (code) => `\uE000${saved.push(code) - 1}\uE001`;
-  // A span closes on a backtick run of the same length, within its own block.
-  const holdSpans = (prose) => prose.replace(
-    /(?<![`\\])(`+)(?!`)(?:[^\n]|\n(?![ \t]*(?:\r?\n|[-*+] |\d+[.)] |#|\|)))*?(?<!`)\1(?!`)/g,
-    hold,
-  );
-  const OPEN = /^[ \t]*(?:>[ \t]*)*(?:(?:[-*+]|\d+[.)])[ \t]+)?(`{3,}(?=[^`]*$)|~{3,})/;
-  const CLOSE = /^[ \t]*(?:>[ \t]*)*(`{3,}|~{3,})[ \t\r]*$/;
-  let out = '';
-  let prose = '';
-  let code = '';
-  let fence = '';
+  // Loaded on first use: the Markdown Lint job imports this module without
+  // node_modules.
+  const require = createRequire(import.meta.url);
+  const {unified} = require('unified');
+  // HTML blocks are off because the site reads pages as MDX, where a fence
+  // right under <summary> is a code block. CommonMark would call it raw HTML.
+  function noHtmlBlocks() {
+    (this.data().micromarkExtensions ??= []).push({disable: {null: ['htmlFlow']}});
+  }
+  const tree = unified()
+    .use(require('remark-parse').default)
+    .use(require('remark-gfm').default)
+    .use(noHtmlBlocks)
+    .parse(content);
+
+  // The parser drops a byte order mark before it counts offsets.
+  const bom = content.startsWith('\uFEFF') ? 1 : 0;
+  const ranges = [];
+  // A loop, not recursion: a few thousand nested list markers overflow it.
+  const nodes = [tree];
+  while (nodes.length) {
+    const node = nodes.pop();
+    if (node.type === 'code' || node.type === 'inlineCode') {
+      ranges.push([node.position.start.offset + bom, node.position.end.offset + bom]);
+    }
+    for (const child of node.children ?? []) nodes.push(child);
+  }
   // A literal placeholder character is held too, so restore cannot misread it.
-  for (const line of content.replace(/\uE000/g, hold).split(/(?<=\n)/)) {
-    const text = line.replace(/\n$/, '');
-    if (fence) {
-      code += line;
-      if (CLOSE.exec(text)?.[1].startsWith(fence)) {
-        out += hold(code);
-        fence = '';
-      }
-    } else if ((fence = OPEN.exec(text)?.[1] ?? '')) {
-      out += holdSpans(prose);
-      prose = '';
-      code = line;
-    } else {
-      prose += line;
+  for (const {index} of content.matchAll(/\uE000/g)) {
+    if (!ranges.some(([start, end]) => index >= start && index < end)) {
+      ranges.push([index, index + 1]);
     }
   }
-  out += fence ? hold(code) : holdSpans(prose);
-  const restore = (s) => s.replace(/\uE000(\d+)\uE001/g, (_, i) => restore(saved[i]));
-  return {masked: out, restore};
+  ranges.sort(([a], [b]) => a - b);
+
+  let masked = '';
+  let done = 0;
+  const saved = ranges.map(([start, end], i) => {
+    masked += `${content.slice(done, start)}\uE000${i}\uE001`;
+    done = end;
+    return content.slice(start, end);
+  });
+  masked += content.slice(done);
+  const restore = (s) => s.replace(/\uE000(\d+)\uE001/g, (_, i) => saved[i]);
+  return {masked, restore};
 }
 
 // fixRelativeLinks rewrites repo-relative links and images to absolute URLs.

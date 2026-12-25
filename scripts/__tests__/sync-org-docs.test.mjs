@@ -424,6 +424,60 @@ test('returns inline code spans unchanged', () => {
   }
 });
 
+// Each of these has a real link after code, or beside a backtick that opens no
+// span. A rewrite that misjudges where code ends leaves that link relative.
+test('rewrites the link after code ends', () => {
+  for (const src of [
+    // A fence line that is only content does not close the fence.
+    '```md\n> ```\n```\n\n[after](b.md)\n',
+    '```md\n    ```\n```\n\n[after](b.md)\n',
+    // A fence ends with its blockquote or list item.
+    '> ```\n> code\n\n[after](b.md)\n',
+    '- ```\n  code\n\n[after](b.md)\n',
+    // Four spaces of indent make an indented block, not a fence.
+    'x\n\n    ```\n\n[after](b.md)\n',
+    // Nested containers.
+    '- > ```\n  > x\n  > ```\n\n[after](b.md)\n',
+    '- - ```\n    x\n    ```\n\n[after](b.md)\n',
+    '> - 1. ```\n>      x\n>      ```\n\n[after](b.md)\n',
+  ]) {
+    assert.match(fixRelativeLinks(src, 'corral'), /\[after\]\(https:[^)]*\/blob\/main\/b\.md\)/, src);
+  }
+});
+
+test('does not let a code span cross a block boundary', () => {
+  for (const src of [
+    '> a ` tick\n>\n> [a](b.md) and ` x\n',
+    'a ` tick\n> [a](b.md) and ` x\n',
+    '## The ` key\n[a](b.md) or `\n',
+    'a ` tick\n***\n[a](b.md) `\n',
+    'a ` tick\n===\n[a](b.md) `\n',
+    'a | b\n--|--\n` | x\n[a](b.md) | `\n',
+    '| a ` | [a](b.md) ` |\n|---|---|\n',
+    'x[^1][^2]\n\n[^1]: a ` tick\n[^2]: [a](b.md) `\n',
+  ]) {
+    assert.match(fixRelativeLinks(src, 'corral'), /blob\/main\/b\.md/, src);
+  }
+});
+
+test('returns code unchanged behind escapes, HTML, indents and a BOM', () => {
+  for (const src of [
+    'a \\\\`[x](y.md)` b\n',
+    '<details>\n<summary>x</summary>\n```\n[a](b.md)\n```\n</details>\n',
+    'x\n\n    [a](./b.md)\n',
+    '\uFEFF`[x](y.md)`\n',
+    '\uFEFF```\n[x](y.md)\n```\n',
+    '| `[x](y.md)` | b |\n|---|---|\n',
+    'x[^1]\n\n[^1]: `[x](y.md)`\n',
+  ]) {
+    assert.equal(fixRelativeLinks(src, 'corral'), src);
+  }
+});
+
+test('takes deeply nested lists without overflowing the stack', () => {
+  assert.match(fixRelativeLinks(`${'- '.repeat(3000)}[a](b.md)\n`, 'corral'), /blob\/main\/b\.md/);
+});
+
 test('rewrites a link whose label is a code span', () => {
   assert.equal(
     fixRelativeLinks('[`docs/x.md`](docs/x.md)\n', 'corral'),
