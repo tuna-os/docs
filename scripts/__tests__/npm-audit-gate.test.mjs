@@ -36,4 +36,9 @@ assert.deepEqual(r.blocking, ['ws']);
 r = evaluateAudit(report({x: {severity: 'moderate', via: [adv('x', 'moderate')]}}));
 assert.deepEqual(r.blocking, []);
 
+// domutils is fixed only in 4.x, which its dependents' ranges exclude.
+r = evaluateAudit(report({domutils: {severity: 'high', via: [adv('domutils', 'high')]}}));
+assert.deepEqual(r.blocking, []);
+assert.deepEqual(r.allowed, ['domutils']);
+
 console.log('npm-audit-gate: ok');
