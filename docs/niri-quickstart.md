@@ -9,7 +9,9 @@ description: "A quick-start guide to the Niri scrollable-tiling Wayland window m
 
 [Niri](https://github.com/YaLTeR/niri) is a modern, scrollable-tiling Wayland compositor written in Rust. It puts your windows on a single ribbon that runs sideways without end, not in fixed grid tiles and not in a stack that overlaps.
 
-TunaOS ships Niri on several bases. These are **[Bonito](/variants#bonito)** (Fedora 44), **[Yellowfin](/variants#yellowfin)** (AlmaLinux Kitten 10), **[Albacore](/variants#albacore)** (AlmaLinux 10), **[Skipjack](/variants#skipjack)** (CentOS Stream 10), and **[Marlin](/variants#marlin)** (Arch Linux).
+TunaOS ships Niri on several bases. These are **[Bonito](/variants#bonito)** (Fedora 44), **[Yellowfin](/variants#yellowfin)** (AlmaLinux Kitten 10), **[Albacore](/variants#albacore)** (AlmaLinux 10), **[Skipjack](/variants#skipjack)** (CentOS Stream 10), **[Marlin](/variants#marlin)** (Arch Linux), Sailfin (openSUSE Tumbleweed), Wolffish (Wolfi), and [Icefish](/docs/icefish) (NixOS), which has its own page.
+
+The shell on all of them is [Dux Modular Shell](https://github.com/duxlabs-dev/dux-shell) (DMS, formerly DankMaterialShell). It draws the bar, the app launcher, the notifications, the lock screen and the wallpaper.
 
 :::warning[Not ready yet]
 We do not recommend a niri image yet. The install works, but the desktop does not start properly ([tunaOS#5211](https://github.com/tuna-os/tunaOS/issues/5211)). See [the image we recommend for each desktop](choosing-a-variant.md#the-image-we-recommend-for-each-desktop).
@@ -62,6 +64,12 @@ ghcr.io/tuna-os/skipjack:niri
 
 # Marlin (Arch Linux)
 ghcr.io/tuna-os/marlin:niri
+
+# Sailfin (openSUSE Tumbleweed)
+ghcr.io/tuna-os/sailfin:niri
+
+# Wolffish (Wolfi)
+ghcr.io/tuna-os/wolffish:niri
 ```
 
 ### Switching to Niri with bootc
@@ -125,7 +133,11 @@ Niri stacks the workspaces from top to bottom.
 | Shortcut | Action |
 | --- | --- |
 | `Mod` + `Return` or `Mod` + `T` | Open a terminal |
-| `Mod` + `Space` or `Mod` + `D` | Open the application launcher (`fuzzel` / `rofi`) |
+| `Mod` + `Space` or `Mod` + `D` | Open the DMS app launcher |
+| `Mod` + `N` | Open the notifications |
+| `Mod` + `Shift` + `N` | Open the notepad |
+| `Mod` + `Y` | Choose a wallpaper |
+| `Super` + `Alt` + `L` | Lock the screen |
 | `Mod` + `Shift` + `E` | Quit the Niri session |
 | `Mod` + `Shift` + `/` | Show keyboard shortcuts help overlay |
 
@@ -155,7 +167,7 @@ cp /etc/niri/config.kdl ~/.config/niri/config.kdl
 To check your configuration for syntax errors without a restart:
 
 ```bash
-niri --validate
+niri validate
 ```
 
 Niri reloads the configuration each time you save `~/.config/niri/config.kdl`. You can also ask for a reload:
@@ -170,7 +182,7 @@ niri msg action reload-config
 
 ### 1. Application Launcher and Terminal
 
-Bind your preferred launcher (`fuzzel`, `rofi-wayland`, `walker`) and terminal (`ptyxis`, `foot`, `alacritty`, `kitty`) in the `binds` section:
+`Mod` + `Space` opens the DMS launcher, and `Mod` + `T` opens the terminal that the image has. To use others, install them and change the lines in the `binds` section:
 
 ```kdl
 binds {
@@ -211,18 +223,19 @@ layout {
 
 ### 3. Wallpaper and Startup Applications
 
-Use `spawn-at-startup` nodes to run background services, wallpaper daemons, and status bars when Niri starts:
+Press `Mod` + `Y` to choose a wallpaper in DMS. From a terminal:
+
+```bash
+dms ipc call wallpaper set ~/Pictures/my-wallpaper.jpg
+```
+
+DMS starts with your session, as the user service `dms.service`. Use `spawn-at-startup` nodes for your own programs:
 
 ```kdl
-// Set desktop wallpaper with swaybg or wbg
-spawn-at-startup "swaybg" "-m" "fill" "-i" "/usr/share/backgrounds/tunaos/default.png"
-
-// Start status bar
-spawn-at-startup "waybar"
-
-// Start notification daemon
-spawn-at-startup "mako"
+spawn-at-startup "nautilus"
 ```
+
+To use another bar or notification daemon, turn DMS off first with `systemctl --user mask dms.service`. Two notification daemons cannot run at the same time.
 
 ### 4. Window Rules (Floating Windows and Sizing)
 
@@ -262,7 +275,7 @@ flatpak install flathub org.mozilla.firefox
 flatpak install flathub com.visualstudio.code
 ```
 
-Flatpak writes its desktop entries to `/var/lib/flatpak/exports/share/applications` and to `~/.local/share/flatpak/exports/share/applications`. A launcher such as `fuzzel` or `rofi` finds them through `XDG_DATA_DIRS`.
+Flatpak writes its desktop entries to `/var/lib/flatpak/exports/share/applications` and to `~/.local/share/flatpak/exports/share/applications`. The DMS launcher finds them through `XDG_DATA_DIRS`.
 
 ### Installing CLI Tools (Homebrew)
 
