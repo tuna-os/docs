@@ -36,13 +36,16 @@ browser. Select the image, then save the ISO. The
 [browser quickstart](../iso-builder/browser-quickstart.md) gives the browser,
 memory and disk requirements.
 
-If you do not know which image to try, read
-[Getting started](../getting-started.md#1-choose-your-variant-and-desktop). It
-names the recommended one. The examples on this page use Yellowfin.
+If you do not know which image to try, download [Dakota](/dakota), the image we
+recommend. It is a Project Bluefin image with its own ISO download, so you do
+not need the ISO builder for it. If you want a regular TunaOS image, build
+Bonito with the Tuna desktop (`ghcr.io/tuna-os/bonito:tuna`). For other choices,
+read
+[Getting started](../getting-started.md#1-choose-your-variant-and-desktop).
 
 To try a different desktop after the install, switch to it with
 [bootc-migrate](/docs/bootc-migrate), for example
-`sudo bootc-migrate --target-image ghcr.io/tuna-os/yellowfin:kde`.
+`sudo bootc-migrate --target-image ghcr.io/tuna-os/bonito:kde`.
 
 ## 2. VM specifications
 
@@ -85,7 +88,7 @@ this before.
 2. Launch **Virtual Machine Manager** and choose
    **File → New Virtual Machine**.
 3. Select **Local install media (ISO image or CDROM)** and point it at the ISO
-   you built.
+   you saved.
 4. Set memory and CPUs (8192 MB, 2 cores).
 5. Set the disk size (50 GB).
 6. On the final screen, tick **Customize configuration before install**, then in
@@ -143,15 +146,16 @@ Notes on the flags that matter:
   Always take both files from the same pair. Install the `ovmf` (or `edk2-ovmf`)
   package if they are missing.
 - `virtio` for disk and network is markedly faster than the emulated defaults.
-- `-device virtio-vga-gl -display gtk,gl=on` gives accelerated graphics, which a
-  GNOME desktop appreciates. Drop both if your host lacks the support.
+- `-device virtio-vga-gl -display gtk,gl=on` gives accelerated graphics, which the
+  desktop appreciates. Drop both if your host lacks the support.
 
 After the install finishes, drop `-cdrom` and `-boot d` to boot from the disk.
 Keep both firmware drives, and do not copy the VARS template again.
 
 ## 5. First boot
 
-Run through the installer, reboot, and complete GNOME's initial setup.
+Run through the installer, reboot, and complete the desktop's initial
+setup.
 
 Once you are at a desktop, take a snapshot before doing anything else — this is
 the state you will want to come back to:

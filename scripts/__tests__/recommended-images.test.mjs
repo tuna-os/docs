@@ -124,3 +124,18 @@ test('every list of the BuildStream images has Ohio in it', () => {
     siblingLists(read(file)).filter((list) => !list.includes('Ohio')).map((list) => `${file}: ${list}`));
   assert.deepEqual(missing, []);
 });
+
+// The VM guide sends an unsure reader to the same images as the site (#1070):
+// the home page's recommendation, and the chooser's default regular image.
+test('the VM guide names the same default images as the site', () => {
+  const page = read('docs/tunaos/evaluating-in-a-vm.md');
+  const flagship = cards.find((c) => c.name === 'GNOME');
+  const rebase = read('src/components/InstallChooser/index.tsx')
+    .match(/REBASE_COMMAND = '[^']*--target-image (ghcr\.io\/[^']+)'/)?.[1];
+  assert.ok(rebase, 'REBASE_COMMAND is not in the install chooser; update this test');
+  assert.ok(page.includes(`[${flagship.image}](/${flagship.image.toLowerCase()})`),
+    `no link to ${flagship.image}`);
+  assert.ok(page.includes(`\`${rebase}\``), `${rebase} is not named`);
+  assert.doesNotMatch(page, /yellowfin/i);
+  assert.doesNotMatch(page, /GNOME's initial setup|a\s+GNOME desktop/);
+});
