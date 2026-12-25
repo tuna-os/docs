@@ -137,28 +137,40 @@ const HTML_ELEMENTS = new Set([
   'tr', 'u', 'ul', 'var', 'video', 'wbr',
 ]);
 
-// maskCode swaps code blocks and inline-code spans for placeholders, and
-// returns a restore function that puts them back. A link rewrite cannot use
-// onProse: splitting at a code span cuts ![`i`](a.png) in two, and the label
-// and destination must stay in one string.
-//
 // A Markdown parser says what is code. Where a fence or a span ends depends on
 // the block around it, which a regex over lines does not know.
-function maskCode(content) {
+//
+// It parses as the site does: as MDX, or as CommonMark when the page is not
+// valid MDX. The two disagree: indented text is prose in MDX and code in
+// CommonMark, and a JSX tag ends a paragraph only in MDX.
+function parseAsSite(content) {
   // Loaded on first use: the Markdown Lint job imports this module without
   // node_modules.
   const require = createRequire(import.meta.url);
   const {unified} = require('unified');
-  // HTML blocks are off because the site reads pages as MDX, where a fence
-  // right under <summary> is a code block. CommonMark would call it raw HTML.
-  function noHtmlBlocks() {
-    (this.data().micromarkExtensions ??= []).push({disable: {null: ['htmlFlow']}});
+  const parse = (...syntax) => {
+    const processor = unified().use(require('remark-parse').default);
+    for (const plugin of syntax) processor.use(require(plugin).default);
+    // A comment opens no code, whatever fence or backtick it holds. It comes
+    // last, as on the site: the order decides what an indented comment is.
+    return processor
+      .use(require('remark-gfm').default)
+      .use(require('@slorber/remark-comment').default)
+      .parse(content);
+  };
+  try {
+    return parse('remark-mdx');
+  } catch {
+    return parse();
   }
-  const tree = unified()
-    .use(require('remark-parse').default)
-    .use(require('remark-gfm').default)
-    .use(noHtmlBlocks)
-    .parse(content);
+}
+
+// maskCode swaps code blocks and inline-code spans for placeholders, and
+// returns a restore function that puts them back. A link rewrite cannot use
+// onProse: splitting at a code span cuts ![`i`](a.png) in two, and the label
+// and destination must stay in one string.
+function maskCode(content) {
+  const tree = parseAsSite(content);
 
   // The parser drops a byte order mark before it counts offsets.
   const bom = content.startsWith('\uFEFF') ? 1 : 0;
