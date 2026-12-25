@@ -58,7 +58,7 @@
     "playwright": "^1.63.0",
     "typescript": "~7.1.0",
     "vitest": "^5.0.5",
-    "wrangler": "4.176.0"
+    "wrangler": "4.176.2"
   },
   "overrides": {
     "follow-redirects": "^1.16.1",
