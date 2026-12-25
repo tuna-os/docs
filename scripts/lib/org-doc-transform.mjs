@@ -135,6 +135,49 @@ const HTML_ELEMENTS = new Set([
   'tr', 'u', 'ul', 'var', 'video', 'wbr',
 ]);
 
+// maskCode swaps fenced blocks and inline-code spans for placeholders, and
+// returns a restore function that puts them back. A link rewrite cannot use
+// onProse: splitting at a code span cuts ![`i`](a.png) in two, and the label
+// and destination must stay in one string.
+//
+// A fence may sit in a list or a blockquote, so any indent counts. As in
+// CommonMark, a fence nobody closes runs to the end of the document.
+function maskCode(content) {
+  const saved = [];
+  const hold = (code) => `\uE000${saved.push(code) - 1}\uE001`;
+  // A span closes on a backtick run of the same length, within its own block.
+  const holdSpans = (prose) => prose.replace(
+    /(?<![`\\])(`+)(?!`)(?:[^\n]|\n(?![ \t]*(?:\r?\n|[-*+] |\d+[.)] |#|\|)))*?(?<!`)\1(?!`)/g,
+    hold,
+  );
+  const OPEN = /^[ \t]*(?:>[ \t]*)*(?:(?:[-*+]|\d+[.)])[ \t]+)?(`{3,}(?=[^`]*$)|~{3,})/;
+  const CLOSE = /^[ \t]*(?:>[ \t]*)*(`{3,}|~{3,})[ \t\r]*$/;
+  let out = '';
+  let prose = '';
+  let code = '';
+  let fence = '';
+  // A literal placeholder character is held too, so restore cannot misread it.
+  for (const line of content.replace(/\uE000/g, hold).split(/(?<=\n)/)) {
+    const text = line.replace(/\n$/, '');
+    if (fence) {
+      code += line;
+      if (CLOSE.exec(text)?.[1].startsWith(fence)) {
+        out += hold(code);
+        fence = '';
+      }
+    } else if ((fence = OPEN.exec(text)?.[1] ?? '')) {
+      out += holdSpans(prose);
+      prose = '';
+      code = line;
+    } else {
+      prose += line;
+    }
+  }
+  out += fence ? hold(code) : holdSpans(prose);
+  const restore = (s) => s.replace(/\uE000(\d+)\uE001/g, (_, i) => restore(saved[i]));
+  return {masked: out, restore};
+}
+
 // fixRelativeLinks rewrites repo-relative links and images to absolute URLs.
 //
 // srcDir is the directory the file was read from, relative to the repo root —
@@ -175,10 +218,13 @@ function fixRelativeLinks(content, repo, srcDir = '', branch = 'main') {
     return out.join('/');
   };
 
+  // Every rewrite below runs on the masked text, so code samples stay as written.
+  const {masked, restore} = maskCode(content);
+
   // Images first, so the link rules below cannot claim them.
   // Both ./-prefixed and bare relative paths; absolute URLs, anchors and
   // site-absolute paths are left alone.
-  let c = content.replace(
+  let c = masked.replace(
     /!\[([^\]]*)\]\((?!https?:|#|\/|data:)([^)\s]+)([^)]*)\)/g,
     (m, alt, p, rest) => (IMAGE.test(p) ? `![${alt}](${raw}/${clean(p)}${rest})` : m),
   );
@@ -271,7 +317,7 @@ function fixRelativeLinks(content, repo, srcDir = '', branch = 'main') {
       return `${def}${isDir ? tree : base}/${cleaned}${anchor}${title}`;
     },
   );
-  return c;
+  return restore(c);
 }
 
 // `title` names the page in the browser tab, search results and pagination.

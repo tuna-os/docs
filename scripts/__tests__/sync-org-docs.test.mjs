@@ -393,6 +393,61 @@ test('keeps an image title attribute', () => {
   assert.match(out, /main\/a\.png "the title"\)/);
 });
 
+// #1064: code is a sample to copy, so no rewrite may reach into it.
+
+test('returns a fenced block unchanged', () => {
+  const src = '```js\nhandlers[name](event);\n[a](./b.md)\n```\n';
+  assert.equal(fixRelativeLinks(src, 'corral', 'docs'), src);
+});
+
+test('returns fences that are indented, quoted, long or unclosed unchanged', () => {
+  for (const src of [
+    '1. Edit:\n\n   ```diff\n   -[Tests](docs/TESTNG.md)\n   ```\n',
+    '- ```md\n  [a](./b.md)\n  ```\n',
+    '> ```md\n> ![a](a.png)\n> ```\n',
+    '````md\n```\n<a href="LICENSE">x</a>\n<img src="a.png">\n```\n````\n',
+    '~~~\r\n[ref]: docs/a.md\r\n~~~\r\n',
+    '```md\n[a](./b.md)\n',
+  ]) {
+    assert.equal(fixRelativeLinks(src, 'corral', 'docs'), src);
+  }
+});
+
+test('returns inline code spans unchanged', () => {
+  for (const src of [
+    'write `[x](./y.md)` here\n',
+    'call `cb[0](arg)` first\n',
+    'write ``a ` [x](./y.md)`` here\n',
+    'a wrapped `span\n[x](./y.md)` here\n',
+  ]) {
+    assert.equal(fixRelativeLinks(src, 'corral', 'docs'), src);
+  }
+});
+
+test('rewrites a link whose label is a code span', () => {
+  assert.equal(
+    fixRelativeLinks('[`docs/x.md`](docs/x.md)\n', 'corral'),
+    '[`docs/x.md`](https://github.com/tuna-os/corral/blob/main/docs/x.md)\n',
+  );
+});
+
+test('rewrites an image whose alt text has a code span to the raw URL', () => {
+  assert.equal(
+    fixRelativeLinks('![`i`](a.png)\n', 'corral'),
+    '![`i`](https://raw.githubusercontent.com/tuna-os/corral/main/a.png)\n',
+  );
+});
+
+test('rewrites prose links after a fence and around stray backticks', () => {
+  for (const src of [
+    '```\ncode\n```\n[a](b.md)\n',
+    '- a ` tick\n- [a](b.md) and ` another\n',
+    'an escaped \\` tick [a](b.md) `\n',
+  ]) {
+    assert.match(fixRelativeLinks(src, 'corral'), /blob\/main\/b\.md/);
+  }
+});
+
 test('sends a relative .md link to the blob URL', () => {
   const out = fixRelativeLinks('[docs](./CONTRIBUTING.md)\n', 'corral');
   assert.match(out, /github\.com\/tuna-os\/corral\/blob\/main\/CONTRIBUTING\.md/);

@@ -97,3 +97,13 @@ test('unwrapMdxCodeBlocks takes linear time on unclosed fences', () => {
     }
   }
 });
+
+// #1064: the input has no code of its own, so the fence around it stays closed.
+test('fixRelativeLinks leaves code unchanged', () => {
+  fuzz((input) => {
+    const body = input.replace(/[`~]/g, '');
+    for (const code of [`\`\`\`\n${body}\n\`\`\`\n`, `\`${body.replace(/[\s\\#|*+.)-]/g, '')}\`\n`]) {
+      assert.equal(fixRelativeLinks(code, 'repo', 'docs', 'main'), code);
+    }
+  });
+});
