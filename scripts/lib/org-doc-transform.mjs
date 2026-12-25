@@ -6,6 +6,8 @@
 
 import {createRequire} from 'node:module';
 
+const require = createRequire(import.meta.url);
+
 const ORG = 'tuna-os';
 
 // onProse applies fn to the prose of a markdown document, leaving fenced code
@@ -17,10 +19,9 @@ const ORG = 'tuna-os';
 // a fence produces a site that builds and documents commands that do not run,
 // which is worse than the build failure it replaces.
 function onProse(content, fn) {
-  // Split on fenced blocks, keeping the fences as separator captures so the
-  // odd-indexed parts are code and pass through untouched.
-  const parts = content.split(/(^```[\s\S]*?^```$|^~~~[\s\S]*?^~~~$)/gm);
-  return parts
+  // Split on fenced blocks, so the odd-indexed parts are code and pass through
+  // untouched.
+  return splitFences(content)
     .map((part, i) => {
       if (i % 2 === 1) return part; // a fenced block
       // Same again for inline `code` spans within the prose. A span may wrap
@@ -32,6 +33,153 @@ function onProse(content, fn) {
         .join('');
     })
     .join('');
+}
+
+// splitFences returns [prose, fence, prose, …, prose]. Whether a line opens or
+// ends a fence depends on the blocks around it, so micromark finds the fences,
+// reading the page as the MDX build does (buildSyntax in org-doc-mdx.mjs). A
+// fence with no closing line is prose, which hides nothing from the sanitizer:
+// only its marker is set apart, like a fence.
+function splitFences(content) {
+  if (!/```|~~~/.test(content)) return [content];
+  // Loaded here so that the module still imports without node_modules.
+  const {parse, postprocess, preprocess} = require('micromark');
+  const {directive} = require('micromark-extension-directive');
+  const {gfm} = require('micromark-extension-gfm');
+  const {comment} = require('@slorber/remark-comment');
+  const {mdxjs} = require('micromark-extension-mdxjs');
+  const read = (...syntax) => {
+    const extensions = [...syntax, directive(), gfm(), comment];
+    return postprocess(
+      parse({extensions}).document().write(preprocess()(content, null, true)),
+    );
+  };
+  // MDX's own syntax is exact, and throws on a page it cannot read, such as one
+  // with `<30s` still to escape. mdxBlocks stands in for that page. The next
+  // round of sanitizeHtml reads the escaped text with MDX's syntax again.
+  let events;
+  try {
+    events = read(mdxjs());
+  } catch {
+    events = read(mdxBlocks);
+  }
+  // Cut by line: the parser's offsets leave out a byte order mark.
+  const lines = content.split(/(?<=\n|\r(?!\n))/);
+  const offsets = [0];
+  for (const line of lines) offsets.push(offsets.at(-1) + line.length);
+
+  const parts = [];
+  let copied = 0;
+  let markers = 0;
+  for (const [kind, {type, start, end}] of events) {
+    if (kind !== 'exit') continue;
+    if (type === 'codeFencedFence') markers++;
+    if (type !== 'codeFenced') continue;
+    const closed = markers === 2;
+    markers = 0;
+    const opener = lines[start.line - 1];
+    const marker = opener.search(/```|~~~/);
+    const from = offsets[start.line - 1] + marker;
+    // Of an unclosed fence only the marker is kept apart, so that its
+    // backticks cannot pair into an inline code span.
+    const to = closed
+      ? offsets[end.line - 1] + lines[end.line - 1].trimEnd().length
+      : from + opener.slice(marker).match(/^(`+|~+)/)[0].length;
+    parts.push(content.slice(copied, from), content.slice(from, to));
+    copied = to;
+  }
+  parts.push(content.slice(copied));
+  return parts;
+}
+
+// mdxBlocks is what MDX changes about blocks, for a page MDX cannot read yet.
+// There is no indented code and there are no HTML blocks, and tags that end
+// their line are a block of their own, however many lines they span.
+const mdxBlocks = {
+  disable: {null: ['autolink', 'codeIndented', 'htmlFlow', 'htmlText']},
+  flow: {60: {name: 'tagLine', tokenize: tokenizeTagLine}},
+};
+
+function tokenizeTagLine(effects, ok, nok) {
+  const self = this;
+  let quote = null;
+  return start;
+
+  function start(code) {
+    effects.enter('tagLine');
+    effects.enter('data');
+    return open(code);
+  }
+
+  function open(code) {
+    effects.consume(code); // `<`
+    return name;
+  }
+
+  function name(code) {
+    if (code === 47) { // `/`
+      effects.consume(code);
+      return letter;
+    }
+    return letter(code);
+  }
+
+  function letter(code) {
+    if (code === null || !/[a-z]/i.test(String.fromCharCode(code))) return nok(code);
+    effects.consume(code);
+    return inside;
+  }
+
+  function inside(code) {
+    if (code === null) return nok(code);
+    if (code < -2) { // line ending
+      effects.exit('data');
+      effects.enter('lineEnding');
+      effects.consume(code);
+      effects.exit('lineEnding');
+      return lineStart;
+    }
+    // MDX has no `<` there. Stopping keeps a page of unclosed tags quick.
+    if (code === 60 && !quote) return nok(code);
+    effects.consume(code);
+    if (quote) {
+      if (code === quote) quote = null;
+    } else if (code === 34 || code === 39) {
+      quote = code;
+    } else if (code === 62) { // `>`
+      return after;
+    }
+    return inside;
+  }
+
+  // A tag goes on to the next line, but not past a blank line, nor onto a lazy
+  // line of a blockquote or list item.
+  function lineStart(code) {
+    if (self.parser.lazy[self.now().line]) return nok(code);
+    effects.enter('data');
+    return indent(code);
+  }
+
+  function indent(code) {
+    if (code === -2 || code === -1 || code === 32) {
+      effects.consume(code);
+      return indent;
+    }
+    if (code === null || code < -2) return nok(code); // blank line
+    return inside(code);
+  }
+
+  function after(code) {
+    if (code === -2 || code === -1 || code === 32) { // tab or space
+      effects.consume(code);
+      return after;
+    }
+    if (code === 60) return open(code);
+    if (code !== null && code >= -2) return nok(code); // text follows
+    effects.exit('data');
+    effects.exit('tagLine');
+    return ok(code);
+  }
 }
 
 // sanitizeHtml repeats its passes until the text stops changing.

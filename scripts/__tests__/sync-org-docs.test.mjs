@@ -46,6 +46,7 @@ import {
   rejectExpressions,
   rejectUnlistedElements,
   withFormatMd,
+  buildSyntax,
 } from '../lib/org-doc-mdx.mjs';
 import {
   listOrgRepos,
@@ -169,6 +170,139 @@ test('leaves inline code untouched but still rewrites prose', () => {
   const out = onProse('run `foo <bar>` when x < y\n', (s) => s.replace(/</g, '&lt;'));
   assert.match(out, /`foo <bar>`/, 'inline code was rewritten');
   assert.match(out, /x &lt; y/, 'prose was not rewritten');
+});
+
+test('leaves a list-indented fence with a blank line untouched', () => {
+  const src = '1. Step\n\n   ```sh\n   run <name>\n\n   run2 <name>\n   ```\n';
+  assert.equal(sanitizeHtml(src), src);
+});
+
+test('leaves a fence nested two list levels deep untouched', () => {
+  const src = '- a\n\n  - b\n\n    ```sh\n    run <name>\n\n    run2 <name>\n    ```\n';
+  assert.equal(sanitizeHtml(src), src);
+});
+
+test('leaves a four-backtick fence holding a three-backtick block untouched', () => {
+  const src = '````md\n```sh\na <name>\n```\nb <name>\n````\n';
+  assert.equal(sanitizeHtml(src), src);
+});
+
+test('closes a fence only with the same character, at least as long', () => {
+  const src = '~~~~\n~~~\n```\n\n<name>\n~~~~~  \n';
+  assert.equal(sanitizeHtml(src), src);
+});
+
+test('does not let an unclosed fence hide markup', () => {
+  for (const src of ['```\n\n<name>\n', '````\n\n<name>\n```\n']) {
+    assert.ok(sanitizeHtml(src).includes('&lt;name>'), JSON.stringify(src));
+  }
+});
+
+// buildTree reads a page as the site build does.
+async function buildTree(page) {
+  const {compile} = await import('@mdx-js/mdx');
+  const found = {code: [], elements: []};
+  const collect = () => (tree) => {
+    const walk = (node) => {
+      if (node.type === 'code') found.code.push(node.value);
+      if (node.type.startsWith('mdxJsx')) found.elements.push(node.name);
+      node.children?.forEach(walk);
+    };
+    walk(tree);
+  };
+  await compile(page, {remarkPlugins: [...(await buildSyntax()), collect]});
+  return found;
+}
+
+const SCRIPT = '<script>alert(1)</script>';
+const SAMPLE = '```sh\nrun <name>\n\nrun2 <name>\n```';
+
+const MULTILINE_TAGS = [
+  '<img\n  src="https://x.io/a.png"\n  alt="a"\n/>',
+  '<a\nhref="x"></a>',
+  '<a href="x"\n/>',
+  '<a href="x"></a\n>',
+  '<div\n/>',
+  '<a title="b\nc"></a>',
+];
+const HIDDEN = `2. a\n\n   \`\`\`\n\n${SCRIPT}\n\n\`\`\`\n`;
+
+// An unclosed brace keeps MDX from reading the page, however often it is
+// sanitized, so the fallback alone must find the fences.
+test('reads a tag over several lines as a block in a page MDX cannot read', () => {
+  for (const tag of MULTILINE_TAGS) {
+    const src = `${tag}\n${HIDDEN}\na {b\n`;
+    assert.ok(sanitizeHtml(src).includes('&lt;script>'), JSON.stringify(src));
+  }
+});
+
+asyncTest('leaves a sample untouched next to the HTML of a README', async () => {
+  for (const src of [
+    `<details>\n<summary>Install</summary>\n${SAMPLE}\n</details>\n`,
+    `<details><summary>x</summary>\n${SAMPLE}\n</details>\n`,
+    `<div>\n${SAMPLE}\n</div>\n`,
+    `<p align="center">x</p>\n${SAMPLE}\n`,
+    `<br>\n${SAMPLE}\n`,
+    `<table><tr><td>\n${SAMPLE}\n</td></tr></table>\n`,
+    // MDX has no indented code, so these are fences at any depth.
+    `text\n\n    \`\`\`sh\n    run <name>\n\n    run2 <name>\n    \`\`\`\n`,
+    `    \`\`\`sh\n    run <name>\n\n    run2 <name>\n    \`\`\`\n`,
+    `:::note\n${SAMPLE}\n:::\n`,
+    // A fence after a tag or an expression that spans several lines.
+    `<img\n  src="a.png"\n/>\n${SAMPLE}\n`,
+    `{/*\n\`\`\`\n*/}\n\n${SAMPLE}\n`,
+  ]) {
+    const {code} = await buildTree(sanitizeHtml(src));
+    assert.deepEqual(code, ['run <name>\n\nrun2 <name>'], JSON.stringify(src));
+  }
+});
+
+asyncTest('does not let a fence marker hide markup from the sanitizer', async () => {
+  for (const src of [
+    // The marker pairs must be those the build reads.
+    `<div>\n\`\`\`sh\nx\n\n\`\`\`\n\n${SCRIPT}\n\n\`\`\`sh\ny\n\`\`\`\n</div>\n`,
+    `<details>\n<summary>s</summary>\n\`\`\`sh\nx\n\n\`\`\`\n\n${SCRIPT}\n\n\`\`\`sh\ny\n\`\`\`\n</details>\n`,
+    `a\n\n    \`\`\`\n\`\`\`\n\n${SCRIPT}\n\n  \`\`\`\n`,
+    // A lazy continuation line keeps the list item open.
+    `- a\nlazy\n\n  \`\`\`\n  x\n\n${SCRIPT}\n\n\`\`\`\n`,
+    // A fence marker inside a comment opens nothing.
+    `<!--\n\`\`\`\n-->\n\n${SCRIPT}\n\n\`\`\`\n`,
+    // The fence ends with its blockquote or directive.
+    `> \`\`\`\n\n${SCRIPT}\n\n\`\`\`\n`,
+    `:::note\n\`\`\`\n:::\n\n${SCRIPT}\n\n\`\`\`\n`,
+    // A line of tags is a block, so a list may start after it at any number.
+    `<br>\n2. a\n\n   \`\`\`\n\n${SCRIPT}\n\n\`\`\`\n`,
+    // The backticks of a fence with no closing line open no code span.
+    `- \`\`\`sh\n${SCRIPT}\n---\n\`\`\`\`\n\`\`\`\n`,
+    `1. \`\`\`\n ${SCRIPT}\n\`\`\`sh\n`,
+    `<a title="a>b"></a> <br/>\n2. a\n\n   \`\`\`\n\n${SCRIPT}\n\n\`\`\`\n`,
+    // Tags that span several lines are blocks too.
+    ...MULTILINE_TAGS.map((tag) => `${tag}\n${HIDDEN}`),
+    // So is an expression or an import.
+    `{/* a */}\n${HIDDEN}`,
+    `import a from 'b'\n\n${HIDDEN}`,
+    // Text MDX cannot read until it is escaped, after such a tag.
+    `${MULTILINE_TAGS[0]}\n${HIDDEN}\nunder <30s\n`,
+  ]) {
+    const out = sanitizeHtml(src);
+    assert.ok(out.includes('&lt;script>'), JSON.stringify(src));
+    const {elements} = await buildTree(out);
+    assert.ok(!elements.includes('script'), JSON.stringify(src));
+  }
+});
+
+test('finds a fence by the block structure around it', () => {
+  for (const src of [
+    '- a\n\n  - b\nlazy\n\n    ```sh\n    run <name>\n\n    x\n    ```\n',
+    '-\ta\n\n\t  ```sh\n\t  run <name>\n\n\t  x\n\t  ```\n',
+    '- a\n\n \t```sh\n \trun <name>\n\n \tx\n \t```\n',
+    '> ```sh\n> run <name>\n>\n> x\n> ```\n',
+    'Note[^1]\n\n[^1]: a\n\n    ```sh\n    run <name>\n\n    x\n    ```\n',
+    '\uFEFF- a\r\n\r\n  ```sh\r\n  run <name>\r\n\r\n  x\r\n  ```\r\n',
+    '<div>\n```\n\n<name>\n\n```\n</div>\n',
+  ]) {
+    assert.equal(sanitizeHtml(src), src);
+  }
 });
 
 test('handles tilde fences', () => {
@@ -1016,9 +1150,10 @@ asyncTest('markUnparseable marks an expression between two code spans that hold 
 });
 
 asyncTest('markUnparseable leaves no tag in a page whose markup sanitizeHtml read as code', async () => {
-  // Each source closes or opens code in a way CommonMark accepts and the
-  // sanitizer's patterns do not, so sanitizeHtml escapes nothing after it. The
-  // parser reads the markup as markup; the page must not keep it.
+  // Each source closes or opens code in a way that is easy to misread. The
+  // parser reads the markup as markup; the page must not keep it. sanitizeHtml
+  // escapes it after a fence; its code-span pattern still misses the last two,
+  // which markUnparseable must catch.
   const script = '<script>document.title = 1</script>';
   const sources = {
     'closing fence with trailing spaces': '```\ncode\n```  \n\n' + script + '\n\n```\n',
@@ -1031,8 +1166,9 @@ asyncTest('markUnparseable leaves no tag in a page whose markup sanitizeHtml rea
   };
   for (const [name, source] of Object.entries(sources)) {
     const {marked, page} = await syncedPage(source);
-    assert.equal(marked, 1, name);
-    assert.ok(page.includes('mdx:\n  format: md\n'), name);
+    const missed = name === 'double-backtick code span' || name === 'escaped backticks';
+    assert.equal(marked, missed ? 1 : 0, name);
+    assert.equal(page.includes('mdx:\n  format: md\n'), missed, name);
     assert.ok(!page.slice(page.indexOf('\n---\n')).includes('<'), `${name}: ${page}`);
     assert.ok(page.includes('&lt;script>'), name);
   }
