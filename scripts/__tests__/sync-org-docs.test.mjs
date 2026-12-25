@@ -171,6 +171,37 @@ test('leaves inline code untouched but still rewrites prose', () => {
   assert.match(out, /x &lt; y/, 'prose was not rewritten');
 });
 
+test('leaves a list-indented fence with a blank line untouched', () => {
+  const src = '1. Step\n\n   ```sh\n   run <name>\n\n   run2 <name>\n   ```\n';
+  assert.equal(sanitizeHtml(src), src);
+});
+
+test('leaves a fence nested two list levels deep untouched', () => {
+  const src = '- a\n\n  - b\n\n    ```sh\n    run <name>\n\n    run2 <name>\n    ```\n';
+  assert.equal(sanitizeHtml(src), src);
+});
+
+test('leaves a four-backtick fence holding a three-backtick block untouched', () => {
+  const src = '````md\n```sh\na <name>\n```\nb <name>\n````\n';
+  assert.equal(sanitizeHtml(src), src);
+});
+
+test('closes a fence only with the same character, at least as long', () => {
+  const src = '~~~~\n~~~\n```\n\n<name>\n~~~~~  \n';
+  assert.equal(sanitizeHtml(src), src);
+});
+
+test('does not let an unclosed or falsely indented fence hide markup', () => {
+  for (const src of [
+    '```\n\n<name>\n',
+    '````\n\n<name>\n```\n',
+    '    ```\n\n<name>\n\n    ```\n',
+    '- a\n\n  ```\n\n<name>\n\n  ```\n',
+  ]) {
+    assert.ok(sanitizeHtml(src).includes('&lt;name>'), JSON.stringify(src));
+  }
+});
+
 test('handles tilde fences', () => {
   const src = '~~~\na <30 b\n~~~\n';
   assert.equal(onProse(src, (s) => s.replace(/</g, '&lt;')), src);
@@ -848,9 +879,10 @@ asyncTest('markUnparseable marks an expression between two code spans that hold 
 });
 
 asyncTest('markUnparseable leaves no tag in a page whose markup sanitizeHtml read as code', async () => {
-  // Each source closes or opens code in a way CommonMark accepts and the
-  // sanitizer's patterns do not, so sanitizeHtml escapes nothing after it. The
-  // parser reads the markup as markup; the page must not keep it.
+  // Each source closes or opens code in a way that is easy to misread. The
+  // parser reads the markup as markup; the page must not keep it. sanitizeHtml
+  // escapes it after a fence; its code-span pattern still misses the last two,
+  // which markUnparseable must catch.
   const script = '<script>document.title = 1</script>';
   const sources = {
     'closing fence with trailing spaces': '```\ncode\n```  \n\n' + script + '\n\n```\n',
@@ -863,8 +895,9 @@ asyncTest('markUnparseable leaves no tag in a page whose markup sanitizeHtml rea
   };
   for (const [name, source] of Object.entries(sources)) {
     const {marked, page} = await syncedPage(source);
-    assert.equal(marked, 1, name);
-    assert.ok(page.includes('mdx:\n  format: md\n'), name);
+    const missed = name === 'double-backtick code span' || name === 'escaped backticks';
+    assert.equal(marked, missed ? 1 : 0, name);
+    assert.equal(page.includes('mdx:\n  format: md\n'), missed, name);
     assert.ok(!page.slice(page.indexOf('\n---\n')).includes('<'), `${name}: ${page}`);
     assert.ok(page.includes('&lt;script>'), name);
   }

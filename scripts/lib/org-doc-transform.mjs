@@ -15,10 +15,9 @@ const ORG = 'tuna-os';
 // a fence produces a site that builds and documents commands that do not run,
 // which is worse than the build failure it replaces.
 function onProse(content, fn) {
-  // Split on fenced blocks, keeping the fences as separator captures so the
-  // odd-indexed parts are code and pass through untouched.
-  const parts = content.split(/(^```[\s\S]*?^```$|^~~~[\s\S]*?^~~~$)/gm);
-  return parts
+  // Split on fenced blocks, so the odd-indexed parts are code and pass through
+  // untouched.
+  return splitFences(content)
     .map((part, i) => {
       if (i % 2 === 1) return part; // a fenced block
       // Same again for inline `code` spans within the prose. A span may wrap
@@ -30,6 +29,94 @@ function onProse(content, fn) {
         .join('');
     })
     .join('');
+}
+
+// splitFences returns [prose, fence, prose, …, prose], following the CommonMark
+// fence rules. A fence with no closing line is prose: that hides nothing from
+// the sanitizer. Blockquotes are not tracked.
+function splitFences(content) {
+  const lines = content.split('\n').map((raw) => {
+    const text = raw.replace(/\r$/, '');
+    const space = text.match(/^[ \t]*/)[0];
+    return {
+      raw,
+      indent: space.replace(/\t/g, '    ').length,
+      body: text.slice(space.length),
+    };
+  });
+  const parts = [];
+  // Content columns of the list items that hold the current line.
+  const items = [];
+  // Searches that found no closer, so that many unclosed fences stay linear.
+  const failed = new Map();
+  let offset = 0;
+  let copied = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const {raw, indent} = lines[i];
+    let {body} = lines[i];
+    const start = offset;
+    offset += raw.length + 1;
+    if (body === '') continue;
+
+    while (items.length && indent < items.at(-1)) items.pop();
+    let base = items.at(-1) ?? 0;
+    if (indent > base + 3) continue; // indented code or a continuation line
+
+    let column = indent;
+    let marker;
+    // The depth limit keeps a line of thousands of markers linear.
+    while (
+      items.length < 32 &&
+      !/^([-*_])(?:[ \t]*\1){2,}[ \t]*$/.test(body) &&
+      (marker = body.match(/^(?:[-+*]|\d{1,9}[.)])(?:[ \t]+|$)/))
+    ) {
+      const symbol = marker[0].trimEnd().length;
+      const gap = marker[0].length - symbol;
+      // Five or more spaces start indented code one column after the marker.
+      base = column + symbol + (gap >= 1 && gap <= 4 ? gap : 1);
+      items.push(base);
+      column += marker[0].length;
+      body = body.slice(marker[0].length);
+      if (gap > 4) body = '';
+    }
+
+    const open = body.match(/^(?:(`{3,})[^`]*|(~{3,}).*)$/);
+    if (!open) continue;
+    const fence = open[1] ?? open[2];
+    const key = `${fence[0]}${base}`;
+    const miss = failed.get(key);
+    if (miss && i < miss.until && fence.length >= miss.length) continue;
+
+    let end = offset;
+    let j = i + 1;
+    let closed = false;
+    for (; j < lines.length; j++) {
+      const line = lines[j];
+      end += line.raw.length + 1;
+      if (line.body === '') continue;
+      if (line.indent < base) break; // the list item, and the fence, ended
+      const run = line.body.trimEnd();
+      if (
+        line.indent <= base + 3 &&
+        run.length >= fence.length &&
+        run === fence[0].repeat(run.length)
+      ) {
+        closed = true;
+        break;
+      }
+    }
+    if (!closed) {
+      failed.set(key, {until: j, length: fence.length});
+      continue;
+    }
+    end -= 1; // the newline after the closer is prose
+    parts.push(content.slice(copied, start), content.slice(start, end));
+    copied = end;
+    offset = end + 1;
+    i = j;
+  }
+  parts.push(content.slice(copied));
+  return parts;
 }
 
 // sanitizeHtml repeats its passes until the text stops changing.
