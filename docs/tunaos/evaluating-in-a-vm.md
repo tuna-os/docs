@@ -8,8 +8,8 @@ The lowest-friction way to try TunaOS is a virtual machine. Nothing touches your
 existing disk, you can snapshot before every experiment, and undoing the whole
 thing is deleting one file.
 
-This guide takes about 15–20 minutes end to end, most of it waiting on the ISO
-build.
+This guide takes about 15–20 minutes end to end, most of it waiting for the ISO
+to download or build.
 
 ## Why a VM first
 
@@ -27,7 +27,7 @@ that entirely:
 If you decide to install on real hardware afterwards, see
 [Download and install](/download).
 
-## 1. Pick an image and build its ISO
+## 1. Pick an image and get its ISO
 
 TunaOS has no prebuilt ISOs to download. You build the ISO from the current
 image. Open [Download and install](/download#linux), then select
@@ -36,16 +36,18 @@ browser. Select the image, then save the ISO. The
 [browser quickstart](../iso-builder/browser-quickstart.md) gives the browser,
 memory and disk requirements.
 
-If you do not know which image to try, download [Dakota](/dakota), the image we
-recommend. It is a Project Bluefin image with its own ISO download, so you do
-not need the ISO builder for it. If you want a regular TunaOS image, build
+If you do not know which image to try,
+[download the Dakota ISO](https://projectbluefin.dev/dakota-live-latest.iso).
+[Dakota](/dakota) is the image we recommend. It is a Project Bluefin image, so
+you do not need the ISO builder for it. If you want a regular TunaOS image, build
 Bonito with the Tuna desktop (`ghcr.io/tuna-os/bonito:tuna`). For other choices,
 read
 [Getting started](../getting-started.md#1-choose-your-variant-and-desktop).
 
-To try a different desktop after the install, switch to it with
+If you installed Bonito, you can switch to another desktop with
 [bootc-migrate](/docs/bootc-migrate), for example
-`sudo bootc-migrate --target-image ghcr.io/tuna-os/bonito:kde`.
+`sudo bootc-migrate --target-image ghcr.io/tuna-os/bonito:kde`. If you installed
+Dakota, do not switch it to a regular image. Install that image in a new VM.
 
 ## 2. VM specifications
 
@@ -179,13 +181,15 @@ that makes this a bootc system rather than a package-managed one.
 
 With a snapshot in hand, the interesting parts are cheap to explore:
 
-- **Layer a package** and reboot into it.
 - **Update** with `bootc upgrade`, then **roll back** with `bootc rollback` and
-  watch the previous image come back intact.
-- **Rebase** to a different desktop flavor, or a different variant entirely,
-  with `bootc switch`.
-
-All three are covered in [bootc usage](./bootc-usage.md).
+  watch the previous image come back intact. [bootc usage](./bootc-usage.md) has
+  the commands.
+- **Add a package** on a regular TunaOS image. You
+  [build your own image](../layering.md) with the package in it, then switch to
+  that image.
+- **Switch** a regular TunaOS image to another desktop with `bootc switch`.
+  Before you move to another variant, read the
+  [bootc-migrate guide](../bootc-migrate/index.md).
 
 If TunaOS suits you, [Download and install](/download) covers real hardware,
 and [System Requirements](../system-requirements.md) has the full compatibility
