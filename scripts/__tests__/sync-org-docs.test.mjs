@@ -498,6 +498,174 @@ test('keeps an image title attribute', () => {
   assert.match(out, /main\/a\.png "the title"\)/);
 });
 
+// #1064: code is a sample to copy, so no rewrite may reach into it.
+
+test('returns a fenced block unchanged', () => {
+  const src = '```js\nhandlers[name](event);\n[a](./b.md)\n```\n';
+  assert.equal(fixRelativeLinks(src, 'corral', 'docs'), src);
+});
+
+test('returns fences that are indented, quoted, long or unclosed unchanged', () => {
+  for (const src of [
+    '1. Edit:\n\n   ```diff\n   -[Tests](docs/TESTNG.md)\n   ```\n',
+    '- ```md\n  [a](./b.md)\n  ```\n',
+    '> ```md\n> ![a](a.png)\n> ```\n',
+    '````md\n```\n<a href="LICENSE">x</a>\n<img src="a.png">\n```\n````\n',
+    '~~~\r\n[ref]: docs/a.md\r\n~~~\r\n',
+    '```md\n[a](./b.md)\n',
+    // MDX has no indented code, so a fence may be indented any distance.
+    '    ```sh\ncb[0](arg)\n    ```\n',
+    'x\n\n\t```\n[a](b.md)\n\t```\n',
+    // Four spaces still close a fence, so the next line of backticks opens one.
+    '```md\n    ```\n```\n\n[a](b.md)\n',
+    // A fence line ends the paragraph, and the comment is never closed.
+    'x <!--\n``` --> y\n\n[a](b.md)\n',
+  ]) {
+    assert.equal(fixRelativeLinks(src, 'corral', 'docs'), src);
+  }
+});
+
+test('returns inline code spans unchanged', () => {
+  for (const src of [
+    'write `[x](./y.md)` here\n',
+    'call `cb[0](arg)` first\n',
+    'write ``a ` [x](./y.md)`` here\n',
+    'a wrapped `span\n[x](./y.md)` here\n',
+  ]) {
+    assert.equal(fixRelativeLinks(src, 'corral', 'docs'), src);
+  }
+});
+
+// Each of these has a real link after code, or beside a backtick that opens no
+// span. A rewrite that misjudges where code ends leaves that link relative.
+test('rewrites the link after code ends', () => {
+  for (const src of [
+    // A fence line that is only content does not close the fence.
+    '```md\n> ```\n```\n\n[after](b.md)\n',
+    // A fence ends with its blockquote or list item.
+    '> ```\n> code\n\n[after](b.md)\n',
+    '- ```\n  code\n\n[after](b.md)\n',
+    // An indented fence closes like any other.
+    'x\n\n    ```\n    code\n    ```\n\n[after](b.md)\n',
+    // A JSX tag ends the paragraph, and the backtick opens no span.
+    '<div>\na ` tick\n</div>\n[after](b.md) `\n',
+    '<p>\n`\n</p>\n<p>\n[after](b.md) `\n</p>\n',
+    'a ` tick\n<br />\n[after](b.md) `\n',
+    // An MDX comment holds no code.
+    '{/*\n```\n*/}\n\n[after](b.md)\n',
+    // Nested containers.
+    '- > ```\n  > x\n  > ```\n\n[after](b.md)\n',
+    '- - ```\n    x\n    ```\n\n[after](b.md)\n',
+    '> - 1. ```\n>      x\n>      ```\n\n[after](b.md)\n',
+  ]) {
+    assert.match(fixRelativeLinks(src, 'corral'), /\[after\]\(https:[^)]*\/blob\/main\/b\.md\)/, src);
+  }
+});
+
+test('does not let a code span cross a block boundary', () => {
+  for (const src of [
+    '> a ` tick\n>\n> [a](b.md) and ` x\n',
+    'a ` tick\n> [a](b.md) and ` x\n',
+    '## The ` key\n[a](b.md) or `\n',
+    'a ` tick\n***\n[a](b.md) `\n',
+    'a ` tick\n===\n[a](b.md) `\n',
+    'a | b\n--|--\n` | x\n[a](b.md) | `\n',
+    '| a ` | [a](b.md) ` |\n|---|---|\n',
+    'x[^1][^2]\n\n[^1]: a ` tick\n[^2]: [a](b.md) `\n',
+  ]) {
+    assert.match(fixRelativeLinks(src, 'corral'), /blob\/main\/b\.md/, src);
+  }
+});
+
+test('returns code unchanged behind escapes, HTML, indents and a BOM', () => {
+  for (const src of [
+    'a \\\\`[x](y.md)` b\n',
+    '<details>\n<summary>x</summary>\n```\n[a](b.md)\n```\n</details>\n',
+    '\uFEFF`[x](y.md)`\n',
+    '\uFEFF```\n[x](y.md)\n```\n',
+    '| `[x](y.md)` | b |\n|---|---|\n',
+    'x[^1]\n\n[^1]: `[x](y.md)`\n',
+  ]) {
+    assert.equal(fixRelativeLinks(src, 'corral'), src);
+  }
+});
+
+// The site reads pages as MDX, where indented text is prose, not code.
+test('rewrites links and images in indented text', () => {
+  for (const src of [
+    'x\n\n    [a](b.md)\n',
+    'x\n\n\t[a](b.md)\n',
+    '<details>\n<summary>x</summary>\n\n    [a](b.md)\n\n</details>\n',
+    '<div>\n\n    <img src="a.png" />\n\n</div>\n',
+    '- item\n\n          [a](b.md)\n',
+  ]) {
+    assert.match(fixRelativeLinks(src, 'corral'), /https:\/\/[^)" \n]*\/main\/[ab]\./, src);
+  }
+});
+
+// The site keeps an HTML comment as a comment, so nothing in it opens code.
+test('rewrites the link after a comment that holds a fence or a backtick', () => {
+  for (const src of [
+    '<!--\n```\n-->\n\n[a](b.md)\n',
+    '<!-- old:\n```sh\nfoo\n-->\n\n[a](b.md)\n',
+    '<!--\n~~~\n-->\n[a](b.md)\n',
+    '- <!--\n  ```\n  -->\n\n  [a](b.md)\n',
+    '> <!--\n> ```\n> -->\n>\n> [a](b.md)\n',
+    '    <!--\n```\n-->\n\n[a](b.md)\n',
+    'x <!-- ` --> [a](b.md) `\n',
+  ]) {
+    assert.match(fixRelativeLinks(src, 'corral'), /\[a\]\(https:[^)]*\/blob\/main\/b\.md\)/, src);
+  }
+});
+
+// A page that is not valid MDX is built as CommonMark, where indented text is code.
+test('leaves indented code unchanged on a page that is not MDX', () => {
+  for (const src of [
+    'a { brace\n\n    [a](b.md)\n',
+    '<p>\n\n    [a](b.md)\n',
+  ]) {
+    assert.equal(fixRelativeLinks(src, 'corral'), src);
+  }
+});
+
+test('returns code that holds a comment opener unchanged', () => {
+  for (const src of [
+    '```html\n<!--\n```\n\n```md\n[a](b.md)\n-->\n```\n',
+    '`<!--` then `[a](b.md)` then `-->`\n',
+    '    ```\n<!--\n[a](b.md)\n    ```\n',
+  ]) {
+    assert.equal(fixRelativeLinks(src, 'corral'), src);
+  }
+});
+
+test('takes deeply nested lists without overflowing the stack', () => {
+  assert.match(fixRelativeLinks(`${'- '.repeat(3000)}[a](b.md)\n`, 'corral'), /blob\/main\/b\.md/);
+});
+
+test('rewrites a link whose label is a code span', () => {
+  assert.equal(
+    fixRelativeLinks('[`docs/x.md`](docs/x.md)\n', 'corral'),
+    '[`docs/x.md`](https://github.com/tuna-os/corral/blob/main/docs/x.md)\n',
+  );
+});
+
+test('rewrites an image whose alt text has a code span to the raw URL', () => {
+  assert.equal(
+    fixRelativeLinks('![`i`](a.png)\n', 'corral'),
+    '![`i`](https://raw.githubusercontent.com/tuna-os/corral/main/a.png)\n',
+  );
+});
+
+test('rewrites prose links after a fence and around stray backticks', () => {
+  for (const src of [
+    '```\ncode\n```\n[a](b.md)\n',
+    '- a ` tick\n- [a](b.md) and ` another\n',
+    'an escaped \\` tick [a](b.md) `\n',
+  ]) {
+    assert.match(fixRelativeLinks(src, 'corral'), /blob\/main\/b\.md/);
+  }
+});
+
 test('sends a relative .md link to the blob URL', () => {
   const out = fixRelativeLinks('[docs](./CONTRIBUTING.md)\n', 'corral');
   assert.match(out, /github\.com\/tuna-os\/corral\/blob\/main\/CONTRIBUTING\.md/);
