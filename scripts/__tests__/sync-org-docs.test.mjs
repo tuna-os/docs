@@ -46,6 +46,7 @@ import {
   rejectExpressions,
   rejectUnlistedElements,
   withFormatMd,
+  buildSyntax,
 } from '../lib/org-doc-mdx.mjs';
 import {
   listOrgRepos,
@@ -191,33 +192,73 @@ test('closes a fence only with the same character, at least as long', () => {
   assert.equal(sanitizeHtml(src), src);
 });
 
-test('does not let an unclosed or falsely indented fence hide markup', () => {
-  for (const src of [
-    '```\n\n<name>\n',
-    '````\n\n<name>\n```\n',
-    '    ```\n\n<name>\n\n    ```\n',
-    '- a\n\n  ```\n\n<name>\n\n  ```\n',
-  ]) {
+test('does not let an unclosed fence hide markup', () => {
+  for (const src of ['```\n\n<name>\n', '````\n\n<name>\n```\n']) {
     assert.ok(sanitizeHtml(src).includes('&lt;name>'), JSON.stringify(src));
   }
 });
 
-test('does not let a fence that ends with its list item or HTML block hide markup', () => {
-  const script = '<script>alert(1)</script>';
+// buildTree reads a page as the site build does.
+async function buildTree(page) {
+  const {compile} = await import('@mdx-js/mdx');
+  const found = {code: [], elements: []};
+  const collect = () => (tree) => {
+    const walk = (node) => {
+      if (node.type === 'code') found.code.push(node.value);
+      if (node.type.startsWith('mdxJsx')) found.elements.push(node.name);
+      node.children?.forEach(walk);
+    };
+    walk(tree);
+  };
+  await compile(page, {remarkPlugins: [...(await buildSyntax()), collect]});
+  return found;
+}
+
+const SCRIPT = '<script>alert(1)</script>';
+const SAMPLE = '```sh\nrun <name>\n\nrun2 <name>\n```';
+
+asyncTest('leaves a sample untouched next to the HTML of a README', async () => {
   for (const src of [
-    // A lazy continuation line keeps the list item open.
-    `- a\nlazy\n\n  \`\`\`\n  x\n\n${script}\n\n\`\`\`\n`,
-    // An empty item ends at the blank line, so these are indented code.
-    `-\n\n    \`\`\`\n\n  ${script}\n\n    \`\`\`\n`,
-    // A tab after the marker puts the content at column 4.
-    `-\ta\n\n\t\`\`\`\n\n  ${script}\n\n\t\`\`\`\n`,
-    // A fence marker inside an HTML block or a comment opens nothing.
-    `<div>\n\`\`\`\n\n${script}\n\n\`\`\`\n`,
-    `<!--\n\`\`\`\n-->\n\n${script}\n\n\`\`\`\n`,
-    // The fence ends with its blockquote.
-    `> \`\`\`\n\n${script}\n\n\`\`\`\n`,
+    `<details>\n<summary>Install</summary>\n${SAMPLE}\n</details>\n`,
+    `<details><summary>x</summary>\n${SAMPLE}\n</details>\n`,
+    `<div>\n${SAMPLE}\n</div>\n`,
+    `<p align="center">x</p>\n${SAMPLE}\n`,
+    `<br>\n${SAMPLE}\n`,
+    `<table><tr><td>\n${SAMPLE}\n</td></tr></table>\n`,
+    // MDX has no indented code, so these are fences at any depth.
+    `text\n\n    \`\`\`sh\n    run <name>\n\n    run2 <name>\n    \`\`\`\n`,
+    `    \`\`\`sh\n    run <name>\n\n    run2 <name>\n    \`\`\`\n`,
+    `:::note\n${SAMPLE}\n:::\n`,
   ]) {
-    assert.ok(sanitizeHtml(src).includes('&lt;script>'), JSON.stringify(src));
+    const {code} = await buildTree(sanitizeHtml(src));
+    assert.deepEqual(code, ['run <name>\n\nrun2 <name>'], JSON.stringify(src));
+  }
+});
+
+asyncTest('does not let a fence marker hide markup from the sanitizer', async () => {
+  for (const src of [
+    // The marker pairs must be those the build reads.
+    `<div>\n\`\`\`sh\nx\n\n\`\`\`\n\n${SCRIPT}\n\n\`\`\`sh\ny\n\`\`\`\n</div>\n`,
+    `<details>\n<summary>s</summary>\n\`\`\`sh\nx\n\n\`\`\`\n\n${SCRIPT}\n\n\`\`\`sh\ny\n\`\`\`\n</details>\n`,
+    `a\n\n    \`\`\`\n\`\`\`\n\n${SCRIPT}\n\n  \`\`\`\n`,
+    // A lazy continuation line keeps the list item open.
+    `- a\nlazy\n\n  \`\`\`\n  x\n\n${SCRIPT}\n\n\`\`\`\n`,
+    // A fence marker inside a comment opens nothing.
+    `<!--\n\`\`\`\n-->\n\n${SCRIPT}\n\n\`\`\`\n`,
+    // The fence ends with its blockquote or directive.
+    `> \`\`\`\n\n${SCRIPT}\n\n\`\`\`\n`,
+    `:::note\n\`\`\`\n:::\n\n${SCRIPT}\n\n\`\`\`\n`,
+    // A line of tags is a block, so a list may start after it at any number.
+    `<br>\n2. a\n\n   \`\`\`\n\n${SCRIPT}\n\n\`\`\`\n`,
+    // The backticks of a fence with no closing line open no code span.
+    `- \`\`\`sh\n${SCRIPT}\n---\n\`\`\`\`\n\`\`\`\n`,
+    `1. \`\`\`\n ${SCRIPT}\n\`\`\`sh\n`,
+    `<a title="a>b"></a> <br/>\n2. a\n\n   \`\`\`\n\n${SCRIPT}\n\n\`\`\`\n`,
+  ]) {
+    const out = sanitizeHtml(src);
+    assert.ok(out.includes('&lt;script>'), JSON.stringify(src));
+    const {elements} = await buildTree(out);
+    assert.ok(!elements.includes('script'), JSON.stringify(src));
   }
 });
 
@@ -229,6 +270,7 @@ test('finds a fence by the block structure around it', () => {
     '> ```sh\n> run <name>\n>\n> x\n> ```\n',
     'Note[^1]\n\n[^1]: a\n\n    ```sh\n    run <name>\n\n    x\n    ```\n',
     '\uFEFF- a\r\n\r\n  ```sh\r\n  run <name>\r\n\r\n  x\r\n  ```\r\n',
+    '<div>\n```\n\n<name>\n\n```\n</div>\n',
   ]) {
     assert.equal(sanitizeHtml(src), src);
   }

@@ -35,16 +35,21 @@ function onProse(content, fn) {
     .join('');
 }
 
-// splitFences returns [prose, fence, prose, …, prose]. micromark, the parser
-// under the site build, finds the fences: whether a line opens or ends one
-// depends on the lists, quotes and HTML blocks around it. A fence with no
-// closing line is prose, which hides nothing from the sanitizer.
+// splitFences returns [prose, fence, prose, …, prose]. Whether a line opens or
+// ends a fence depends on the blocks around it, so micromark finds the fences,
+// reading the page as the MDX build does (buildSyntax in org-doc-mdx.mjs). A
+// fence with no closing line is prose, which hides nothing from the sanitizer:
+// only its marker is set apart, like a fence.
 function splitFences(content) {
+  if (!/```|~~~/.test(content)) return [content];
   // Loaded here so that the module still imports without node_modules.
   const {parse, postprocess, preprocess} = require('micromark');
+  const {directive} = require('micromark-extension-directive');
   const {gfm} = require('micromark-extension-gfm');
+  const {comment} = require('@slorber/remark-comment');
+  const extensions = [directive(), gfm(), comment, mdxBlocks];
   const events = postprocess(
-    parse({extensions: [gfm()]}).document().write(preprocess()(content, null, true)),
+    parse({extensions}).document().write(preprocess()(content, null, true)),
   );
   // Cut by line: the parser's offsets leave out a byte order mark.
   const lines = content.split(/(?<=\n|\r(?!\n))/);
@@ -60,14 +65,84 @@ function splitFences(content) {
     if (type !== 'codeFenced') continue;
     const closed = markers === 2;
     markers = 0;
-    if (!closed) continue;
-    const from = offsets[start.line - 1] + lines[start.line - 1].search(/```|~~~/);
-    const to = offsets[end.line - 1] + lines[end.line - 1].trimEnd().length;
+    const opener = lines[start.line - 1];
+    const marker = opener.search(/```|~~~/);
+    const from = offsets[start.line - 1] + marker;
+    // Of an unclosed fence only the marker is kept apart, so that its
+    // backticks cannot pair into an inline code span.
+    const to = closed
+      ? offsets[end.line - 1] + lines[end.line - 1].trimEnd().length
+      : from + opener.slice(marker).match(/^(`+|~+)/)[0].length;
     parts.push(content.slice(copied, from), content.slice(from, to));
     copied = to;
   }
   parts.push(content.slice(copied));
   return parts;
+}
+
+// mdxBlocks is what MDX changes about blocks. It has no indented code and no
+// HTML blocks, and a line that holds only tags is a block of its own. MDX's own
+// JSX parser cannot be used here: it throws on the text the sanitizer is about
+// to escape.
+const mdxBlocks = {
+  disable: {null: ['autolink', 'codeIndented', 'htmlFlow', 'htmlText']},
+  flow: {60: {name: 'tagLine', tokenize: tokenizeTagLine}},
+};
+
+function tokenizeTagLine(effects, ok, nok) {
+  let quote = null;
+  return start;
+
+  function start(code) {
+    effects.enter('tagLine');
+    effects.enter('data');
+    return open(code);
+  }
+
+  function open(code) {
+    effects.consume(code); // `<`
+    return name;
+  }
+
+  function name(code) {
+    if (code === 47) { // `/`
+      effects.consume(code);
+      return letter;
+    }
+    return letter(code);
+  }
+
+  function letter(code) {
+    if (code === null || !/[a-z]/i.test(String.fromCharCode(code))) return nok(code);
+    effects.consume(code);
+    return inside;
+  }
+
+  function inside(code) {
+    // A tag over several lines is left to the paragraph rules.
+    if (code === null || code < -2) return nok(code);
+    effects.consume(code);
+    if (quote) {
+      if (code === quote) quote = null;
+    } else if (code === 34 || code === 39) {
+      quote = code;
+    } else if (code === 62) { // `>`
+      return after;
+    }
+    return inside;
+  }
+
+  function after(code) {
+    if (code === -2 || code === -1 || code === 32) { // tab or space
+      effects.consume(code);
+      return after;
+    }
+    if (code === 60) return open(code);
+    if (code !== null && code >= -2) return nok(code); // text follows
+    effects.exit('data');
+    effects.exit('tagLine');
+    return ok(code);
+  }
 }
 
 // sanitizeHtml repeats its passes until the text stops changing.

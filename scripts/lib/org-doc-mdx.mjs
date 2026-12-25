@@ -119,12 +119,11 @@ function findUnlistedElement(node) {
 // rejectUnlistedElements fails a page whose parsed tree holds an HTML element
 // outside the allowlist.
 //
-// sanitizeHtml escapes those elements in the text, but it finds code blocks
-// and code spans with regular expressions, and the parser does not always
-// agree with it: a fence closed by a line with trailing spaces is closed for
-// the parser and still open for the regular expression. Markup after such a
-// line reached the build as written. The tree is what the build renders, so
-// the allowlist is checked there too.
+// sanitizeHtml escapes those elements in the text, but it finds code spans
+// with a regular expression, and the parser does not always agree with it: an
+// escaped backtick opens a span for the expression and not for the parser.
+// Markup after it reached the build as written. The tree is what the build
+// renders, so the allowlist is checked there too.
 function rejectUnlistedElements() {
   return (tree) => {
     const walk = (node) => {
@@ -222,6 +221,7 @@ function syncedPagePaths(provenancePath = 'src/data/synced-docs.json', destinati
 }
 
 export {
+  buildSyntax,
   markUnparseable,
   syncedPagePaths,
   unwrapMdxCodeBlocks,
