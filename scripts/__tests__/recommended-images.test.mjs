@@ -124,3 +124,27 @@ test('every list of the BuildStream images has Ohio in it', () => {
     siblingLists(read(file)).filter((list) => !list.includes('Ohio')).map((list) => `${file}: ${list}`));
   assert.deepEqual(missing, []);
 });
+
+// The VM guide sends an unsure reader to the same images as the site (#1070):
+// the home page's recommendation, and the chooser's default regular image.
+test('the VM guide names the same default images as the site', () => {
+  const page = read('docs/tunaos/evaluating-in-a-vm.md');
+  const flagship = cards.find((c) => c.name === 'GNOME');
+  const rebase = read('src/components/InstallChooser/index.tsx')
+    .match(/REBASE_COMMAND = '[^']*--target-image (ghcr\.io\/[^']+)'/)?.[1];
+  assert.ok(rebase, 'REBASE_COMMAND is not in the install chooser; update this test');
+  // The link must be the download itself. /dakota has no ISO on it.
+  assert.ok(page.includes(`](${flagship.href})`), `no download link for ${flagship.image}`);
+  assert.ok(page.includes(`\`${rebase}\``), `${rebase} is not named`);
+  assert.doesNotMatch(page, /yellowfin/i);
+  assert.doesNotMatch(page, /GNOME's initial setup|a\s+GNOME desktop/);
+});
+
+// Dakota cannot switch to the regular images (another backend and another base)
+// and has no package manager, so these steps must say which image they are for.
+test('the VM guide limits switching and layering to the regular images', () => {
+  const blocks = read('docs/tunaos/evaluating-in-a-vm.md').split(/\n\s*\n|\n(?=- )/);
+  const steps = blocks.filter((b) => /bootc switch|--target-image|layering\.md/.test(b));
+  assert.ok(steps.length, 'no switch or layering step found; update this test');
+  assert.deepEqual(steps.filter((b) => !/regular|Bonito,/.test(b)), []);
+});
