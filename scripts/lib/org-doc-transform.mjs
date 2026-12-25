@@ -4,6 +4,10 @@
 // The command entrypoint owns repository discovery and destination mutation;
 // callers can use these helpers without loading that orchestration.
 
+import {createRequire} from 'node:module';
+
+const require = createRequire(import.meta.url);
+
 const ORG = 'tuna-os';
 
 // onProse applies fn to the prose of a markdown document, leaving fenced code
@@ -31,89 +35,36 @@ function onProse(content, fn) {
     .join('');
 }
 
-// splitFences returns [prose, fence, prose, …, prose], following the CommonMark
-// fence rules. A fence with no closing line is prose: that hides nothing from
-// the sanitizer. Blockquotes are not tracked.
+// splitFences returns [prose, fence, prose, …, prose]. micromark, the parser
+// under the site build, finds the fences: whether a line opens or ends one
+// depends on the lists, quotes and HTML blocks around it. A fence with no
+// closing line is prose, which hides nothing from the sanitizer.
 function splitFences(content) {
-  const lines = content.split('\n').map((raw) => {
-    const text = raw.replace(/\r$/, '');
-    const space = text.match(/^[ \t]*/)[0];
-    return {
-      raw,
-      indent: space.replace(/\t/g, '    ').length,
-      body: text.slice(space.length),
-    };
-  });
+  // Loaded here so that the module still imports without node_modules.
+  const {parse, postprocess, preprocess} = require('micromark');
+  const {gfm} = require('micromark-extension-gfm');
+  const events = postprocess(
+    parse({extensions: [gfm()]}).document().write(preprocess()(content, null, true)),
+  );
+  // Cut by line: the parser's offsets leave out a byte order mark.
+  const lines = content.split(/(?<=\n|\r(?!\n))/);
+  const offsets = [0];
+  for (const line of lines) offsets.push(offsets.at(-1) + line.length);
+
   const parts = [];
-  // Content columns of the list items that hold the current line.
-  const items = [];
-  // Searches that found no closer, so that many unclosed fences stay linear.
-  const failed = new Map();
-  let offset = 0;
   let copied = 0;
-  for (let i = 0; i < lines.length; i++) {
-    const {raw, indent} = lines[i];
-    let {body} = lines[i];
-    const start = offset;
-    offset += raw.length + 1;
-    if (body === '') continue;
-
-    while (items.length && indent < items.at(-1)) items.pop();
-    let base = items.at(-1) ?? 0;
-    if (indent > base + 3) continue; // indented code or a continuation line
-
-    let column = indent;
-    let marker;
-    // The depth limit keeps a line of thousands of markers linear.
-    while (
-      items.length < 32 &&
-      !/^([-*_])(?:[ \t]*\1){2,}[ \t]*$/.test(body) &&
-      (marker = body.match(/^(?:[-+*]|\d{1,9}[.)])(?:[ \t]+|$)/))
-    ) {
-      const symbol = marker[0].trimEnd().length;
-      const gap = marker[0].length - symbol;
-      // Five or more spaces start indented code one column after the marker.
-      base = column + symbol + (gap >= 1 && gap <= 4 ? gap : 1);
-      items.push(base);
-      column += marker[0].length;
-      body = body.slice(marker[0].length);
-      if (gap > 4) body = '';
-    }
-
-    const open = body.match(/^(?:(`{3,})[^`]*|(~{3,}).*)$/);
-    if (!open) continue;
-    const fence = open[1] ?? open[2];
-    const key = `${fence[0]}${base}`;
-    const miss = failed.get(key);
-    if (miss && i < miss.until && fence.length >= miss.length) continue;
-
-    let end = offset;
-    let j = i + 1;
-    let closed = false;
-    for (; j < lines.length; j++) {
-      const line = lines[j];
-      end += line.raw.length + 1;
-      if (line.body === '') continue;
-      if (line.indent < base) break; // the list item, and the fence, ended
-      const run = line.body.trimEnd();
-      if (
-        line.indent <= base + 3 &&
-        run.length >= fence.length &&
-        run === fence[0].repeat(run.length)
-      ) {
-        closed = true;
-        break;
-      }
-    }
-    if (!closed) {
-      failed.set(key, {until: j, length: fence.length});
-      continue;
-    }
-    end -= 1; // the newline after the closer is prose
-    parts.push(content.slice(copied, start), content.slice(start, end));
-    copied = end;
-    offset = end + 1;
-    i = j;
+  let markers = 0;
+  for (const [kind, {type, start, end}] of events) {
+    if (kind !== 'exit') continue;
+    if (type === 'codeFencedFence') markers++;
+    if (type !== 'codeFenced') continue;
+    const closed = markers === 2;
+    markers = 0;
+    if (!closed) continue;
+    const from = offsets[start.line - 1] + lines[start.line - 1].search(/```|~~~/);
+    const to = offsets[end.line - 1] + lines[end.line - 1].trimEnd().length;
+    parts.push(content.slice(copied, from), content.slice(from, to));
+    copied = to;
   }
   parts.push(content.slice(copied));
   return parts;

@@ -202,6 +202,38 @@ test('does not let an unclosed or falsely indented fence hide markup', () => {
   }
 });
 
+test('does not let a fence that ends with its list item or HTML block hide markup', () => {
+  const script = '<script>alert(1)</script>';
+  for (const src of [
+    // A lazy continuation line keeps the list item open.
+    `- a\nlazy\n\n  \`\`\`\n  x\n\n${script}\n\n\`\`\`\n`,
+    // An empty item ends at the blank line, so these are indented code.
+    `-\n\n    \`\`\`\n\n  ${script}\n\n    \`\`\`\n`,
+    // A tab after the marker puts the content at column 4.
+    `-\ta\n\n\t\`\`\`\n\n  ${script}\n\n\t\`\`\`\n`,
+    // A fence marker inside an HTML block or a comment opens nothing.
+    `<div>\n\`\`\`\n\n${script}\n\n\`\`\`\n`,
+    `<!--\n\`\`\`\n-->\n\n${script}\n\n\`\`\`\n`,
+    // The fence ends with its blockquote.
+    `> \`\`\`\n\n${script}\n\n\`\`\`\n`,
+  ]) {
+    assert.ok(sanitizeHtml(src).includes('&lt;script>'), JSON.stringify(src));
+  }
+});
+
+test('finds a fence by the block structure around it', () => {
+  for (const src of [
+    '- a\n\n  - b\nlazy\n\n    ```sh\n    run <name>\n\n    x\n    ```\n',
+    '-\ta\n\n\t  ```sh\n\t  run <name>\n\n\t  x\n\t  ```\n',
+    '- a\n\n \t```sh\n \trun <name>\n\n \tx\n \t```\n',
+    '> ```sh\n> run <name>\n>\n> x\n> ```\n',
+    'Note[^1]\n\n[^1]: a\n\n    ```sh\n    run <name>\n\n    x\n    ```\n',
+    '\uFEFF- a\r\n\r\n  ```sh\r\n  run <name>\r\n\r\n  x\r\n  ```\r\n',
+  ]) {
+    assert.equal(sanitizeHtml(src), src);
+  }
+});
+
 test('handles tilde fences', () => {
   const src = '~~~\na <30 b\n~~~\n';
   assert.equal(onProse(src, (s) => s.replace(/</g, '&lt;')), src);
