@@ -4,6 +4,8 @@
 // The command entrypoint owns repository discovery and destination mutation;
 // callers can use these helpers without loading that orchestration.
 
+import {createRequire} from 'node:module';
+
 const ORG = 'tuna-os';
 
 // onProse applies fn to the prose of a markdown document, leaving fenced code
@@ -135,6 +137,73 @@ const HTML_ELEMENTS = new Set([
   'tr', 'u', 'ul', 'var', 'video', 'wbr',
 ]);
 
+// A Markdown parser says what is code. Where a fence or a span ends depends on
+// the block around it, which a regex over lines does not know.
+//
+// It parses as the site does: as MDX, or as CommonMark when the page is not
+// valid MDX. The two disagree: indented text is prose in MDX and code in
+// CommonMark, and a JSX tag ends a paragraph only in MDX.
+function parseAsSite(content) {
+  // Loaded on first use: the Markdown Lint job imports this module without
+  // node_modules.
+  const require = createRequire(import.meta.url);
+  const {unified} = require('unified');
+  const parse = (...syntax) => {
+    const processor = unified().use(require('remark-parse').default);
+    for (const plugin of syntax) processor.use(require(plugin).default);
+    // A comment opens no code, whatever fence or backtick it holds. It comes
+    // last, as on the site: the order decides what an indented comment is.
+    return processor
+      .use(require('remark-gfm').default)
+      .use(require('@slorber/remark-comment').default)
+      .parse(content);
+  };
+  try {
+    return parse('remark-mdx');
+  } catch {
+    return parse();
+  }
+}
+
+// maskCode swaps code blocks and inline-code spans for placeholders, and
+// returns a restore function that puts them back. A link rewrite cannot use
+// onProse: splitting at a code span cuts ![`i`](a.png) in two, and the label
+// and destination must stay in one string.
+function maskCode(content) {
+  const tree = parseAsSite(content);
+
+  // The parser drops a byte order mark before it counts offsets.
+  const bom = content.startsWith('\uFEFF') ? 1 : 0;
+  const ranges = [];
+  // A loop, not recursion: a few thousand nested list markers overflow it.
+  const nodes = [tree];
+  while (nodes.length) {
+    const node = nodes.pop();
+    if (node.type === 'code' || node.type === 'inlineCode') {
+      ranges.push([node.position.start.offset + bom, node.position.end.offset + bom]);
+    }
+    for (const child of node.children ?? []) nodes.push(child);
+  }
+  // A literal placeholder character is held too, so restore cannot misread it.
+  for (const {index} of content.matchAll(/\uE000/g)) {
+    if (!ranges.some(([start, end]) => index >= start && index < end)) {
+      ranges.push([index, index + 1]);
+    }
+  }
+  ranges.sort(([a], [b]) => a - b);
+
+  let masked = '';
+  let done = 0;
+  const saved = ranges.map(([start, end], i) => {
+    masked += `${content.slice(done, start)}\uE000${i}\uE001`;
+    done = end;
+    return content.slice(start, end);
+  });
+  masked += content.slice(done);
+  const restore = (s) => s.replace(/\uE000(\d+)\uE001/g, (_, i) => saved[i]);
+  return {masked, restore};
+}
+
 // fixRelativeLinks rewrites repo-relative links and images to absolute URLs.
 //
 // srcDir is the directory the file was read from, relative to the repo root —
@@ -175,10 +244,13 @@ function fixRelativeLinks(content, repo, srcDir = '', branch = 'main') {
     return out.join('/');
   };
 
+  // Every rewrite below runs on the masked text, so code samples stay as written.
+  const {masked, restore} = maskCode(content);
+
   // Images first, so the link rules below cannot claim them.
   // Both ./-prefixed and bare relative paths; absolute URLs, anchors and
   // site-absolute paths are left alone.
-  let c = content.replace(
+  let c = masked.replace(
     /!\[([^\]]*)\]\((?!https?:|#|\/|data:)([^)\s]+)([^)]*)\)/g,
     (m, alt, p, rest) => (IMAGE.test(p) ? `![${alt}](${raw}/${clean(p)}${rest})` : m),
   );
@@ -271,7 +343,7 @@ function fixRelativeLinks(content, repo, srcDir = '', branch = 'main') {
       return `${def}${isDir ? tree : base}/${cleaned}${anchor}${title}`;
     },
   );
-  return c;
+  return restore(c);
 }
 
 // `title` names the page in the browser tab, search results and pagination.
