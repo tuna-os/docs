@@ -38,7 +38,9 @@ packages on Enterprise Linux 10 via COPR. Security considerations include:
   modifications as local patches and document them in `SRPM-CHANGES.md`.
 - **Source integrity**: `spectool` downloads source tarballs at build time from
   upstream URLs (`Source:` tags in specs). A `sources` file in each package records
-  the SHA512 hashes for verification.
+  the SHA512 hashes for verification (a few files imported from Fedora still use
+  MD5). `scripts/build-chain.sh` stops the build of a package when a downloaded file
+  is not recorded there, or does not match.
 - **Build isolation**: COPR build chroots are ephemeral. For self-hosted GHA
   builds, mock runs inside a podman container with no network access during
   `%build`/`%install`.

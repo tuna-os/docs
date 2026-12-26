@@ -5,6 +5,7 @@ title: "Corral"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/corral
 ---
 
 **Herd your VMs — and containers — into your tailnet.**
@@ -260,9 +261,10 @@ For a per-user unit to run after you log out, enable linger:
 
 Development tasks run through [`just`](https://github.com/casey/just), and a
 bare `just` lists them. They include `build`, `test`, `vet`, `ci` (the
-pre-push gate), and `regen-catalog`. It checks bootc images on public GHCR
-and candidate installer ISOs. New entries and aliases need an upstream rebuild
-within 60 days. The script keeps stale or unavailable entries for manual review.
+pre-push gate), and `regen-catalog`. That one takes the bootc images from the
+[bootables.org](https://bootables.org) catalog, and checks the installer ISOs.
+It needs `cosign`: without a valid Sigstore signature of that catalog it
+changes nothing. A name that leaves the catalog still works.
 
 Each week, the catalog-refresh workflow opens a PR and dispatches CI. Repository
 Actions settings must allow GitHub Actions to create pull requests. Renovate
@@ -344,6 +346,12 @@ UEFI search follows the **guest** architecture. Firmware for amd64 comes from
 Homebrew on Apple Silicon; Corral does not replace it with firmware for ARM.
 ARM64 guests use UEFI: Corral selects it when `--firmware` is not set. Files from `CORRAL_OVMF_CODE` and
 `CORRAL_OVMF_VARS` must match the selected guest architecture.
+
+`--secure-boot` (with `--firmware uefi`, amd64 guests, local QEMU only) starts
+the guest with UEFI Secure Boot. It needs firmware with enrolled keys. The
+x86_64 Flatpak includes it. Without the Flatpak, install `edk2-ovmf` on Fedora
+or `ovmf` on Debian and Ubuntu. For other locations set both
+`CORRAL_OVMF_SECBOOT_CODE` and `CORRAL_OVMF_SECBOOT_VARS`.
 Intel Macs also discover Homebrew's ARM64 UEFI firmware under
 `/usr/local/share/qemu`; ARM64 guests there use TCG, not Hypervisor.framework.
 
@@ -379,10 +387,11 @@ The CLI also creates and starts an empty disk.
 It waits for firmware pixels with `qemu//local/NAME`, then stops and deletes
 the VM. CI keeps the frame and checks that Corral removed its own files.
 
-All four hosts retain the amd64-guest UEFI case.
-The Intel macOS job also runs an empty ARM64 guest with Homebrew firmware.
-It checks QMP's guest architecture, live TCG translation state and attached firmware files.
-Both cases keep runtime and owned-cleanup receipts with the firmware frame.
+All three hosts run the amd64-guest UEFI case.
+This case keeps runtime and owned-cleanup receipts with the firmware frame.
+CI does not run an ARM64 guest with Homebrew firmware.
+That case ran only on macOS on Intel hardware. CI removed that job (#836).
+Homebrew does not supply a built QEMU for Intel macOS, so that job timed out.
 
 These checks qualify backend/CLI behavior, not a Tuna guest or the desktop
 launcher. They do not prove firstboot, login, or a browser session.
@@ -607,7 +616,7 @@ never touches a VM without `--ephemeral`.
 
 `corral ct create --devcontainer <path>` reads a project's
 `.devcontainer/devcontainer.json` and provisions a Container (CT) from it. It
-reads `image`, `postCreateCommand`, `remoteUser`, and `forwardPorts`. If the
+reads `image`, `postCreateCommand`, `remoteUser`, `mounts`, and `forwardPorts`. If the
 file uses `build.dockerfile` in place of `image`, you get an error that points
 you at `--image`:
 
@@ -622,6 +631,11 @@ privileged (persistent rootfs) by default, because that's the whole point of
 a dev container. Pass `--privileged=false` to turn that off. Any of
 `--image`, `--cpu`, `--mem`, etc. still override what the json would
 otherwise set.
+
+In `mounts`, a `type=volume` entry gets its own volume. A `type=bind` entry is
+a path on the cluster node, not on your machine, and Corral refuses it unless
+you pass `--allow-host-mounts`. Read the project's devcontainer.json before
+you pass this flag. The web UI and its API have no such option.
 
 This is a scoped MVP, not full devcontainer-spec/VS Code support. Corral
 does not support **Features**, `build.dockerfile`, or `postCreateCommand`'s
@@ -648,8 +662,11 @@ Environment overrides (handy for the in-cluster web deployment):
 |---|---|
 | `CORRAL_NAMESPACE` | default VM namespace (code default: `corral-vms`) |
 | `CORRAL_ADMINS` | comma-separated tailnet logins allowed to mutate; unset = single-user/open (see [Web UI](#web-ui)) |
+| `CORRAL_AUTH_REQUIRED` | `1` refuses anonymous calls to `/api`, `/api2` and `/metrics` |
+| `CORRAL_METRICS_TOKEN` | bearer token that lets a scraper read `/metrics` when a login is required |
 | `CORRAL_REGISTRY_MIRROR` | override/disable (`off`) the bootc builder's pull-through cache host |
 | `CORRAL_BOOTC_BUILD_TIMEOUT` | minutes to wait for a bootc builder VM (default 45) |
+| `CORRAL_QEMU_GPU` | prototype: `1` gives a new local VM [3D graphics](https://github.com/tuna-os/corral/blob/main/docs/rfc/0005-integrated-display.md#phases). The VM has no VNC. The GNOME app on the same computer has its Display console, with the picture that the guest draws on the GPU if the window can import its buffer. Not tried on a real QEMU or GPU, so use a disk image and SSH |
 
 ## Web UI
 
@@ -727,6 +744,7 @@ corral delete <name>…   [-f] [--wait [--timeout 5m]] [--json] removes each VM
 corral ct create <name>  --image … [--cpu 1] [--mem 512Mi] [--disk 5Gi]
                           [--privileged]  (distrobox-style persistent rootfs)
                           --devcontainer <path>  (scoped MVP — see below)
+                          [--allow-host-mounts]  (let it mount node paths)
 corral ct list|start|stop|delete|console <name>
 
 corral vdi pool create <name> --from <golden-vm> --size N   (plugin, desktop pools)
@@ -799,6 +817,10 @@ Full design document: [SPEC.md](https://github.com/tuna-os/corral/blob/main/SPEC
 - **[`docs/kubevirt-proxmox-setup.md`](https://github.com/tuna-os/corral/blob/main/docs/kubevirt-proxmox-setup.md)** — from-scratch KubeVirt + Longhorn + Corral setup guide
 - **[`docs/incus-backend-setup.md`](https://github.com/tuna-os/corral/blob/main/docs/incus-backend-setup.md)** — Incus remotes, trust, contexts, and checks
 - **[`docs/libvirt-backend-setup.md`](https://github.com/tuna-os/corral/blob/main/docs/libvirt-backend-setup.md)** — libvirt URIs (local and `qemu+ssh://`), permissions, contexts, and checks
+- **[`docs/talos-backend-setup.md`](https://github.com/tuna-os/corral/blob/main/docs/talos-backend-setup.md)** — Talos Hypervisor hosts: `talosctl`, storage pool and content library settings, and what delete keeps
+- **[`docs/client-gestures.md`](https://github.com/tuna-os/corral/blob/main/docs/client-gestures.md)** — what clicks, keys, drags and touch do in every Corral client (proposal)
+- **[`desktop/README.md`](https://github.com/tuna-os/corral/blob/main/desktop/README.md)** — the experimental desktop client: how to run it, and its limits
+- **[`desktop/gnome/README.md`](https://github.com/tuna-os/corral/blob/main/desktop/gnome/README.md)** — the client for GNOME: local QEMU machines with USB redirection, and your servers
 - **[`docs/testing.md`](https://github.com/tuna-os/corral/blob/main/docs/testing.md)** — test strategy & plan (unit, integration, E2E)
 - **[`docs/vdi.md`](https://github.com/tuna-os/corral/blob/main/docs/vdi.md)** — setup guide for the VDI plugin (desktop pools)
 - **[`docs/vdi-epic-status.md`](https://github.com/tuna-os/corral/blob/main/docs/vdi-epic-status.md)** — status of the VDI epic: dependency chain & hardware gates (#69)

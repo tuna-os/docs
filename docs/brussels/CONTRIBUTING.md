@@ -23,7 +23,7 @@ Never post account credentials or API keys in issues or pull requests.
 
 - The [`just`](https://just.systems/) command runner. Use a current release.
   Ubuntu 24.04 has a version that is too old for the grouped recipes.
-- BuildStream 2.7.0+ or Podman for the repository's `bst2` container
+- BuildStream 2.8+ or Podman for the repository's `bst2` container
 - Podman
 - QEMU + KVM
 - 200GB+ free disk space
@@ -105,10 +105,11 @@ yamllint, actionlint, and `renovate-config-validator` in CI. See
 [`docs/ci-and-iso-pipeline.md`](https://github.com/tuna-os/brussels/blob/main/docs/ci-and-iso-pipeline.md#guard-rails-what-stops-a-bad-commit)
 for the full pre-merge and post-merge gate sequence.
 
-Another CI check can fail a pull request: the `actions-security` workflow
-verifies `.github/workflows/actions.lock` and scans the workflows with zizmor.
-If you change a `uses:` line in a workflow, update `actions.lock` in the same
-pull request.
+Another CI check can fail a pull request:
+
+- The `actions-security` workflow verifies `.github/workflows/actions.lock`
+  and scans the workflows with zizmor. If you change a `uses:` line in a
+  workflow, update `actions.lock` in the same pull request.
 
 ### 4. Documentation
 
@@ -251,18 +252,20 @@ TCP port.
 
 `sshd` is enabled, but the image ships no authorized keys and keeps OpenSSH's
 default `PermitRootLogin prohibit-password`, so `ssh root@` fails with
-`Permission denied (publickey)` until you add your own key. Log in on the serial
-console first and append your public key to `/root/.ssh/authorized_keys`.
+`Permission denied (publickey)` until you add your own key. The image has no
+user account and root has no usable password, so you cannot log in on the serial
+console. Use the debug shell on ttyS1, which is a root shell, and append your
+public key to `/root/.ssh/authorized_keys`.
 
 **Podman fallback** (used when `qemu-system-x86_64` is missing): the recipe runs
-`ghcr.io/qemus/qemu:latest` instead, and prints a web/VNC URL on the first free
-port from `8006` upward. The container forwards SSH on `127.0.0.1:2222`, not
+`ghcr.io/qemus/qemu` (pinned by digest) instead. It prints a web/VNC URL on the
+first free port from `8006` upward. The container forwards SSH on `127.0.0.1:2222`, not
 2223.
 
 ### Verify XFCE Installation
 
 The image is built from source by BuildStream on a freedesktop-sdk base
-(`gnome-build-meta.bst:oci/gnomeos/stack.bst`). There is **no package manager
+(`elements/xfce-linux/deps.bst`, one layer, no parent image). There is **no package manager
 and no dpkg database inside the guest**. Examine the filesystem and systemd
 instead.
 
@@ -274,11 +277,11 @@ ls /usr/bin | grep -E 'xfce|xf' | head -20
 ls -la /usr/lib/xfce4/
 
 # Check the display manager
-systemctl status gdm
+systemctl status greetd
 
-# View greeter/session logs — the session is 'xfwl4' (wayland-sessions/xfwl4.desktop), started by GDM;
+# View greeter/session logs — the session is 'xfwl4' (wayland-sessions/xfwl4.desktop), started by greetd;
 # there is no xfce-session unit
-journalctl -u gdm -n 50
+journalctl -u greetd -n 50
 ```
 
 ## Known Issues & Solutions

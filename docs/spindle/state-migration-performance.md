@@ -1,6 +1,6 @@
 ---
-sidebar_position: 30
-title: "state migration performance"
+sidebar_position: 34
+title: "State-key migration performance"
 ---
 
 Schema 2 to 3 changes state-key placement and node hashes. Historical room

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 24
-title: "install"
+sidebar_position: 35
+title: "Installing Tuna Desktop"
 ---
 
 > **Backends.** `tuna-compositor --backend auto` (the default) runs as a
@@ -9,7 +9,16 @@ title: "install"
 > session needs a seat from logind or seatd. Hardware support is new: it is
 > proven on the kernel's virtual KMS device in CI (`scripts/tuna-drm-smoke`)
 > and not yet qualified on real GPUs. The compositor draws the cursor,
-> including client cursor images, into each frame; no KMS cursor plane is used.
+> including client cursor images, into each frame. `TUNA_HW_CURSOR=1` tries a
+> KMS cursor plane instead where one can show the pointer; it is off by
+> default ([ADR 0015](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0015-off-main-loop-hardware-cursor.md)). On a
+> scaled output it needs a cursor theme with an image of the drawn size.
+> `TUNA_DIRECT_SCANOUT=1`, also off by default, lets the display read a
+> fullscreen client's buffer directly instead of compositing it. With it,
+> `TUNA_TEARING_CONTROL=1` lets a game ask for lower latency at the cost of
+> tearing, where the GPU driver supports that. `TUNA_VRR=1`, off by default
+> too, uses a monitor's variable refresh rate while one fullscreen window is
+> all it shows; no physical monitor has qualified it yet.
 
 ## Test-drive in a VM (one command)
 
@@ -79,11 +88,11 @@ nested backend additionally dlopens the EGL/Mesa display libraries
 
 ```sh
 cargo build --release \
-  -p tuna-compositor -p tuna-shell-host -p tuna-shell-gtk -p tuna-x11-frames
+  -p tuna-compositor -p tuna-shell-gtk -p tuna-shell-host -p tuna-x11-frames
 ```
 
 Binaries land in `target/release/`: `tuna-compositor`, `tuna-shell-gtk`,
-`tuna-shell-host`, `tuna-x11-frames` (title bars for X11 windows; it needs
+`tuna-ibus-bridge` (built from `tuna-shell-host`), `tuna-x11-frames` (title bars for X11 windows; it needs
 GTK built with its X11 backend, `gtk4-x11.pc`), and `tuna-session` (a second
 binary target of the compositor crate).
 
@@ -93,7 +102,7 @@ binary target of the compositor crate).
 PREFIX=/usr/local
 install -Dm0755 target/release/tuna-compositor "$DESTDIR$PREFIX/bin/tuna-compositor"
 install -Dm0755 target/release/tuna-shell-gtk  "$DESTDIR$PREFIX/bin/tuna-shell-gtk"
-install -Dm0755 target/release/tuna-shell-host "$DESTDIR$PREFIX/bin/tuna-shell-host"
+install -Dm0755 target/release/tuna-ibus-bridge "$DESTDIR$PREFIX/bin/tuna-ibus-bridge"
 install -Dm0755 target/release/tuna-session   "$DESTDIR$PREFIX/bin/tuna-session"
 install -Dm0755 target/release/tuna-x11-frames "$DESTDIR$PREFIX/bin/tuna-x11-frames"
 install -Dm0644 share/wayland-sessions/tuna.desktop \
@@ -102,9 +111,8 @@ install -Dm0644 share/wayland-sessions/tuna.desktop \
 
 Keep the binaries side by side: `tuna-session` finds its
 `tuna-compositor` sibling by directory. The compositor picks its shell
-from `TUNA_SHELL_BIN` when set, then `tuna-shell-gtk` and then
-`tuna-shell-host` beside it, then the same two on `PATH`. Set
-`TUNA_SHELL_BIN=tuna-shell-host` to run the legacy shell.
+from `TUNA_SHELL_BIN` when set, then `tuna-shell-gtk` beside it, then on
+`PATH`.
 
 ## Logging in through GDM
 
@@ -128,9 +136,15 @@ install -Dm0644 share/pam.d/tuna-lock-fingerprint /etc/pam.d/tuna-lock-fingerpri
 
 Smart-card unlock runs the `tuna-lock-smartcard` service (`pam_sss` plus your
 `login` account stack, like GDM's `gdm-smartcard`). The Arch package installs
-it; it needs sssd's smart-card support (`pam_cert_auth = True` in
-`sssd.conf`). The compositor serves the service from protocol 0.66, but the lock
-prompt does not begin it yet (no auth-method menu). Install it by hand like the others:
+it; it needs sssd's smart-card support (`pam_cert_auth = True` and
+`pam_p11_allowed_services = +tuna-lock-smartcard` in `sssd.conf`; without
+the second line sssd does not offer the card to this service, and because
+the service sets `require_cert_auth` it is refused rather than asking for a
+password). In a session GDM started, the lock screen verifies on GDM's own
+`gdm-smartcard` instead. Where GDM's `org.gnome.login-screen
+enable-smartcard-authentication` is on, the lock screen's **Login Options**
+button (bottom right) offers **Smartcard**; when the service is not there,
+the prompt says so and goes back to the password. Install it by hand like the others:
 
 ```sh
 install -Dm0644 share/pam.d/tuna-lock-smartcard /etc/pam.d/tuna-lock-smartcard

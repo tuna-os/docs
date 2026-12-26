@@ -5,6 +5,7 @@ title: "homebrew-tap"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/homebrew-tap
 ---
 
 Homebrew tap for TunaOS tooling. Upstream repos' release pipelines (e.g.
@@ -47,9 +48,12 @@ documentation change.
 
 See [ROADMAP.md](https://github.com/tuna-os/homebrew-tap/blob/main/ROADMAP.md) for the measured state.
 
-- `tavern`'s cask follows the published Tavern releases. Tavern's pipeline
-  (`update-homebrew-tap.yml`) changes only the version and the checksums. On
-  2026-12-01, an automatic commit changed the cask from v0.1.65 to v0.1.66
-  (3760176). Thus, a version change does not need a manual pull request.
+- `tavern`'s cask is pinned to v0.1.65, because later releases were reported
+  to crash at launch on Linux
+  ([#100](https://github.com/tuna-os/homebrew-tap/issues/100)). Tavern's
+  pipeline (`update-homebrew-tap.yml`) changes only the version and the
+  checksums. This repository opens a pull request for each
+  `tavern-cask-<version>` branch. Tavern's pipeline does not push that branch
+  yet. Merge a version change only when `Test casks` is green.
   This is not a macOS installation or release-parity claim.
   This repository maintains the cask lifecycle structure.

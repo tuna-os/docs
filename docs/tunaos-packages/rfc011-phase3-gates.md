@@ -1,6 +1,6 @@
 ---
-sidebar_position: 31
-title: "rfc011 phase3 gates"
+sidebar_position: 35
+title: "RFC 011 Phase 3 — runtime gate ledger"
 ---
 
 Phase 3 provides the 12 gate types that queue manifests declare
@@ -21,32 +21,39 @@ Two different claims live near each other; do not confuse them:
 
 | gate type | declared (×) | implemented in CI | evidence / next step |
 |---|---:|---|---|
-| container-build | 12 | ✅ | factory build matrix |
-| mock-build | 5 | ✅ | factory build matrix (mock buildroots) |
-| rpm-md-stage-install | 7 | partial | `Clean-install` jobs; per-family coverage not yet universal |
-| apt-stage-install | 7 | partial | same |
+| container-build | 15 | ✅ | factory build matrix |
+| mock-build | 10 | ✅ | factory build matrix (mock buildroots) |
+| rpm-md-stage-install | 13 | partial | `Clean-install` jobs; per-family coverage not yet universal |
+| apt-stage-install | 9 | partial | same |
 | pacman-stage-install | 3 | partial | same |
-| greetd-login | 7 | ❌ | **first to implement** — most-declared runtime gate, gates COSMIC and niri both; model on `build-gnome50-verify.yml`'s Lima+VNC approach (the worked example the readiness doc names; #430 retired it, so read it from history as described below). No skeleton is committed: an unimplemented workflow in `.github/workflows/` reads as a gate that exists, and this ledger's whole point is the difference between declared and implemented. The workflow lands with its Lima boot-and-judge steps, in the same change that flips this row. |
-| cosmic-session-smoke | 3 | ❌ | after greetd-login (shares the boot harness) |
-| niri-session-smoke | 5 | ❌ | after greetd-login (same) |
-| xfce-wayland-session-smoke | 4 | ❌ | same harness, xfce session target |
-| gnome-session-smoke | 3 | ❌ | `build-gnome50-verify.yml` did this for native GNOME until #430 retired it; port it from history, don't reinvent |
+| greetd-login | 12 | partial | Debian Sid amd64 niri only; green in [run 51540079503](https://github.com/tuna-os/tunaos-packages/actions/runs/51540079503): `greetd-login-gate.yml` boots a VM with the published niri/DMS debs, logs a test user in through greetd with a password, and fails unless niri stays up in that logind session on a KMS output. It does not cover arm64, the other families, or the DMS greeter and shell UI. Next step: add payloads as further callers of `vm-boot-and-judge.yml` |
+| cosmic-session-smoke | 6 | partial | deb publish only, and no green CI run yet: `scripts/deb-cosmic-session-smoke.sh` starts the installed session headless in the publisher's `verify` container when a wave carries `cosmic-session`. It covers neither the RPM targets nor a real login; the VM version comes after greetd-login (shares the boot harness) |
+| niri-session-smoke | 7 | partial | deb publish only; green for the Debian Sid debs on amd64 and arm64 in [run 51427048156](https://github.com/tuna-os/tunaos-packages/actions/runs/51427048156): `scripts/deb-niri-session-smoke.sh` starts the installed compositor headless in the publisher's `verify` container when a wave carries `niri`, and runs an X11 client when `xwayland-satellite` is installed. It does not cover the RPM and Arch targets, a real login or the DMS shell; the VM version comes after greetd-login (same) |
+| xfce-wayland-session-smoke | 5 | ❌ | same harness, xfce session target |
+| gnome-session-smoke | 5 | ❌ | `build-gnome50-verify.yml` did this for native GNOME until #430 retired it; port it from history, don't reinvent |
 | plasma-session-smoke | 2 | ❌ | same harness, plasma session target |
-| selinux-enforcing | 1 | ❌ | boots the stage-install VM with enforcing=1 and asserts no denials for the payload's scriptlets |
+| selinux-enforcing | 3 | ❌ | boots the stage-install VM with enforcing=1 and asserts no denials for the payload's scriptlets |
 
 Counts come from the measurement in [TIDEFORGE-READINESS.md](https://github.com/tuna-os/tunaos-packages/blob/main/docs/TIDEFORGE-READINESS.md).
 Recount when queue manifests change. Do not edit numbers from memory.
 
 ## Implementation order and the shared harness
 
-Every ❌ row above is a *session* gate. They share one need: boot a
+Every ❌ row above is a *session* gate. They share one need (the container
+smoke for COSMIC debs does not replace it): boot a
 VM, reach a session or login manager, and judge it. The retired workflow
 `build-gnome50-verify.yml` is the worked example (Lima VM, wait for GDM, verify
 `gnome-shell` stability, scan journal for crash signatures). #430 removed it
 from `.github/workflows/`; read its last version with
-`git show ea532698^:.github/workflows/build-gnome50-verify.yml`. The plan provides
-a reusable boot-and-judge workflow with the session assertion as a parameter.
-It adds `greetd-login` first because it is the most-declared gate.
+`git show ea532698^:.github/workflows/build-gnome50-verify.yml`.
+
+The reusable form is `.github/workflows/vm-boot-and-judge.yml`. A caller names
+the image, the packages, a provision script and a judge script; the judge's
+exit status is the verdict, and the guest's journal is always an artifact.
+`.github/workflows/greetd-login-gate.yml` is the first caller. The harness
+(`scripts/vm/boot-and-judge.sh`) starts QEMU itself instead of Lima, because
+niri refuses a software EGL device: the guest needs a virgl GPU, which the
+host's llvmpipe draws. A new session gate adds a judge script and a caller job.
 
 ## Rules
 

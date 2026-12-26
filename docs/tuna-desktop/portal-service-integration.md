@@ -1,6 +1,6 @@
 ---
-sidebar_position: 36
-title: "portal service integration"
+sidebar_position: 49
+title: "Portal and D-Bus service integration"
 ---
 
 This guide is for contributors who add or change a D-Bus interface, a
@@ -28,7 +28,8 @@ GNOME settings daemons call.
   - `org.gnome.Shell.Introspect` and the private `org.tuna.Introspect`
     (calls the GTK shell relays from `org.gnome.Shell`): `introspect.rs`.
   - `org.gnome.Shell.Screenshot` and the private `org.tuna.Screenshot`:
-    `screenshot.rs`.
+    `screenshot.rs`. `InteractiveScreenshot` and `PickColor` ask the GTK
+    shell's private `org.tuna.Shell.ScreenshotUi` (`screenshot_request.rs`).
   - `org.gnome.Mutter.IdleMonitor`: `idle_monitor.rs`.
   - `org.gnome.SessionManager`: `session_manager.rs`.
   - `org.freedesktop.a11y.KeyboardMonitor`: `a11y_keyboard.rs`.
@@ -37,10 +38,11 @@ GNOME settings daemons call.
   `/org/gnome/Shell/Introspect` to the compositor as GNOME Shell serves it
   under that name: `introspect_forward.rs`), the screen-saver API
   (`screensaver.rs`), the polkit agent (`polkit.rs`) and the NetworkManager
-  secret agent (`network_agent.rs`). It also consumes system services for
+  secret agent (served by `crates/shell-agents/src/network_agent.rs`; its
+  dialog is `network_agent.rs`). It also consumes system services for
   quick settings (`services.rs`) and search providers (`providers.rs`).
-- **Shared shell code** (`crates/shell-host`) has the zbus edges both
-  shells reuse: `org.freedesktop.Notifications` (`intake.rs`) and Tuna's
+- **Shared shell support library** (`crates/shell-host`) has the zbus edges
+  `org.freedesktop.Notifications` (`intake.rs`) and Tuna's
   own portal backend `org.freedesktop.impl.portal.desktop.tuna`, which
   serves `Lockdown` and `Access` (`lockdown.rs`). The GTK shell runs that
   publisher from `shell-gtk/src/privacy_portal.rs`.
@@ -102,8 +104,8 @@ show the expected level of provenance.
 
 **GTK shell (gio).** Interfaces are exported with `gio::bus_own_name` on
 the GLib main loop (`shell_dbus.rs:422`, `screensaver.rs:60`). Caller
-checks run in the method handler. `shell_dbus.rs:372-396` checks the
-sender against the owners of `ALLOWED_SENDERS`. `network_agent.rs:700-709`
+checks run in the method handler. `shell_callers.rs` (`admit`) checks the
+sender against the owners of `ALLOWED_SENDERS`. `crates/shell-agents/src/network_agent.rs:567-574`
 answers only NetworkManager's current unique owner.
 
 **System service clients.** `services.rs` is the pattern:
@@ -125,7 +127,9 @@ device with `EnrollDevice(uid, "default", "none")` only when the session
 is unlocked and polkit already allows `org.freedesktop.bolt.enroll`;
 otherwise it posts GNOME's "Unknown" or "Unauthorized Thunderbolt
 device" notice. Without boltd the proxy has no owner, so nothing is
-enrolled, shown or logged.
+enrolled, shown or logged. `scripts/tuna-thunderbolt-proof` proves this
+against the distribution's boltd over an emulated (umockdev) Thunderbolt
+domain, with python-dbusmock's polkitd, in the nested session.
 
 **Shared zbus edges (`shell-host`).** `NotificationBus` and `LockdownBus`
 expose `ensure()`, which tries to connect and own the name, and `poll()`.
@@ -146,8 +150,8 @@ graphical target.
 
 1. **Pick the owner.** Put it in the compositor if it needs compositor
    state, input, outputs or capture authority. Put it in the GTK shell if
-   it is UI, a dialog or GSettings-backed. Put zbus code that both shells
-   need in `shell-host`.
+   it is UI, a dialog or GSettings-backed. Put toolkit-free zbus code
+   in `shell-host` when shared across non-GTK crates or unit-tested there.
 2. **Pin the contract.** Link the upstream XML or source at the GNOME 51
    tag. Reproduce its caller policy (GNOME's `DBusSenderChecker`, portal
    only, owner only) unless you record why you differ.
@@ -227,7 +231,11 @@ env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET dbus-run-session -- xvfb-run -a env GDK
 compositor and GTK shell against the installed GNOME 51 portal frontend,
 backend and Nautilus in a container. It covers consent Cancel/Share, frame
 consumption, owner Close, disconnect and lock revocation, and forged-name
-denial. Its driver needs an unpacked Arch package and podman:
+denial. A second image replaces the backend with xdg-desktop-portal-gnome 52,
+built from the `main` commit pinned in
+`tests/portal-reference/Containerfile.gnome52`, and `V-PORTAL52-SCREENCAST`
+checks that a consented cast's `pipewire-serial` is its node's
+`object.serial`. Its driver needs an unpacked Arch package and podman:
 
 ```sh
 scripts/tuna-portal-security --candidate DIR --out DIR

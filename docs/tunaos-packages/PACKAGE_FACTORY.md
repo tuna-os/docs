@@ -1,6 +1,6 @@
 ---
-sidebar_position: 12
-title: "PACKAGE FACTORY"
+sidebar_position: 14
+title: "TunaOS Package Factory"
 ---
 
 This repository is the source-controlled package factory for TunaOS. It builds
@@ -23,6 +23,39 @@ targets, and publishes only validated repositories to Cloudflare R2.
 The authoritative target and R2-path contract is
 [`manifests/package-factory.yaml`](https://github.com/tuna-os/tunaos-packages/blob/main/manifests/package-factory.yaml).
 
+### EL10 aarch64 indices
+
+Issue #1251 names four aarch64 indices after their x86_64 paths. These are the
+prefixes that serve them:
+
+| Index named in #1251 | Prefix that serves it | Carries |
+|---|---|---|
+| `gnome50/10-stream-aarch64` | `gnome50/10-stream-aarch64` | GNOME 50 |
+| `xfce/10-stream-aarch64` | `xfce/10-stream-aarch64` | XFCE session, `gtkgreet` |
+| `repo/10-stream-aarch64` | `rpm/el10/aarch64` | COSMIC (Tideforge); XFCE is in the `xfce` prefix |
+| `repo/10/aarch64` | `rpm/el10/aarch64` | `tuna-desktop` (Tideforge) |
+
+`rpm/el10/aarch64` is the index the Tideforge publisher writes and the el10
+target declares. Do not create the two `repo/...` prefixes as duplicates of it.
+All of them are read from GHCR through `scripts/ghcr-repo-shim.sh`
+(`http://127.0.0.1:8735/<prefix>/`), not from `repo.tunaos.org`.
+Dispatch `check-el10-aarch64-closures.yml` to measure whether the desktops
+install from them.
+
+The `xfce` leg also enables `rpm/el10/aarch64`, because `gtkgreet` requires
+`greetd` and only that index serves it. The named packages must still come from
+the `xfce` prefix. The leg measures `xfwl4` in place of the `xfwm4`
+named in #1251: the EL10 XFCE stack is Wayland-only, `xfwl4` is its compositor,
+and EL10 does not build the X11 window manager.
+
+Dispatch `check-pantheon-fedora-install.yml` for the same measurement of
+Pantheon on Fedora 44 (#1262). It installs every package of
+`build-order-pantheon-fedora.yml` in one transaction from
+`pantheon/44-x86_64` and `pantheon/44-aarch64`, in a clean Fedora container with
+package and repodata signatures checked. It then reports which packages own the
+Pantheon Wayland session and LightDM greeter files. Both workflows run
+`scripts/check-el10-closure.sh` and publish nothing.
+
 ## One contract, one build engine per target
 
 The contract is shared; the engines are not.  A package counts only when it
@@ -35,7 +68,7 @@ and the Rawhide-root `GLIBC_2.44` leak in `docs/HUMMINGBIRD-TARGET.md` §2).
 
 | Target | Engine | Root | Runtime gate |
 |---|---|---|---|
-| EL10 | mock + native specs (`src/gnome-5x`, `src/deps`, `src/xfce-wayland`) | `centos-stream-10-ci` (+CRB, EPEL as build inputs) | clean-install cell (the Lima/GDM boot workflow `build-gnome50-verify.yml` was retired in #430) |
+| EL10 | mock + native specs (`src/gnome-5*`, `src/deps`, `src/xfce-wayland`) | `centos-stream-10-ci` (+CRB, EPEL as build inputs) | clean-install cell (the Lima/GDM boot workflow `build-gnome50-verify.yml` was retired in #430) |
 | Fedora | mock + native specs | `fedora-44-ci` | clean-install cell |
 | Fedora ELN | mock + native specs / Tideforge | `fedora-eln-ci` | clean-install cell |
 | Hummingbird | mock + Rawhide dist-git imports | Fedora 44 + public-hummingbird by priority (`hummingbird-ci*.cfg`) | static installability walk + `dnf --assumeno` inside the pinned bootc-os image |
@@ -96,6 +129,45 @@ open, an image build cannot boot into a session.
 For the bringup loop on a host that remembers between attempts, see
 [WARM-BUILDER.md](https://github.com/tuna-os/tunaos-packages/blob/main/docs/WARM-BUILDER.md). For the design, see
 [RFC 012](https://github.com/tuna-os/tunaos-packages/blob/main/docs/rfc/rfc012-request-driven-convergence.md).
+
+## Hummingbird and the 6-hour limit (#821)
+
+The single-cell nightly chain runs as a build-0 -> `-c1` -> `-c2` series of
+continuation shards that share one `<id>-partial` artifact, so each job
+resumes where the last stopped.
+
+The bounded, resumable full run is `build-chain-fanout.yml`: band shards run
+on hosted runners, each skips packages the published index already serves
+(`--served-nvrs`), and every wave publishes. Dispatch it directly to run one
+wave; that is enough to measure job wall times. `converge.yml` is only needed
+for the automated multi-wave loop, and it is currently `disabled_manually`.
+
+A shard stops dispatching packages after 3 hours (`CHAIN_BUDGET_SECONDS`) and
+has about 2 more hours, inside its 5-hour job timeout, for setup and for the
+packages in flight to drain. Packages it deferred are built by the next wave.
+
+No complete run has been measured yet:
+
+- **x86_64 was never measured.** In runs 50644920183 and 50782561715 the
+  x86_64 shards failed in `chain-band.yml` at `Extract utah repo on cache
+  miss`, before building anything. The extraction worked; a trailing
+  `find | head` diagnostic broke its own pipe under `pipefail`. This was a
+  defect, not the cold-index fail-fast described below.
+- **aarch64 did not finish.** In run 50782561715 one aarch64 shard was
+  cancelled at the 5-hour job timeout.
+- **That wave was not published.** The publish job of run 50782561715 was
+  cancelled while waiting, because a newer request replaced it in the shared
+  `publish-rpms` concurrency group. Publishers now queue in order in that
+  group with `queue: max`, so a newer request no longer replaces a waiting one.
+
+A shard can still go red by design on a cold index: a dependency not yet in
+the served index fails on one shard, and heals on the next wave after the
+collector merges what the other shards built. Judge convergence by
+served-index movement through `plan-converge.py` (`continue`, `blocked`, or
+`packages-ready`), never by shard greenness, but check which step failed
+before calling a red shard a cold-index failure. Keep #821 open until a run
+finishes every job without timeout or cancellation and the served index
+advances.
 
 ## Upstream source policy
 
@@ -261,7 +333,7 @@ prevent.
 
 | Not covered | Scope | Why |
 | --- | --- | --- |
-| Runtime/session gates | all recipes | The 12 gate types the target-queue manifests declare (`greetd-login`, `*-session-smoke`, `selinux-enforcing`, …) are not implemented — see `TIDEFORGE-READINESS.md` and RFC 011 Phase 3. The install + smoke check above is the deepest automated gate today. |
+| Runtime/session gates | all recipes | None of the runtime gate types the target-queue manifests declare (`greetd-login`, `*-session-smoke`, `selinux-enforcing`, …) is fully implemented; a few cover single payloads, outside the factory build — see `rfc011-phase3-gates.md`. The install + smoke check above is the deepest gate a factory build runs. |
 | Staged install against the full desktop closure | `build-chain` families | The clean-install verify resolves from the target's system repositories, the published factory index, and the cell's own artifacts. A root package whose runtime closure is not yet fully published can pass build + lint while its desktop cannot yet be assembled — `docs/FACTORY-STATUS.md` is the honest ledger of that distance. |
 
 The old trap of a package directory existing but being in no matrix is now a
@@ -380,6 +452,11 @@ or build difference that cannot be made portable.
 Use `outputs.arch` for pacman metadata. Set `conflicts`, `replaces`, and `backup`
 to lists. Tideforge emits these as PKGBUILD arrays. These fields do not change
 RPM or Debian relations.
+
+Use `outputs.rpm.provides`, `obsoletes` and `conflicts` for RPM relations. Each is
+a list of strings that Tideforge writes to the main package of the spec, so they
+can use macros such as `%{version}-%{release}`. `io.elementary.dock` uses them to
+replace a distribution package that owns the same files.
 
 `tuna-desktop` conflicts with and replaces `roost`. Its `backup` list names
 `etc/pam.d/tuna-lock` and `etc/pam.d/roost-lock`. Use exact relative paths from
@@ -579,12 +656,75 @@ selected native cell. Keep all family and architecture combinations. Do not
 collapse them to one representative. Run 39466490732 selected twelve chains for GNOME with no depth limit. The queue
 branch returned before this bound took effect.
 
-A change to a cell's own manifest or source still builds the full chain.
-For example, a GNOME queue change plus a GNOME 51 manifest change selects six
-full GNOME 51 cells and six GNOME 50 canaries. Dependency-graph edits and runs
+A change to a cell's own manifest or source still builds the full chain, with
+the exceptions below. For example, a GNOME queue change plus a GNOME 51 manifest
+change selects six full GNOME 51 cells and six GNOME 50 canaries. Dependency-graph edits and runs
 without `--canary-common` retain full builds. This does not establish a policy
 that every pull request must avoid full builds. The tests in
 `tests/test_target_queue_canary_bounds.py` cover these distinctions.
+
+With `--canary-common`, these changes to a cell's own inputs do not build the
+full chain:
+
+- The manifest only gained packages in `bootstrap-*` tiers, compared with
+  `--base`. The cell builds its canary tiers plus the tiers that gained
+  packages. A removed, moved or edited entry, a package added to any other tier,
+  a changed source outside those tiers that is not a build tool, or a target
+  queue change in the same diff still builds the full chain.
+- Every changed source is a build tool or is in a canary tier, and the manifest
+  did not change. The cell builds its canary tiers.
+- Shared factory code changed in the same diff. Each cell selected as a canary
+  builds its canary tiers, plus the added bootstrap tiers when the first rule
+  applies.
+
+The workflow passes `--canary-common` for `pull_request`, `merge_group` and
+`push`, so the merge to `main` is bounded in the same way. Scheduled, manual and
+publish runs are not.
+
+The action key does not include the package list of the manifest. A cell bounded
+by the first rule therefore has a `base_id` that names the tiers that gained
+packages and ends in a digest of all the tiers it builds. A cached result from
+before a package was added cannot satisfy it. The tests in
+`tests/test_added_bootstrap_tiers_gate_on_canaries.py` cover these rules.
+
+### Hummingbird pull requests build only the changed packages
+
+On a pull request, the workflow also passes `--changed-packages-only`. A
+Hummingbird cell then builds its canary tier plus the packages whose sources or
+build-order entries changed. All other dependencies come from the published
+repositories. The cell builds the packages tier by tier, so a changed package can
+use another one from an earlier tier.
+
+- A changed spec of ours can set a version floor on another spec of ours, such as
+  `xfce4-session-devel >= 4.21.2`. The repositories have no such build until the
+  chain makes one, so the cell builds that provider too. A floor written as a
+  macro, or on a dist-git package, adds nothing.
+- The cell passes the list to the cell runner as `PACKAGES`. The planner log and
+  the `changed_packages` field of the cell name the changed packages.
+- `base_id` ends in a digest of the exact list, so a bounded result cannot
+  replace the result of a full chain.
+- A changed directory under `src/hummingbird/` that is not in the build order
+  stops the planner with an error.
+- A change to the build order that is not limited to package entries builds the
+  full chain. Added `bootstrap-*` tiers follow the rule above.
+- The cell has no continuation. If it runs out of time, it fails.
+
+The push to `main`, scheduled runs and manual runs do not use this flag. The
+tests in `tests/test_a_hummingbird_pr_builds_only_its_changed_packages.py` cover
+these rules.
+
+### A shared edit does not deselect a changed package
+
+One diff can change packages and also edit shared factory code,
+`manifests/package-factory.yaml`, or a row in `manifests/package-builds.yaml`.
+The planner then still selects the changed recipes and build chains:
+
+- A change to a chain's build order, or to a package after its canary tiers,
+  selects the full chain.
+- A change that the canary tiers cover selects those tiers on a pull request,
+  and the full chain elsewhere.
+
+Hummingbird pull requests stay bounded as described above.
 
 ### One isolated manual attempt
 

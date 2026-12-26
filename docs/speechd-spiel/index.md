@@ -5,6 +5,7 @@ title: "speechd-spiel"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/speechd-spiel
 ---
 
 A [Speech Dispatcher](https://github.com/brailcom/speechd) output module,

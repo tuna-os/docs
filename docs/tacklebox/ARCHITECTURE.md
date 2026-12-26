@@ -184,6 +184,15 @@ and `internal/purefs` packages. Their data flow is:
    exposes promise-based JavaScript calls (`tboxIntrospect`, `tboxBuildIso`,
    and `tboxBuildDdiIso`) and sends the ISO to the caller in chunks.
 
+Browser EROFS, ISO, and DDI root-copy output uses bounded 1 MiB write buffers.
+Each successful path flushes its buffer before it seals an arena or reports
+completion and byte counts. Sink promises still apply backpressure, and write
+or flush errors reject the operation. The buffers do not hold a whole ISO.
+
+An arena read closes pending writes and uses a snapshot of the file.
+Only a later write opens the arena again and keeps the committed bytes.
+Repeated reads do not open another stream for writes or copy the file.
+
 `cmd/purebuild` also accepts a rootfs tar or a systemd-sysupdate DDI artifact
 instead of an OCI reference. These inputs join the flow after registry unpack;
 the filesystem and ISO authoring stages remain shared. Changes to the shared
@@ -202,8 +211,15 @@ unchanged; the producer must supply the complete descriptor.
 
 ## Live media security limitations
 
-All generated live ISO boot entries request `enforcing=0`, including per-env,
-combined and delta squashfs layouts and the native/browser OCI and DDI paths.
+Per-env, combined, delta and offline-store squashfs entries of an image that ships a policy
+carry labels from the image's own `file_contexts` (a mksquashfs pseudo file,
+squashfs-tools 4.6 or later, no privileged xattr write; a combined squashfs is
+labelled only if every env is, and a delta store only if the base and every
+delta are, since the delta stage is walked with the env image as policy root)
+and boot enforcing. Squashfs entries of an image without a policy, built with an older
+mksquashfs, or whose labelling failed, and unlabelled DDI EROFS roots, still
+request `enforcing=0`. The native/browser OCI builders and
+labelled DDI roots also boot enforcing.
 On SELinux-enabled images this means **permissive mode for the entire live
 session**: denials may be logged, but SELinux policy does not block access.
 This is a downgrade from an enforcing source image. It does not disable Unix
@@ -212,12 +228,15 @@ permissions or imply that distributions without SELinux use it.
 The rootless image mounts used by the squashfs pipeline do not expose the
 `security.*` xattrs needed for SELinux labels; tree diffs also omit xattrs
 (`internal/install/treediff.go`). The pure-Go OCI paths label every
-file from the image's own `file_contexts` (`internal/selinux`), but still request
-permissive mode unless `purebuild --selinux-enforcing` is set. DDI entries request
-permissive mode even if the supplied EROFS root is already labeled. Removing
-`enforcing=0` alone is therefore not a general fix: an unlabeled live root can
-fail before the installer starts. The writable live overlay is ephemeral, so
-an autorelabel-and-reboot cycle cannot persist its labels across live boots.
+file from the image's own `file_contexts` (`internal/selinux`), and the live
+entry of a labelled image has no `enforcing=0` (`purebuild --selinux-permissive`
+keeps it). The native and browser DDI builders inspect the supplied EROFS
+root's `security.selinux` xattr (`purefs.ErofsRootHasSELinux`) and omit
+`enforcing=0` when the root is labelled (`purebuild --selinux-permissive` keeps
+it). Removing `enforcing=0` on unlabelled roots alone is therefore not a
+general fix: an unlabeled live root can fail before the installer starts. The
+writable live overlay is ephemeral, so an autorelabel-and-reboot cycle cannot
+persist its labels across live boots.
 
 Every generated live ISO carries `/RELEASE-NOTES.txt` with this limitation,
 shared by the shell, native pure-Go and browser builders through
@@ -412,14 +431,9 @@ the serial log (e.g. `tacklebox.env=alpha`, `Tacklebox: rebased OK`), and
 
 `.github/workflows/poc-artifacts.yml` (manual `workflow_dispatch` +
 weekly cron) builds the PoC ISOs — the fixture pair in both layouts, or a
-caller-supplied registry recipe — verifies them, and publishes to
-Cloudflare R2 with `rclone`, using the org-wide secrets
-(`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT`, `R2_BUCKET`)
-and the same convention as `dakota-iso`/`ubuntu-26.04-iso`: under the
-`tacklebox/` prefix as `<name>-<date>-<sha>.iso` plus a rolling
-`<name>-latest.iso`, served from `https://download.tunaos.org/tacklebox/`.
-Upload needs a manual run on `main` with `skip_upload` off. It is skipped on forks
-with no `R2_BUCKET`; build + verify always run.
+caller-supplied registry recipe — and verifies them. ISOs are not
+published anywhere from these workflows (R2 publishing was removed and a GHCR
+push would need `packages: write`); the build + verify run is the artifact.
 
 ## Key invariants
 

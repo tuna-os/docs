@@ -1,6 +1,6 @@
 ---
-sidebar_position: 12
-title: "speech"
+sidebar_position: 15
+title: "Speech synthesis"
 ---
 
 Ohio speaks through [Spiel](https://project-spiel.org/). `libspiel` finds

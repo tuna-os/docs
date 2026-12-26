@@ -1,6 +1,6 @@
 ---
-sidebar_position: 23
-title: "XFWL4 PORTING"
+sidebar_position: 25
+title: "Porting Wayland XFCE to every TunaOS base"
 ---
 
 TunaOS must not ship X11 on any image. Today xfce is X11 everywhere except

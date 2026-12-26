@@ -1,6 +1,6 @@
 ---
 sidebar_position: 7
-title: "ALMA RUST BOOTSTRAP"
+title: "Native Alma Rust bootstrap candidate"
 ---
 
 `tunaos-rust193` builds the official checksum-pinned Rust 1.93 source release

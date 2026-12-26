@@ -1,6 +1,6 @@
 ---
-sidebar_position: 6
-title: "brewfile guide"
+sidebar_position: 7
+title: "Brewfile Guide"
 ---
 
 One Brewfile can list the packages for Linux, macOS, and Windows.

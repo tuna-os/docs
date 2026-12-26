@@ -1,6 +1,6 @@
 ---
 sidebar_position: 4
-title: "README"
+title: "FlatPark documentation"
 ---
 
 FlatPark is a signed Flatpak remote for Linux desktop apps. Every app is the

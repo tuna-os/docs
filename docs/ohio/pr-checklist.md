@@ -1,6 +1,6 @@
 ---
-sidebar_position: 11
-title: "pr checklist"
+sidebar_position: 13
+title: "PR checklist"
 ---
 
 ## All PRs

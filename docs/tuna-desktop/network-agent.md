@@ -1,6 +1,6 @@
 ---
-sidebar_position: 30
-title: "network agent"
+sidebar_position: 42
+title: "NetworkManager secret agent"
 ---
 
 Tuna Desktop registers `org.gnome.Shell.NetworkAgent` on the system bus. Requests

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 25
-title: "p2p calls"
+sidebar_position: 28
+title: "Peer-to-peer calls: full mesh, no SFU"
 ---
 
 What a voice or video call looks like when there is no media server to

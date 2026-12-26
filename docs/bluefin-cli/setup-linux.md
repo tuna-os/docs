@@ -1,6 +1,6 @@
 ---
-sidebar_position: 15
-title: "setup linux"
+sidebar_position: 16
+title: "Linux Setup Guide"
 ---
 
 This guide shows how to install and set up `bluefin-cli` on Linux.

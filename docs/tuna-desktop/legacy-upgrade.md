@@ -1,6 +1,6 @@
 ---
-sidebar_position: 26
-title: "legacy upgrade"
+sidebar_position: 38
+title: "Legacy upgrade and recovery"
 ---
 
 This is a bounded transition repair after [#775](https://github.com/tuna-os/tuna-desktop/pull/775),

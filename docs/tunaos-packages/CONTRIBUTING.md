@@ -78,6 +78,10 @@ When you change a native spec:
 - keep the package after its build-time dependencies in the applicable
   `build-order*.yml` file;
 - place patches beside the owning spec and follow `docs/PATCH_POLICY.md`;
+- run `scripts/record-source-hashes.sh src/<family>/<package>` after a version
+  or commit bump, read the diff, and commit the `sources` file in the same pull
+  request. The build stops on a downloaded file that `sources` does not record.
+  The script needs `rpmspec`; the mock-runner image has it;
 - record manual changes to GNOME specs or sources in `SRPM-CHANGES.md` where that
   log applies; and
 - add a focused regression test for compatibility or pipeline behavior that
@@ -91,8 +95,32 @@ Install the pinned Python tools that CI uses:
 python3 -m pip install -r requirements-ci.txt
 ```
 
-This file pins pytest, pytest-cov, PyYAML, jsonschema and ruff. `just check` runs ruff
-first, so without ruff it stops before the tests start.
+This file pins pytest, pytest-cov, pytest-xdist, PyYAML, jsonschema, ruff,
+zstandard and yamllint to exact versions (level 2 of #1037; it serves read-only
+jobs, so it carries no hashes). `just check` runs ruff first, so without ruff it
+stops before the tests start.
+
+Edit a pin in `requirements-ci.txt` directly. `requirements-publish.txt` is the
+hashed level-1 file: change a pin in `requirements-publish.in`, then run
+`scripts/hash-requirements.sh requirements-publish.txt` to regenerate it. The
+script needs `uv` and network access to PyPI.
+
+## Workflow installs
+
+A workflow job that holds a secret other than `GITHUB_TOKEN`, or any write
+permission, installs Python packages only from `requirements-publish.txt` with
+`--require-hashes`. Every other job uses an exact version. `npm ci` needs a
+committed lockfile. `scripts/check-job-installs.py` applies this rule (#1037).
+
+Run it before you push a workflow change:
+
+```bash
+python3 scripts/check-job-installs.py --strict
+```
+
+The `actions-security.yml` workflow runs the same script in report-only mode. The
+pytest suite runs it in strict mode. Add the `--strict` flag only after you fix
+all the sites that the report names.
 
 Run focused tests during development. For example:
 
@@ -130,10 +158,11 @@ The Python test suite also needs these items. CI supplies them. Without them,
 
 - `cargo`. CI uses the Rust toolchain that comes with the runner image.
 
-Another CI check can fail a pull request: the `actions-security` workflow
-verifies `.github/workflows/actions.lock` and scans the workflows with zizmor.
-If you change a `uses:` line in a workflow, update `actions.lock` in the same
-pull request.
+One other CI check can fail a pull request:
+
+- The `actions-security` workflow verifies `.github/workflows/actions.lock`
+  and scans the workflows with zizmor. If you change a `uses:` line in a
+  workflow, update `actions.lock` in the same pull request.
 
 For a local RPM build, use the target declared by the owning pipeline:
 

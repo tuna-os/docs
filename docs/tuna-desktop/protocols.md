@@ -1,6 +1,6 @@
 ---
-sidebar_position: 38
-title: "protocols"
+sidebar_position: 51
+title: "Wayland protocols"
 ---
 
 What Tuna Desktop advertises to clients, against what GNOME 51's Mutter
@@ -50,6 +50,17 @@ retaining `wayland-info-marlin-compare.txt`. Every native captured global
 is represented by a match, a version floor or a recorded deviation; a
 source-only floor is never described as a measured native version.
 
+V-WAYLAND-INFO makes that native comparison on the installed image. In the
+`marlin-vm` job's lifecycle boots, `scripts/tuna-vm-lane` runs `wayland-info`
+as the logged-in user on the login compositor's own socket and keeps
+`wayland-info.txt` and `wayland-info-marlin-compare.txt`. The comparer gets
+`--require wp_drm_lease_device_v1`, which turns that `cond:` global's absence
+into a failure: the native backend advertises it even with nothing to lease.
+The syncobj manager may be absent, as this VM's GPU has no timeline syncobj.
+A capture that errors, times out or is incomplete fails the gate. It covers
+the source-built image on a virtual GPU, and a listed global does not prove
+that a client used it.
+
 **Golden test.** `crates/compositor/tests/protocols.rs` asserts the exact
 list and versions an ordinary client sees (`EXPECTED`), that the
 supervised shell's connection sees exactly that plus `SHELL_ONLY`
@@ -83,14 +94,14 @@ inside a security context (`crates/compositor/src/osk_ime_tests.rs`).
 | wl_compositor | 6 | preferred buffer scale sent per surface, for the output it is on |
 | wl_subcompositor | 1 | a subsurface placed above or below its parent is drawn there on the desktop, in the overview's window previews and in window screenshots (G-SUBSURFACE-STACKING, #1255) |
 | wl_shm | 2 | |
-| wl_seat | 9 | |
+| wl_seat | 10 | as Mutter 51 (`meta-wayland-keyboard.c`), a version 10 keyboard is told repeat rate 0 and the seat sends it a held key's repeats as `repeated` on the delay and interval of `org.gnome.desktop.peripherals.keyboard`, one per loop pass at most; an older one is told the rate, repeats by itself and hears none. The last repeating key pressed repeats until it is released, repeat is turned off or the focus leaves (`third-party/smithay/WL-SEAT-10-PATCH.diff`); see the deliberate differences for focus |
 | wl_output | 4 | one per connected output |
 | wl_data_device_manager | 3 | |
 | zwp_primary_selection_device_manager_v1 | 1 | |
 | xdg_wm_base | 7 | popups with positioner constraints and grabs; edge states from Mutter's edge constraints: maximized is tiled and constrained on every edge, a half tile on its top, bottom and outer edge (Tuna Desktop pairs no tiles, so the inner edge stays free); constrained states only to version 7 binds; toplevels are told `suspended` as in Mutter ([below](#suspended-windows)) |
 | zxdg_output_manager_v1 | 3 | |
-| zwlr_layer_shell_v1 | 4 | Tuna Desktop's own shell draws through it. Only the supervised shell's connection may bind it: the native connection whose peer pid is the shell child the compositor spawned and still holds (`tuna-shell-gtk`, or the legacy `tuna-shell-host`), the same identity the session lock and control socket check. Every other client's registry omits it and a blind bind by name is a protocol error (#1048; `ClientState::admit_supervised_shell`, `layer::is_shell_peer`) |
-| zwp_linux_dmabuf_v1 | 5 | only when the renderer reports formats; as Mutter, version 5 when the renderer's EGL device names a render node (else its DRM node), with default feedback naming that device and one tranche of the renderer's formats, and version 3 without one; no scanout tranche, since every surface is composited |
+| zwlr_layer_shell_v1 | 4 | Tuna Desktop's own shell draws through it. Only the supervised shell's connection may bind it: the native connection whose peer pid is the shell child the compositor spawned and still holds (`tuna-shell-gtk`), the same identity the session lock and control socket check. Every other client's registry omits it and a blind bind by name is a protocol error (#1048; `ClientState::admit_supervised_shell`, `layer::is_shell_peer`) |
+| zwp_linux_dmabuf_v1 | 5 | only when the renderer reports formats; as Mutter, version 5 when the renderer's EGL device names a render node (else its DRM node), with default feedback naming that device and one tranche of the renderer's formats, and version 3 without one; a scanout tranche only for direct scanout's candidates, with `TUNA_DIRECT_SCANOUT=1` (see the gaps below) |
 | wp_linux_drm_syncobj_manager_v1 | 1 | explicit sync, offered only where Mutter offers it; see below. Not in the golden headless list: the test compositor has no renderer |
 | xdg_activation_v1 | 1 | focus policy below |
 | wp_viewporter | 1 | |
@@ -115,17 +126,18 @@ inside a security context (`crates/compositor/src/osk_ime_tests.rs`).
 | zxdg_exporter_v1, zxdg_importer_v1 | 1 | GTK 3's xdg-foreign: one handle table with v2, as Mutter, so the portal's v2 import parents its dialogs to a GTK 3 window; revoking an export destroys its imports and clears their parents (`third-party/smithay/XDG-FOREIGN-V1-PATCH.diff`) |
 | xdg_system_bell_v1 | 1 | Mutter 51's bell (`src/core/bell.c`): with `audible-bell` and `event-sounds` it plays GNOME's `bell-window-system` through `canberra-gtk-play` when installed (a burst of rings is one sound); with `visual-bell` it flashes the ringing window's frame or the whole output per `visual-bell-type`, at most once per 500 ms. X11 clients' XKB bells take the same path through the window manager (`XkbBellNotify`, as Mutter's `src/x11/events.c`). Proofs G-VISUAL-BELL, G-X11-BELL |
 | xdg_toplevel_tag_manager_v1 | 1 | each window keeps its tag and description |
-| xdg_toplevel_drag_manager_v1 | 1 | as Mutter's meta-wayland-toplevel-drag.c: a toplevel attached during its source's drag-and-drop follows the pointer at the attach offset (relative to its window geometry); one attached before it is shown appears under the pointer at that offset; it takes no part in choosing the drop target, is raised and focused like a window drag, stays where it is dropped (tiled or maximized on a screen edge) and returns to its start on Escape. Release reports `dnd_drop_performed` before the drop resolves, then `cancelled` if nothing accepted (`third-party/smithay/XDG-TOPLEVEL-DRAG-PATCH.diff`). Errors as Mutter: `invalid_source` for a source that already has a toplevel drag, `toplevel_attached` while a live toplevel is attached; no `ongoing_drag`. As in Mutter, a shown window attached before `start_drag` does not move; scroll-mode columns stay put; a maximized or tiled window floats as its drag starts (Mutter waits for the shake-loose threshold) |
-| xdg_session_manager_v1 | 1 | window session save and restore as in Mutter 51 (P-SY-08): a client that opens a session gets its windows back after logout or reboot (workspace, position and size, maximized, tiled, fullscreen, output; minimized is not restored, as in Mutter); store `$XDG_DATA_HOME/tuna/window-sessions.json`, written 3 s after a change and at exit (`crates/compositor/src/xdg_session.rs`) |
+| xdg_toplevel_drag_manager_v1 | 1 | as Mutter's meta-wayland-toplevel-drag.c: a toplevel attached during its source's drag-and-drop follows the pointer at the attach offset (relative to its window geometry); one attached before it is shown appears under the pointer at that offset (in a touch drag, "the pointer" throughout is the dragging finger); it takes no part in choosing the drop target, is raised and focused like a window drag, stays where it is dropped (tiled or maximized on a screen edge) and returns to its start on Escape or when a touch drag's touch is cancelled. Release reports `dnd_drop_performed` before the drop resolves, then `cancelled` if nothing accepted (`third-party/smithay/XDG-TOPLEVEL-DRAG-PATCH.diff`). Errors as Mutter: `invalid_source` for a source that already has a toplevel drag, `toplevel_attached` while a live toplevel is attached; no `ongoing_drag`. As in Mutter, a shown window attached before `start_drag` does not move; in scroll mode (no Mutter counterpart) a floating-layer window is dragged as here, while a strip window, shown or newly detached, leaves the layout, follows the pointer above the strip and joins it where dropped, as a strip move does (also when the source or toplevel drag goes away), Escape bringing a shown one back to its column and view, and a strip command, a workspace change, the overview or leaving scroll mode letting go of it (launchers, dialogs on their parent and fullscreen columns stay put); a shown maximized window stays put until the pointer is 48 px (six drag thresholds) above or below the attach point, a tiled one 48 px away on either axis, then floats at its old size with the pointer at the proportion of its frame it was attached at, whatever its client or a shortcut did to its layout meanwhile; a drag that ends before that leaves the layout alone, and Escape returns the window to the layout it had when the drag began. A window still maximized moves to the monitor whose work area has the pointer in its top 48 px, maximized there; the 48 px then count from that point, and Escape or a drop leaves it on that monitor. With edge tiling off as it is shaken loose, a maximized or tiled window is maximized again on the monitor whose top 48 px the pointer enters, unless it is already mostly there or the drag last maximized it there; until then it holds still in the top 48 px of any monitor. Escape maximizes a window that started tiled and is still shaken loose, on the monitor it is on; after it was maximized again elsewhere, Escape tiles it on the monitor it started on |
+| xdg_session_manager_v1 | 1 | window session save and restore as in Mutter 51 (P-SY-08): a client that opens a session gets its windows back after logout or reboot (workspace, position and size, maximized, tiled, fullscreen, output; minimized is not restored, as in Mutter); store `$XDG_DATA_HOME/tuna/window-sessions.json`, written 3 s after a change and at exit (`crates/compositor/src/xdg_session.rs`). Unlike Mutter 51 (deliberately, #1633), a session created inside a `wp_security_context_v1` context reopens only for a client of the same sandbox engine and app id, and an unsandboxed one only outside any sandbox; any other id is treated as unknown (a new session, no error) |
 | zwp_keyboard_shortcuts_inhibit_manager_v1 | 1 | after Allow, the focused window gets every key, the shell's grabs, Super and Alt+Tab included; Super+Escape (Mutter's restore-shortcuts) takes them back until the window is focused again |
 | zwp_xwayland_keyboard_grab_manager_v1 | 1 | Xwayland only, as Mutter (hidden from every other client, so `wayland-info` and the golden list never see it). Rootless Xwayland asks for a grab when an X11 client grabs the keyboard. Grants follow Mutter's `meta_xwayland_grab_is_granted`: see below |
 | wp_pointer_warp_v1 | 1 | honoured while the surface has pointer focus from the enter serial it names; nested, the host pointer stays where it is |
 | wl_fixes | 1 | `destroy_registry` destroys the registry as Mutter does: the client's id is freed and that registry hears no more globals |
-| ext_background_effect_manager_v1 | 1 | capabilities reflect admission of the actual bound scene framebuffer, and are revoked on rendering failure; one effect object per surface (`background_effect_exists`), `set_blur_region` double-buffered on commit, NULL removes it, `surface_destroyed` once the surface is gone; destroying the object unsets the region on the next commit (meta-wayland-background-effect.c). The scene beneath the surface is clipped to its blur region, blurred with Mutter 51's separable gaussian (sigma = radius / 2, radius 24 logical px times surface scale, downscaled while sigma > 6 and both sides > 256 px), saturation 1.25 and 0.015 grain, then painted at surface opacity under its content. HDR intermediate precision follows the bound FP16 scene, preserving negative and above-one channels before the sole BT.2020/PQ output pass; normalized scanout is not an admission override. Damage touching the sample area (region + 2 × radius) repaints all of it and the scene beneath. Not applied to overview previews or Alt+Tab thumbnails (Mutter also blurs behind clones) |
-| wp_drm_lease_device_v1 | 1 | native DRM backend only, as Mutter (`meta-wayland-drm-lease.c`): one global for the session's DRM device, advertised even with nothing to lease; absent nested and headless, so the golden list does not include it. A connected connector is for lease when the kernel marks it `non-desktop` (VR headsets) or `TUNA_DEBUG_LEASE_CONNECTORS` names it (Mutter's `MUTTER_DEBUG_LEASE_CONNECTORS`: colon-separated connector names; the `MUTTER_` name is not read, so a value set for GNOME cannot take a monitor off Tuna Desktop). Such a connector is never a desktop output; when every connected connector is for lease the session starts with no monitor, as Mutter runs. A lease takes per connector a CRTC no desktop output or other lease uses, its primary plane and, when there is one, its cursor plane, else `finished` (`meta-drm-lease.c` `find_resources_to_lease`); leased connectors are withdrawn and offered again when the client destroys the lease or closes the lease fd (the kernel's lease uevent; `update_leases`). Connector hotplug (udev change events) offers and withdraws connectors for lease, ending a lease whose connector went away (`update_connectors`); desktop outputs still do not follow hotplug, and vkms cannot hotplug, so no proof covers this path. A VT switch withdraws every connector and ends every lease, and activation offers them again. Clients get a non-master fd the compositor opens on the card itself, as Mutter does (the session user needs logind's uaccess ACL on the card); a binding that cannot get one stays pending without events until the session is next activated (Mutter's pending resources). Mutter's monitors.xml `for-lease` option and lease devices for a second GPU are not implemented. Vendored Smithay changes: `third-party/smithay/DRM-LEASE-PATCH.diff`. drm-smoke D-LEASE proves advertisement, the empty case and real leases on vkms; leasing to a real headset is hardware-only |
+| ext_background_effect_manager_v1 | 1 | capabilities reflect admission of the actual bound scene framebuffer, and are revoked on rendering failure; one effect object per surface (`background_effect_exists`), `set_blur_region` double-buffered on commit, NULL removes it, `surface_destroyed` once the surface is gone; destroying the object unsets the region on the next commit (meta-wayland-background-effect.c). The scene beneath the surface is clipped to its blur region, blurred with Mutter 51's separable gaussian (sigma = radius / 2, radius 24 logical px times surface scale, downscaled while sigma > 6 and both sides > 256 px), saturation 1.25 and 0.015 grain, then painted at surface opacity under its content. HDR intermediate precision follows the bound FP16 scene, preserving negative and above-one channels before the sole BT.2020/PQ output pass; normalized scanout is not an admission override. Damage touching the sample area (region + 2 × radius) repaints all of it and the scene beneath. Window clones blur too, as Mutter 51 paints the blur inside every clone's paint of the surface actor (meta-surface-content.c, `meta_background_effect_paint_blur_region`): overview previews and Alt+Tab thumbnails draw a client's region scaled and clipped with the clone, radius included, blurring what the frame holds beneath it. Blur my Shell's whole-window blur (`applications`) is drawn on overview previews only with its `blur-on-overview` key (off by default; `overview_window_blur`), with the applications pipeline, never on Alt+Tab thumbnails |
+| wp_drm_lease_device_v1 | 1 | native DRM backend only, as Mutter (`meta-wayland-drm-lease.c`): one global for the session's DRM device, advertised even with nothing to lease; absent nested and headless, so the golden list does not include it. A connected connector is for lease when the kernel marks it `non-desktop` (VR headsets) or `TUNA_DEBUG_LEASE_CONNECTORS` names it (Mutter's `MUTTER_DEBUG_LEASE_CONNECTORS`: colon-separated connector names; the `MUTTER_` name is not read, so a value set for GNOME cannot take a monitor off Tuna Desktop). Such a connector is never a desktop output; when every connected connector is for lease the session starts with no monitor, as Mutter runs. A monitor the display configuration switches off and marks for lease is for lease too, as in Mutter 51 (`is_connector_configured_for_lease`): `ApplyMonitorsConfig`'s `monitors-for-lease` (`a(ssss)`), saved as monitors.xml's `<forlease>`; `GetCurrentState` still lists it, with `is-for-lease` true, and a monitor for lease that is not disabled is refused. Unlike Mutter, a `monitors-for-lease` of another type is refused, not ignored, and such a monitor's CRTC is kept for its own lease. A configuration that stops offering a monitor or lights its CRTC withdraws it and ends its lease before the layout is tested. A lease takes per connector a CRTC no desktop output or other lease uses, its primary plane and, when there is one, its cursor plane, else `finished` (`meta-drm-lease.c` `find_resources_to_lease`); leased connectors are withdrawn and offered again when the client destroys the lease or closes the lease fd (the kernel's lease uevent; `update_leases`). Connector hotplug (udev change events) offers and withdraws connectors for lease, ending a lease whose connector went away (`update_connectors`), and desktop outputs follow the same events; no proof covers hotplug with a lease. What a lessee lit is switched off when its lease ends; display power saving and waking from sleep leave leased CRTCs alone, and a GPU reset ends every lease. A VT switch withdraws every connector and ends every lease, and activation offers them again. Clients get a non-master fd the compositor opens on the card itself, as Mutter does (the session user needs logind's uaccess ACL on the card); a binding that cannot get one stays pending without events until the session is next activated (Mutter's pending resources). Lease devices for a second GPU are not implemented. Vendored Smithay changes: `third-party/smithay/DRM-LEASE-PATCH.diff`. drm-smoke D-LEASE proves advertisement, the empty case and real leases on vkms, and D-LEASE-CONFIGURED a monitor configured for lease on two vkms outputs (emulated); leasing to a real headset is hardware-only |
 | wp_security_context_manager_v1 | 1 | a sandbox engine (Flatpak) creates a listener; every client accepted on it joins the display tagged with the context (sandbox engine, app id, instance id: `ClientState::security_context`) until the engine closes the context's close fd. Such a client is refused every privileged global whatever else it is (layer-shell, the foreign toplevel list, input-method, virtual keyboard, `tuna_osk_input_v1`, `mutter_x11_interop`: `ClientState::privileged`), does not see the session lock, and does not see this manager, so it cannot nest. The published `sandboxed-app-id` stays the one read from the live peer, not the engine's claim (#1046) |
 | ext_idle_notifier_v1 | 2 | idle and resumed from the clock org.gnome.Mutter.IdleMonitor keeps: every timestamped input event restarts it, and the notifications are checked on the same loop tick and deadline. `get_idle_notification` honours the idle inhibitors the idle lock honours (zwp_idle_inhibitor_v1 and org.gnome.SessionManager's idle flag): it never idles while one is held, an idle one resumes when one appears, and its timeout restarts when the last goes. `get_input_idle_notification` counts input alone (`crates/compositor/src/idle_notify.rs`, #1046) |
 | wp_content_type_manager_v1 | 1 | the hint is kept per surface and applied on commit (`protocols::surface_content_type`); recorded for future VRR and frame scheduling, nothing acts on it yet (#1046) |
+| wp_tearing_control_manager_v1 | 1 | beyond GNOME 51, opt-in: offered only with `TUNA_TEARING_CONTROL=1` on the native DRM backend, on a device that reports async page flips (`DRM_CAP_ATOMIC_ASYNC_PAGE_FLIP`, or `DRM_CAP_ASYNC_PAGE_FLIP` on legacy KMS), so the golden list does not include it. One object per surface (`tearing_control_exists`), hint double-buffered on commit, destroying the object reverts to `vsync` on the next commit. Only a buffer scanned out directly (`TUNA_DIRECT_SCANOUT=1`) is flipped async; composited frames never are, and a flip the kernel refuses is made a normal one. Presentation feedback of an async flip has no `vsync` flag. vkms has no async page flips (D-TEARING-CONTROL proves the global absent there); the tearing path is unmeasured until run on a physical GPU (#2660) |
 | ext_foreign_toplevel_list_v1 | 1 | the supervised shell's alone, like layer-shell: window titles and app ids are published only to the shell and the portal picker (`docs/security-model.md`), so every other registry omits it and a blind bind is a protocol error. A handle per window in the window model, native and X11 alike, with its title and app id (empty when unknown), updated when either changes and `closed` when the window unmaps (#1046) |
 | wp_alpha_modifier_v1 | 1 | the multiplier applies wherever a surface is drawn: Smithay's `WaylandSurfaceRenderElement`, which every surface draw goes through, multiplies it into the element's alpha (#1046) |
 
@@ -164,6 +176,10 @@ The native output path retains colord profile assignment, generated EDID/sRGB
 device profiles, imported ICC profiles and calibration sessions. Assigned VCGT
 curves reach the actual CRTC gamma ramp, separately from the output colour mode,
 as in Mutter 51; Night Light is not a substitute for profile/calibration support.
+That includes BT.2100 outputs: only the Night Light part of the white point leaves
+their CRTC. While a calibration session is open on an output, its ramp is programmed
+unscaled and neither the CRTC nor the renderer applies Night Light there. A ramp the
+kernel refuses, or one lost to another VT, is programmed again on the next frame.
 Connector removal/replacement revokes calibration immediately, and generation
 fences prevent an older colord operation from restoring the previous sink's
 assignment. Unchanged monitors retain their registrations.
@@ -174,7 +190,11 @@ incomplete asset-conversion path. HDR requires the intersection of checked CTA
 BT.2020 RGB/PQ/type-1 capabilities, atomic connector properties and discovered enum
 values, usable ≥10-bpc scanout, and successful FP16/ten-bit renderer probes.
 The complete scene blends in extended-range sRGB/gamma 2.2 FP16, then converts
-once to BT.2020/PQ. Output metadata, colorspace and bpc are staged with the
+once to BT.2020/PQ. On BT.2100 outputs, Night Light applies in linear light
+during that final output conversion (ahead of the BT.2020/PQ encode) rather
+than via CRTC `GAMMA_LUT`/`CTM` or gamma-2.2 blending; the CRTC keeps the
+assigned profile's VCGT at 6500 K. Screenshots and HDR/SDR screencasts remain
+untinted. Output metadata, colorspace and bpc are staged with the
 atomic framebuffer transaction; SDR clears HDR metadata. Failed admission or
 commit retains/reverts the working configuration, and persistent confirmation
 waits for an actual hardware commit. Resume restores connector signaling.
@@ -333,8 +353,8 @@ notified Shell service, without assuming an account or service-instance name.
 
 Qualification receipts must name the emulation and exact executable/source/image
 identities. `D-COLOR-HDR`, `D-COLOR-HDR-KMS`, `D-COLOR-HDR-CAPTURE`,
-`D-COLOR-HDR-RESTART`, `D-COLOR-HDR-HOTPLUG`, `D-COLOR-HDR-REJECT`,
-`D-COLOR-YUV`, `D-COLOR-YUV-CAPTURE`, `D-COLOR-CAPTURE` and
+`D-COLOR-HDR-NIGHT-LIGHT`, `D-COLOR-HDR-RESTART`,
+`D-COLOR-HDR-HOTPLUG`, `D-COLOR-HDR-REJECT`, `D-SDR-SCANOUT`, `D-COLOR-YUV`, `D-COLOR-YUV-CAPTURE`, `D-COLOR-CAPTURE` and
 `D-COLOR-GNOME` are executable pixel/consumer gates, not passes merely because
 the scripts exist. The active-primary snapshot reports the actual XR30 or AR30
 framebuffer and RGB channel bits, independently of the XR30 kernel writeback
@@ -421,8 +441,11 @@ never issued, or one past its 10 seconds, is ignored.
 - **Acquire and release.** A commit is held until its acquire point
   signals, through the point's eventfd on the event loop (Mutter's
   transaction waits the same way); a point already signalled applies at
-  once. The release point is signalled when the compositor lets go of the
-  buffer.
+  once. A later commit on the surface, a null one included, waits behind a
+  held one. The release point is signalled when the compositor lets go of the
+  buffer. Destroying the surface (or disconnecting) discards its held commits
+  and signals their release points at once, even if the syncobj surface was
+  destroyed first.
 - **Deviations.** Mutter posts `surface_exists` on the `wl_surface`; Tuna
   Desktop posts it on the manager, as the protocol defines the error. Mutter
   signals the release point with the GPU fence of the last frame that read
@@ -494,8 +517,11 @@ Only Allow activates the inhibitor; Deny cannot be undone by refocusing.
 Known desktop apps use GNOME's PermissionStore (`gnome` table,
 `shortcuts-inhibitor` id, `GRANTED`/`DENIED` values), so remembered grants
 skip the dialog. Unknown apps are never remembered. An unavailable store
-opens the dialog. Background requests, stale responses, destroyed surfaces
-and requests outstanding at lock or a switch to another app fail closed.
+opens the dialog. As in GNOME Shell (`APP_ALLOWLIST`), GNOME Settings is
+allowed without a dialog or a stored verdict: it reads the chord of a
+keyboard shortcut this way (V-STOCK-CUSTOM-SHORTCUTS). Background requests,
+stale responses, destroyed surfaces and requests outstanding at lock or a
+switch to another app fail closed.
 The non-GTK fallback shell has no consent UI and keeps requests inactive.
 Super+Escape always takes granted shortcuts back until the window is
 focused again. `scripts/tuna-shortcut-proof` exercises Allow, Deny, refocus,
@@ -524,9 +550,18 @@ dialog, when Mutter 51 would grant it (`meta-xwayland-grab-keyboard.c`,
 - A grab is decided once, with the rules then in force: at the request,
   or when its X11 window is first known. Later rule changes do not affect it.
 
-As in Mutter, `xwayland-allow-grabs` only adds a focus lock for
-override-redirect windows. Tuna Desktop does not show override-redirect
-X11 windows, so it does not read that key.
+`xwayland-allow-grabs` (default false, read live) adds Mutter's focus lock
+for override-redirect windows, which otherwise never take the keyboard
+([`meta_xwayland_grab_should_lock_focus`](https://gitlab.gnome.org/GNOME/mutter/-/blob/51.0/src/wayland/meta-xwayland-grab-keyboard.c)):
+
+- With the key true, a granted grab on an override-redirect window holds
+  keyboard focus on it. The focused window does not change and may change
+  underneath; it gets the keyboard back afterwards.
+- The lock ends when the grab is released, the window unmaps or closes,
+  Xwayland exits or Super+Escape is pressed. The lock screen, the overview,
+  shell dialogs and menus, application popup grabs and the "not responding"
+  dialog also end it, and keep their keys.
+- With the key false, or for a denied window, the window takes no focus.
 
 ## GNOME D-Bus interfaces
 
@@ -541,9 +576,11 @@ as niri does, so the stock portal works.
 | org.gnome.Mutter.DisplayConfig | GetCurrentState, ApplyMonitorsConfig | the portal's monitor picker and GNOME Settings' Displays panel (modes, refresh, scale, position, rotation, mirroring, disabling; Mutter 51 verify/temporary/persistent with confirmation) |
 | org.gnome.Mutter.InputCapture | CreateSession, SupportedCapabilities; Session: GetZones, AddBarrier, ClearBarriers, Enable, Disable, Release, ConnectToEIS, Close; Activated, Deactivated, ZonesChanged, Disabled, Closed | the portal's InputCapture (Input Leap, Deskflow): pointer barriers on outer monitor edges, then pointer and keyboard go to the session's EIS receiver instead of clients until Release; installed portal only, never while locked (#1040, [input capture](https://github.com/tuna-os/tuna-desktop/blob/main/docs/input-capture.md)) |
 | org.gnome.Shell.Introspect | yes | window list for the portal's window picker and running apps (with `sandboxed-app-id`) for its Background portal; desktop-portal callers only, like GNOME Shell (#61). As in GNOME 51, the same `/org/gnome/Shell/Introspect` object also answers under `org.gnome.Shell`, where xdg-desktop-portal-gnome's Background portal asks: the GTK shell relays it to the compositor, which admits the original caller with the same rule (#410) |
+| org.tunaos.compass.Shell.Windows | Version 4: ListWindows, ActivateWindow, CloseWindow, WindowsChanged, ListWorkspaces, ActivateWorkspace; Version | Compass's window contract, which its GNOME helper extension serves inside GNOME Shell, served by the GTK shell at `/org/tunaos/compass/Shell/Windows` on `org.gnome.Shell` (#1687, [Compass integration](https://github.com/tuna-os/tuna-desktop/blob/main/docs/design/compass-integration.md#windows)). Windows come most recently used first, with `id`, `title`, `wm_class` (the app id), `focused` and `workspace`; the optional `pid`, `fullscreen` and geometry keys are left out. Activation and workspace switching go through the shell's normal focus path, and close sends `xdg_toplevel.close`. WindowsChanged is sent once per batch of compositor updates. Callers need the `list-windows` grant and are refused while locked ([security model](https://github.com/tuna-os/tuna-desktop/blob/main/docs/security-model.md#session-bus-interfaces)) |
 | org.freedesktop.PolicyKit1.AuthenticationAgent | BeginAuthentication, CancelAuthentication | the GTK shell registers as this session's polkit agent (system bus, again whenever polkit restarts) and shows GNOME's Authentication Required dialog; passwords go to polkit's helper as libpolkit-agent-1 sends them: through `/run/polkit/agent-helper.socket` (socket-activated `polkit-agent-helper@.service`, polkit ≥ 127) first, else the setuid `polkit-agent-helper-1`. A wrong password restarts the conversation as GNOME does; a helper that fails before asking waits for Authenticate instead of respawning (#884) |
 | org.gnome.Mutter.IdleMonitor | GetIdletime, AddIdleWatch, AddUserActiveWatch, RemoveWatch, WatchFired | the session's idle time and watches, served by the compositor; gnome-settings-daemon dims and blanks on it, and banners wait for an away user |
 | org.gnome.Shell | ShowOSD, FocusSearch, ShowApplications, GrabAccelerator(s), UngrabAccelerator(s), AcceleratorActivated, AcceleratorDeactivated; Mode, OverviewActive, ShellVersion | served by the GTK shell: gnome-settings-daemon's media keys grab their keys here (the compositor keeps them from apps, in the action modes they ask for, the lock screen included) and show the volume and brightness OSD; GNOME's caller allowlist (Settings, media keys, the GNOME portal backend); a caller's grabs go when it leaves the bus. Grab flags `IGNORE_AUTOREPEAT` and `TRIGGER_RELEASE` are honoured (others refuse the grab): a held key's release reaches its caller as AcceleratorDeactivated, never across a lock or to a re-created grab. As Mutter's synchronous grab, a (un)grab call returns only once the compositor has installed the changed table (its `CommandResult`), so a key pressed after the reply meets it |
+| org.gnome.keyring.SystemPrompter | org.gnome.keyring.internal.Prompter: BeginPrompting, PerformPrompt, StopPrompting; calls each client's org.gnome.keyring.internal.Prompter.Callback: PromptReady, PromptDone | served by the GTK shell as gnome-shell's keyring prompter (`components/keyring.js` on gcr's `GcrSystemPrompter`): password, new-password (with confirmation) and confirm prompts with the client's message, description, warning, choice and button labels in a system-modal dialog (layer-shell namespace `tuna-keyring-prompt`) over the dimmed screen. Passwords travel to the client only in gcr's `sx-aes-1` secret exchange. The name is taken without queueing (a name that is owned is left alone) and may be replaced; prompts are cancelled while the session is locked. Trust model: [security model](https://github.com/tuna-os/tuna-desktop/blob/main/docs/security-model.md#keyring-system-prompter-orggnomekeyringsystemprompter) |
 
 Accelerator mutations are serialized: only their own request's
 `CommandResult` commits the proposed grab table and completes the D-Bus
@@ -565,9 +602,49 @@ GNOME's version.
 
 | Protocol | GNOME 51 | Tuna Desktop | Why, and where tracked |
 |---|---|---|---|
-| wl_seat | 10 | 9 | Smithay 0.7 creates the seat at 9 and implements nothing newer; bumps with Smithay (#1047, #364) |
-| zwp_linux_dmabuf_feedback_v1 scanout tranches | per-surface feedback adds a scanout tranche for a direct-scanout candidate (`meta_wayland_dma_buf_surface_feedback`) | default feedback only | Tuna Desktop has no direct scanout of client buffers: every surface is composited, so a scanout tranche would point clients at planes nothing uses; it comes with direct scanout (perf lane) |
+| zwp_linux_dmabuf_feedback_v1 scanout tranches | per-surface feedback adds a scanout tranche for a direct-scanout candidate (`meta_wayland_dma_buf_surface_feedback`) | only with `TUNA_DIRECT_SCANOUT=1` on the DRM backend: a surface that is all its output shows gets a tranche of the layouts both the renderer and the primary plane read, and keeps it until it leaves fullscreen or that output; else default feedback only | direct scanout is off by default and unmeasured on a GPU ([#1045](https://github.com/tuna-os/tuna-desktop/issues/1045)): while every surface is composited, the tranche would point clients at planes nothing uses. A version 3 global (no renderer device) carries none |
 | gtk_shell1 | 7 | missing | not planned: GTK4 needs none of it on a GNOME session |
+
+### Real clients
+
+The protocols P-SY-06 names, each with the gate in which a real client uses
+it. Being listed (G-WAYLAND-INFO) does not count as use.
+
+| Protocol | Gate | What the client sees |
+|---|---|---|
+| dmabuf | V-SYNCOBJ | on a virtio GPU in the `marlin-vm` job, GBM buffers imported through feedback (v5) and legacy v3 are presented; the nested session renders in software and proves no import |
+| xdg-activation | G-XDG-ACTIVATION | the focused client's token focuses another client's window, once; without a serial or focus the window demands attention |
+| viewporter | G-VIEWPORTER | a cropped source fills a window of the viewport's size; the protocol's three errors |
+| fractional-scale | S-FRACTIONAL | the output's scale in 120ths, and a buffer drawn at it shown pixel for pixel, at 1, 1.25, 1.5 and 2 |
+| cursor-shape | G-CURSOR-SHAPE | the theme's shape drawn, animated, and a fallback for a missing one |
+| idle-inhibit | G-IDLE-INHIBITOR | no idleness under a shown window's inhibitor; it lapses while minimized |
+| presentation-time, fifo | G-FRAME-PACING | updates behind barriers each presented in turn; without barriers the superseded ones are discarded |
+| keyboard-shortcuts-inhibit | G-SHORTCUT-CONSENT | the consent dialog's Allow and Deny, and Super+Escape |
+| xdg-foreign | G-XDG-FOREIGN-V1 | handles exported through v1 and v2 parent another client's window until revoked |
+| xdg-dialog | G-XDG-DIALOG | a modal dialog dims its parent and keeps its focus until no longer modal |
+
+The G- and S- gates qualify the nested session, V-SYNCOBJ a second compositor
+on a virtual GPU.
+
+Some of these protocols also have a client run in the installed Marlin image's
+login session, in the `marlin-vm` job's integration leg:
+
+- V-PROTOCOL-CLIENTS runs the same probe client
+  (`crates/compositor/examples/protocol-probe.rs`) there for xdg-foreign,
+  presentation-time and fifo, idle-inhibit, xdg-dialog and xdg-activation.
+- V-VIEWPORTER maps the same client's cropped viewport there and reads its
+  pixels from the VM's scanout, after the protocol's three errors.
+- V-SHORTCUT-INHIBIT runs G-SHORTCUT-CONSENT's client
+  (`crates/compositor/examples/shortcut-inhibit-client.rs`) there and answers
+  the consent dialog with real keys: Allow gives the client Super until
+  Super+Escape, Deny does not, and the installed PermissionStore remembers
+  both.
+- V-SCALE-MIXED moves a GTK 4 window between outputs at 150% and 200% and
+  checks the fractional scale it is told and the pixels shown.
+
+Of the protocols in the table only cursor-shape is proven in the nested session
+alone. The VM has a virtual GPU: direct scanout and physical GPUs are not
+measured by any of these gates.
 
 ## Deliberate differences
 
@@ -586,6 +663,12 @@ GNOME's version.
   recorded, and alpha-modifier only changes how a client's own surface is
   blended. The foreign toplevel list is offered to the supervised shell
   only, so applications learn no more about other windows than on GNOME.
+
+- **A held key stops repeating when the focus moves.** Mutter 51's seat
+  goes on repeating it, so a version 10 client that takes the focus hears
+  `repeated` for a key it was never sent as pressed. Tuna Desktop ends the
+  repeat with the `leave`, as clients that repeat by themselves do, so a key
+  held in one window never types into the next one or the lock screen.
 
 The clipboard outlives the client that copied it, as Mutter's
 `meta-clipboard-manager.c` keeps it. When a client sets the clipboard

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 29
-title: "nested session"
+sidebar_position: 41
+title: "Nested session: launch, crash journey, and diagnostics"
 ---
 
 One command starts the 001 nested desktop slice: a supervised compositor
@@ -10,12 +10,22 @@ session with the shell panel attached.
 scripts/tuna-nested run [--socket NAME] [--shell-bin PATH] [--artifacts DIR]
 ```
 
-Defaults: socket `tuna-nested-<pid>`, shell binary from the workspace
-build, artifacts under
-`$XDG_STATE_HOME/tuna-nested/<socket>` (else
-`~/.local/state/tuna-nested/<socket>`). The script builds both binaries,
-starts `tuna-compositor` on a private socket, and records
-`nested.log` plus `compositor.pid` in the artifacts dir. Needs a host
+Defaults: the first free `wayland-N` socket, shell binary from the
+workspace build, artifacts under `$XDG_STATE_HOME/tuna-nested/<socket>`
+(else `~/.local/state/tuna-nested/<socket>`). The script builds both
+binaries, starts `tuna-compositor`, prints the socket it bound, and records
+`nested.log` plus `compositor.pid` in the artifacts dir.
+
+Without `--socket`, `tuna-compositor` listens on the first free
+`wayland-N` in `$XDG_RUNTIME_DIR`, from `wayland-0` to `wayland-32`, as
+Mutter does (`wl_display_add_socket_auto`). A login session is therefore
+`wayland-0`, where libwayland clients with no `WAYLAND_DISPLAY` connect,
+and a nested session inside it is `wayland-1`. A name whose
+`wayland-N.lock` another compositor holds is skipped; a stale socket and
+lock left by a crashed one are reused. The compositor logs
+`tuna-compositor: Wayland socket <name>` once it has bound it, and its
+control socket is `tuna-<name>.control` beside it. With `--socket NAME` it
+binds exactly that name, or fails if it is taken. Needs a host
 Wayland/X session with EGL (llvmpipe is fine); headless CI cannot run
 it — automation covers the same paths headless (see below).
 
@@ -39,8 +49,9 @@ it — automation covers the same paths headless (see below).
 
 ## Environment hygiene
 
-`WAYLAND_DISPLAY` points at the private socket for the compositor
-process and its shell child only. The parent shell and the host
+`WAYLAND_DISPLAY` points at the session's socket for the compositor
+process's children (the shell, and the session environment of a login
+session) only. The parent shell and the host
 session are never mutated; shutdown restores the previous value.
 `TUNA_CONTROL_SOCKET` hands the shell child its control socket path
 (overview feed); without it the panel runs with an empty overview.
@@ -79,12 +90,13 @@ input, focus, and frame paths never wait on it.
 ### Reading `nested.log`
 
 The compositor and its shell child both write to `nested.log`. Compositor
-lines start with `tuna-compositor:`; the default shell's fatal errors
-start with `tuna-shell-host:`. The lines that matter most:
+lines start with `tuna-compositor:`; the shell's fatal errors
+start with `tuna-shell-gtk:`. The lines that matter most:
 
 | Line | Meaning |
 |---|---|
-| `tuna-compositor: nested session on <socket> (<w>x<h>)` | Arguments parsed; the compositor is about to open its backend and socket. It prints before any backend error, so it does not prove the session started. |
+| `tuna-compositor: nested session on <socket> (<w>x<h>)` | Arguments parsed; the compositor is about to open its backend and socket. `<socket>` is the `--socket` name, or `the first free wayland-N`. It prints before any backend error, so it does not prove the session started. |
+| `tuna-compositor: Wayland socket <name>` | The backend is up and the compositor listens on `<name>` (`WAYLAND_DISPLAY`). |
 | `tuna-compositor: nested backend unavailable: ...` | The window/GLES backend could not start: no host display or no EGL. See below. |
 | `tuna-compositor: nested socket failed: ...` | The Wayland socket could not be created. See below. |
 | `tuna-compositor: shell supervision: ShellExited { code: ... }` | The shell child exited. `code: None` means a signal killed it (for example `kill-shell`). |
@@ -132,9 +144,10 @@ proof jobs run under Xvfb this way on every change.
 ### `nested socket failed`
 
 The compositor creates its socket in `$XDG_RUNTIME_DIR`. Make sure that is
-set (some `su`, `sudo` and container setups leave it unset), and pick
-another name with `--socket` if a previous run left a socket of the same
-name behind.
+set (some `su`, `sudo` and container setups leave it unset). Without
+`--socket` this also means all of `wayland-0` to `wayland-32` are held by
+running compositors. With `--socket`, pick another name if a running
+compositor holds that one.
 
 ### The nested window does not appear
 
@@ -162,13 +175,12 @@ just before them. A shell started on a compositor without
 rather than drawing a misplaced surface. After `BudgetExhausted` the
 session stays up without a shell until you press R.
 
-`scripts/tuna-nested run` starts `tuna-shell-host`. To run the GTK shell
-([ADR 0006](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0006-gtk4-libadwaita-shell.md)) instead, build it and pass
-it explicitly:
+`scripts/tuna-nested run` builds and starts `tuna-shell-gtk`
+([ADR 0006](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0006-gtk4-libadwaita-shell.md)). Pass `--shell-bin` to
+launch a different binary explicitly:
 
 ```sh
-cargo build -p tuna-shell-gtk
-scripts/tuna-nested run --shell-bin target/debug/tuna-shell-gtk
+scripts/tuna-nested run --shell-bin /path/to/tuna-shell-gtk
 ```
 
 ### Filing a bug

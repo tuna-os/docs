@@ -1,6 +1,6 @@
 ---
-sidebar_position: 22
-title: "WITHDRAWN PACKAGES"
+sidebar_position: 24
+title: "Withdrawing a shadowed package"
 ---
 
 ## The problem
@@ -78,6 +78,9 @@ GitHub environments only.
    package, or this factory legitimately catching back up -- is a
    different glob and is served normally; nothing here can suppress it by
    accident.
+
+   Keep a nonzero epoch (`9:0.99.34-528.1.fc43`). The exclude glob drops it,
+   because an RPM file name has none. An epoch of `0:` may be left out.
 3. Open a PR. `tests/test_withdrawn_packages.py` validates the manifest
    (declared targets are real, no duplicate entries, no glob metacharacters
    in `name`/`evr`); `scripts/check-upstream-shadowing.py` stops failing
@@ -91,7 +94,8 @@ GitHub environments only.
    `publish-build-chain-rpms.yml`'s matrix publisher (the
    `hummingbird-x86_64` / `hummingbird-aarch64` cells in
    `manifests/package-builds.yaml` reach the same prefix the fanout
-   workflow does) -- both plan their excludes from this manifest via
+   workflow does), including that workflow's ORAS job, which serves
+   `hummingbird-x86_64` -- all plan their excludes from this manifest via
    `scripts/plan-withdrawn-excludes.py`, so withdrawal holds regardless of
    which path a maintainer dispatches next.
 

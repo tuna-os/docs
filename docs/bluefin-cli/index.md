@@ -5,6 +5,7 @@ title: "bluefin-cli"
 hide_title: true
 
 status: stable
+source_repo: https://github.com/tuna-os/bluefin-cli
 ---
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](https://github.com/tuna-os/bluefin-cli/blob/main/LICENSE)
@@ -235,6 +236,7 @@ bluefin-cli status
 
 ```bash
 bluefin-cli doctor
+bluefin-cli doctor --json   # machine-readable report on stdout
 ```
 
 #### Update
@@ -446,6 +448,8 @@ grep    # ugrep (if installed)
   layers, and how to add a test.
 - [`docs/development.md`](https://github.com/tuna-os/bluefin-cli/blob/main/docs/development.md): where each part of the code
   lives and where to start a change.
+- [Auto-QA self-tuning](https://github.com/tuna-os/bluefin-cli/blob/main/docs/auto-qa-tuning.md): gate thresholds, how the
+  tuner proposes changes, and how to review and apply them.
 
 Maintainers can find package-channel credentials and release checks in
 [release details](https://github.com/tuna-os/bluefin-cli/blob/main/docs/release-publishing.md). The

@@ -5,6 +5,7 @@ title: "FlatPark"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/flatpark
 ---
 
 FlatPark is a community Flatpak remote for Linux desktop apps that ship an

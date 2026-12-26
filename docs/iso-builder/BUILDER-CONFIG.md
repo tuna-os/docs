@@ -1,6 +1,6 @@
 ---
 sidebar_position: 4
-title: "BUILDER CONFIG"
+title: "One frontend, deployment-owned configuration"
 ---
 
 `app/public/builder-config.json` is the portable input for this deployment.

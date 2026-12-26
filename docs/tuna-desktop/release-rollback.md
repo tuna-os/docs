@@ -1,6 +1,6 @@
 ---
-sidebar_position: 40
-title: "release rollback"
+sidebar_position: 53
+title: "Recovering from a bad Tuna Desktop release"
 ---
 
 [docs/release.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/release.md) covers cutting a release. This covers what to
@@ -103,8 +103,9 @@ package made it into a promoted Marlin image digest:
   the withdrawn tag, so the gap in the version sequence has a public
   explanation instead of looking like a skipped number.
 - If the regression reached users before being caught (not just caught in
-  review before download), consider whether it needs an entry in
-  [docs/parity-ledger.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/parity-ledger.md) — a shipped-then-reverted
+  review before download), consider whether its row in
+  [docs/parity/](https://github.com/tuna-os/tuna-desktop/blob/main/docs/parity) needs an update, or a new row file
+  ([how](https://github.com/tuna-os/tuna-desktop/blob/main/docs/parity-ledger.md#how-to-update)) — a shipped-then-reverted
   regression against a GNOME 51 behavior is exactly what that ledger
   tracks, and it's easy to forget once the fire is out.
 

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 11
-title: "HUMMINGBIRD TARGET"
+sidebar_position: 12
+title: "Targeting Hummingbird"
 ---
 
 What "build for Hummingbird" means in this repository, stated once with the
@@ -384,6 +384,15 @@ Three changes, each small, together a closed loop:
    On the live index, 5 names withhold 146 NVRs out of 14353 served.
    These are the ffmpeg, zvbi, openxr and waybar source builds.
    Everything else still skips, so legs stay incremental.
+
+   The checker misses a library that the base replaced but still indexes.
+   Hummingbird moved to perl 5.44 and still lists its perl 5.42 `perl-libs`.
+   Thus `--except-requires libperl.so.5.42` names that soname directly (#1514).
+   It withholds `liboping` until a rebuild against perl 5.44 is served.
+   `--except-glibc-newer-than 2.43` does the same for builds that need a newer `glibc`
+   than the target's. A `glibc` of our own in the index hides them from the checker (#1252).
+   `--except-requires libcrypto.so.4` and `libssl.so.4` do the same for OpenSSL 4 builds.
+   We served both until the withdrawal in "One rebuild for both leaks" below.
 3. **A wave that regresses installability does not publish.**
    `publish-rpm-wave.sh` signs and indexes the tree.
    Before `rclone sync` makes it the served index, the publisher checks the exact bytes about to ship.
@@ -503,9 +512,25 @@ tunaOS bind-mounts it as it does utah-packages.
 | Rule | Where |
 |---|---|
 | The image has two layers. `layers[0]` holds only `repository/repodata`. `layers[1]` holds the whole tree. This is the layer contract of utah-packages. | `oras_distribution.py prepare --metadata-layer` |
-| The repository holds one current build of each package, without debuginfo or debugsource. Each wave replaces the builds that it supersedes. | `select-current-rpms.py` |
+| The repository holds one current build of each package, without debuginfo or debugsource. Each wave replaces the builds that it supersedes. `tuna-desktop` also keeps the previous build, because tunaOS pins an exact version. A rollback still removes the newer build. | `select-current-rpms.py` |
 | The first image comes from a one-time seed. The seed is the R2 tree as served, plus one finished build, signed with cosign. It runs only when the cell has no tag. | `distribution=oras-bootstrap`, `bootstrap-oras-rpm-seed.sh` |
 | After the seed, each publish starts from a verified seed digest. A publish never falls back to R2. | `distribution=oras`, `publish-oras-rpm.sh` |
+
+hummingbird-x86_64 publishes with `distribution=oras`. The plan job of
+`publish-build-chain-rpms.yml` prints a notice with each selected cell's live
+seed digest (or says to use `distribution=oras-bootstrap` if the tag is
+absent); pass it as `oras_seeds`. `distribution=r2` is refused for this cell by
+design.
+
+`hummingbird-installability.yml` resolves
+`ghcr.io/tuna-os/tunaos-packages:hummingbird-x86_64` to its immutable digest at
+runtime and passes `--published-index oci://...` to both
+`scripts/check-hummingbird-installability.py` (x86_64) and
+`scripts/check-hummingbird-installability-container.sh` (which extracts only
+`repository/repodata/`). `aarch64` stays on `published_index.aarch64`
+(`https://repo.tunaos.org/hummingbird/20251124-aarch64/`), and
+`manifests/package-factory.yaml` keeps `published_index.x86_64` as the HTTP
+prefix for buildroots and status consumers.
 
 Measured on 2026-11-14 on `hummingbird/20251124-x86_64`: 14,321 RPMs and 32 GB.
 The newest build of each (name, arch) without debug packages is 6,284 RPMs
@@ -516,3 +541,695 @@ runner disk (run 43641087208).
 The build stays in the build chain, on the 16-vCPU runs-on pool. One hosted
 leg built only 79 of the 209 packages in `layer-00` in 4.5 hours (run
 46895998535).
+
+## 14. Laptop audio firmware roots (#2064)
+
+GNOME and COSMIC need and install `alsa-sof-firmware` and `alsa-firmware`.
+Fedora ships these separately from `linux-firmware`; Rawhide does not provide
+the name `sof-firmware`. The component audit checks both names in each desktop's
+install list.
+
+The gap report and the static gate use the `serves` list for each index.
+The index for Utah supplies packages to GNOME but not to COSMIC.
+For target-wide retained roots, both checks use the target and unscoped
+indexes. They exclude indexes that serve only specific desktops.
+
+Regenerate the runtime closure with the command above. After the RPM release,
+rebuild both images. Check each image's `.packages` artifact for both firmware
+packages. Virtio audio does not exercise laptop firmware.
+
+## aarch64 base prerequisite: xfsprogs (#1252)
+
+`hummingbird:base` hard-requires `xfsprogs` (`bootc install to-disk` execs
+`mkfs.xfs` from inside the image). x86_64 Hummingbird ships it, so the
+x86_64-measured gap never lists it, while the aarch64 index (2026-12-12
+measurement) carries none. It is therefore declared as `bootstrap-05` in
+`manifests/hummingbird-desktops.yaml` and built from Rawhide dist-git on
+every leg; the aarch64 publish gains it, which is the signal tunaOS watches.
+`malcontent` (`libmalcontent-0.so.0`, needed by `hummingbird:base` and
+`flatpak`) is declared as `bootstrap-06` for the same reason, as a separate
+`-Dui=disabled` pass (`src/hummingbird/malcontent-bootstrap`, Release 3). The
+full `-Dui=enabled` `src/deps/malcontent` (Release 4) stays in `layer-08`; the
+build skips a `*-bootstrap` package whenever the index already serves that
+package at an equal or higher EVR, so the bootstrap never overwrites it. Publish the aarch64 base signal with
+`tiers=bootstrap-05,bootstrap-06`, never a whole `layer-NN`: a whole layer
+queues x86_64-only packages (for example the Intel media stack) and adds
+desktop blockers that the installability ratchet refuses. Remaining for #1252: an
+aarch64-measured gap for the desktop closure, one desktop at a time.
+
+**2026-12-22: aarch64 installability baseline re-measured.** Both indexes had
+moved since the 2026-12-19 measurement: the served one from revision
+`1792160459` to `1797820568`, the target from `1797652471` to `1797905329`. The
+unmodified served index, with no wave added, therefore failed the ratchet, which
+blamed a wave for blockers it did not add. Only the aarch64 entry of
+`docs/hummingbird-installability-baseline.json` was refreshed; the gate is
+unchanged. The served aarch64 index now carries both `xfsprogs` and
+`malcontent` (with `malcontent-libs`), so the base signal is in place.
+
+**Publishing a named list of packages.** The `packages` input of
+`publish-build-chain-rpms.yml` takes comma-separated source package names from
+the cell's build order: an entry's `distgit:` value or, if it has none, the last
+component of its `path`. The leg builds only those, tier by tier in build-order
+sequence. An unknown name fails the leg before anything is imported, and
+`packages` together with `tiers` is refused. The leg is a slice, so it does not
+use the action cache, a banked partial or the ORAS staging area, and it does not
+bank a partial.
+
+**First GNOME slice.** Measured 2026-12-22 on the live indexes, with target and
+served packages counted as had, GNOME on aarch64 needs a short list spread over
+`bootstrap-07` and `layer-00` to `layer-10`. Dispatch `cells=hummingbird-aarch64`
+with:
+
+```text
+packages=openpgm,stoken,ppp,satyr,libvorbis,oo7,samba,fprintd,libsoup3,gstreamer1-plugins-bad-free,libadwaita,libreport,gnome-control-center,nautilus
+```
+
+`openpgm` must be in the same wave. A simulation with Rawhide's aarch64 metadata
+showed that without it the installability ratchet reports a new blocker,
+`libpgm-5.3.so.0`, for GNOME, Niri and Tuna; with it there is no new blocker.
+`gnome-initial-setup` and `gnome-user-share` are not in the build order and
+remain for a later slice.
+
+Result of the first attempt, run 51097566239: 4 of the 14 packages built
+(`openpgm`, `ppp`, `libadwaita`, `gnome-control-center`). The installability gate
+refused the partial wave, because `gnome-control-center` without `samba` adds a
+`libsmbclient` blocker, so nothing was published. That run kept no failure logs.
+`stoken` failed on nettle 4.0 and is now a local spec with a port; the causes of
+the other nine are not known yet. Every leg now uploads the full logs as the
+artifact `failure-logs-<cell>`, and quotes the decisive lines for each failed
+package in the job summary and in one error annotation.
+
+## Dependencies missing beneath the target's own packages (#1308)
+
+The gap measurement does not walk the dependencies of a package Hummingbird
+already ships, so it never lists what such a package itself lacks. Four sources
+that kde and niri need are missed this way. `openpgm` is declared in
+`bootstrap-07` and the other three in `bootstrap-08`:
+
+| Source | Provides | Needed by |
+|---|---|---|
+| `mesa-demos` | `glx-utils` | Hummingbird's `qt6-qtbase-gui` |
+| `tslib` | `libts.so.0` | Hummingbird's `qt6-qtbase-gui` |
+| `openpgm` | `libpgm-5.3.so.0` | Hummingbird's `zeromq` |
+| `newt` | `libnewt.so.0.52` | `NetworkManager-tui`, a niri root (missing on aarch64) |
+
+Publish exactly these four with:
+
+```text
+packages=mesa-demos,newt,openpgm,tslib
+```
+
+`tslib` also needs `libSDL2-2.0.so.0`, because Fedora builds it with
+`--with-sdl2`. `sdl2-compat` provides that library and needs `SDL3`. Both are
+queued only in `layer-07`, but they do not have to join this wave: on 2026-12-22
+the served aarch64 index (revision `1797932275`) and the x86_64 ORAS image
+(revision `1797951869`) already carried both. Adding Rawhide's builds of the four
+to each index and running the installability check gave no new blocker on either
+architecture. If a later index drops `sdl2-compat` or `SDL3`, add the missing one
+to the list, or the aarch64 ratchet will refuse the wave.
+
+No single tier builds all four: `tiers=bootstrap-08` leaves out `openpgm`, and
+`tiers=bootstrap-07` builds only `openpgm` of the four, plus `stoken` and `ppp`
+from the GNOME slice above. The same simulation with both tiers on aarch64 reported
+`libxml2.so.2` as a new GNOME blocker, needed by `stoken-libs`. Rawhide's `stoken`
+is linked to that old soname, while Hummingbird ships `libxml2.so.16`. A build in
+our root should link to `.so.16`, but no build has confirmed it. Until one has,
+use the `packages=` list, so that `stoken` cannot hold these four back.
+
+A change that only adds packages to `bootstrap-*` tiers of a build order now
+builds those tiers plus the canary tier, not the full chain. This applies to the
+pull request, the merge queue and the push to `main`. See "Queue-only pull
+requests and native canaries" in `docs/PACKAGE_FACTORY.md` for the exact rule.
+
+**When Hummingbird moves `qt6-qtbase` to a new minor version**, rebuild
+`layer-07` (`qt6-qtdeclarative` and its siblings) before any `tiers`-limited leg
+that builds later Qt or KDE layers. Our published `qt6-qtdeclarative` requires
+the exact `qt6-qtbase` version it was built against, plus that minor version's
+private API. Until it is rebuilt, builddep cannot resolve for anything that needs
+both. This is the likely cause of the `kf6-kirigami-addons` failure in run
+51064772793: the target had moved to Qt 6.12.1 while we still served 6.11.2.
+
+## Slices that close kde, niri and xfce (#1308)
+
+`--print-missing-sources` turns the installability report into the next
+`packages=` list. It maps each absent root or capability to its source package
+through the Fedora Rawhide index of the same architecture, or through the build
+order when Fedora does not carry the package. It is read-only and prints:
+
+- **Queued**: one `packages=` line in build-order sequence, ready to dispatch.
+- **Not queued**: the source is known, but the build order lacks it.
+- **Unmapped**: nothing in Rawhide provides the capability.
+- **Rebuild**: published packages built against an ABI that is not served, with
+  their source names.
+
+```bash
+image=$(python3 scripts/oci_repository.py resolve \
+  ghcr.io/tuna-os/tunaos-packages:hummingbird-x86_64)
+python3 scripts/check-hummingbird-installability.py --arch x86_64 \
+  --published-index "$image" --desktop kde --print-missing-sources
+python3 scripts/check-hummingbird-installability.py --arch aarch64 \
+  --desktop kde --print-missing-sources
+```
+
+Pass a fresh `--cache` directory to measure again: indexes are cached by URL.
+The option sees one hop only. What a missing package itself needs appears after
+that package is published, so measure again after each wave.
+
+The lists below were measured on 2026-12-23 against:
+
+| Arch | Published index | Target revision | Rawhide revision |
+|---|---|---|---|
+| x86_64 | ORAS image `sha256:bed4577001b0b7e9892fb7b02f0af5421aaaac6bd4ed90967f8e84385da582b5` | `1798015783` | `1798004585` |
+| aarch64 | served prefix, revision `1797932275` | `1798015567` | `1798004578` |
+
+Each list was also simulated: Rawhide's builds of its sources were added to the
+published index and the check was run again, as in the section above. "Added"
+and "held back" name every difference from what the option printed. No list has
+been built and published yet; the first aarch64 attempt is described below.
+
+Some XFCE specs need newer libraries than Fedora 44 serves (`libxfce4util`
+4.20.1, `libxfce4ui` 4.20.2, `libxfce4windowing` 4.20.4). Until ours are served,
+add these to every list below:
+
+| List names | Add |
+|---|---|
+| `xfdesktop` | `libxfce4util,libxfce4ui,libxfce4windowing,xfce4-session` |
+| `xfce4-settings` or `xfce4-power-manager` | `libxfce4ui` |
+
+Package factory run 51737573688 failed on `xfce4-session-devel >= 4.21.2`. A
+later run built `xfce4-session` without the newer `libxfce4util` and failed in
+its `meson.build`. None of these has been built for Hummingbird yet.
+
+### x86_64 (image `sha256:bed45770…`, 2026-12-23)
+
+First slice, per desktop:
+
+```text
+kde:  packages=librist,libvorbis,samba,gstreamer1-plugins-bad-free,libcanberra,gpsd,qca
+niri: packages=librist,libvorbis,samba,libffado,vdirsyncer,gstreamer1-plugins-bad-free,libcanberra,gpsd,granite,libreport
+xfce: packages=libvorbis,samba,gstreamer1-plugins-bad-free,libcanberra,libreport,xfce4-settings,xfdesktop,xfce4-power-manager
+```
+
+All three in one wave:
+
+```text
+packages=librist,libvorbis,samba,libffado,vdirsyncer,gstreamer1-plugins-bad-free,libcanberra,gpsd,granite,libreport,qca,xfce4-settings,xfdesktop,xfce4-power-manager
+```
+
+- **Held back**: `qt6-qtwebengine` (kde), `webkitgtk` and
+  `evolution-data-server` (xfce). See the large builds below.
+- **Rebuild**, after the first slice: `libcdio-paranoia` (niri, xfce) needs
+  `libcdio.so.21` while we serve `.so.19`, and `waybar` (niri) needs
+  `libjsoncpp.so.26` while Hummingbird ships `.so.27`. `libcdio`,
+  `libcdio-paranoia` and `gvfs` have to move together:
+  `scripts/hold-back-breaking-builds.py` records that a new `libcdio` alone
+  breaks the served `gvfs` and `libcdio-paranoia`.
+
+  ```text
+  packages=libcdio,libcdio-paranoia,waybar,gvfs
+  ```
+
+- **Unmapped**: `gnome50-el10-compat` (xfce), needed by the served
+  `gdm` 51~beta. The current `src/gnome-51/gdm` spec requires it only on EL, so a
+  newer `gdm` removes the blocker and the compat package must not be added here.
+  That spec needs `gnome-session` 51.0 or newer, so `gdm` is not in a list above.
+
+### aarch64 (served revision `1797932275`, 2026-12-23)
+
+First slice, per desktop, without the Qt and KDE packages:
+
+```text
+kde:  packages=openpgm,mesa-demos,tslib,libvorbis,samba,libsoup3,fwupd,gstreamer1-plugins-bad-free
+niri: packages=openpgm,mesa-demos,newt,tslib,libvorbis,samba,libsoup3,vdirsyncer,gstreamer1-plugins-bad-free,libadwaita,libreport,nautilus
+xfce: packages=libvorbis,samba,libsoup3,gstreamer1-plugins-bad-free,libadwaita,libreport,gnome-control-center,xfce4-settings,xfdesktop,xfce4-power-manager
+```
+
+All three in one wave. In the simulation this makes xfce resolvable:
+
+```text
+packages=openpgm,mesa-demos,newt,tslib,libvorbis,samba,libsoup3,vdirsyncer,fwupd,gstreamer1-plugins-bad-free,libadwaita,libreport,gnome-control-center,nautilus,xfce4-settings,xfdesktop,xfce4-power-manager
+```
+
+- **Added**, because the simulation showed new blockers without them:
+  `gstreamer1-plugins-bad-free` for kde (`qt6-qtmultimedia` needs it later),
+  `openpgm` and `samba` for niri, and `samba` for xfce (`gnome-control-center`
+  needs `libsmbclient`).
+- **Held back, second slice**: the KDE libraries that the option printed for kde
+  and niri. `kf6-kunitconversion` is added because `plasma5support` needs it.
+
+  ```text
+  packages=kf6-kguiaddons,kf6-kcoreaddons,kf6-kwidgetsaddons,qca,kf6-knotifications,kf6-kstatusnotifieritem,kf6-kunitconversion,kf6-kjobwidgets,kf6-kxmlgui
+  ```
+
+- **Held back, not ready**: `qt6-qtmultimedia` (kde, niri), `plasma-workspace`
+  and `plasma-desktop` (kde). Rawhide's builds need the Qt 6.12 private API, and
+  we still serve `qt6-qtdeclarative` 6.11.2. Move Qt first, as the last paragraph
+  of the section above says. Moving the `qt6-*` sources alone is not enough: in
+  the simulation the served `quickshell`, `kf6-bluez-qt` and others then lost the
+  6.11 private API, so they have to be rebuilt in the same wave.
+- **Rebuild**: none.
+
+#### After run 51305744206: the next aarch64 list
+
+The installability ratchet refused this wave, correctly: `gnome-control-center`
+was in it without `samba`, so nothing provided the `libsmbclient` it needs. Two
+causes are fixed in the repository:
+
+- **`samba`: simulated, not built.** Hummingbird ships `gpgme` 2.3.1, but its
+  `python3-gpg` 2.0.1 requires exactly `gpgme` 2.0.1, and its `poppler` needs the
+  old set's `libgpgmepp.so.7` (`samba` reaches it through `doxygen` and
+  `graphviz`). Both `mock/hummingbird-ci*.cfg` files now exclude `gpgme*` and
+  `python3-gpg` from `[hummingbird]`, so Fedora 44's matching 2.0.1 set is used.
+  In a dnf5 simulation `samba`'s BuildRequires then resolve on both
+  architectures. Remove the exclusion when Hummingbird ships a `python3-gpg` and
+  a `poppler` that match its `gpgme`.
+- **`fwupd`: `%check` is skipped on Hummingbird.** `fu-engine-gtypes-test` aborts
+  because the target's GLib disables HMAC for FIPS compliance, and no bcond
+  reaches the spec's hardcoded `enable_tests`. `NOCHECK_PACKAGES` in
+  `scripts/build-chain.sh` exempts `fwupd` only, and only under the Hummingbird
+  mock configs.
+
+Three packages from the lists above still do not resolve in the simulation. Hold
+them back from the next wave:
+
+- `vdirsyncer`: `python3-pkg-resources` needs setuptools 80, the target has 83.
+- `gstreamer1-plugins-bad-free`: Fedora's `opencv` needs the older `openexr`.
+- `nautilus`: needs our `samba` published first, because Fedora's
+  `samba-core-libs` wants ICU 77.
+
+Next aarch64 list:
+
+```text
+packages=openpgm,mesa-demos,newt,tslib,libvorbis,samba,libsoup3,fwupd,libadwaita,libreport,gnome-control-center,xfce4-settings,xfdesktop,xfce4-power-manager
+```
+
+A failed wave now names its failed packages, and the ratchet its new blockers, in
+the job's annotations.
+
+#### After run 51335185694: why seven packages failed
+
+This aarch64 wave was refused for the same missing `libsmbclient.so.0`: `samba`
+did not build, and `gnome-control-center` needs it. The fixes below are
+**simulated only**: BuildRequires resolve in dnf5 against the live indexes of
+2026-12-23, and nothing has been built with them.
+
+| Failed package | Cause | Change |
+|---|---|---|
+| `samba` | The spec enables its Ceph modules on Fedora. Fedora 44's `librgw2` and `libcephfs2` need ICU 77; the target has ICU 78. The 404 downloads in its log are not the cause. | `PACKAGE_WITHOUT` in `scripts/build-chain.sh` turns the three Ceph bconds off, for `samba` under the Hummingbird mock configs only. Resolves on both architectures. |
+| `libreport` | Our `xmlrpc-c-devel` needs `xmlrpc-c-client++`, which the `*+*` exclude hides. | `xmlrpc-c*` is excluded from `[tunaos-hummingbird]`, so Fedora 44's set is used. Resolves on aarch64. |
+| `xfce4-settings`, `xfce4-power-manager` | Fedora has no package named `wlr-protocols`. | They ask for `pkgconfig(wlr-protocols)`. Resolves on aarch64. |
+| `xfdesktop` | Fedora has no package named `thunar-devel`. | It asks for `pkgconfig(thunarx-3)`. Resolves on aarch64. |
+| `libvorbis`, `libsoup3` | **Undiagnosed.** Their main BuildRequires resolve in the simulation, so it is something else. | None. |
+
+Each of the first eight failed packages now gets its own annotation with the last
+error lines of its log, so the next run should say why `libvorbis` and `libsoup3`
+fail. The next aarch64 list stays as it is above.
+
+The pull request's Package factory run 51376477972 then failed `giflib`, `opus`
+and `wavpack` on a duplicate `debuginfo` package, and `openjph` on the missing
+`ucrt64-libtiff`. All four come from Rawhide's MinGW subpackages, so
+`PACKAGE_WITHOUT` also turns `mingw` off for them. `giflib`, `opus` and `openjph`
+have since been vendored with it off, so only `wavpack` depends on the entry.
+No spec changed for this, and nothing has been built with it yet.
+
+#### After run 51370057976: the next aarch64 GNOME list
+
+The publish job succeeded. The served aarch64 index gained `openpgm`, `stoken`,
+`ppp` 2.5.5, `libadwaita`, `fwupd`, `mesa-demos`, `newt` and `tslib`. The build job
+is red because five packages failed. Three of them, and `ppp`, are fixed in the
+repository. No RPM has been built from these fixes yet; the next publish leg is
+the proof.
+
+- **`libvorbis`**: Rawhide's spec has `%autochangelog` but no `%changelog` line, so
+  the changelog text lands in the last `%files` section. It is now a local spec
+  with a real changelog.
+- **`fprintd`**: 1.94.5 needs `libfprint-2` 1.94.9 or newer, and this order built
+  the EL10 pin, 1.94.8. `libfprint` is now in `prefer_distgit` and comes from
+  Rawhide. The EL10 spec in `src/deps` is unchanged.
+- **`libsoup3`**: `ntlm-test` calls `g_hmac_new()`, which logs a warning in the
+  target's GLib, and warnings are fatal in that test. This is the `fwupd` cause
+  again, so `NOCHECK_PACKAGES` now exempts `libsoup3` too. At run time libsoup
+  does not offer NTLM.
+- **`ppp`**: it built, but Hummingbird's `NetworkManager-ppp` requires exactly
+  2.5.1. It is now a local spec held at that version, and 2.5.5-1.1.bfin1 is
+  withdrawn, because dnf would otherwise prefer it.
+- **`oo7` and `satyr` are dropped.** Measured again against the served index
+  (revision `1798044153`), GNOME no longer lists either as missing. `oo7` needs
+  newer Rust crates than Fedora 44 has, and `libreport` can take `satyr-devel` from
+  Fedora 44.
+
+The full-chain CI run 51410087601 of the pull request with these fixes (#1517)
+reported one failed package on both architectures, `giflib`. The cause is Rawhide's
+`giflib` packaging, not these fixes, and #1510 tracks it.
+
+```text
+packages=ppp,libvorbis,samba,libfprint,fprintd,libsoup3,libreport
+```
+
+Left out:
+
+- `gnome-control-center`, on purpose: if `samba` failed, the ratchet would refuse
+  the whole wave. It and `nautilus` follow once `samba` is served.
+- `gstreamer1-plugins-bad-free`: still blocked, because Fedora's `opencv` needs the
+  older `openexr`.
+- `gnome-initial-setup` and `gnome-user-share`: not in the build order yet.
+
+#### After run 51490869850: the next aarch64 list
+
+Nothing was published. In the build job only `samba` and `libreport` failed. The
+installability gate then refused the wave for one new blocker,
+`gnome: libatm.so.1()(64bit)`, which came from `ppp`.
+
+- **`ppp`**: its `pppoatm` plugin linked to `libatm`, which only Fedora 44's
+  `linux-atm-libs` provides. Fedora 44 is a buildroot input and is never enabled
+  on an image. `ppp` 2.5.1-8 uses its bundled ATM code instead.
+- **`samba`**: fails because Fedora 44's Ceph libraries need ICU 77.
+- **`libreport`**: fails because our served `xmlrpc-c-devel` does not install in
+  the buildroot.
+
+Open PR #1512 (issue #1308) carries the fixes for `samba` and `libreport`, so both
+are left out until it merges. No publish has confirmed any of this yet.
+
+Next list:
+
+```text
+packages=ppp,libvorbis,libfprint,fprintd,libsoup3
+```
+
+After #1512 merges:
+
+```text
+packages=samba,libreport
+```
+
+#### After run 51538762386: the next aarch64 GNOME list
+
+All jobs passed. Measured on 2026-12-24 against the served index (revision
+`1798099969`), GNOME no longer lists `ppp`, `libvorbis`, `libfprint`, `fprintd` or
+`libsoup3` as missing. It still lacks `samba`, `gstreamer1-plugins-bad-free`,
+`libreport`, `gnome-control-center`, `nautilus`, `gnome-initial-setup` and
+`gnome-user-share`.
+
+`gnome-user-share` is now declared as `bootstrap-09`. Its first canary build, from
+the unmodified Rawhide spec (run 51564296760), failed on both architectures. The
+BuildRequires resolved and the Rust code compiled, but packaging stopped at:
+
+```text
+error: File not found: .../BUILDROOT/usr/lib/systemd/user/gnome-user-share-webdav.service
+```
+
+Meson looks up the user unit directory in `systemd.pc`. The buildroot has
+`systemd-devel` and `systemd-rpm-macros` but not that file (`Run-time dependency
+systemd found: NO`), so Meson fell back to `/usr/lib64/systemd/user`. The package is
+now a local spec, `src/hummingbird/gnome-user-share`, which passes
+`-Dsystemduserunitdir=%{_userunitdir}`. The canary cells of the change that added
+it are the proof that it builds. Rawhide's build of the package installs from the
+Hummingbird and TunaOS repositories alone. Next list:
+
+```text
+packages=gnome-user-share
+```
+
+`samba` and `libreport` still wait for #1512, as above. What blocks the rest, in the
+same simulation:
+
+- `gnome-control-center`: needs `samba` to build and to run, so it follows that.
+- `gnome-initial-setup`: not in the build order then (added later, below). `gdm-devel` pulls in
+  `gdm`, `gnome-session`, `gnome-shell` and then `gnome-control-center`, so it can
+  only be built once `gnome-control-center` is served.
+- `nautilus`: needs `samba` (through `localsearch` and FFmpeg), and a `glycin`
+  that does not need `GLIBC_2.45`.
+- `gstreamer1-plugins-bad-free`: three conflicts. Fedora's `opencv` needs OpenEXR
+  3.2 and we serve 3.4; Fedora's `onnxruntime` needs an older `abseil-cpp` than
+  our `webrtc-audio-processing`; our `zvbi` needs `GLIBC_2.44`.
+
+That list is as of revision `1798099969`. In revision `1798215268`, `samba`,
+`gnome-user-share` and `gnome-control-center` are served. The newest `glycin-libs`
+(2.0.8-116.bfin1) and `zvbi` (0.2.46-1.1.bfin1) need nothing newer than
+`GLIBC_2.43`.
+
+**The aarch64 prefix served its own `glibc`** until the withdrawal below. It
+carried 2.44.9000-12.bfin1, while Hummingbird shipped 2.43. `glycin-libs`, `zvbi`,
+`rpm-ostree`, `tuna-desktop` and most of the `cosmic-*` packages, among others,
+needed `GLIBC_2.44` or `GLIBC_2.45` from it. The installability check counted that
+`glibc` as a provider, so it did not list them under "Rebuild".
+
+The cause was our own build order. It listed `glibc` in `layer-00`, because Rawhide's
+is newer than the target's. The chain built it into `[local-build]` (priority 1),
+where it beat Hummingbird's 2.43 (priority 10), and later tiers linked against it.
+`never_build: [glibc]` in `manifests/hummingbird-desktops.yaml` now keeps it out of
+the order and the gap report, also after a re-measure.
+
+#### Rebuilds against glibc 2.43
+
+The builds still served that need `GLIBC_2.44` or newer are listed under
+"One rebuild for both leaks" below.
+
+#### The OpenSSL 4 leak
+
+The build order also listed Rawhide's `openssl`. It was built into `[local-build]`
+(priority 1), so later tiers linked against `libcrypto.so.4` and `libssl.so.4`.
+Hummingbird's ABI is OpenSSL 3.5 (`.so.3`). While we served `openssl`
+4.0.4-1.1.bfin1, it satisfied those builds, so the installability checker did not
+name them.
+
+`never_build` now holds `openssl` too. Both chain callers pass
+`--except-requires libcrypto.so.4` and `--except-requires libssl.so.4`. No local
+spec in the order requires OpenSSL 4 at build time. The Rawhide specs of the five
+sources below, read on 2026-12-24, name no OpenSSL version either. In a rebuild,
+Hummingbird's `openssl-devel` (priority 10) hides ours (priority 12).
+
+In the served aarch64 index of revision `1798113353`, five source builds besides
+`openssl` needed OpenSSL 4: `pipewire`, `qt6-qtbase`, `rpm-ostree`,
+`xorg-x11-server` and `xorg-x11-server-Xwayland`. Each also needed a newer `glibc`
+than the target's.
+
+#### One rebuild for both leaks
+
+**The list is rebuilt, `ffmpeg` and `samba` are published, and the withdrawal is
+served.** The measurement below closes #1541. What remains is under #1252.
+
+An earlier measurement (revision `1798166273`) found `glycin`, `tuna-desktop`
+and `xfwl4` still needing `GLIBC_2.44` or `GLIBC_2.45`, very likely from our own
+served `glibc`. Both mock configs now exclude `glibc*` from
+`[tunaos-hummingbird]`, and all three are clean since.
+
+The served aarch64 index, read on 2026-12-25 after the publish, has `ffmpeg`
+8.1.4-1.1.bfin1 and `samba` 4.25.3-1.bfin1. The new `ffmpeg` needs nothing newer
+than `GLIBC_2.43`.
+
+`manifests/withdrawn-packages.yaml` now withdraws every binary of `openssl`
+4.0.4-1.1.bfin1, `glibc` 2.44.9000-12.bfin1 and `qt6-qtbase` 6.12.1-1.1.bfin1.
+The last one needs `libcrypto.so.4`, so it goes with `openssl`; Hummingbird ships
+those binaries. A withdrawal applies to the whole `hummingbird` target. The
+x86_64 primary index in
+`ghcr.io/tuna-os/tunaos-repo/hummingbird-20251124-x86_64:current` has no source
+build of these three, so the entries should match nothing there. The separate
+ORAS publish image was not read.
+
+The served aarch64 primary index was read again on 2026-12-25, after the publish
+that applies the withdrawal (revision `1798215268`, 9967 packages, through
+`scripts/ghcr-repo-shim.sh`):
+
+- It lists no binary from `glibc` 2.44.9000-12.bfin1, `openssl` 4.0.4-1.1.bfin1
+  or `qt6-qtbase` 6.12.1-1.1.bfin1.
+- No package requires `libcrypto.so.4` or `libssl.so.4`.
+- `ffmpeg` 8.1.4-1.1.bfin1 (as `ffmpeg-free` and its libraries) and `samba`
+  4.25.3-1.bfin1 are present.
+- Some builds still require `GLIBC_2.44` (from `libm.so.6`), and none requires
+  anything newer.
+
+| Binaries that require `GLIBC_2.44` | Builds that do | Newer or clean build served |
+|---|---|---|
+| `python3-imath` | `imath` 3.1.12-9.1.fc43 | 3.1.12-9.1.bfin1 is clean, but sorts **below** `.fc43` |
+| `libavutil-free`, `libavfilter-free` | `ffmpeg` 8.1.2-12.1.bfin1 and .fc43 | 8.1.4-1.1.bfin1 |
+| `zvbi` | 0.2.45-1.1.bfin1 and .fc43 | 0.2.46-1.1.bfin1 |
+| `cosmic-initial-setup` | 1.6.0-1.bfin1 and .fc43 | 1.12.0-1.bfin1 |
+
+**Left under #1252:** the newest `python3-imath` that we serve is the `.fc43`
+build, which needs `GLIBC_2.44`. The other old builds are superseded by a higher
+version.
+
+The full list of the first rebuild, GNOME's names first (the chain builds them in
+tier order):
+
+```text
+packages=imath,zvbi,glycin,pipewire,xorg-x11-server-Xwayland,xorg-x11-server,rpm-ostree,cxx-rust-cssparser,pandoc-cli,tuna-desktop,xfwl4,xwayland-satellite,cosmic-app-library,cosmic-applets,cosmic-files,cosmic-greeter,cosmic-idle,cosmic-initial-setup,cosmic-launcher,cosmic-notifications,cosmic-osd,cosmic-osk,cosmic-panel,cosmic-screenshot,cosmic-session,cosmic-settings,cosmic-settings-daemon,cosmic-term,cosmic-workspaces,pop-launcher,xdg-desktop-portal-cosmic
+```
+
+`qt6-qtbase` is not in the list. Hummingbird's aarch64 index ships all 11 binary
+packages that we served from it (debug packages aside), at 6.12.1, so it needs no
+rebuild. That index ships none of the listed sources. utah publishes x86_64 only,
+so it supplies nothing on aarch64.
+
+Held back from the first rebuild, and now pinned to Fedora 44:
+
+```text
+packages=ffmpeg
+```
+
+Before its publish, the served aarch64 index (revision `1798175788`, measured on
+2026-12-25 through `scripts/ghcr-repo-shim.sh`) showed every source in the list
+above with a most recently built build that needs no `GLIBC_2.44` or newer and no
+OpenSSL 4. There were two exceptions. `ffmpeg` 8.1.2-12.1.bfin1 still required
+`GLIBC_2.44` (`libavutil-free` and `libavfilter-free`). The clean `imath` build
+sorted below the `.fc43` one, which requires it too.
+
+Rawhide's `ffmpeg` is 9.x, which changes the soname. Fedora 44's is 8.1.4, with
+the sonames we serve (`libavcodec.so.62`). `distgit_branches` in
+`manifests/hummingbird-desktops.yaml` now imports `ffmpeg` from `f44`, so it can
+be rebuilt without moving `chromaprint`, `samba` or its other consumers.
+
+**`ffmpeg` needs two things fixed in its buildroot.** Fedora 44's `ffmpeg`
+BuildRequires were resolved with dnf5 against the aarch64 repositories of the
+mock config on 2026-12-25. Two did not resolve, and everything else did:
+
+- `pkgconfig(smbclient)`: Fedora 44's `samba-core-libs` needs ICU 77 and the
+  target ships ICU 78. No repository we read carries another `libsmbclient`, so
+  `samba` has to be built first. It builds without its Ceph modules on
+  Hummingbird (`PACKAGE_WITHOUT` in `scripts/build-chain.sh`, taken from #1512).
+  `build_with` in `manifests/hummingbird-desktops.yaml` records the need, so the
+  canary of a pull request that changes `ffmpeg` builds `samba` before it. A
+  named publish does not read `build_with`: name both, as above.
+- `libcdio-paranoia`: our `libcdio` 2.4.0 hides Fedora's, and Fedora's
+  `libcdio-paranoia` needs the old `libcdio.so.19`. We already serve 9.1.bfin1
+  built against `.so.21`, but `[tunaos-hummingbird]` excluded it for a `+` in its
+  version. The served files are renamed and download now, so the exclusion is
+  gone from both mock configs.
+
+`samba`'s own BuildRequires resolve the same way, without the Ceph ones. Both are
+now built and served.
+
+### `gnome-initial-setup`, the last GNOME source in the order
+
+Measured on 2026-12-25 against the served aarch64 index (revision `1798215268`),
+`gnome-control-center` and `gnome-user-share` are served. GNOME lists
+`gstreamer1-plugins-bad-free`, `libreport` and `nautilus` as queued, and
+`gnome-initial-setup` as the one source the build order lacked.
+
+It is now in `local-00`, through `after_layers:` in
+`manifests/hummingbird-desktops.yaml`. No measurement lists it, because
+utah-packages ships it for x86_64, and no bootstrap tier can hold it, because it
+needs `gdm-devel`. It also needs `malcontent-ui-devel`, which the served aarch64
+`malcontent` (the `-Dui=disabled` bootstrap) does not have. `build_with` makes a
+pull request build the full `malcontent` first. A named publish does not read
+`build_with`, so name both:
+
+```text
+packages=malcontent,gnome-initial-setup
+```
+
+### Large builds, as their own later slice
+
+`qt6-qtwebengine` and `webkitgtk` are very large builds. Do not put them in a
+first slice.
+
+| Arch | Desktop | List | Note |
+|---|---|---|---|
+| x86_64 | xfce | `packages=webkitgtk,evolution-data-server` | `evolution-data-server` needs WebKitGTK, so without it the ratchet refuses the wave. Publish after the first slice. |
+| x86_64, aarch64 | kde | `packages=qt6-qtwebengine,qt6-qtwebview` | Needs the Qt 6.12 move first. The served `qt6-qtwebview` is a 6.11 build that asks for `Qt_6.11_PRIVATE_API` of WebEngine, which is the unmapped kde capability on both architectures. |
+
+### What the simulation cannot show
+
+Rawhide's binaries are linked against Rawhide. These blockers appeared only for
+that reason, and a build in our root should not have them, but no build has
+confirmed it: Python 3.15 for `vdirsyncer` (Hummingbird has 3.14), `libical.so.4`
+for `evolution-data-server` (our `libical` is 3.0), `libbluray.so.3` for `gvfs`
+(we serve `.so.4`), `libjsoncpp.so.26` for `waybar`, and FFmpeg 9 for
+`qt6-qtmultimedia` and `qt6-qtwebengine` (we serve 8.1). The publish ratchet
+still checks the real builds.
+
+### `gstreamer1-plugins-bad-free` without OpenCV and ONNX (#1252)
+
+Measured on 2026-12-25, before the `samba,ffmpeg` publish, when the served
+aarch64 index was at revision `1798175788`. GNOME, Niri, XFCE,
+COSMIC and Tuna listed `gstreamer1-plugins-bad-free` as queued. A dnf5 resolution
+of its Rawhide BuildRequires against the repositories of the mock config failed
+on two Fedora 44 libraries: `opencv` needs OpenEXR 3.2 and we serve 3.4, and
+`onnxruntime` needs an older `abseil-cpp` than our `webrtc-audio-processing`.
+
+`PACKAGE_WITHOUT` in `scripts/build-chain.sh` now turns both bconds off on
+Hummingbird, so the `-opencv` subpackage and the ONNX plugin are not built.
+Neither index served them. With the bconds off, all BuildRequires resolve on
+aarch64. On x86_64 one blocker remained: the newest served `zvbi`
+(0.2.45-1.1.fc43) needs `GLIBC_2.44`. No build had been run. The resolution did
+not need the `samba,ffmpeg` publish first. Next list for this package:
+
+```text
+packages=gstreamer1-plugins-bad-free
+```
+
+### aarch64 after run 51813238099 (#1252)
+
+Measured on 2026-12-25 with
+`scripts/check-hummingbird-installability.py --arch aarch64`, read through
+`scripts/ghcr-repo-shim.sh`. Served aarch64 index revision `1798225361`, target
+revision `1798136787`.
+
+| Desktop | Result |
+|---|---|
+| gnome | Resolvable: 60 roots, 0 unresolved. The retained set is resolvable too. |
+| kde | Not resolvable. Queued: `kf6-kguiaddons`, `kf6-kcoreaddons`, `kf6-kwidgetsaddons`, `qca`, `kf6-knotifications`, `kf6-kstatusnotifieritem`, `kf6-kjobwidgets`, `qt6-qtmultimedia`, `qt6-qtwebengine`, `kf6-kxmlgui`, `plasma-workspace`, `plasma-desktop`. Unmapped: `libQt6WebEngineQuick.so.6(Qt_6.11_PRIVATE_API)`, needed by `qt6-qtwebview`. |
+| cosmic | Queued: `cosmic-comp` (1.4.0 is served but does not satisfy `cosmic-session`). |
+| niri | Queued: `kf6-kguiaddons`, `vdirsyncer`, `kf6-kwidgetsaddons`, `qt6-qtmultimedia`. |
+| xfce | Queued: `xfce4-settings`, `xfdesktop`, `xfce4-power-manager`. |
+| tuna | Queued: `brltty` (`orca` needs `python3-brlapi`). |
+
+- cosmic also listed `mcstrans` as a missing source. That was a checker artifact:
+  for `selinux-policy-any` it chose `selinux-policy-mls`, the shortest name, which
+  pulls in `setransd`. It now chooses `selinux-policy-targeted`.
+- The served `libxfce4util` 4.21.0, `libxfce4ui` 4.21.9, `libxfce4windowing`
+  4.20.7 and `xfce4-session` 4.21.2 are newer than the minimums in the older
+  table, so those prerequisites need not be listed again.
+
+Next small publish, without the Qt and KDE builds. This measurement confirms no
+build in the list:
+
+```text
+packages=cosmic-comp,brltty,xfce4-settings,xfdesktop,xfce4-power-manager
+```
+
+`brltty` then failed in run 51882420681: `linuxdoc-tools` could not be installed,
+because its TeX Live packages need ICU 77 and the target has ICU 78. It is now a
+local spec, `src/hummingbird/brltty`, that builds without the linuxdoc manuals
+(#1582). The spec also turns off `brltty-minimal`, ICU and the Lua binding, so
+that the built set installs on the cell's Fedora 44 verify image (see
+`SRPM-CHANGES.md`). It has since been published; see
+"aarch64 after the #1582 publish" below.
+
+Still to be verified, and left out of that list: `vdirsyncer`. It was recorded
+above as blocked because `python3-pkg-resources` needs setuptools 80 while the
+target has 83, and nothing in the repository shows that this was addressed.
+
+The KDE and KF6 builds follow as their own slice, with `qt6-qtwebengine` last.
+
+### aarch64 after the #1582 publish
+
+Measured on 2026-12-26 with
+`scripts/check-hummingbird-installability.py --arch aarch64`, read through
+`scripts/ghcr-repo-shim.sh`. Served aarch64 index revision `1798260800`, target
+revision `1798261832`. `utah-packages` was skipped because its manifest is amd64
+only.
+
+| Desktop | Roots | Absent roots | Unresolved capabilities | Result |
+|---|---|---|---|---|
+| gnome | 60 | 0 | 0 | Resolvable |
+| cosmic | 24 | 0 | 0 | Resolvable |
+| xfce | 23 | 0 | 0 | Resolvable |
+| tuna | 33 | 0 | 0 | Resolvable |
+| retained | 1 | 0 | 0 | Resolvable |
+| kde | 15 | 4 | 16 | Not resolvable |
+| niri | 28 | 0 | 4 | Not resolvable |
+
+The served index holds `cosmic-comp` 1.9.0-1.bfin1, `brltty` 6.9-1.1.bfin1 (with
+`python3-brlapi`), `xfce4-settings` 4.21.3-2.bfin1, `xfdesktop` 4.21.1-2.bfin1
+and `xfce4-power-manager` 4.21.1-3.bfin1.
+
+Still blocking:
+
+- kde: the roots `plasma-desktop`, `plasma-workspace`, `qca-qt6` and
+  `qca-qt6-ossl` are absent. The missing libraries are from KF6 CoreAddons,
+  GuiAddons, JobWidgets, Notifications, StatusNotifierItem, WidgetsAddons and
+  XmlGui, and from Qt6 Multimedia and WebEngine.
+- niri: `libKF6GuiAddons.so.6`, `libKF6WidgetsAddons.so.6`, `qt6-qtmultimedia`
+  and `vdirsyncer`.

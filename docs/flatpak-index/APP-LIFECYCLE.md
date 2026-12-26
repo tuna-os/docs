@@ -1,7 +1,13 @@
 ---
 sidebar_position: 4
-title: "APP LIFECYCLE"
+title: "Flatpak application lifecycle"
 ---
+
+> **Retired.** TunaOS no longer uses this Flatpak remote; it uses
+> [FlatPark](https://dl.flatpark.org/flatpark.flatpakrepo) only. The index at
+> `https://tunaos.org/flatpak/` stays online, frozen, for existing installs, and
+> TunaOS keeps its published data. TunaOS publishes nothing new to it. Do not add
+> the `tuna-os` remote on a new install.
 
 This repository contains index tooling and checks. The
 `tunaos-org` Cloudflare Worker serves the production remote from `tuna-os/docs`
@@ -19,14 +25,23 @@ change.
 - Keep `FLATPAK_INDEX_TOKEN` scoped to `tuna-os/docs` as documented in the
   publish workflow. Never put token values in commands or documentation.
 
-## Add an application
+## Add an application (retired)
+
+> **Deprecated.** Do not add new applications to the `tuna-os` remote, and do
+> not use `update-flatpak-index` or `FLATPAK_INDEX_TOKEN` to publish new apps.
+> Publish new apps to [FlatPark](https://flatpark.org) instead (see FlatPark's
+> [developer guide](https://github.com/flatpark/flatpark/blob/main/docs/developers/your-app.md)
+> and [`publish-action`](https://github.com/flatpark/publish-action)). The steps
+> below stay here only as historical reference for the frozen remote.
 
 1. Add the app's Flatpak manifest, metainfo, and icon in its application
    repository. Use the metadata and screenshot guides in this repository.
-2. Configure the application publisher to build an OCI layout, push the image
-   to GHCR, and update the production index. Prefer the shared
-   `tuna-os/.github/actions/update-flatpak-index` action. If using the vendored
-   script, pass:
+2. Historically, an application publisher built an OCI layout, pushed the image
+   to GHCR, and updated the production index. It called the
+   `update-flatpak-index` action in this repository. That action is now
+   **deprecated** and emits a warning. Do not wire new repositories to it, and do not vendor
+   `scripts/update-index.py` into a new repository. An existing consumer that
+   still runs the vendored script for frozen-index repairs passes:
 
    ```sh
    python3 .github/scripts/update-index.py \
@@ -50,7 +65,11 @@ change.
    This audit reads registry labels for the digests already named in the
    served index. It reports missing metadata but does not change the file.
 
-## Update an application
+## Update an application (frozen-index repairs only)
+
+> **Retired.** Routine application updates to this remote have stopped. Use this
+> procedure only if a maintainer must repair an existing frozen entry. New
+> updates ship through [FlatPark](https://flatpark.org).
 
 1. Change source, manifest, metainfo, screenshots, or release notes in the
    application repository.
@@ -180,7 +199,7 @@ python3 scripts/catalog.py ../docs/static/flatpak/expected-apps.json --index ser
 ```
 
 On each pull request, CI compares the README IDs with the served declaration.
-The scheduled check of the remote also compares the served index with the
+The manual check of the remote also compares the served index with the
 declaration. Each served registry and app ID must be in the declaration. The
 architecture of each ref must match its image. The remote must serve each
 required pair of ID and architecture. Coordinate changes across the two

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 39
-title: "reference repos"
+sidebar_position: 52
+title: "Reference repositories (read-only)"
 ---
 
 Cloned 2026-09-28 into `/home/ubuntu/dev/references/` (outside this repo,

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 10
-title: "deploy"
+sidebar_position: 12
+title: "Deploy Spindle"
 ---
 
 This page lists the ready-made files under `deploy/`. Choose one of Compose, systemd or Helm. Each one runs a single Spindle process over one store. Read [operations.md](https://github.com/tuna-os/spindle/blob/main/docs/operations.md) for the controls that every deployment needs.
@@ -26,6 +26,8 @@ Use `deploy/compose/`. It runs Spindle and Caddy. Caddy gets the TLS certificate
 3. Run `docker compose up -d`.
 
 Only Caddy publishes ports 80 and 443. Spindle has no published port.
+
+The Compose network has a fixed address range, and `trusted_proxies` in `spindle.toml` names it. Spindle then counts login attempts for each client. If you change the range, change it in both files. If your files are from an earlier version, add both parts, then run `docker compose down` and `docker compose up -d`.
 
 The first account needs a local step. Follow the admin steps in [operations.md](https://github.com/tuna-os/spindle/blob/main/docs/operations.md). Then keep `require_token = true`.
 
@@ -104,6 +106,8 @@ Do not scale the StatefulSet. Two processes must not open one store.
 
 If the config holds secrets, put it in a Secret and set `config.existingSecret`. The key must be `spindle.toml`.
 
+If you use an ingress, set `config.trustedProxies` to the addresses of the ingress controller's pods. Without it all clients share one login limit.
+
 Set `metrics.enabled` for the metrics port, and `metrics.serviceMonitor.enabled` if you run the Prometheus Operator. The plain manifests are in `deploy/kubernetes/`.
 
 ## Reverse proxies
@@ -115,7 +119,7 @@ Both do four things:
 - They serve `/.well-known/matrix/server` with `host:443`. Spindle does not name a port there, and peers would try port 8448.
 - They set no short timeout on `/sync`. It is a long poll.
 - They allow uploads up to `[media] max_upload_bytes`.
-- They send events on without buffering.
+- They pass events on and do not buffer them.
 
 Federation also needs a valid certificate on the public host name.
 

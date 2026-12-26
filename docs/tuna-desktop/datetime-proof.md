@@ -1,6 +1,6 @@
 ---
-sidebar_position: 15
-title: "datetime proof"
+sidebar_position: 19
+title: "Date & Time proof gates (#359)"
 ---
 
 Ten gates qualify GNOME Date & Time services on the shipped Marlin
@@ -70,10 +70,11 @@ panel-follow proof; changing a version allowlist is not a repair.
 hosted Marlin journey, not an eleventh gate in the legacy collector and not
 another VM producer. Its typed guest observer is
 `packaging/marlin/vm-lane/core-apps/autotz.py`. The shared dispatcher/profile and
-image integration belong to that journey. Adding these observers does not
-qualify automatic timezone or close #359: a current-build admitted image must
-actually run them, and retain its package, boot, original GDM user, service,
-input and screenshot receipts.
+image integration belong to that journey. The observers alone do not qualify
+automatic timezone: a current-build admitted image must actually run them, and
+retain its package, boot, original GDM user, service, input and screenshot
+receipts. The required `marlin-vm-autotz` leg does so, and the parity ledger
+cites its `V-AUTOTZ` result (P-ST-07).
 
 `core_apps_autotz.run_native(qmp, agent_factory, out, metadata, nonce=...)`
 is the independent current-build native consumer. It uses shared
@@ -316,7 +317,11 @@ This is the published image, so it runs main's shell, not this change.
   (socket-activated instead), and the dialog fails and respawns the
   helper in a tight loop (`06b-unlock-after-password.png`,
   `polkit-nonadmin-interactive.txt`);
-  [#884](https://github.com/tuna-os/tuna-desktop/issues/884).
+  [#884](https://github.com/tuna-os/tuna-desktop/issues/884). Fixed since:
+  the agent now uses polkit's helper socket, and with that shell sideloaded
+  on the same image a non-admin unlocked the panel with an administrator's
+  password after a wrong one was refused
+  ([`marlin/2026-10-30-polkit-884/`](https://github.com/tuna-os/tuna-desktop/blob/main/docs/marlin/2026-10-30-polkit-884)).
 - Reboot: the zone chosen in Settings survives a reboot, RTC stays UTC,
   and the session's clock starts in the new zone (`reboot.txt`,
   `14-session-after-reboot.png`).
@@ -331,15 +336,80 @@ This is the published image, so it runs main's shell, not this change.
   `geoclue-gsd-datetime-probe.txt`). That run supplied no usable location source.
   This does not establish that a VM requires GPS: the supported static source
   above provides a legitimate emulated input, whose actual service/UI outcome
-  still needs current-build qualification.
+  the `marlin-vm-autotz` leg now checks on the current build (`V-AUTOTZ`).
+
+## Published-image evidence (2026-12-24)
+
+The nightly run [51520634147](https://github.com/tuna-os/tuna-desktop/actions/runs/51520634147)
+([marlin-tuna-nightly.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/marlin-tuna-nightly.md)) **failed as a whole**, so
+the image is not qualified. All ten Date & Time gates were reached and
+recorded as passes before the lifecycle failed.
+
+- Published image: `ghcr.io/tuna-os/marlin@sha256:7078d6735ebaddc5ffc0e448016d42c5cea2d85a905b4384de340c94207285d2`,
+  with package `tuna-desktop 1.0.0beta.3-1`.
+- Release harness: recorded as tag `v1.0.0-beta.3`, commit
+  `458287cd847bf805d94c71c564f79a690f8473e7`. That commit is not the tag's own;
+  it is the replacement that `packaging/marlin/vm-lane/published-harness` names
+  for this package.
+
+The gates ran once, on the fifth and last boot, the only one that runs the
+lifecycle. Their bundle is `lifecycle/datetime-evidence.json` in the run's
+`published-marlin-tuna-vm-51520634147` artifact, which is not copied here.
+
+| Gate | Verdict | Recorded detail (shortened) |
+|---|---|---|
+| G-DATETIME-NTP | pass | `NTP=yes`, service active, synchronized, systemd-timesyncd |
+| G-DATETIME-TZ | pass | UTC to Pacific/Auckland observed, reverted and verified |
+| G-DATETIME-TZ-REJECT | pass | `Invalid/Zone` rejected, zone stayed UTC |
+| G-DATETIME-RTC | pass | `LocalRTC=no`; no RTC hardware claim |
+| G-DATETIME-CLOCK | pass | panel 36 s from system time (tolerance 120 s) |
+| G-DATETIME-CLOCK-TZ | pass | panel 37 s from Auckland wall time in the first dump |
+| G-DATETIME-MANUAL | pass | `SetTime` refused while NTP is on; +7620 s observed; time and NTP restored |
+| G-DATETIME-CLOCK-SET | pass | panel 37 s from the manually set time in the first dump |
+| G-DATETIME-POLKIT | pass | `tuna-test`, not in `wheel`, refused; zone stayed UTC |
+| G-DATETIME-NTP-ABSENT | pass | stopped `CanNTP=yes`; masked `CanNTP=no` and `SetNTP(true)` refused; restored |
+
+These verdicts are that harness's. Its G-DATETIME-MANUAL still moved the
+clock forward and did not check systemd timers; the backward jump and the
+timer check described above came later (#1286), so this run does not cover
+them. Only the non-admin side of G-DATETIME-POLKIT ran.
+
+The checks that failed, all outside Date & Time:
+
+- `V-LOGOUT`: no greeter frame matched the pre-login reference before the
+  90 s wait ended (recorded at 91.2 s). The retained frames show a painted GDM
+  greeter after logout, but the reference frame itself is black, so nothing
+  painted could match it. #1248 later fixed that reference in the harness.
+- `V-LIFECYCLE`: the lifecycle then stopped at `guest lifecycle orca-departed
+  failed (exit=1)`. The artifact does not record why. The likely
+  cause is the one #1248 found in an earlier run: after the 90 s wait the probe
+  runs too late, when the user's runtime is already gone.
+- `V-REPEAT` (4 of 5 boots succeeded) and `V-STRICT-PUBLISHED-REPEAT`, both
+  because the fifth boot failed.
+
+`V-DATETIME-PERSIST` was not in this harness. It merged on 2026-12-24
+(`cb5b10fb8`), after `v1.0.0-beta.4`, so no released harness has it yet.
+Automatic time zone (`V-AUTOTZ`) is not part of the published lane and was not
+measured.
 
 ## Scope limits
 
 - The `timedatectl`/`chronyc` fixtures under `scripts/lib/fixtures/`
   are parser-shape captures, not Marlin evidence.
 - RTC hardware accuracy is out of scope: the gate checks the UTC
-  policy only.
-- Automatic time zone through GeoClue remains unqualified until the actual
-  standalone stage runs on an admitted current-build hosted image.
-- Reboot persistence is Corral evidence only; the VM lane gates run
-  within one boot.
+  policy only. It is a physical-machine check, described in
+  [hardware-qualification.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/hardware-qualification.md#real-time-clock-optional)
+  and tracked in [#1049](https://github.com/tuna-os/tuna-desktop/issues/1049).
+- Automatic time zone is qualified by `V-AUTOTZ` on the current-build image
+  only, with a static GeoClue source and a stubbed reverse geocoder: not GPS
+  or the live geocoding provider. The published nightly runs the same gate,
+  report-only, from the first release that contains that wiring
+  ([marlin-tuna-nightly.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/marlin-tuna-nightly.md#automatic-time-zone-boot-report-only)).
+  The harness of `v1.0.0-beta.4` and earlier cannot run it, and no published
+  run has happened yet.
+- The gates above run within one boot. A zone surviving a reboot is
+  `V-DATETIME-PERSIST`'s ([vm-lifecycle.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/vm-lifecycle.md)): it sets the
+  zone through timedate1 as root before `V-RESTART`'s real restart and reads
+  timedate1, `/etc/localtime` and the panel clock in the next session
+  (`observe`, the script's read-only mode; `scripts/lib/vm_datetime_persist.py`).
+  A manually set time over a reboot is not covered.

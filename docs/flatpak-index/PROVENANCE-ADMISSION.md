@@ -1,6 +1,6 @@
 ---
 sidebar_position: 8
-title: "PROVENANCE ADMISSION"
+title: "Evaluating provenance admission"
 ---
 
 This is a proposal, **not an enforced publication policy**. Now,
@@ -60,8 +60,9 @@ The metadata auditor uses the `oci.py` registry helper. This helper checks the
 raw sha256 bytes of digest-addressed manifests and configs before it parses
 them. A tag passed as a manifest reference remains mutable, and this check does
 not authenticate it. This is an integrity check against the caller's digest,
-**not** an attestation, an admission gate, or a check on the local OCI layout
-read by `update-index.py`. You also must not treat the repair command as an
+**not** an attestation or an admission gate. `update-index.py` makes the same
+check on the manifest and config blobs of the local OCI layout that it reads,
+with the same limits. You also must not treat the repair command as an
 atomic production publisher.
 
 Before you roll out the proposed gate, inventory and migrate all production

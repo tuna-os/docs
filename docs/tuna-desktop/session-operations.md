@@ -1,6 +1,6 @@
 ---
-sidebar_position: 46
-title: "session operations"
+sidebar_position: 59
+title: "Session operations and diagnostics"
 ---
 
 How a Tuna Desktop session starts, runs and ends, where its logs go, and how
@@ -15,9 +15,9 @@ A session is one long-lived compositor and a shell it supervises:
 
 | Process | What it is | Started by |
 |---|---|---|
-| `tuna-session` | Launcher. Finds `tuna-compositor` beside itself (else on `PATH`), chooses the shell, sets `XDG_SESSION_TYPE=wayland` and, if unset, `XDG_CURRENT_DESKTOP=Tuna:GNOME`, then replaces itself with `tuna-compositor --shell-bin <shell> --startup-overview`. It does not stay running. | GDM, from `share/wayland-sessions/tuna.desktop` |
+| `tuna-session` | Launcher and, in a GDM login, session leader. Finds `tuna-compositor` beside itself (else on `PATH`), chooses the shell, sets `XDG_SESSION_TYPE=wayland` and, if unset, `XDG_CURRENT_DESKTOP=Tuna:GNOME`, then runs `tuna-compositor --shell-bin <shell> --startup-overview`. Started in logind's `session-<ID>.scope`, it stays there as the leader and runs the compositor in the user manager's `session.slice` ([Resource protection](#resource-protection)); anywhere else it replaces itself with the compositor. | GDM, from `share/wayland-sessions/tuna.desktop` |
 | `tuna-compositor` | The Smithay compositor. It owns outputs, input, focus, windows, workspaces, the lock state and the GNOME D-Bus services it serves. Its exit ends the session. | `tuna-session`, or you |
-| `tuna-shell-gtk` (or the legacy `tuna-shell-host`) | The panel, overview, app grid, quick settings, notifications and the lock screen's drawing and password entry. An ordinary Wayland client of the compositor. | the compositor, as a supervised child |
+| `tuna-shell-gtk` | The panel, overview, app grid, quick settings, notifications and the lock screen's drawing and password entry. An ordinary Wayland client of the compositor. | the compositor, as a supervised child |
 | `tuna-compositor --internal-pam-conversation` | A private, short-lived helper that runs one PAM conversation for the lock screen. | the compositor, at each unlock attempt |
 | `tuna-ibus-bridge`, `ibus-x11` | Input methods, when IBus is installed. | the compositor |
 | `ibus-daemon` | The IBus daemon, with `--panel disable` (the shell is IBus's panel). Exactly one runs. | in a hardware session, GNOME's `IBus Daemon for GNOME` user unit (`org.freedesktop.IBus.session.GNOME.service`), which systemd stops with the session; only where that unit does not exist, and in nested sessions, the IBus bridge, as its own child, which the compositor retires at session end |
@@ -65,9 +65,15 @@ the seat from logind.
 On the hardware backend the compositor then, in order
 (`crates/compositor/src/session_services.rs:281-443`):
 
-1. imports `WAYLAND_DISPLAY`, `XDG_CURRENT_DESKTOP`, `XDG_SESSION_TYPE` and an
-   empty `DISPLAY` into the systemd user manager and the D-Bus activation
-   environment, and logs `session services: display environment imported`;
+1. imports `WAYLAND_DISPLAY`, `XDG_CURRENT_DESKTOP`, `XDG_SESSION_TYPE`, an
+   empty `DISPLAY` and, in a user session, `XDG_SESSION_CLASS` and
+   `XDG_SESSION_DESKTOP` into the systemd user manager and the D-Bus
+   activation environment, and logs `session services: display environment
+   imported`. As gnome-session does, it unsets `XDG_SEAT`, `XDG_SESSION_ID`
+   and `XDG_VTNR` there, because the user manager is shared by all of the
+   user's sessions. Units gated on `ConditionEnvironment=XDG_SESSION_CLASS=user`
+   (`localsearch-3.service`, GNOME Initial Setup's first-login units) need the
+   class;
 2. starts `tuna-session.target` (`share/systemd/user/tuna-session.target`),
    which binds `graphical-session.target` and pulls in GNOME Settings Daemon's
    plugins through `gnome-session.target`, and logs `session services:
@@ -83,6 +89,49 @@ On the hardware backend the compositor then, in order
 
 A nested session skips all of this and never changes your host session's
 environment.
+
+### Resource protection
+
+A GDM login starts `tuna-session` in logind's `session-<ID>.scope`. GNOME
+runs GNOME Shell somewhere else: in the systemd user manager's
+`session.slice` (`org.gnome.Shell@wayland.service`), which uresourced gives
+the active user's memory and CPU protection (its `[SessionSlice]`) and which
+systemd-oomd kills from last. Tuna Desktop does the same, as gnome-session
+does it:
+
+- `tuna-session` stays in logind's scope as the session leader and starts
+  itself again as the compositor's process. That process asks the user
+  manager for `tuna-session-<ID>-<PID>.scope` in `session.slice`
+  (`ManagedOOMPreference=avoid`), waits until it runs there, then execs the
+  compositor. The shell, the lock screen's PAM helper, the IBus bridge,
+  Xwayland and the other children start inside that scope.
+- logind ends the session by stopping its scope: the leader passes
+  `SIGTERM`, `SIGINT` and `SIGHUP` on to the compositor, and the compositor
+  gets `SIGTERM` if the leader is killed. The compositor's exit ends the
+  leader with the same status, which ends the GDM session.
+- The compositor and the shell find their logind session through
+  `XDG_SESSION_ID`, as GNOME Shell does; the leader sets it if the display
+  manager did not.
+- Each application the shell launches moves into its own
+  `app-gnome-<app ID>-<PID>.scope` in `app.slice`, the name GNOME Shell
+  gives, so apps and the builds they run never share the session's
+  protection (`crates/shell-host/src/app_scope.rs`). Flatpak apps move
+  themselves into `app-flatpak-*` scopes.
+
+When the move fails (no user manager, no `busctl`), `tuna-session` logs
+`could not move into session.slice/...; staying in logind's scope` and the
+session runs in logind's scope as before. `TUNA_SESSION_SLICE=0` keeps it
+there on purpose. Nested and console runs that do not start in a logind
+session scope are never moved. To check a running session:
+
+```sh
+cat /proc/$(pgrep -xu "$USER" tuna-compositor)/cgroup
+# 0::/user.slice/user-1000.slice/user@1000.service/session.slice/tuna-session-2-2563.scope
+systemctl --user status 'tuna-session-*.scope'
+```
+
+The protection itself is the image's: uresourced's `/etc/uresourced.conf`
+(`[ActiveUser]` and `[SessionSlice]`), or a `session.slice` drop-in.
 
 ### From a text console
 
@@ -146,9 +195,11 @@ GNOME 51. It shows only when AccountsService reports more than one user
 (`HasMultipleUsers`), your graphical session's logind seat can hold several
 sessions (`CanMultiSession`), the session is not locked, and
 `org.gnome.desktop.lockdown disable-user-switching` is off. Choosing it locks
-the screen (unless `disable-lock-screen` is set, as in GNOME), then, as libgdm
-does, activates GDM's login screen already on the seat or, on `seat0`, asks GDM
-for a new one (`CreateTransientDisplay`). If that fails, the shell logs
+the screen (unless `disable-lock-screen` is set, as in GNOME). Once the
+compositor reports the session locked it, as libgdm does, activates GDM's login screen already on the seat or, on `seat0`, asks GDM
+for a new one (`CreateTransientDisplay`). If the session is not locked within
+five seconds, the shell logs `not switching` and you stay where you are, even
+if the lock comes later. If going to the login screen fails, the shell logs
 `switch user failed` and you stay in your session, still locked
 (`crates/shell-gtk/src/user_switch.rs`).
 
@@ -156,7 +207,7 @@ for a new one (`CreateTransientDisplay`). If that fails, the shell logs
 
 The compositor and the shells print plain lines to standard error. Every line
 starts with the program's name: `tuna-compositor:`, `tuna-shell-gtk:`,
-`tuna-shell-host:`, `tuna-ibus-bridge:`, `tuna-x11-frames:`. They log codes,
+`tuna-ibus-bridge:`, `tuna-x11-frames:`. They log codes,
 counts and service
 names, never window titles, typed text or passwords. There are no log levels;
 the [trace variables](https://github.com/tuna-os/tuna-desktop/blob/main/docs/environment.md#debugging-and-trace-output) add more
@@ -315,9 +366,9 @@ For measurements:
 - `TUNA_PERF_TRACE=1` makes the compositor write overview action-to-scanout
   timings to the journal, which `journalctl -b -t tuna-perf-native` shows.
 - `frame_cost` in the `TUNA_COMPOSITOR_STATE` snapshot reports what the last
-  frame drew and culled ([frame cost](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing.md#frame-cost)).
+  frame drew and culled ([frame cost](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing/parity-and-performance.md#frame-cost)).
 - `scripts/tuna-stress` runs the bounded nested stress workload and records
-  memory and file descriptor growth ([nested stress and torture suite](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing.md#nested-stress-and-torture-suite)).
+  memory and file descriptor growth ([nested stress and torture suite](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing/nested-proofs.md#nested-stress-and-torture-suite)).
 - [Actual guest endurance evidence](https://github.com/tuna-os/tuna-desktop/blob/main/docs/soak.md) describes the long-running VM
   soak.
 

@@ -1,20 +1,23 @@
 ---
-sidebar_position: 23
-title: "operations"
+sidebar_position: 26
+title: "Operating the v0.1 line"
 ---
 
 Run one Spindle process against each store. The supported release line is
-v0.1.x. Use its newest patch release. Maintainers develop security fixes on main
+v0.1.x. Use its newest patch release. Maintainers write security fixes on main
 and release them in the next v0.1.x patch. There are no v0.0 backports.
 A format migration can need an offline maintenance window; see [lifecycle.md](https://github.com/tuna-os/spindle/blob/main/docs/lifecycle.md).
 
 Use [spindle.example.toml](https://github.com/tuna-os/spindle/blob/main/spindle.example.toml) as the complete setting
-reference. Choose the permanent server name before you register accounts.
+reference.
+
+Choose the permanent server name before you register accounts.
 Keep the client listener on loopback behind a TLS reverse proxy. Set
-`[server] trusted_proxies` to the proxy address, or every client shares one
-source limit. Use
+`[server] trusted_proxies` to the proxy address. If you do not, the limit for the source
+address covers all clients. Use
 federation HTTPS. Disable exceptions for outbound access to private addresses.
-Expose only the intended listeners; protect the configuration and signature
+
+Expose only the intended listeners. Protect the configuration and signature
 key.
 
 Container deployments must bind the server to `0.0.0.0:8008` inside the
@@ -30,7 +33,7 @@ The v0.1 deployment envelope needs these controls:
   through `POST /_spindle/admin/v1/registration_tokens/new`. Grant tokens only to accounts the operator
   can support. See [dashboard.md](https://github.com/tuna-os/spindle/blob/main/docs/dashboard.md) for the admin routes.
 - To ask new accounts to accept a policy, set `[registration] terms_url`. The server adds
-  the `m.login.terms` stage to registration. It warns at start-up when registration is open and
+  the `m.login.terms` stage to registration. At start-up it warns when registration allows anyone to sign up and
   the bind address is not loopback.
 - Left unset, `require_token` follows the bind: a bind that is not
   loopback needs a token, and a loopback bind does not. Set it in
@@ -38,6 +41,8 @@ The v0.1 deployment envelope needs these controls:
   `false` on a public bind opens registration, and the server warns
   at start-up. A CAPTCHA only slows bots. A token lets you choose
   who joins.
+- To hold new accounts for review, set `[registration] require_approval = true`. An account gets
+  no session until an admin approves it at `/_spindle/admin/v1/registrations/pending`.
 - To ask new accounts to solve a CAPTCHA, set `[registration.captcha]`. The provider is
   `recaptcha`, `hcaptcha` or `turnstile`. The server adds the `m.login.recaptcha` stage after
   the policy stage. It posts the client's token to the provider with a short timeout. If the
@@ -50,8 +55,8 @@ The v0.1 deployment envelope needs these controls:
   Allow uploads up to the configured size. Do not
   blindly apply a short timeout to long polls for Matrix sync.
   The per-account write budgets (sends, joins, invites, room creation,
-  uploads) default to Synapse's numbers; a bot that is not an appservice
-  will meet them, so give it a registration with `rate_limited: false`,
+  uploads) default to Synapse's numbers. A bot that is not an appservice
+  will reach them. Give it a registration with `rate_limited: false`,
   make it an admin, or raise the budget in `[ratelimit]`. Setting
   `[media] max_bytes_per_user` bounds what each account's uploads may hold.
 - Set a process/container memory ceiling and a finite storage quota for
@@ -77,3 +82,78 @@ by the example configuration. Keep the federation listener under the same
 resource controls as the client listener.
 
 If a client fails to load images or members, see [the fault guide](https://github.com/tuna-os/spindle/blob/main/docs/troubleshooting.md).
+
+## Check a proof against a hub
+
+This section applies only to a build with the `hub-mode` feature and
+`[federation.hub] enabled = true`.
+
+A server in a hub room keeps a proof when a hub breaks its promises. List the
+proofs of a room as an admin:
+
+```sh
+curl -H "Authorization: Bearer $ADMIN_TOKEN" \
+  "https://matrix.example.org/_spindle/admin/v1/rooms/$ROOM_ID/hub_proofs"
+```
+
+Percent-encode the room ID. The answer has these fields:
+
+| Field | Contents |
+|---|---|
+| `proofs` | The proofs that this server holds, or an empty list. |
+| `hub` | The hub that this server trusts now, or `null`. |
+| `reason` | Why this server trusts no hub, or `null`. |
+
+There are two kinds of proof:
+
+- `org.spindle.msc3995.equivocation` is against the server in `hub`. It
+  signed two statements that cannot both be true. This server stops
+  following that hub, and sends in the room go out in the ordinary way.
+- `org.spindle.msc3995.truncation` is against the server that sent `claim`.
+  That server tried to become the next hub and dropped an entry that the
+  server in `hub` had attested. It is not evidence against the server in
+  `hub`.
+
+The server does not publish a proof to the room or send it to other servers.
+
+To check an equivocation proof by hand:
+
+1. Get the public key of the hub from
+   `https://<hub>/_matrix/key/v2/server`. Use the key whose ID is in
+   `signatures` of the two objects in `attestations`. If the hub has
+   changed its key, look in `old_verify_keys`.
+2. For each of the two objects, remove `signatures`, write the rest as
+   [canonical JSON](https://spec.matrix.org/latest/appendices/#canonical-json)
+   and verify the Ed25519 signature over those bytes.
+3. Make sure that `room_id`, `hub` and `epoch` are the same in both objects.
+4. If `reason` is `conflicting_entries`, make sure that `li` is the same in
+   both objects and that `event_id`, `chain` or `state_root` is different.
+5. If `reason` is `broken_chain`, make sure that `li` of the second object is
+   one more than `li` of the first. Then calculate the chain step of
+   [SPEC section 5.3](https://github.com/tuna-os/spindle/blob/main/SPEC/core-design.md) from `chain` of the first object and
+   `event_id` of the second. The result must be different from `chain` of
+   the second object.
+
+To check a truncation proof, verify `attestation` with the key of `hub`, and
+verify `claim` as an ordinary event with the key of its sender's server. Then
+compare `org.spindle.prev_epoch_final` in the claim with the attestation. The
+claim names a lower `li`, or a different entry at the same `li`, or no entry.
+
+An equivocation proof can have an innocent cause. A hub that was restored
+from an old backup can sign new entries at positions that it signed before.
+Ask the operator of the hub.
+
+To use hub mode in the room again, move the hub to a different server. A
+handoff from the hub to itself does not clear the proof. Use one of these:
+
+- **A handoff.** A user on the new hub's server, with the power to do it,
+  sends an `org.spindle.msc3995.hub` state event. The old hub must be up,
+  because it co-signs the event. The user can be on the server that holds
+  the proof.
+- **A failover claim.** If the old hub is down, the first server in its
+  `org.spindle.backups` list can claim the next epoch. A proof does not start
+  a claim. A backup that holds the proof does not send through the hub, so it
+  does not notice that the hub is down and does not claim by itself.
+
+Read the route again after the change. `hub` names the new hub. If it is
+`null`, `reason` tells why.

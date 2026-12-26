@@ -1,6 +1,6 @@
 ---
 sidebar_position: 5
-title: "DEVELOPMENT"
+title: "Development Setup Guide"
 ---
 
 This guide covers setting up a development environment to build and contribute to Compass.
@@ -196,7 +196,7 @@ gh workflow run vm-tier.yaml --ref $(git branch --show-current)
 
 ### Rust CI Checks
 
-Run the checks that the Rust CI job runs:
+Run the core checks that the Rust CI job runs:
 
 ```sh
 make check-rust
@@ -208,10 +208,27 @@ This runs:
 2. Linting (`cargo clippy --workspace --all-targets -- -D warnings`)
 3. Tests (`cargo test --workspace --all-targets` and `cargo test --workspace --doc`)
 
-The Rust CI job also runs an advisory module-size report, which `make check-rust` does not:
+The Rust CI job also runs these checks, which `make check-rust` does not. Each one fails the build:
+
+- **Testing coverage rule** (`python3 scripts/ci/check-testing-coverage.py`): a crate that declares
+  a parser dependency must have one of `tests/properties.rs`, `tests/proptests.rs`,
+  `tests/model_based.rs` or `tests/deterministic_sim.rs` (#468). See "Rigorous testing" in
+  [AGENTS.md](https://github.com/tuna-os/compass/blob/main/AGENTS.md).
+- **Docs** (`RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps`): an intra-doc link that no
+  longer resolves fails the build.
+- **SLA budgets, in release**: `cargo test --release -p compass-search --test ranking_budget` and
+  `cargo test --release -p compass-ipc --test roundtrip_budget`.
+
+It also runs an advisory module-size report:
 `python3 scripts/architecture/module-size.py` warns about any Rust file under `crates/` over
 1500 lines that is not in `scripts/architecture/allowlist.txt` (#330). It never fails the build.
 Split a new oversized file, or allowlist it with the issue that tracks the split.
+
+The launcher on Rune is a Cargo workspace of its own in `rune/`, on a newer toolchain
+([ADR-0025](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/adr/0025-the-ui-moves-to-rune.md)), so none of the above covers it. Run
+`cargo fmt`, `cargo clippy` and `cargo test` in that directory too when you change it. After changing
+a root crate's dependencies, run `cargo metadata >/dev/null` there to refresh `rune/Cargo.lock`.
+`.github/workflows/rune.yaml` checks all of this.
 
 ## Formatting and Linting
 
@@ -242,6 +259,9 @@ making a change to understand which crate owns the logic you're modifying.
 - **`compass-*`**: Specialized subsystems (platform, sandbox, extensions, storage, IPC)
 
 Logic that a test would want to check belongs in a testable crate, not in the UI.
+
+The Actions cache budget, and the plan to cut it, is in
+[`docs/rust-engine/CI-CACHES.md`](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/CI-CACHES.md).
 
 ## Architecture Decisions
 
@@ -362,7 +382,7 @@ Ensure all prerequisites are installed:
 
 ```sh
 cargo build --workspace
-make check-rust    # runs full check suite
+make check-rust    # fmt, Clippy and tests; see Rust CI Checks for the rest
 ```
 
 ## Getting Help

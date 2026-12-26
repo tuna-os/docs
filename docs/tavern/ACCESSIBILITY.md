@@ -1,6 +1,6 @@
 ---
 sidebar_position: 5
-title: "ACCESSIBILITY"
+title: "Accessibility regression checklist"
 ---
 
 Run the automated host and Flatpak-sandbox widget tests first. Then do this release check with keyboard navigation and Orca:

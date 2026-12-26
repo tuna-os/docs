@@ -1,6 +1,6 @@
 ---
 sidebar_position: 11
-title: "HOMEBREW FEATURES"
+title: "Homebrew tools in Tavern"
 ---
 
 Open **Maintenance** from the main menu. These tools run only on request.

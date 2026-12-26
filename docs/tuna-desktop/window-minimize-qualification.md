@@ -1,6 +1,6 @@
 ---
-sidebar_position: 66
-title: "window minimize qualification"
+sidebar_position: 81
+title: "Window minimize qualification"
 ---
 
 The compositor implements native normal and dialog minimize/restore using GNOME Shell 51's 400 ms ease-out-expo curve, motion policy, slowdown and monitor-sized fade. [`_minimizeWindow`](https://gitlab.gnome.org/GNOME/gnome-shell/-/blob/51.0/js/ui/windowManager.js#L1183-1201) reads `meta_window_get_icon_geometry`, which GNOME Shell never sets and Mutter fills only from X11 `_NET_WM_ICON_GEOMETRY` ([`window-props.c:295`](https://gitlab.gnome.org/GNOME/mutter/-/blob/51.0/src/x11/window-props.c#L295)). Tuna reads that property the same way (four CARDINALs set it, another count keeps the previous value, deletion unsets it), so an X11 window that sets it minimizes and restores toward it; ICCCM `WM_CHANGE_STATE` IconicState minimizes as in Mutter. Otherwise, as for every Wayland window in GNOME 51, the window goes to the monitor's leading corner at scale 0; the GTK dash's published icon bounds are used only while the dash is on screen. Full restore stays opaque; reduced-motion and monitor-sized restores show at once, because GNOME eases their fade on a still-hidden actor (lines 1243-1251) and Clutter skips it. Opacity follows Clutter's integer truncation. `scripts/tuna-motion-pairing-proof` compares minimize and restore with a GNOME 51 capture at the same delays (MP-MINIMIZE, MP-INSTANT); `scripts/tuna-x11-icon-geometry-proof` minimizes a GTK3 window on the session's XWayland toward its `_NET_WM_ICON_GEOMETRY` and checks the frame's pixels (X11-*).

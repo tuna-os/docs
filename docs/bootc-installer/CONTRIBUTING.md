@@ -74,8 +74,13 @@ CI gate: `--cov-fail-under=51` (the minimum coverage for unit tests).
 
 ### PR checks versus the weekly branch sweep
 
-`Go Tests` and `Python Tests` check the PR head SHA and its pinned fisherman
-submodule. Push and merge-group runs check the event SHA.
+Every PR check runs on GitHub. Path-filtered checks (the screenshots, the
+cosmic cargo tests, the niri CI, Validate Flatpak manifests, actionlint) use
+the same filter for pull requests as for pushes. The tuna-os cluster
+(Pipelines-as-Code, `.tekton/`) keeps only the non-required pilots of the
+End to end and Flatpak lanes, which run when a maintainer comments
+`/pilot-e2e`, `/pilot-flatpak`, `/pilot-flatpak-frontends` or `/pilot-all`
+on a PR.
 
 `CI Tests` checks `prod` and `dev`, not the PR head. It runs on PRs only when
 `.github/workflows/nightly.yml` changes. The Sunday 06:00 UTC schedule and

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 9
-title: "benchmarks"
+sidebar_position: 12
+title: "Benchmarks: Tuna against GNOME Shell"
 ---
 
 How much memory, CPU time, wakeups and (on real hardware) power Tuna Desktop
@@ -38,6 +38,7 @@ desktops. Phases, in order:
 | `windows` | 10 GTK windows (a header bar and a 60-row list each) opened 1.5 s apart, 5 s shown, closed 1 s apart | ≈ 33 s |
 | `appgrid` | 5 × (Super+A, wheel 4 notches down and up, Page Down ×2, Page Up ×2, Super+A) | ≈ 35 s |
 | `typing` | a maximised GTK text editor; click into it; type a fixed English text at about 12 characters a second | 60 s |
+| `spinner` | one small window whose text spinner changes ten times a second, as a terminal spinner does | 60 s |
 | `idle2` | nothing | 300 s |
 
 Every phase starts from the desktop with the overview closed: GNOME without
@@ -72,11 +73,19 @@ Per phase, in `summary.json`:
 | Desktop CPU-seconds (utime + stime) and context switches | `/proc/PID/stat` and `status`, every second; a process that exits counts up to its last sample |
 | Session memory: PSS of every process of the user | `smaps_rollup` |
 | System: MemAvailable, used memory (MemTotal − MemAvailable), busy CPU-seconds and utilisation, interrupts and context switches per second | `/proc/meminfo`, `/proc/stat` |
+| Per-process and per-thread attribution | CPU time and voluntary switches by desktop process and thread name in idle1, overview and appgrid (`summary.json`); `bench_parity.py` prints Tuna's largest as `TOP` lines |
 | Desktop wakeups per second | voluntary context switches summed over every thread (`/proc/PID/task/*/status`): each voluntary sleep ends in one wakeup. Works on any kernel; GNOME OS has no tracefs hist triggers and no `perf` |
 | powertop wakeups per second, desktop and whole system | `powertop --csv` over the middle of each idle phase where powertop is installed (GNOME OS has it), saved as `powertop-idle*.csv` |
 | Presented frames (page flips) per overview transition and per phase | the kernel's `drm_vblank_event_delivered` tracepoint, read from the tracefs trace buffer: one event per completed page flip on any driver (virtio-gpu included), so GNOME and Tuna are counted the same way and a desktop that renders faster than the display rate shows it (#1542). `None` in `summary.json` where tracefs or the event is unavailable |
 | Start-up | from the logind session's creation (GDM login) to `graphical-session.target` active in the user's manager; also each desktop unit's own time |
 | Power (`--power`, hardware only) | `/sys/class/powercap/intel-rapl:*/energy_uj` (package, core, uncore, psys) and the battery's `power_now` (or `current_now × voltage_now`) and `energy_now`, every second |
+| Package C-states (`--power`): `power_states.package_cstates`, the counts each state gained in the phase, and `deepest_package_cstate`, the deepest one that gained any (0, shown as `none`, when the package entered none) | `/sys/kernel/debug/pmc_core/package_cstate_show`, at the start and end of the phase |
+| Frame buffer compression and panel self refresh (`--power`): `power_states.i915_fbc_status` and `i915_edp_psr_status` | `/sys/kernel/debug/dri/*/`, 5 s into the phase (in `typing` and `spinner`, 5 s after the window is up) and every 30 s after (reading them wakes the GPU); the latest is kept |
+
+A `power_states` value is `unreadable` where debugfs or the file is absent
+(not an Intel GPU, the `xe` driver without these files, or kernel lockdown
+under Secure Boot). The FBC and PSR status is `not sampled` when a phase's load
+ran for less than 5 s.
 
 The **desktop processes** are the ones that make up each desktop, matched by
 executable among the session user's processes:
@@ -85,7 +94,7 @@ executable among the session user's processes:
   `gnome-shell-calendar-server`, `gnome-shell-portal-helper` and the `gjs`
   `org.gnome.Shell.*` services (Notifications, ScreenSaver).
 - **Tuna:** every `tuna-*` process (`tuna-compositor`, `tuna-shell-gtk`,
-  `tuna-shell-host`, `tuna-ibus-bridge`, `tuna-x11-frames`,
+  `tuna-ibus-bridge`, `tuna-x11-frames`,
   `tuna-wallpaper-svg`) except `tuna-session` and `tuna-greeter`, and its
   `Xwayland`.
 
@@ -162,6 +171,91 @@ nothing else on the system; and never reboots. Results go to
 second, `processes.json`, `run.log`), and `~/bench/report.md` aggregates every
 run so far, so running it under Ohio and then under Utah gives the comparison.
 
+### Every release
+
+It is a release checklist step, run by hand on the same laptop with the same
+brightness:
+
+1. Keep the last release's results: `mv ~/bench ~/bench-<last release>`.
+2. `sudo ./himachal-bench.sh --previous ~/bench-<last release>`.
+3. Read *Against the previous release* in `~/bench/report.md`, and post it to
+   [#1518](https://github.com/tuna-os/tuna-desktop/issues/1518).
+
+A `REGRESSION` line means that, between the medians of the two releases, idle
+package or battery watts (`idle1`, `idle2`, `spinner`) rose by more than 10%
+and 0.1 W, or the deepest package C-state of `idle1` or `idle2` became
+shallower; entering no package state at all is the shallowest. The report then
+exits 3; it exits 2 when nothing could be compared.
+
+A phase that did not measure its load is left out of the comparison: the screen
+was blanked, the spinner window was not mapped, or, for battery watts, the run
+started on AC power. `not compared` and `left out` lines name them;
+`himachal-bench.sh` prints them too. Read them before calling a release clean.
+
+**Unattended runs: not recommended for now.** A dedicated laptop would need
+something to recharge it and cut the power again before each run, automatic
+login with nothing else running (a CI runner agent on it would itself wake the
+package), and root for a job started by a public repository. The workload is
+already hands-off once started, so this can be revisited.
+
+## Package sleep (C-states)
+
+[`scripts/tuna-package-sleep`](https://github.com/tuna-os/tuna-desktop/blob/main/scripts/tuna-package-sleep) finds what keeps
+the CPU package out of deep sleep
+([#2923](https://github.com/tuna-os/tuna-desktop/issues/2923)). It is separate
+from the benchmark above: one phase takes under a minute, and it lets the
+screen blank. It waits 8 s, then records over 30 s the residency of each
+package state, RAPL package watts, i915 interrupts per second, AC or battery,
+the USB devices and the powered PCH blocks. A source it cannot read is shown
+as `unreadable`.
+
+Run the phases in this order, on battery, from one directory (results go to
+`./package-sleep/`). Change only what the step names.
+
+1. **Display off, nothing on USB.** Unplug every USB device. In a terminal in
+   the Tuna session, then leave the keyboard and pointer alone for a minute:
+
+   ```sh
+   display() { busctl --user set-property org.gnome.Mutter.DisplayConfig /org/gnome/Mutter/DisplayConfig org.gnome.Mutter.DisplayConfig PowerSaveMode i "$1"; }
+   sudo -v && { display 3; sudo scripts/tuna-package-sleep measure no-usb; display 0; }
+   ```
+
+2. **If C3 or deeper appeared:** plug devices back one at a time, and repeat
+   step 1's last line after each, with a new label (`hub`, `ethernet`,
+   `phone`).
+3. **Otherwise, a text console:** stop the graphical session
+   (`sudo systemctl isolate multi-user.target`), log in on the console, `cd` to
+   the same directory, then (each command blanks the console and turns it back
+   on when the measurement ends):
+
+   ```sh
+   sudo sh -c 'echo 4 > /sys/class/graphics/fb0/blank; scripts/tuna-package-sleep measure console; echo 0 > /sys/class/graphics/fb0/blank'
+   ```
+
+4. **Wi-Fi off**, still on the console:
+
+   ```sh
+   nmcli radio wifi off
+   sudo sh -c 'echo 4 > /sys/class/graphics/fb0/blank; scripts/tuna-package-sleep measure console-wifi-off; echo 0 > /sys/class/graphics/fb0/blank'
+   ```
+
+   Then `nmcli radio wifi on`.
+5. **GNOME 51** on the same laptop. If you stopped the graphical session, start
+   it again first (`sudo systemctl isolate graphical.target`). Under GNOME,
+   repeat the phases that mattered, with labels such as `gnome-no-usb`.
+
+Then print the phases side by side:
+
+```sh
+scripts/tuna-package-sleep compare package-sleep
+```
+
+It names the deepest state each phase reached (at least 1 % of the window) and
+judges each step from one phase to the next, in the order measured. A change
+is called a blocker only when the deepest state differs across it. A step is
+not comparable if the power source changed. Where a step changed more than one
+thing (another desktop, say), pass just the two files to compare.
+
 ## Confounders
 
 Read the numbers with these in mind:
@@ -201,6 +295,12 @@ Read the numbers with these in mind:
 
 ## Results
 
+The runs of 2026-12-25 and earlier compared an animating Tuna with a GNOME
+whose animations were inhibited: GNOME Shell turns them off under software
+rendering, which both VM guests use. A Tuna DRM session now does the same
+unless `TUNA_FORCE_ANIMATIONS=1` is set, which the bench does not set (#1542).
+No run has measured this yet.
+
 ### VM, 2026-12-05
 
 Run [47489491938](https://github.com/tuna-os/tuna-desktop/actions/runs/47489491938)
@@ -231,6 +331,45 @@ phase started with the overview closed.
 
 The full report, with system CPU per phase and wakeups in every phase, is in
 that run's job summary.
+
+### VM, 2026-12-25
+
+Run [51767084603](https://github.com/tuna-os/tuna-desktop/actions/runs/51767084603)
+(artifact `bench-vs-gnome-51767084603`), the same setup as above. Images
+`ghcr.io/projectbluefin/dakota@sha256:bd4383ec1da5…` and
+`ghcr.io/tuna-os/ohio@sha256:10300bc3a55a…`. Median; Tuna is over the 1.5x
+budget of #1542 on all four budgeted figures.
+
+| | Dakota GNOME (default extensions) | Dakota GNOME (no extensions) | Ohio Tuna |
+|---|---|---|---|
+| Desktop CPU-s, idle1 (300 s) | 0.17 | 0.12 | 1.67 |
+| Desktop wakeups/s, idle1 | 1.89 | 1.65 | 25.39 |
+| Desktop CPU-s, overview (50 cycles) | 13.61 | 8.09 | 135.41 |
+| Desktop CPU-s, app grid (5 cycles) | 1.29 | 1.35 | 16.29 |
+| Flips per overview transition | 2 | 2 | 9 |
+
+What the artifact shows about Tuna:
+
+- `tuna-compositor` uses nearly all the overview CPU (about 133 of 135 s,
+  from each phase's cumulative figures in `processes.json`); the shell about
+  2 s. No desktop process restarted.
+- At idle powertop ranks `tuna-ext-tailscale` (2.9/s) and `tuna-ext-valent`
+  (1.4/s) above the compositor and shell (0.4/s each). Their loops polled
+  every 100 ms and 250 ms; both now sleep until there is work.
+- Rendering is llvmpipe (LLVM 22.1.8), and the image enables Blur my Shell,
+  whose panel, dash and overview blur Tuna draws. Whether the blur is what
+  made the overview dearer than on 2026-12-05 is not established.
+- The artifact does not name the tuna-desktop commit in the image.
+- A live blur of a bar or dock samples twice the radius past it, too short an
+  area to be downscaled, and both passes covered all of it. They now cover only
+  what is read, with the same pixels. On a 2-core llvmpipe host a 1920x32 bar
+  at radius 60 fell from about 130 to 30 ms a frame, and a 220x84 dock from 39
+  to 11 ms. Not yet measured on the bench VM.
+- The bar's static blur may not have been in use: the journal reports no
+  `static blur:`. Why is not established.
+- Full runs now repeat Tuna's overview cycles with the shell blur off
+  (`org.tuna.shell.blur enabled`, and Blur my Shell where the user's own
+  extension list has it) and print them as `CONTROL`, outside the budget.
 
 The latest VM results are in the job summary of the most recent
 [bench-vs-gnome run](https://github.com/tuna-os/tuna-desktop/actions/workflows/bench-vs-gnome.yml);

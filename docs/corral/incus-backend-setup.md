@@ -1,6 +1,6 @@
 ---
-sidebar_position: 15
-title: "incus backend setup"
+sidebar_position: 16
+title: "Incus backend setup"
 ---
 
 > Related: [libvirt setup](https://github.com/tuna-os/corral/blob/main/docs/libvirt-backend-setup.md),

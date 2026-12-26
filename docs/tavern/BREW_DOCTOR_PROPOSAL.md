@@ -1,6 +1,6 @@
 ---
 sidebar_position: 7
-title: "BREW DOCTOR PROPOSAL"
+title: "Brew Doctor Implementation Proposal"
 ---
 
 This document gives the design and the plan for the **Brew Doctor** feature
@@ -148,9 +148,10 @@ stays as text. It does not run.
 
 ### Report Export
 
-- Add an **Export Report** action. It saves the diagnostic summary and the
-  raw output to a local text file.
-- Remove private local paths, or ask the user to confirm before the save.
+- **Done (#442)**: The **Export Report** action saves the diagnostic summary
+  and the raw output to a local text file.
+- The raw output in the file is the same as the raw view. Tavern does not remove
+  private local paths. It tells the user this and asks to confirm before the save.
 
 ### Task Panel
 

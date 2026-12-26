@@ -1,6 +1,6 @@
 ---
-sidebar_position: 62
-title: "walkthrough template"
+sidebar_position: 77
+title: "Tuna Desktop walkthrough"
 ---
 
 What the desktop looks like in action. Each feature below has a short clip

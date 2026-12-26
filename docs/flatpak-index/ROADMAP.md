@@ -3,15 +3,15 @@ sidebar_position: 3
 title: "Roadmap"
 ---
 
-**Last updated**: 2026-12-03 | **Status**: Active
+**Last updated**: 2026-12-20 | **Status**: Retired
 
 This roadmap turns the TunaOS Flatpak remote into a single, reviewable
 distribution service. It covers index ownership and publication; application
 features and packaging roadmaps remain in their respective repositories.
 
-> **Actively maintained.** The ownership decision in #171 names `tuna-os/docs`
-> as the production catalog owner. This repository supplies index tooling and
-> checks; it no longer keeps a reference snapshot.
+> **Retired.** The remote is frozen and stays online for existing installs.
+> New apps go to [FlatPark](https://dl.flatpark.org/flatpark.flatpakrepo). This
+> repository only keeps tooling and checks for the frozen index.
 
 ## Current state
 
@@ -26,6 +26,8 @@ retired. Metadata checks in this repository validate the live served catalog at
 `https://tunaos.org/flatpak/index/static`.
 
 ## Near term: decide and make drift visible
+
+> **Superseded by the retirement (#293).** The open items below will not be done.
 
 Target: one planning cycle.
 
@@ -46,6 +48,8 @@ named in both repositories, and drift is measured from the user-facing endpoint.
 
 ## Mid term: consolidate publication
 
+> **Superseded by the retirement (#293).** The open items below will not be done.
+
 Target: the cycle after the ownership decision.
 
 - Route index changes through one reviewed publisher contract rather than
@@ -64,6 +68,8 @@ Exit gate: one repository owns production, one automation path publishes it,
 and non-authoritative copies cannot be mistaken for the live remote.
 
 ## Long term: operate the remote as a product
+
+> **Superseded by the retirement (#293).** The open items below will not be done.
 
 - Publish availability and freshness history against the defined SLO.
 - Review catalog health and unsupported architectures each release cycle.

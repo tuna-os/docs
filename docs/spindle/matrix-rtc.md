@@ -1,6 +1,6 @@
 ---
-sidebar_position: 16
-title: "matrix rtc"
+sidebar_position: 19
+title: "MatrixRTC: deploying calls end to end"
 ---
 
 What a call needs from a deployment, in the order a client asks for it,

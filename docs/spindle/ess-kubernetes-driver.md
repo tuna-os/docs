@@ -1,6 +1,6 @@
 ---
-sidebar_position: 13
-title: "ess kubernetes driver"
+sidebar_position: 15
+title: "ESS/Kubernetes operation driver"
 ---
 
 `scripts/ess-kubernetes-driver.py` is the deployment driver for the

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 14
-title: "lifecycle"
+sidebar_position: 17
+title: "Running a Spindle over time"
 ---
 
 The commands an operator uses between installing a server and retiring one:
@@ -402,6 +402,20 @@ offline, like the other commands here. For a live server, use
 `{"ttl": "2h"}`). It records the link in the audit log without the token.
 Users can also recover on their own with the recovery codes of the
 account pages. See [delegated-auth.md](https://github.com/tuna-os/spindle/blob/main/docs/delegated-auth.md).
+
+## Linking an account to an upstream identity
+
+```
+spindle link-identity <config> <localpart> <provider> <subject>
+spindle unlink-identity <config> <localpart> <provider> <subject>
+spindle list-identities <config> <localpart>
+```
+
+These commands link an account to its identity at an
+`[[auth.upstream_oidc]]` provider. **Stop the server first.** The store
+has one user at a time, so a command fails while the server runs. For a
+live server, use `external_ids` in the admin API. See
+[delegated-auth.md](https://github.com/tuna-os/spindle/blob/main/docs/delegated-auth.md#adding-a-provider-to-a-server-with-accounts).
 
 ## A full disk
 

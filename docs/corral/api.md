@@ -1,6 +1,6 @@
 ---
 sidebar_position: 6
-title: "api"
+title: "Corral API Reference"
 ---
 
 > Full project docs: [README.md](https://github.com/tuna-os/corral/blob/main/README.md), [SPEC.md](https://github.com/tuna-os/corral/blob/main/SPEC.md),
@@ -76,7 +76,7 @@ Create a VM.
 | `image` | string | source | catalog entry name (see `/api/images`) |
 | `import` | string | source | qcow2/raw URL (CDI import) |
 | `iso` | string | source | ISO URL (CDI import) |
-| `bootc` | string | source | bootc image URI (needs bootc plugin) |
+| `bootc` | string | source | bootc image URI or bootc catalog name (needs bootc plugin) |
 | `pvc` | string | source | existing PVC name |
 | `sshKey` | string | bootc only | SSH public key baked into the disk |
 | `node` | string | no | schedule on a specific node |
@@ -242,6 +242,69 @@ NetworkAttachmentDefinition in the VM's namespace.
 
 ---
 
+## Hardware of local VMs
+
+For a desktop app that starts its own `corral web`. The app sets
+`CORRAL_DESKTOP=1`; every other server answers 404. All of these routes need
+an admin, because they give the computer's folders and USB devices to a guest.
+With `CORRAL_DESKTOP=1` the server also ends when its standard input closes.
+
+| Route | Does |
+|-------|------|
+| `GET /api/local/usb` | The USB devices of this computer: `vendor`, `product`, `name`. |
+| `GET /api/local/vms/{name}/hardware` | Processors, memory, disc, sound, microphone (off by default), clipboard, printers (off by default), shared folders, ports and USB devices, with `running`, `paused`, and `pending` when a change waits for the next start. |
+| `PUT /api/local/vms/{name}/hardware` | Changes them. Send what GET gave. |
+| `POST /api/local/vms/{name}/usb` | Gives a device to the VM, now and at each start: `{"vendor": 1921, "product": 21891, "name": "Stick"}`. |
+| `DELETE /api/local/vms/{name}/usb/{id}` | Takes it back. `id` is vendor and product, 8 hexadecimal digits. |
+| `POST /api/local/vms/{name}/disk` | Enlarges the disk: `{"size": "40G"}`. |
+| `POST /api/local/vms/{name}/power/{action}` | `pause`, `resume`, `shutdown` (asks the guest) or `reset`. |
+| `POST /api/local/vms/{name}/clone` | Copies a VM that is off: `{"newName": "copy"}`. |
+| `GET /api/local/vms/{name}/stats` | Counters of the QEMU process: `cpuMillis`, `memoryBytes`, `readBytes`, `writeBytes`. `agent` is true when the guest's agent answers. |
+| `GET /api/local/vms/{name}/display` | `{"socket": "…/qmp.sock"}`: where a program on this computer gets [QEMU's D-Bus display](https://www.qemu.org/docs/master/interop/dbus-display.html) of a running VM, with `add_client` and the protocol `@dbus-display`. 404 if its QEMU has only VNC. |
+| `GET /api/local/vms/{name}/screenshot` | The display, as a PNG. |
+| `POST /api/local/vms/{name}/rename` | Gives a VM that is off another name: `{"newName": "desk"}`. |
+| `GET /api/local/vms/{name}/clipboard` | What was copied in the guest: `{"text": "…"}` or `{"png": "base64"}`. Needs the clipboard setting and `spice-vdagent` in the guest. |
+| `PUT /api/local/vms/{name}/clipboard` | Puts the same into the guest. |
+| `POST /api/local/vms/{name}/files?name=a.txt` | Puts the body into the guest as a file, normally in Downloads. |
+| `GET /api/local/vms/{name}/logs` | The ends of the logs: `qemu` and `serial`. |
+
+---
+
+## USB devices for KubeVirt VMs
+
+See [USB devices](https://github.com/tuna-os/corral/blob/main/docs/usb.md). The device is on the client's computer.
+
+### `GET /api/vms/{ns}/{name}/usb`
+
+**Response**: `{"enabled": true, "ready": true, "running": true, "allowed": true}`.
+`enabled` is the setting of the VM, `ready` says that the running VM has the
+ports, and `allowed` says that this server has `CORRAL_USB=1`.
+
+### `PUT /api/vms/{ns}/{name}/usb`
+
+Gives the VM ports for USB devices at its next start, or takes them away. Body:
+`{"enabled": true}`. Answers 403 without `CORRAL_USB=1`.
+
+### `GET /api/usb/{ns}/{name}` (WebSocket)
+
+Passes one USB device on. It needs `CORRAL_USB=1` and the right to open the
+VM's console. The server first sends one line of JSON, `{}` or
+`{"error": "…"}`. After that line, both sides speak the usbredir protocol in
+binary messages.
+
+### On the desktop app's own server
+
+These routes exist with `CORRAL_DESKTOP=1` only, as in
+[Hardware of local VMs](#hardware-of-local-vms).
+
+| Route | Does |
+|-------|------|
+| `POST /api/local/usb/remote` | Gives a device of this computer to a VM on another Corral server: `{"server": "https://lab", "token": "…", "namespace": "vms", "name": "desk", "context": "", "device": {"vendor": 1921, "product": 21891, "name": "Stick"}}`. |
+| `GET /api/local/usb/remote` | The devices that VMs elsewhere have: `id`, the same fields without the token, `active`, and `error` if it ended by itself. |
+| `DELETE /api/local/usb/remote/{id}` | Takes one back. |
+
+---
+
 ## Snapshots
 
 ### `GET /api/vms/{ns}/{name}/snapshots`
@@ -308,6 +371,36 @@ The built-in catalog of OS images — curated, ready-to-boot containerdisks.
 ```
 
 The response then adds the user-defined custom sources, each with the flag `"custom": true`.
+
+`GET /api/images?type=bootc` gives the bootc catalog instead: the base images of
+Fedora and CentOS, then the images of [bootables.org](https://bootables.org).
+A field that says nothing is left out, such as `desktop` for a server image.
+
+```json
+[
+  {
+    "name": "projectbluefin-dakota-nvidia",
+    "description": "Bluefin (NVIDIA) — …",
+    "image": "ghcr.io/projectbluefin/dakota-nvidia:stable",
+    "source": "github.com/projectbluefin/dakota",
+    "publisher": "Project Bluefin",
+    "logo": "gnome",
+    "desktop": "GNOME",
+    "base": "GNOME OS",
+    "architectures": ["amd64"],
+    "page": "https://bootables.org/image.html?id=dakota-nvidia",
+    "signer": {"issuer": "https://token.actions.githubusercontent.com", "identity": "^https://github\\.com/…$"},
+    "experimental": true,
+    "madeFor": "NVIDIA GPUs"
+  }
+]
+```
+
+- `madeFor`: hardware that a VM does not have. `stale` (`true`): no build for months.
+- `signer` has `issuer` and `identity` (a regular expression), or `key` (a URL)
+  and `keySha256`. It is information only: Corral does not check the signature
+  of an image.
+- Images that suit a VM less come last.
 
 ### `GET /api/sources`
 
@@ -382,12 +475,15 @@ takes the caller only from the identity headers. See
 
 | Route | Result |
 |---|---|
-| `GET /api/vdi/pools` | Served pools: `id`, `kind`, `namespace`, `name`, `mode`, `members`, `claimed`, `free`. |
-| `POST /api/vdi/pools/{kind}/{ns}/{pool}/claim` | The caller's desktop (below). 409 when no member is free. |
+| `GET /api/vdi/pools` | The pools that the caller [may use](https://github.com/tuna-os/corral/blob/main/docs/vdi.md#who-may-use-a-pool): `id`, `kind`, `namespace`, `name`, `mode`, `members`, `claimed`, `free`, and `home`: the size of the [home disk](https://github.com/tuna-os/corral/blob/main/docs/vdi.md#home-disks) that each person gets, if the pool has them. `accounts` is true if its desktops [sign their person in](https://github.com/tuna-os/corral/blob/main/docs/vdi.md#accounts). `open` is true if everybody who signs in may use the pool. Admins see all pools, with `allow`, the logins and groups of the pool, and `accessError`, if the settings cannot be read. A pool that [follows the demand](https://github.com/tuna-os/corral/blob/main/docs/vdi.md#a-pool-that-follows-the-demand) has `scale`: `min`, `max`, `ready` (how many it keeps free), the counts `inUse`, `free` and `making`, and `canGrow`. If the last try to make a desktop failed, `failing` is true and `nextTry` is the time of the next. `reason` is for admins only. |
+| `POST /api/vdi/pools/{kind}/{ns}/{pool}/claim` | The caller's desktop (below). 409 when no member is free, when the caller's home disk is on another desktop, or when the pool has accounts or `allow` and the server has no `CORRAL_ADMINS`. 404 for a pool that the caller may not use, as for one that does not exist. While the pool makes a desktop for the caller, the 409 has `"making": true`: claim again after `retryAfter` seconds (also in `Retry-After`) until it answers 200. |
 | `GET /api/vdi/desktops[?all=1]` | The caller's desktops; `all=1` lists every user's (admin only). |
 | `GET /api/vdi/desktops/{kind}/{ns}/{member}` | One desktop (holder or admin). |
 | `POST /api/vdi/desktops/{kind}/{ns}/{member}/start` | Starts it (holder or admin). |
+| `POST /api/vdi/desktops/{kind}/{ns}/{member}/update` | The owner agrees that the update in `updateReady` restarts the desktop now (holder or admin). 409 when no update waits. If the update does not wait forever, the desktop has `updateBy`, and `updateIn` in seconds: from then on it restarts without a yes. |
 | `POST /api/vdi/desktops/{kind}/{ns}/{member}/release` | 202 `{"task": "...", "desktop": "..."}`; poll `GET /api/tasks/{id}`. |
+| `GET /api/vdi/desktops/{kind}/{ns}/{member}/idle` | When the consoles close because nobody uses the desktop: `after` (the idle time of the pool), `noticeIn`, `closesIn` during the notice, `closed` after it, `grace` and `released`. `updateIn` is there if the desktop restarts for an update after that time. Times are seconds. The browser and both apps ask it. `{"desktop": false, …}` for a guest that is no claimed desktop. |
+| `POST /api/vdi/desktops/{kind}/{ns}/{member}/idle` | Somebody is there: cancels the notice (holder or admin). |
 | `GET /api/vdi/desktops/{kind}/{ns}/{member}/connect` | The console to open (holder or admin), below. 409 for a stopped desktop or an expired claim. |
 
 A desktop:
@@ -400,15 +496,27 @@ A desktop:
 ```
 
 `startError` is set when the claim succeeded and the start failed.
-`claimExpired` is set when the Lease expired. The session fields come from
+`waiting` is true when the desktop was started and fits on no node
+([docs/vdi-nodes.md](https://github.com/tuna-os/corral/blob/main/docs/vdi-nodes.md)). Then the two routes that read desktops also give an
+admin the scheduler's message in `waitReason`.
+`claimExpired` is set when the Lease expired. `home` is true when the owner's
+files are on a home disk, which the next desktop has too. `accessError` is set when the
+pool does not let the owner in any more: they can only release the desktop. The session fields come from
 the reclaim policy (#228): `connected` (the user has a console open), `disconnectedAt`,
-and `reclaimAt` with `reclaimReason` (`disconnect-grace` or `max-duration`). Status codes: 401 without an
-identity, 403 for another user's desktop or a peer service identity, 404 for
-an unknown or unclaimed desktop.
+and `reclaimAt` with `reclaimReason` (`disconnect-grace` or `max-duration`) and
+`reclaimAction`: `stop` for a desktop that keeps its files and stays with its
+owner, `release` for an ephemeral one. `stoppedAt` is there after such a stop,
+until the desktop starts again. `updating` is true while
+[another program updates it](https://github.com/tuna-os/corral/blob/main/docs/vdi.md#updates-that-wait-for-people); a start and a console then answer 409. While a console is open, `lastInputAt` is when a
+key or the mouse was last used, or `inputUnknown` is true. The latter is normal for
+a desktop that is open in an app over RDP (see [idle time](https://github.com/tuna-os/corral/blob/main/docs/vdi.md#idle-time)). Status codes: 401 without an
+identity, 403 for another user's desktop, a peer service identity, or a desktop whose
+pool does not let its holder in any more, 404 for an unknown or unclaimed desktop.
 
 A connect target names the protocol (`rdp`, `vnc`, or `terminal`) and the
 console route to open. `direct` is the guest address that answered the RDP
-probe. `fallbacks` are the other protocols in order, and `skipped` says why a
+probe. `integrated` says that `rdp` is Corral's own display, which asks for no
+sign-in and takes the place of VNC. `fallbacks` are the other protocols in order, and `skipped` says why a
 protocol is missing:
 
 ```json
@@ -420,7 +528,8 @@ protocol is missing:
 ```
 
 When the broker is on, the console websockets (`/api/vnc`, `/api/tty`,
-`/api/rdp`) of a claimed desktop accept only its holder and admins.
+`/api/rdp`) and the routes for files, folders and USB devices of a claimed desktop
+accept only its holder and admins, and the holder only while the pool lets them in.
 
 ---
 
@@ -429,7 +538,8 @@ When the broker is on, the console websockets (`/api/vnc`, `/api/tty`,
 ### `GET /api/vms/{ns}/{name}/guestinfo`
 
 Guest-agent info (OS, hostname, users, filesystems). Returns `503` if the
-agent isn't reachable.
+agent isn't reachable. For a VDI desktop with [accounts](https://github.com/tuna-os/corral/blob/main/docs/vdi.md#accounts), only its
+holder and the admins get all of it. Others get `os.os` and `os.guestAgentVersion`.
 
 ### `GET /api/vms/{ns}/{name}/events`
 
@@ -484,6 +594,9 @@ ingress headers; `CORRAL_ADMINS` controls admin (see
 [ADR-0003](https://github.com/tuna-os/corral/blob/main/docs/adr/0003-identity-source.md)).
 
 **Response**: `{"login": "alice@github", "name": "Alice", "admin": true, "enforced": false}`
+
+`groups` lists the groups of an OIDC sign-in. It is there only if the caller has
+some (see [Groups](https://github.com/tuna-os/corral/blob/main/docs/deployment-modes.md#groups)).
 
 When an allowlist exists, the server rejects requests that change state
 (non-GET) from non-admins with `403`.
@@ -613,6 +726,64 @@ the browser.
 Upgrade to WebSocket → bridges `virtctl console`. Use with xterm.js in the
 browser.
 
+### `GET /api/folder/{ns}/{name}` (WebSocket)
+
+The way for a folder of the client's computer into a running KubeVirt VM with
+Corral's [integrated display](https://github.com/tuna-os/corral/blob/main/display/README.md#a-shared-folder). The client is
+the file server. The checks are those of the consoles, somebody must have allowed
+it for the VM (`corral display on --folder`), and no
+[rule](https://github.com/tuna-os/corral/blob/main/docs/vdi.md#rules-for-the-clipboard-files-and-devices) of its desktop pool may turn it off (`403`). `?context=<name>` selects the cluster.
+
+The server first sends one line: `{}` when it reached the VM, or `{"error": "…"}`.
+After that line, both sides speak the protocol of `spice-webdavd` in binary messages:
+the number of a connection (8 bytes), a length (2 bytes), both little-endian, and
+that many bytes of HTTP.
+
+A VM that takes a folder has `"displayFolder": true` in `/api/vms`.
+
+### `GET /api/printer/{ns}/{name}` (WebSocket)
+
+The same for a printer, with a permission of its own (`corral display on --printer`).
+The HTTP is IPP, and the client answers as the printer. The guest's port is the same as
+for a folder, so a VM takes one of them at a time.
+
+The desktop app asks its own server to share, because the folder is there. These
+routes exist only for the app:
+
+| Route | |
+|---|---|
+| `POST /api/local/folders/remote` | Shares a folder of this computer with a VM on another Corral server: `{"server": "https://lab", "token": "…", "namespace": "vms", "name": "desk", "context": "", "folder": "/home/me/report", "write": false}`. |
+| `GET /api/local/folders/remote` | The folders that VMs elsewhere can open: `id`, the same fields without the token, `active`, and `error` if it ended by itself. |
+| `DELETE /api/local/folders/remote/{id}` | Ends one. |
+
+### `GET /api/vms/{ns}/{name}/rules`
+
+What the [rules](https://github.com/tuna-os/corral/blob/main/docs/vdi.md#rules-for-the-clipboard-files-and-devices) of the VM's
+desktop pool turn off: `{"off": ["clipboard", "usb"]}`. The list is empty for a VM
+without rules. `/api/vms` has the same list as `rulesOff`, and leaves out what is
+off: `displayFiles`, `displayFolder`, and `capabilities.rdp` for a VM without the
+integrated display.
+
+### `POST /api/files/{ns}/{name}?name=<file>`
+
+Puts a file into the guest of a running KubeVirt VM that has Corral's
+[integrated display](https://github.com/tuna-os/corral/blob/main/display/README.md). The body is the file. The guest
+agent saves it, normally in the Downloads folder. `?context=<name>` selects the
+cluster. A VM that takes files has `"displayFiles": true` in `/api/vms`.
+
+The checks are those of the consoles: an admin, or the holder of a claimed
+desktop.
+
+**Response**: `{"status": "ok"}`, after the guest has the whole file.
+
+- `400`: there is no name, or the VM is on another Corral.
+- `403`: the caller may not open the console, or nobody allowed files for the
+  VM (`corral display on --files`), or a rule of its pool turns them off.
+- `409`: the VM runs without the display, or the guest has no agent.
+- `411`: the request does not say how large the file is.
+- `413`: the file is larger than 4 GiB.
+- `502`: the file did not arrive. The message says why.
+
 ### `GET /console/{ns}/{name}`
 
 An HTML page that shows only the VNC console of one VM. Scripts and browser automation use it. The page connects through `/api/vnc/{ns}/{name}`, so the same origin, identity, and VDI checks apply.
@@ -697,6 +868,10 @@ keeps it unless `deleteSource` is set.
 | Method | Route | Notes |
 |---|---|---|
 | `GET` | `/metrics` | Prometheus text exposition. Requires `corral web --metrics` |
+
+With `CORRAL_AUTH_REQUIRED=1` the endpoint needs a login. Set
+`CORRAL_METRICS_TOKEN` and let the scraper send it as `Authorization: Bearer`.
+The token opens `/metrics` only.
 
 Served from a cached snapshot refreshed on a background timer, so a scrape never
 fans out to the backends. Corral publishes `corral_collection_age_seconds` for that

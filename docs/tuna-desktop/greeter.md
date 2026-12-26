@@ -1,6 +1,6 @@
 ---
-sidebar_position: 22
-title: "greeter"
+sidebar_position: 31
+title: "Tuna greeter: the login screen on GDM's daemon"
 ---
 
 Owner decision 2026-11-16 ([ADR 0008](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0008-v1-beta-track-and-release-scope.md)
@@ -105,19 +105,35 @@ After=gnome-session-manager.target
 Requisite=gnome-session-initialized.target
 PartOf=gnome-session-initialized.target
 Before=gnome-session-initialized.target
+AssertEnvironment=XDG_SESSION_TYPE=wayland
+AssertEnvironment=RUNNING_UNDER_GDM=true
 
 [Service]
 Slice=session.slice
-Type=notify
+Type=simple
 ExecStart=/usr/bin/tuna-compositor --greeter
 ExecStopPost=-systemctl --user unset-environment WAYLAND_DISPLAY DISPLAY
 Restart=no
 TimeoutStopSec=5
+OOMScoreAdjust=-1000
 ```
 
-`Type=notify`: in greeter mode the compositor sends `READY=1` to
-`NOTIFY_SOCKET` once, when the greeter's layer first maps (`G-GREETER-READY`),
-so the settings daemon plugins start after the login screen is up.
+`AssertEnvironment=RUNNING_UNDER_GDM=true` keeps the greeter out of user
+sessions (for instance, if GDM falls back to `gnome-login` when an
+account's saved desktop was removed and `FallbackSession` was not set).
+GDM sets that variable only for its greeter and initial-setup sessions.
+A failed assertion does not trigger the service's own `OnFailure=`;
+instead, the drop-in `share/greeter/gnome-login.session.conf` makes
+`gnome-session@gnome-login.target` `Requires=tuna-greeter.service`, so
+the failure propagates to the target, whose
+`OnFailure=gnome-session-shutdown.target` ends the mistaken session at
+once. GDM does not retry the automatic login, and the user lands on the
+real greeter. `tuna-initial-setup.service` carries the same
+`AssertEnvironment` guards. `tuna-compositor --greeter` writes
+`READY=1` to `NOTIFY_SOCKET` once, when the greeter's layer first maps
+(`G-GREETER-READY`), but the unit is `Type=simple`, so systemd does not
+wait for it: units ordered after the greeter start once it is launched,
+not once the login screen is up.
 
 ### GNOME Initial Setup (#1430, #1442)
 
@@ -192,12 +208,15 @@ compositor does not end the session, and does not cover gnome-initial-setup
 with its "shell absent" overlay. At the login screen, an exhausted greeter
 still ends the session so that GDM restarts it.
 
-Deviation: GNOME's `initial-setup` mode keeps the shell's on-screen keyboard
-(`keyboard.js` `KeyboardManager`), which types into gnome-initial-setup.
-The panel's Screen Keyboard toggle sets `screen-keyboard-enabled`, but no
-keyboard shows yet. The session keyboard is the user shell's
-(`crates/shell-gtk/src/osk.rs`). The login screen's keyboard types only into
-its own prompt.
+GNOME's `initial-setup` mode keeps the shell's on-screen keyboard
+(`keyboard.js` `KeyboardManager`), which types into gnome-initial-setup
+(#1503). The panel does the same with the shell's session keyboard
+(`tuna_osk::session::SessionKeyboard`): `screen-keyboard-enabled` (the
+menu's Screen Keyboard) or touch-mode auto-show enables it, it opens on
+the compositor's input-method focus (`OnScreenKeyboard`), and its keys
+type into gnome-initial-setup's fields, password fields included, through
+the compositor (`OskInput`), as a layer surface that never takes the
+keyboard. The login screen's keyboard types only into its own prompt.
 
 Other greeters: no other greeter in the wild uses GDM's greeter API (LightDM
 and greetd greeters speak their own daemons); GDM's only other client of
@@ -321,7 +340,10 @@ moved to `userVerifier.js` and the auth services):
   greeter draws GNOME's prompts locally and answers with a CustomJSON
   `Reply` (`{"authSelection": {"status": "Ok", "<id>": {…}}}`): password
   (`{"password"}`), smartcard certificates (one: its PIN; several: "Select
-  Identity" then the PIN; none: "Insert Smartcard"), passkey (insert-key
+  Identity" then the PIN; none: "Insert Smartcard"; one with `usesKeypad`,
+  which SSSD sends since 2.13.3 and gnome-shell reads after 51: its
+  instruction alone, and the reply at once, as the reader takes the PIN),
+  passkey (insert-key
   instruction, PIN with the attempts warning, touch instruction) and web
   login: the `initPrompt` button ("Log In"), then `webLogin.js`'s dialog
   (link prompt, a 150 px QR code of the URL, the URL without its scheme,
@@ -334,7 +356,11 @@ moved to `userVerifier.js` and the auth services):
   restarts the passkey prompt when a FIDO2 token is plugged in or out
   (`fido2TokenManager.js`, udev `hidraw` with `ID_FIDO_TOKEN`); the greeter
   does not watch udev yet, so after the insert-key instruction the user
-  goes Back and chooses again.
+  goes Back and chooses again. A denied answer begins `gdm-switchable-auth`
+  again with the same mechanism. `sssd_golden.rs` runs the requests SSSD and
+  tuna-idbroker send (tuna-os/tuna-auth's golden files,
+  `crates/greeter/tests/fixtures/authselection/`) through the prompt and
+  compares its replies with the ones they accept.
 - **Expired SSSD password.** SSSD reports expiry only as PAM text: with
   the password mechanism selected, `Info` "Password expired. Change your
   password now." shows and the following `SecretInfoQuery`s ("New
@@ -435,9 +461,14 @@ moved to `userVerifier.js` and the auth services):
   signals of a peer-to-peer channel), `channel.rs` (the greeter's channel
   and per-begin re-authentication channels, calls in order),
   `conversation.rs` (`ShellUserVerifier` and the auth services as the
-  machine's `Host`: mechanisms, SSSD's JSON, ChoiceList), `auth_ui.rs`
-  (choice list, button, web login dialog with QR code), `timed_login.rs`,
-  `conflict.rs`, `logind.rs`, `smartcard.rs` (gsd-smartcard tokens),
+  machine's `Host`: mechanisms, SSSD's JSON, ChoiceList; the JSON itself is
+  parsed and answered by `crates/gdm/src/sssd.rs`, shared with the lock
+  screen), `auth_ui.rs` (the choice list and web login's button and dialog
+  with QR code, `choice_list.rs` and `web_login.rs` of `crates/auth-prompt`,
+  shared with the lock screen),
+  `timed_login.rs`,
+  `conflict.rs`, `logind.rs`, `smartcard.rs` (gsd-smartcard tokens; in
+  `crates/auth-prompt`, shared with the lock screen),
   `accounts.rs` (AccountsService list), `sessions.rs` (libgdm's session
   enumeration), `main.rs` (layer-shell window, pages, Login Options). The
   chrome around the prompt (`chrome.rs`): `input.rs` (input settings and
@@ -452,10 +483,12 @@ moved to `userVerifier.js` and the auth services):
 - The AuthPrompt machine gained GNOME's non-entry steps (`Ask`: choice
   list, button, web login, answered through the same query sequence),
   `cancel_requested`, soft `restart`, and the entry area's visibility
-  (`clear()` hides it until a question); the lock screen ignores them.
+  (`clear()` hides it until a question); of these the lock screen uses
+  the choice list, the button and web login.
 - `crates/osk` (`tuna-osk`): GNOME's on-screen keyboard, shared with the
   shell; the login screen uses its `PromptKeyboard`, which edits only the
-  prompt. `tuna_shell_control::gsettings` (feature `gio`) and
+  prompt, and GNOME Initial Setup's panel its `SessionKeyboard`, the
+  shell's keyboard that types through the compositor. `tuna_shell_control::gsettings` (feature `gio`) and
   `tuna_magnifier::gsettings` (feature `gio`) read GNOME's input and
   magnifier settings for both the shell and the greeter.
 
@@ -514,10 +547,31 @@ What the greeter itself reads, on the system bus unless noted:
   login screen; Large Text → `text-scaling-factor` 1.25 and the greeter's
   `gtk-xft-dpi`; High Contrast → the greeter's high-contrast style; Visual
   Alerts and the keyboard aids → the compositor (`SetInputSettings`).
+- **Menu motion:** every menu, and the on-screen keyboard's popups, opens
+  as GNOME's BoxPointer (`boxpointer.js`): it fades in, rises 6 px away from
+  its arrow and grows from 96% over 150 ms, following `enable-animations`
+  and `reduced-motion` live (`tuna_osk::boxpointer`, shared with the
+  shell's menus). The menus also close as GNOME's (`BoxPointer.close`): GTK
+  closes them at once, for focus and the accessible tree, and the
+  compositor draws the last frame fading out, moving 6 px back toward the
+  button and shrinking to 96% over 150 ms, under the same settings
+  (`crates/compositor/src/menu_close.rs`). The extended-key popups of the
+  login screen's on-screen keyboard close the same way, dropping toward
+  their key, as GNOME's and the shell's session keyboard's do. Another menu
+  taking over never makes that close fade-only (Reduced Motion still does).
+  The prompt keyboard has no language menu.
 - **Banner and logo** follow `org.gnome.login-screen` live: the banner
   shows `banner-message-text`, or with `banner-message-source` `file` the
   contents of `banner-message-path` (re-read when it changes); the logo is
   `logo` at its natural size at the bottom centre.
+- **Accessible bounds:** the bottom button group is spaced by a 32px
+  margin, not GNOME's padding. GTK 4.22 leaves a parent's CSS padding out
+  of the accessible bounds of its children (`gtk_widget_accessible_get_bounds`
+  is the widget's bounds in its parent, and AT-SPI adds these up), so screen
+  readers and pointer tools would look 32px up and left of the buttons
+  (G-GREETER-A11Y-MENU checks the reported right edge). The panel, user
+  list, menus, end-session dialog and prompt entry are spaced the same way
+  (GREETER-BOUNDS, [accessible bounds](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing/accessible-bounds.md)).
 - **Strings** are gnome-shell's msgids through gettext in gnome-shell's
   own domain (`i18n.rs`), so GNOME's catalogs translate them; the catalog
   dir is the first `XDG_DATA_DIRS` entry with a `gnome-shell.mo`.
@@ -599,7 +653,7 @@ and the compositor's state; `A-1-user-list.png`, `C-1-prompt.png`,
 `P-2-pin.png`, `P-3-touch.png`, `S-1-identity.png`, `X-2-new.png`,
 `J-1-policy.png`, `K-1-timed.png` and `L-1-prompt-timed.png` for the flows.
 Gates: `G-GREETER-READY`, `-USER-LIST`, `-NO-SHELL`, `-SERVICES`, `-IDLE-SHIELD`, `-LOGO`,
-`-INPUT-SOURCE`, `-A11Y-MENU`, `-LARGE-TEXT`, `-OSK`, `-POWER`,
+`-INPUT-SOURCE`, `-A11Y-MENU`, `-MENU-MOTION`, `-LARGE-TEXT`, `-OSK`, `-POWER`,
 `-NOT-LISTED`, `-GIVE-UP`, `-SESSION`, `-WRONG-PASSWORD`, `-PASSWORD`,
 `-START`, `-MULTISTEP`, `-SWITCH-RETURN`, `-CONFLICT`,
 `-CONFLICT-TIMEOUT`, `-SMARTCARD`, `-CHOICE-LIST`, `-WEB-LOGIN`,
@@ -639,6 +693,11 @@ and Super+L do nothing. G-INITIAL-SETUP-PANEL checks the panel's position,
 the maximized window below it, its three buttons in GNOME's order, and the
 indicator's visibility rule. G-INITIAL-SETUP-A11Y toggles each effect through
 AT-SPI and presses Super+Alt+S with the window focused.
+G-INITIAL-SETUP-OSK (#1503) clicks into a GTK 4 entry with Screen Keyboard
+off (no keyboard), turns Screen Keyboard on from the menu, clicks into the
+entry again and checks the session keyboard (`tuna-osk`) opens across the
+bottom without taking the focus, that its keys type into the entry and
+into a `GtkPasswordEntry`, and that turning the key off closes it.
 
 G-INITIAL-SETUP-NO-LAUNCH opens every menu and presses Alt+F2, Super+A,
 Super+S, Super+V, Ctrl+Alt+T and Super+Return. After that, no
@@ -680,7 +739,13 @@ Super+Alt+S then stops it and starts it again.
   own limits apply; text consoles remain).
 - GDM channel closed: the greeter asks for a new channel at once, then
   every second until it gets one; the begin owed a result is denied and the
-  prompt begins again on the new channel (`G-GREETER-RECONNECT`).
+  prompt begins again on the new channel (`G-GREETER-RECONNECT`). If
+  `OpenSession` fails with `AccessDenied` (a non-greeter session), the
+  greeter exits non-zero at once without retrying (`G-GREETER-ACCESS-DENIED`).
+- Unoffered default session: if `DefaultSessionNameChanged` names a
+  session not offered in Login Options (e.g. a removed desktop or
+  `gnome-greeter`), the greeter selects `tuna` (or the sole offered session)
+  via `SelectSession` (`G-GREETER-FALLBACK-SESSION`).
 - Login: `VerificationComplete` → `SessionOpened` →
   `StartSessionWhenReady`; GDM starts the user session and stops the greeter
   session (SIGTERM to its process group).
@@ -694,9 +759,9 @@ Super+Alt+S then stops it and starts it again.
 | Wrong password: GDM's problem shown, retry, `allowed-failures` back to the list | yes | yes | G-GREETER-WRONG-PASSWORD, G-GREETER-GIVE-UP, G-GREETER-POLICY; cargo: `a_host_done_trying_gives_up_once_the_problem_is_read`, `failure_then_stop_is_one_denied_result_and_counts` |
 | "Not listed?" username entry | yes | yes | G-GREETER-NOT-LISTED; cargo: `a_typed_username_is_trimmed_and_matched_to_the_list` |
 | Caps-lock warning under a secret question ("Caps lock is on") | yes | yes | G-GREETER-CAPS-LOCK; cargo: `the_caps_lock_warning_belongs_to_secret_questions` |
-| Session type in Login Options, `DefaultSessionNameChanged` | yes | yes (re-selected after GDM resets) | G-GREETER-SESSION; cargo: `sessions::tests::*` |
+| Session type in Login Options, `DefaultSessionNameChanged` | yes | yes (re-selected after GDM resets; falls back to `tuna` when announced default is unoffered) | G-GREETER-SESSION, G-GREETER-FALLBACK-SESSION; cargo: `sessions::tests::*`, `unoffered_default_session_falls_back_to_tuna` |
 | `StartSessionWhenReady` after `SessionOpened` | yes | yes (at once: GNOME's `AuthPrompt.finish` waits for queued messages first) | G-GREETER-START; cargo: `only_session_opened_starts_a_session_after_verification` |
-| GDM's channel closes: reconnect, owed results denied | yes | yes | G-GREETER-RECONNECT; cargo: `wire_failures_and_disconnects_deny_what_is_owed` |
+| GDM's channel closes: reconnect, owed results denied | yes | yes (and `AccessDenied` on the first `OpenSession` exits without retrying; a later reconnect retries) | G-GREETER-RECONNECT, G-GREETER-ACCESS-DENIED; cargo: `wire_failures_and_disconnects_deny_what_is_owed`, `a_first_connect_denied_by_gdm_gives_up_but_a_reconnect_retries` |
 | No overview, lock or panel layers; greeter supervised | yes (`gdm` mode) | yes | G-GREETER-NO-SHELL, G-GREETER-SUPERVISION; cargo: `the_login_screen_never_locks_and_has_no_overview`, `ready_is_sent_once_when_the_greeter_first_maps`, `greeter_flag_makes_a_login_screen_session`, `help_documents_greeter_mode`, `a_spent_greeter_budget_fails_the_unit` |
 | Register session/display with GDM | yes | yes (the greeter; the compositor only publishes the display) | G-GREETER-READY (mock GDM); cargo: `the_greeter_publishes_only_its_display`; V-GDM-LOGIN once packaged |
 | Banner (text and file), logo, `disable-restart-buttons` | yes | yes, read at start and followed live | G-GREETER-POLICY (at start), G-GREETER-LOGO, G-GREETER-POWER (live); cargo: `the_banner_shows_gnomes_text_or_file`, `the_logo_shows_only_when_named`, `disable_restart_buttons_hides_every_action_and_the_button` |
@@ -710,12 +775,12 @@ Super+Alt+S then stops it and starts it again.
 | Login Options' mechanisms (`_onMechanismsChanged`, `selectMechanism`) | yes | yes | G-GREETER-SMARTCARD, G-GREETER-POLICY-AUTH; cargo: `login_options_select_the_first_mechanism_and_start_it`, `no_mechanism_is_chosen_while_an_answer_is_checked` |
 | Switchable auth, CustomJSON web login (`eidp`) | yes | yes | G-GREETER-WEB-LOGIN; cargo: `sssd_web_login_*`, `missing_switchable_service_cascades_to_password`, `plain_pam_on_the_switchable_service_is_not_sssd` |
 | SSSD passkey (insert key, PIN with the attempts warning, touch) | yes | yes, but a FIDO2 token plugged in does not restart the prompt (no udev watch: Back and choose again) | G-GREETER-PASSKEY; cargo: `sssd_passkey_without_the_key_asks_for_it`, `sssd_passkey_pin_then_touch_replies_json`, `sssd_passkey_warns_only_of_its_last_three_attempts` |
-| SSSD smartcard certificates ("Select Identity", PIN) | yes | yes | G-GREETER-SSSD-SMARTCARD; cargo: `sssd_smartcard_lists_certificates_then_asks_the_pin` |
+| SSSD smartcard certificates ("Select Identity", PIN) | yes | yes | G-GREETER-SSSD-SMARTCARD; cargo: `sssd_smartcard_lists_certificates_then_asks_the_pin`, `golden_smartcards_ask_the_pin_and_name_the_certificate`, `a_keypad_*` |
 | SSSD expired password (`_resettingPassword`) | yes | yes | G-GREETER-PASSWORD-EXPIRED; cargo: `an_expired_sssd_password_is_changed_through_pam_queries`, `only_the_password_mechanism_takes_the_expiry_notice` |
 | Multi-step (2FA after the password, Back at step 2 soft-resets) | yes | yes | G-GREETER-MULTISTEP; cargo: `a_second_query_after_the_password_is_the_next_step` |
 | Accessibility menu (bottom right, GNOME's ten toggles in order) and their effects: Orca, OSK, Zoom, Large Text, High Contrast, Visual Alerts, keyboard aids | yes | yes | G-GREETER-A11Y-MENU, G-GREETER-ORCA, G-GREETER-OSK, G-GREETER-LARGE-TEXT; cargo: `a11y::tests::*` (Screen Reader → `SetScreenReader`), `control::tests::*` (the control socket's frames and dial errors), `chrome::tests::*` (the prompt keyboard's focus and layout) |
 | Super+Alt+S (gsd-media-keys' `screenreader`) | yes | yes (a compositor grab the greeter asks for) | G-INITIAL-SETUP-A11Y, G-INITIAL-SETUP-ORCA (the same code in initial-setup mode); cargo: `the_screen_reader_key_grabs_super_alt_s_in_every_mode`, `a_grabbed_accelerator_reaches_its_handler` |
-| GNOME Initial Setup's session: the `initial-setup` mode's panel (accessibility, keyboard, quick settings), no launcher | yes | yes, except the session on-screen keyboard | G-INITIAL-SETUP, G-INITIAL-SETUP-PANEL, G-INITIAL-SETUP-A11Y, G-INITIAL-SETUP-NO-LAUNCH, G-INITIAL-SETUP-ORCA; cargo: `initial_setup::tests::*`, `initial_setup_supervises_the_greeter_as_a_panel_it_can_lose`, `a_session_without_an_overview_refuses_to_open_one` |
+| GNOME Initial Setup's session: the `initial-setup` mode's panel (accessibility, keyboard, quick settings), no launcher | yes | yes, with the session on-screen keyboard | G-INITIAL-SETUP, G-INITIAL-SETUP-PANEL, G-INITIAL-SETUP-A11Y, G-INITIAL-SETUP-NO-LAUNCH, G-INITIAL-SETUP-OSK, G-INITIAL-SETUP-ORCA; cargo: `initial_setup::tests::*`, `the_on_screen_keyboard_hears_the_compositor_and_types_through_it`, `session::tests::*`, `initial_setup_supervises_the_greeter_as_a_panel_it_can_lose`, `a_session_without_an_overview_refuses_to_open_one` |
 | Input sources before login (indicator, switching) | yes (localed) | yes (greeter user's sources, else localed's) | G-GREETER-INPUT-SOURCE; cargo: `input::tests::*`, `the_keyboard_follows_the_current_input_source` |
 | Quick settings: battery, network, Suspend/Restart…/Power Off…, end-session dialog | yes | yes (hardware only; primary connection only; no volume) | G-GREETER-POWER; cargo: `power::tests::*` (`disable-restart-buttons`, `TUNA_SESSION_KIND`), `quick::tests::*` |
 | Only the `gdm` mode's services | yes | yes | G-GREETER-SERVICES (every served and refused name); cargo: `login_services::tests::*` |

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 14
-title: "PUBLICATION IDENTITY"
+sidebar_position: 16
+title: "Publication identity audit (#942)"
 ---
 
 Evaluates frostyard/repogen's `PackageIdentity` / `DetectDigestConflicts`
@@ -33,8 +33,10 @@ authoritative.
 
 `scripts/publication_identity.py`: format/target/arch/kind-qualified
 `PackageIdentity`, `detect_digest_conflicts`, and `admit`, with tests in
-`tests/test_publication_identity.py`. No publisher uses it yet.
+`tests/test_publication_identity.py`.
 
-A gate in `publish-rpm-wave.sh` (reject, or need a release bump) changes
-publication behaviour. It is the follow-up. The follow-up also needs digests
-in the index row readers.
+`scripts/check-rpm-wave-digests.py` wires this check into
+`scripts/publish-rpm-wave.sh` in report-only mode. It compares `SHA256HEADER`
+and `PAYLOADSHA256` against existing repo RPMs, not signed file bytes. It logs a
+warning when a payload or header changes under an existing NEVRA. SUPERSEDE
+keeps its present behaviour until a follow-up PR turns `--fail-on-conflict` on.

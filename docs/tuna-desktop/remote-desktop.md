@@ -1,6 +1,6 @@
 ---
-sidebar_position: 42
-title: "remote desktop"
+sidebar_position: 55
+title: "Remote desktop consent and input"
 ---
 
 Tuna Desktop exposes GNOME's Mutter RemoteDesktop interface to the installed,
@@ -27,11 +27,17 @@ session". A stream recorded on an active session starts with its own
 `Stream.Stop` ("Stream not started" before Start) ends that stream and removes
 its object; on a plain session it closes the session (`on_stream_closed`),
 while a linked session lives on until its RemoteDesktop session ends.
-PipeWireStreamAdded goes to the session's owner only, as mutter's
-`on_stream_ready` sends it. Every Start, Stop and Record call checks the
-owner, lock and revocation.
+PipeWireStreamAddedV2 (`node-id`, `node-serial`; API version 5) and the
+deprecated PipeWireStreamAdded go to the session's owner only, as mutter's
+`on_stream_ready` sends them, though V2 goes first here and second in
+mutter. Every Start, Stop and Record call checks the owner, lock and
+revocation.
 
-Advertised devices are keyboard and pointer (bitmask 3). Legacy evdev keycodes,
+Advertised devices are keyboard, pointer and touchscreen
+(`SupportedDeviceTypes` 7). As in mutter 51's `handle_connect_to_eis`
+(`meta-remote-desktop-session.c`), ConnectToEIS offers the `device-types` it is
+given, and all three when the option is absent (as gnome-remote-desktop calls
+it). Legacy evdev keycodes,
 keysyms, relative/stream-relative absolute motion, buttons and scroll are
 supported. NotifyKeyboardKeysym follows mutter's `notify_keyval`: the first key
 of the effective layout typing the keysym, with Shift or AltGr pressed before
@@ -39,23 +45,109 @@ and released after it for its level; a keysym the layout lacks types nothing.
 ConnectToEIS supplies one Unix descriptor per session and, as in mutter, may be
 called before Start (gnome-remote-desktop does); input sent before Start is
 dropped. Its EIS sender
-seat exposes only requested keyboard/pointer capabilities, a sealed current XKB
+seat exposes only requested keyboard/pointer/touch capabilities, a sealed current XKB
 keymap and logical output regions. The per-grant queue is limited to 256 events;
 legacy calls over that bound are rejected. EIS overflow or disconnect permanently
 revokes that grant. Runtime delivery
 checks the flag again, balances held key/button pairs and releases them on stop
 or lock. Relative pointer motion stays inside an output.
 
+A session has mutter 51's deprecated read-only `CapsLockState` and
+`NumLockState` properties: the seat's locked state for the keymap's Caps Lock
+and Num Lock modifiers. Only the owner of an unrevoked session reads them, and
+only while unlocked; anyone else gets AccessDenied from Get, and GetAll leaves
+them out. A change is sent as `PropertiesChanged` to the owner alone, within the
+100 ms registry scan and without blocking the compositor loop. The reads and
+signals are proven by unit tests on a private bus; the remote-security lane
+proves only that a foreign caller is refused (R-REMOTE-LOCKSTATE).
+
+### Session keymaps
+
+A session has mutter 51's `KeymapCapabilities`, `SetKeymap`,
+`SetKeymapLayoutIndex` and `CurrentKeymap`, gated as its other calls: the
+owning unique name, unrevoked, unlocked.
+
+- `KeymapCapabilities`: keymap type 0 (XKB) and format 1 (XKB_TEXT_V1).
+  Format 2, which mutter also names, is `NotSupported`.
+- `SetKeymap` takes `keymap-type`, `xkb-keymap-format`, `xkb-keymap`,
+  `xkb-keymap-layout-index` and `lock-keymap`. Without `keymap-type` it
+  restores the user's keymap. The descriptor must be a regular file or memfd of
+  at most 1 MiB; it is read on its own thread (one per session) with a 2 s
+  wait, and compiled with no include paths. A refused request leaves the seat
+  as it was.
+- `SetKeymapLayoutIndex` works only while the seat has the keymap this session
+  set ("Invalid current keymap" otherwise).
+- `CurrentKeymap` is `name` (the active layout's name) and `source` (1 for a
+  keymap this session set, else 0). `PropertiesChanged` goes to the owner,
+  within the 100 ms scan.
+- With `lock-keymap`, other sessions get "Keymap locked by other owner", and
+  keyboard settings and input source switching wait until the owner sets an
+  unlocked keymap, resets, or ends. The source chosen meanwhile then applies.
+  Without it, a settings change or a switch to another source takes the keymap
+  back.
+- Live EIS keyboards are replaced with the new keymap. The keymap's layouts are
+  not reported to the shell and are never written to user settings.
+
+Where Tuna Desktop differs from mutter 51.0
+(`meta-remote-desktop-session.c`, `meta-seat-impl.c`): the user's keymap returns
+when the session stops, is revoked or loses its owner, and on lock, where mutter
+keeps the remote one; a `keymap-type` other than 0 and a layout index the keymap
+lacks are `InvalidArgs`; and the descriptor limits above are ours.
+
+Proven by unit tests on a private bus and against seat state. The
+remote-security lane proves only that a foreign caller is refused `SetKeymap`
+and `CurrentKeymap` (R-REMOTE-KEYMAP). Nothing here is proven with
+gnome-remote-desktop or on a booted Marlin image.
+
 The registry checks caller/backend loss and lock every 100 ms; the EIS worker
 checks revocation on its 20 ms dispatch loop. Runtime input also checks lock and
 revocation before delivery. These intervals are scheduling bounds, not real-time
 guarantees. Capture nodes share the revocation flag and stop with their grant.
 
-The legacy `NotifyTouchDown`/`Motion`/`Up` calls deliver `wl_touch` contacts at stream coordinates, in a slot namespace of their own per session (so they never collide with a physical contact). Held contacts are lifted on Stop, revocation and lock. EIS touch is not implemented, and `SupportedDeviceTypes` and `ConnectToEIS` still offer keyboard and pointer only. Touch is untested against a real consumer.
-EIS output regions and keymap are snapshots at connection time;
-clients need a new consent session after output/keymap changes. Rebinding is
-limited to 32 device generations per connection to bound unacknowledged object
-and outgoing keymap-FD churn. The vendored reis 0.7.1 transport additionally fails
+Touch reaches clients as `wl_touch`, from the legacy
+`NotifyTouchDown`/`Motion`/`Up` calls at stream coordinates and from EIS
+TouchDown/Motion/Up at the pointer's region coordinates (same regions and
+mapping ids). Each session has its own contact slots, the two paths apart, so
+contacts never collide with each other or with a physical touchscreen. The seat
+advertises touch while a grant has a touch device (mutter's virtual
+touchscreen: from the EIS bind, or the first NotifyTouchDown), and stops when
+the last such grant ends and no physical touchscreen is present; a first
+NotifyTouchDown can therefore arrive before a client has bound `wl_touch`. A
+contact that begins outside every output, or before Start, is dropped. As in
+mutter 51 (`meta-eis-client.c`), a cancelled EIS contact is lifted like a touch
+up. Held contacts are lifted on Stop, revocation, lock, EIS disconnect, device
+release and seat rebind (a lock first sends clients `wl_touch.cancel`). EIS
+touch is proven only in the remote-security lane's container (R-EIS-TOUCH: the
+genuine GNOME 51 portal, libei and a GTK client), not on a booted Marlin image
+or with gnome-remote-desktop.
+A live EIS connection follows output and keymap changes without a new consent
+session, as mutter 51 does (`meta-eis-client.c` `on_keymap_changed` and
+`update_viewports`): it removes the device and adds a resumed one on the same
+seat, which the client must start emulating on again. Tuna Desktop has one
+device for all capabilities, so either change replaces it, but only if the
+device has the affected capability: a keymap for a keyboard, or a region's
+position, logical size (with rotation), scale or connector for absolute pointer
+and touch. Held keys, buttons and contacts are released first. Changes within
+100 ms of the last replacement are coalesced, and nothing is sent before the
+client binds. While the outputs are empty or invalid, the replacement has no
+absolute pointer or touch capability and no regions; the grant stays, and a
+valid snapshot brings them back. A device the client released stays gone until
+it rebinds. Client rebinding is limited to 32 device generations per connection
+to bound unacknowledged object and outgoing keymap-FD churn; these
+compositor-driven replacements do not count.
+
+A keyboard is told the seat's xkb state (`ei_keyboard.modifiers`: depressed,
+locked and latched modifiers and the layout group) right after it is added, and
+again whenever that state changes, as mutter does. This is where
+gnome-remote-desktop takes its Caps Lock and Num Lock state from. These updates
+replace no device and are not coalesced or counted against rebinding. Nothing
+typed at the lock screen is reported. The modifiers are proven through a genuine
+portal only in the remote-security lane's container (R-EIS-MODIFIERS, Caps
+Lock), and the other fields only by unit tests; neither on a booted Marlin image
+or with gnome-remote-desktop. The keymap change is proven
+through a genuine portal only in the remote-security lane's container
+(R-EIS-REFRESH), and output changes only by unit tests; neither on a booted
+Marlin image or with gnome-remote-desktop. The vendored reis 0.7.1 transport additionally fails
 when undecoded incoming or unread outgoing bytes exceed 2 MiB or FD
 storage exceeds 64; FD-clone failure closes the connection; its upstream
 1 MiB message limit remains. See third-party/reis/ROOST-PATCH.md and regression tests. EIS receiver contexts are
@@ -164,11 +256,10 @@ in Settings and restarting grd end the session, and a new connection works
 afterwards.
 
 Not covered: RecordVirtual (so grd's extend mode and remote login through
-GDM's headless sessions), cursor metadata (`cursor-mode` metadata is treated as hidden: embedded
-(1) draws the pointer into monitor and area frames, but hidden and metadata
-frames carry no pointer, so grd sends no pointer updates and the RDP client
-keeps its local pointer, so pointer shapes are not mirrored), `disable-animations`,
-touch, smartcard and Kerberos redirection, and physical hardware. The
+GDM's headless sessions), pointer shapes in grd (monitor, area and window casts
+now send `cursor-mode` metadata, proven with the repository's own PipeWire
+consumer and not with grd or an RDP client), `disable-animations`,
+touch from grd, smartcard and Kerberos redirection, and physical hardware. The
 published Marlin image does not ship gnome-remote-desktop, so Settings shows
 no Remote Desktop row there.
 

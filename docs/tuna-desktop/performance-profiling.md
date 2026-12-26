@@ -1,6 +1,6 @@
 ---
-sidebar_position: 33
-title: "performance profiling"
+sidebar_position: 46
+title: "Performance profiling guide"
 ---
 
 This guide is for contributors working on Tuna Desktop's CPU, memory and
@@ -67,16 +67,17 @@ used this setup (frame pointers and line tables):
 
 ```bash
 RUSTFLAGS="-C force-frame-pointers=yes" CARGO_PROFILE_RELEASE_DEBUG=line-tables-only \
-  cargo build --release -p tuna-compositor -p tuna-shell-host
+  cargo build --release -p tuna-compositor -p tuna-shell-gtk
 ```
 
-Run the nested session from those binaries. These are the same flags
-`tuna-nested` passes (`crates/compositor/src/main.rs` parses `--socket`
-and `--shell-bin`):
+Run the nested session from those binaries. These are the flags
+`tuna-nested` passes when given `--socket` (`crates/compositor/src/main.rs`
+parses `--socket` and `--shell-bin`; without `--socket` the compositor takes
+the first free `wayland-N`):
 
 ```bash
 target/release/tuna-compositor --socket tuna-prof \
-  --shell-bin target/release/tuna-shell-host 2>nested.log &
+  --shell-bin target/release/tuna-shell-gtk 2>nested.log &
 ```
 
 ### perf
@@ -97,7 +98,7 @@ own processes, or root.
 Use the same approach for the shell. `scripts/tuna-nested shell-pid
 --socket NAME` prints its PID when you started the session through
 `tuna-nested`. With the manual launch above, run
-`pgrep -P "$(pgrep -n -x tuna-compositor)" 'tuna-shell-(host|gtk)'`.
+`pgrep -P "$(pgrep -n -x tuna-compositor)" 'tuna-shell-gtk'`.
 
 Previous investigations used two perf modes that are worth reusing:
 
@@ -154,12 +155,12 @@ drawn frame (`FrameCost` in `crates/compositor/src/occlusion.rs`):
 `throttled_windows` sits next to it. It lists windows whose frame callbacks
 run at the hidden rate (about 1 Hz), or not at all once `suspended_windows`
 lists them and their client was told ([protocols](https://github.com/tuna-os/tuna-desktop/blob/main/docs/protocols.md#suspended-windows)).
-[docs/testing.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing.md#frame-cost) covers both fields and the
+[docs/testing/parity-and-performance.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing/parity-and-performance.md#frame-cost) covers both fields and the
 `G-OCCLUSION-CULL` proof that checks them.
 
 ```bash
 TUNA_COMPOSITOR_STATE="$PWD/state.json" target/release/tuna-compositor \
-  --socket tuna-prof --shell-bin target/release/tuna-shell-host 2>nested.log &
+  --socket tuna-prof --shell-bin target/release/tuna-shell-gtk 2>nested.log &
 jq .frame_cost state.json
 ```
 
@@ -342,3 +343,16 @@ Avoid these mistakes:
 - Enabling observer diagnostics in the stock profile. Per-thread
   diagnostics stalled GNOME sessions (#782).
 - Loosening a budget to make CI green.
+
+## What is draining the battery
+
+`scripts/tuna-redraws` samples every process's GPU time on the running
+session, with no restart, whichever shell is running:
+
+```sh
+scripts/tuna-redraws --delay 60   # then leave the screen alone
+```
+
+To name the surfaces behind the compositor's frames, set
+`TUNA_REDRAW_STATS=1` in the session's environment and log in again. See
+[environment.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/environment.md), also for `TUNA_SDR_SCANOUT`.

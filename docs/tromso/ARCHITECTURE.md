@@ -1,6 +1,6 @@
 ---
 sidebar_position: 6
-title: "ARCHITECTURE"
+title: "Tromso Architecture: Reproducible Desktop Images with BuildStream"
 ---
 
 This document describes **Tromso**, a KDE Plasma 6 operating system that uses BuildStream and freedesktop-sdk. It covers the build graph, sandbox rules, OCI composition, and CI pipeline. The output is a bootable OCI image that uses `bootc`.
@@ -40,7 +40,9 @@ Upstream Sources (KDE, freedesktop-sdk, system utilities)
 │                           │                            │
 │   kde-linux-deps/ & core-deps/ (Mesa, Audio, Plumbing) │
 │                           │                            │
-│   kde/ (Qt6, Frameworks, Libs, Plasma 6, Apps)         │
+│   kde-buildstream.bst:qt/ (Qt 6 Junction)              │
+│                           │                            │
+│   kde/ (Frameworks, Libs, Plasma 6, Apps)              │
 │                           │                            │
 │   kde-linux-system/ (Initramfs, Kernel modules, Repart)│
 │                           │                            │
@@ -85,9 +87,10 @@ Nested junctions made desktop updates more complex:
 
 ### Current Design: Unified `elements/` Hierarchy
 
-Tromso consolidated all KDE, Plasma, and desktop elements directly into this repository (`elements/`). Only one external junction remains:
+Tromso consolidated all KDE, Plasma, and desktop elements directly into this repository (`elements/`). Two external junctions give the base. Their refs, patch queues and options are the same as in `projectbluefin/dakota`, so their elements come from the Dakota cache:
 
-- **`elements/freedesktop-sdk.bst`**: Points to upstream `freedesktop-sdk` (`gitlab.com/freedesktop-sdk/freedesktop-sdk.git`). This external junction preserves the boundary with an independent upstream project.
+- **`elements/freedesktop-sdk.bst`**: Points to upstream `freedesktop-sdk` (`gitlab.com/freedesktop-sdk/freedesktop-sdk.git`).
+- **`elements/gnome-build-meta.bst`**: Points to upstream `gnome-build-meta` (`gitlab.gnome.org/GNOME/gnome-build-meta.git`). It supplies the GNOME SDK libraries, systemd and other shared dependencies, and its nested `freedesktop-sdk-extra` junction.
 
 ---
 
@@ -98,9 +101,11 @@ The repository has definitions of elements for these functional domains:
 ```
 elements/
 ├── freedesktop-sdk.bst      # External upstream junction to freedesktop-sdk
-├── core/ & core-deps/       # Core operating system utilities, accountsservice, PAM
-├── kde/                     # KDE software stack (Qt 6, Frameworks 6, Plasma 6, Apps)
-│   ├── qt6/                 # Qt 6 base libraries and modules (~30 elements)
+├── gnome-build-meta.bst     # External upstream junction to gnome-build-meta
+├── kde-buildstream.bst      # External upstream junction to the KDE recipes (Qt 6, some components)
+├── core/ & core-deps/       # The few local overrides that the junctions do not supply
+├── kde/                     # KDE software stack (Frameworks 6, Plasma 6, Apps)
+│   ├── qt6/                 # QtSpeech only; the other Qt modules come from kde-buildstream.bst
 │   ├── frameworks/          # KDE Frameworks 6 (~70 elements)
 │   ├── libs/                # Shared KDE libraries (~17 elements)
 │   ├── plasma/              # KDE Plasma desktop shell and services (~41 elements)
@@ -138,7 +143,7 @@ fatal-warnings:
 
 ### Source Mirroring & Offline Verification
 
-All aliases map to fallback mirrors in `include/mirrors.yml`. The offline tests in `tests/pytest/test_source_aliases.py` check that every source has an alias and a mirror.
+`include/mirrors.yml` lists fallback mirrors for many aliases, but `project.conf` does not include that file. Two mirrors are active in `project.conf`, and both point at `https://github.com/KDE/`: a prefix mirror for `kde_packaging`, and the local plugin `plugins/kde_github_mirror.py` for `kde`. The plugin removes the group (`plasma/`, `frameworks/`) from the path, because GitHub has no groups. BuildStream tries GitHub first, and `invent.kde.org` stays the fallback. Catch-all aliases such as `tar_https` have no mirror by design. The offline tests in `tests/pytest/test_source_aliases.py` check that every source URL uses an alias defined in `include/aliases.yml`, and that no new GitHub tarball uses `tar_https`. They do not check that a source has an active mirror.
 
 ### Controlled System Root Assembly (`elements/oci/tromso.bst`)
 
@@ -165,9 +170,9 @@ Tromso builds bootable OCI images. It does not assemble disk partitions with too
 
 A full KDE Plasma build has over 200 elements, plus SDK dependencies. This exceeds the compute and time limits of free CI runners. Tromso uses a multi-runner pipeline (`.github/workflows/build-tromso-multirunner.yml`):
 
-1. **Plan**: The job runs `bst show` to analyze the graph. It separates core dependencies and divides the remaining elements into deterministic chunks.
+1. **Plan**: The job runs `bst artifact show --deps all` with `buildstream-ci.conf`. It plans only the elements that no remote cache has (`plan_from_remotes`). With `plan_strategy: single_owner`, core gets the elements that two or more chunks need. Each other element goes to the one chunk that needs it.
 2. **Core**: The job builds the bootstrap SDK and core dependencies. It pushes the CAS archive to GHCR as an ORAS artifact.
-3. **Chunks**: Matrix jobs fetch the core CAS and build their assigned elements in parallel. Each job publishes a CAS tarball with a composite cache key.
+3. **Chunks**: Matrix jobs fetch the core CAS and build their assigned elements in parallel. Each job publishes a CAS tarball with a composite cache key. The tarball does not contain the objects that the job restored from core (`delta_chunk_archives`), so restore core before a chunk.
 4. **Final Assembly**: The final runner downloads and merges the CAS archives. It builds `oci/tromso.bst`, exports the OCI container, and signs the image with Cosign.
 
 ---
@@ -177,7 +182,8 @@ A full KDE Plasma build has over 200 elements, plus SDK dependencies. This excee
 Tromso checks integrity from source to distribution:
 
 - **Reproducible Elements**: All elements use pinned Git revisions or SHA256 checksums for tarballs.
-- **Keyless Signatures**: Cosign signs the OCI images and live ISOs for publication through GitHub Actions OIDC (`https://token.actions.githubusercontent.com`). It records provenance in the Rekor transparency log.
+- **Image Signatures**: Cosign signs each published OCI image without a key through GitHub Actions OIDC (`https://token.actions.githubusercontent.com`). It records provenance in the Rekor transparency log. `sign_final` also signs the image with the key that matches `cosign.pub`; the job fails if the `release` environment has no `COSIGN_PRIVATE_KEY` secret. Images built from `main` after PR #731 carry a policy that requires that key signature for `ghcr.io/tuna-os/tromso`, and the rule for `tromso-ogc` came later (#550); a machine gets a rule only when it updates to such an image. In a VM test ([run 51750901756](https://github.com/tuna-os/tromso/actions/runs/51750901756)), `bootc switch` refused a digest with no key signature and staged a key-signed one, with the policy files of the checkout on an overlay of a published image. The run did not test `bootc upgrade`, or an image built with the policy.
+- **Live ISO Signatures**: A manual run of `build-iso.yml` on `main` signs the ISO without a key. The ISO and its signature stay in the run artifacts for tests. No workflow uploads the ISO to R2.
 
 The [README](https://github.com/tuna-os/tromso/blob/main/README.md#verifying-signatures) contains verification instructions.
 

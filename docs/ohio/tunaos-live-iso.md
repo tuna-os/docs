@@ -1,6 +1,6 @@
 ---
-sidebar_position: 13
-title: "tunaos live iso"
+sidebar_position: 16
+title: "TunaOS live ISO and install tests"
 ---
 
 Ohio's live ISO follows the TunaOS contract shared with tuna-os/tromso and

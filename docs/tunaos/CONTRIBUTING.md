@@ -65,7 +65,7 @@ You do not need write access to the upstream repository. GitHub's fork-based PR 
 Use the [fork and branch commands](https://github.com/tuna-os/tunaOS/blob/main/docs/CONTRIBUTOR-FIRST-PR.md#from-claim-to-review)
 to start a focused branch. Choose a link whose label names an existing page,
 but whose path has a typo. This fictional example assumes that the Tests link
-in `CONTRIBUTING.md` reads `[Tests](https://github.com/tuna-os/tunaOS/blob/main/docs/TESTNG.md)`; do not add that typo
+in `CONTRIBUTING.md` reads `[Tests](docs/TESTNG.md)`; do not add that typo
 to the repository to follow along.
 
 1. Inspect the target from the repository root:
@@ -81,8 +81,8 @@ to the repository to follow along.
 2. In your editor, change only the link target:
 
    ```diff
-   -[Tests](https://github.com/tuna-os/tunaOS/blob/main/docs/TESTNG.md)
-   +[Tests](https://github.com/tuna-os/tunaOS/blob/main/docs/TESTING.md)
+   -[Tests](docs/TESTNG.md)
+   +[Tests](docs/TESTING.md)
    ```
 
 3. Check that the corrected file exists, then review the change:

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 49
-title: "site"
+sidebar_position: 63
+title: "Project site"
 ---
 
 The GitHub Pages site shows Tuna Desktop beside GNOME 51. It opens with
@@ -16,10 +16,21 @@ committed document or the recording record it came from.
 [`scripts/tuna-site`](https://github.com/tuna-os/tuna-desktop/blob/main/scripts/tuna-site) has two steps.
 
 `fetch` finds, for each artifact below, the newest successful run on `main`
-of the workflow that produces it and still holds the artifact (artifacts
-expire after 14 days). It downloads the artifact through the REST API and
-keeps only the files the site reads. `sources.json` records the run behind
-each artifact, or why none was found.
+of the workflow that produces it and still holds the artifact (kept 14 to
+90 days). If it has to, it searches all runs created in the last 120 days,
+since light pushes and [skipped nightlies](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing/ci-lanes.md#which-lanes-a-pull-request-runs)
+succeed without artifacts. It searches a week at a time, because GitHub
+serves at most 1000 runs of one search. It downloads the artifact through the
+REST API and keeps only the files the site reads. `sources.json` records the
+run behind each artifact, or why none was found.
+
+Listing the artifacts of one run takes at least one API request, and the
+repository's workflows share `GITHUB_TOKEN`'s 1000 requests an hour. So a
+fetch spends at most 300 requests searching each workflow's runs
+(`MAX_SEARCH_REQUESTS`), 600 for the two workflows below, plus one download
+per artifact. The searches for one workflow's artifacts share those requests,
+newest runs first. An artifact not found when they run out is recorded in
+`sources.json` with `"capped": true`: an older run may still hold it.
 
 A run counts as a run on `main` only when its head repository is this
 repository, its head branch is `main` and its event is `push`, `schedule` or

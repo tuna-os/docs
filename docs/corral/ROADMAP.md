@@ -43,7 +43,8 @@ images on a KubeVirt cluster (`scripts/boot-gate.sh` in tunaOS).
 
 ## Roadmap (dependency order)
 
-Phases 1 to 3 are done (see the Done list). Phase 4 is not planned.
+Phases 1 to 3 are done (see the Done list). Phase 4 is not planned. Desktop
+clients come later.
 
 ### Phase 4: Launch and outreach
 
@@ -68,6 +69,19 @@ maintainer can reopen an issue with the `approved-direction` label.
   VMware, Nutanix, XenServer/XCP-ng and VirtualBox stay Tier 3.
 - VDI surfaces without an end-to-end test stay Preview: the `corral vdi`
   CLI, ephemeral and container pools, USB redirection and device checks.
+
+### Later: desktop clients
+
+Each client uses the HTTP API of `corral web` ([docs/api.md](https://github.com/tuna-os/corral/blob/main/docs/api.md))
+and follows the [client gestures](https://github.com/tuna-os/corral/blob/main/docs/client-gestures.md).
+
+| Item | Issue | Depends on |
+|------|-------|------------|
+| Experimental cross-platform client on Rune ([`desktop/`](https://github.com/tuna-os/corral/blob/main/desktop/README.md)) | #884 | — |
+| Client for GNOME, with local VMs and a Flatpak ([`desktop/gnome/`](https://github.com/tuna-os/corral/blob/main/desktop/gnome/README.md)) | #884 | — |
+| Fast display with clipboard, files, printers and games ([RFC-0005](https://github.com/tuna-os/corral/blob/main/docs/rfc/0005-integrated-display.md)) | #884 | Review of the RFC |
+| Native client for macOS | #884 | Decisions in #884 |
+| Native client for Windows | #884 | Decisions in #884 |
 
 ---
 

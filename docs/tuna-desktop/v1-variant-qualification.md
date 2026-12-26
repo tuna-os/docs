@@ -1,6 +1,6 @@
 ---
-sidebar_position: 56
-title: "v1 variant qualification"
+sidebar_position: 70
+title: "TunaOS variant qualification for Tuna Desktop v1"
 ---
 
 **No all-variant v1 qualification is claimed.** On the current `:tuna`

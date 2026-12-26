@@ -1,6 +1,6 @@
 ---
-sidebar_position: 63
-title: "walkthrough"
+sidebar_position: 78
+title: "Walkthrough"
 ---
 
 Tuna Desktop's features as they look today. Every frame is taken by the GTK

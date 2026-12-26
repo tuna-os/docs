@@ -1,6 +1,6 @@
 ---
-sidebar_position: 11
-title: "session and locking"
+sidebar_position: 14
+title: "Session, login, and screen lock"
 ---
 
 This page tells how a brussels session starts and how it locks. brussels is
@@ -9,8 +9,8 @@ LightDM.
 
 ## Session start
 
-1. GDM shows the sessions in `/usr/share/wayland-sessions`. The default
-   session is `xfwl4`.
+1. greetd starts ReGreet, which shows the sessions in
+   `/usr/share/wayland-sessions`. The only session is `xfwl4`.
 2. `xfwl4.desktop` comes from the xfwl4 source tree without changes. It runs
    `xfwl4 --backend=tty`.
 3. xfwl4 starts `xfce4-session`. xfce4-session starts the panel, the desktop,
@@ -24,11 +24,12 @@ brussels does not ship labwc, so the image removes that entry.
 
 The xfwl4 documentation does not ask for a specific display manager. Any
 display manager that starts the sessions in `wayland-sessions` can start
-xfwl4. brussels keeps GDM, which comes from the gnomeos parent image. GDM
-works without changes.
+xfwl4. brussels uses greetd with ReGreet, which runs on weston's kiosk shell
+(ADR 0001). GDM is not in the image, because it needs GNOME Shell.
 
-The repository also builds greetd and ReGreet. They are not enabled. ADR 0001
-records the plan to change to greetd.
+`scripts/installed-session-qemu.sh` logs in through greetd on an installed
+system and requires the XFCE session. The plain install test and the
+`boot_test` job of `build-multirunner.yml` run it.
 
 ## Screen lock
 

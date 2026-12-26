@@ -71,12 +71,52 @@ python3 -m unittest discover -s tests -v
 ```
 
 Ruff runs the same lint command as CI. The validator and its unit tests use
-only the Python standard library; Ruff is the only additional local tool.
+only the Python standard library; Ruff is the only additional tool that these
+checks need.
 
 Another CI check can fail a pull request. The `actions-security` workflow
 verifies `.github/workflows/actions.lock` and scans the workflows with zizmor.
 If you change a `uses:` line in a workflow, update `actions.lock` in the same
 pull request.
+
+## Test the tests with mutations
+
+Line coverage does not show if a test fails when a rule is wrong. Mutation
+testing does: [Cosmic Ray](https://cosmic-ray.readthedocs.io/) makes one small
+change at a time in `scripts/validate_manifests.py` and
+`scripts/update_manifest.py`, and runs the unit tests for each change. A change
+that no test finds is a survivor. This check is optional and CI does not run
+it. Run it when you change a rule in `scripts/`.
+
+Commit your work first. Cosmic Ray changes the files in `scripts/` while it
+runs, and a run that you stop can leave a change there. `git diff scripts/`
+shows it.
+
+```console
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements-mutation.txt
+cosmic-ray init cosmic-ray.toml mutation.sqlite --force
+cr-filter-operators mutation.sqlite cosmic-ray.toml
+cosmic-ray baseline cosmic-ray.toml
+cosmic-ray exec cosmic-ray.toml mutation.sqlite
+cr-report --surviving-only --show-diff mutation.sqlite
+```
+
+The tests write many small files. If the run is slow on Linux, put
+`TMPDIR=/dev/shm` before the `cosmic-ray exec` command.
+
+Add a test for each survivor, unless the change cannot have an effect. These
+survivors are equivalent to the original code, so no test can find them:
+
+| Code | Surviving change | Why it is equivalent |
+| --- | --- | --- |
+| `key != key.lower()` | `<` | An ASCII upper-case letter sorts before its lower-case letter. |
+| `len(body) != length` | `is not` | CPython keeps one object for each integer up to 256. |
+| `len(url) != len(digest)` | `is not` | The same, for lists of up to 256 items. |
+| `int(... // 3600)` in `freshness_error` (two) | `/` | `int()` removes the fraction of a positive number. |
+| `DEFAULT_MAX_LAG.total_seconds() / 3600` | `//` | 24 hours is a whole number of hours. |
+| `__name__ == "__main__"` (both scripts) | `<=`, `is` | The result is the same for the names that these files get. |
 
 ## Make the bluefin-cli manifest
 
