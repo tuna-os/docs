@@ -32,8 +32,12 @@ The result is NixOS that behaves like the rest of TunaOS:
   image.
 - **Your data persists.** `/etc` and `/var` carry over between updates, as on
   every TunaOS base. `/home` lives in `/var`.
-- **Apps the TunaOS way.** Flatpak (Flathub is added), containers (podman,
-  distrobox) and Homebrew.
+- **Apps the TunaOS way.** Flatpak (desktop images add Flathub and
+  FlatPark, the `base` image adds only Flathub), containers (podman,
+  distrobox) and Homebrew. Desktop images preinstall the FlatPark apps
+  Letters, Tables and Decks. The GNOME, KDE Plasma, COSMIC and niri images
+  also get Compass. XFCE does not. The `tuna` flavor, which is not one of the
+  six published images, declares Agents. Icefish ships no host `omp`.
 - **Six images, five desktops**, all x86_64:
   - **GNOME** — `ghcr.io/tuna-os/icefish:gnome`
   - **KDE Plasma 6** — `ghcr.io/tuna-os/icefish:kde`
