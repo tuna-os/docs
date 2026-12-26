@@ -1,6 +1,6 @@
 ---
-sidebar_position: 12
-title: "divergence"
+sidebar_position: 14
+title: "The divergence seam"
 ---
 
 Where Spindle's implementation should differ from the projects it builds on —
@@ -327,7 +327,8 @@ v11 PDUs and federates as a normal homeserver. Linearized Matrix hub mode is
 which is off by default and off in production. It works only between
 Spindle servers that turn it on, and a server without it sees an ordinary
 room. SPEC §12.6 has the design, and `hub_mode_disabled.rs` is the test that
-a default build serves none of it.
+a default build, and a build with the feature and the setting off, serve none
+of it.
 
 The performance claims come from the implementation, not the protocol. That
 ordering is the plan, not an accident of what got built first: the storage

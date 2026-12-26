@@ -1,6 +1,6 @@
 ---
-sidebar_position: 13
-title: "xfce component set"
+sidebar_position: 16
+title: "XFCE component set"
 ---
 
 brussels is a Wayland-only image. Its compositor is xfwl4, so it uses the
@@ -25,22 +25,22 @@ component and the reason for each version that is not a 4.21 release tag.
 | Component | Version | Note |
 | --- | --- | --- |
 | xfce4-dev-tools | 4.21.2 | Release tarball. The git tag does not have the man page. |
-| libxfce4util | 4.21.0 | xfce4-session 4.21.2 needs 4.21.0 or later. |
-| xfconf | 4.21.2 | xfwl4 needs 4.21.2 or later. |
-| libxfce4ui | 4.21.9 | xfwl4 needs 4.21.4 or later. |
-| garcon | 4.21.0 | |
-| libxfce4windowing | 4.20.7 | No 4.21 tag. The xfwl4 README asks for 4.20.7 or later. |
+| libxfce4util | 4.21.2 | xfce4-session 4.21.2 needs 4.21.0 or later. |
+| xfconf | 4.21.3 | xfwl4 needs 4.21.2 or later. |
+| libxfce4ui | 4.21.11 | xfwl4 needs 4.21.4 or later. |
+| garcon | 4.21.1 | |
+| libxfce4windowing | 4.21.0 | The xfwl4 README asks for 4.20.7 or later. |
 | exo | 4.21.0 | Release tarball. The git tag needs gtk-doc to build. |
 | xfwm4 | 4.20.0 | No 4.21 tag. The image keeps only the themes and the settings dialogs. The xfwl4 README asks for both. |
-| xfce4-panel | 4.21.3 | Needs libxfce4session-client from xfce4-session 4.21.2. |
-| xfce4-session | 4.21.2 | Provides libxfce4session-client. |
-| xfce4-settings | 4.21.3 | The xfwl4 README asks for 4.21.3 or later. |
-| xfdesktop | 4.21.1 | The xfwl4 README asks for 4.21.0 or later. |
-| thunar | 4.21.7 | |
-| tumbler | 4.21.1 | |
-| xfce4-appfinder | 4.21.1 | |
-| xfce4-power-manager | 4.21.1 | |
-| xfwl4 | 4.21.1 | |
+| xfce4-panel | 4.21.4 | Needs libxfce4session-client from xfce4-session 4.21.2. |
+| xfce4-session | 4.21.3 | Provides libxfce4session-client. |
+| xfce4-settings | 4.21.4 | The xfwl4 README asks for 4.21.3 or later. Needs libxfce4session-client. |
+| xfdesktop | 4.21.2 | The xfwl4 README asks for 4.21.0 or later. |
+| thunar | 4.21.9 | |
+| tumbler | 4.21.2 | |
+| xfce4-appfinder | 4.21.3 | |
+| xfce4-power-manager | 4.21.2 | |
+| xfwl4 | 4.21.4 | |
 
 ## Apps and libraries
 

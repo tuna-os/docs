@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3
-title: "application developers"
+title: "Tips for Application Developers"
 ---
 
 [TOC]

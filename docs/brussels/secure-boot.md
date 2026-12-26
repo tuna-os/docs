@@ -1,6 +1,6 @@
 ---
-sidebar_position: 10
-title: "secure boot"
+sidebar_position: 13
+title: "Secure Boot"
 ---
 
 Issue: [#315](https://github.com/tuna-os/brussels/issues/315). Policy:
@@ -31,18 +31,29 @@ prompt.
 BuildStream does not sign. BuildStream keeps each source in its cache, and
 CI publishes that cache to GHCR. A key in the build becomes public.
 
-So `build-multirunner.yml` adds the signed files as one layer. The steps run
-after the build, before the variant images and the push, only on `main` and
-`stable`:
+So `build-multirunner.yml` adds the signed files as one layer, in a job of
+its own (tuna-os/brussels#352). Three jobs, only on `main` and `stable`:
 
-1. Check out `installer-medium/secure-boot` of tuna-os/tunaOS at a pinned
-   commit.
-2. Run `image/sign-image.sh`. This is the only step that gets
-   `TUNAOS_SB_KEY` and `TUNAOS_SB_CERT`.
-3. Run `image/verify-image.sh`. This step has no key. It uses `sbverify`
-   with the certificate from the tunaOS repository.
-4. Build the variant images on top, then run `image/verify-image.sh` on
-   each of them.
+1. `build_final` builds and lints the image. It has no environment and no
+   key. It pushes the unsigned image by digest to
+   `ghcr.io/tuna-os/brussels-staging`. No system tracks that name. It keeps
+   the variant file trees as a workflow artifact.
+2. `secure_boot_sign` is the only job with `TUNAOS_SB_KEY` and
+   `TUNAOS_SB_CERT`. It checks out `installer-medium/secure-boot` of
+   tuna-os/tunaOS at a pinned commit and nothing of this repository. It
+   pulls the digest of the unsigned image and runs `image/sign-image.sh`.
+   That script reads the image as files and never starts it. The job
+   pushes the result by digest to the same name.
+3. `publish` has no key. It pulls the signed digest and runs
+   `image/verify-image.sh`. That script uses `sbverify` with the certificate
+   from the tunaOS repository. The job builds the variant images on top and
+   runs `image/verify-image.sh` on each of them. Then it pushes the public
+   tags.
+
+`tests/pytest/test_secure_boot_environment.py` holds `secure_boot_sign` to a
+short list of steps. A job that reads the key must not run `just`,
+BuildStream, chunkah or another container. It must not use an action other
+than the pinned tunaOS checkout.
 
 ### The snakeoil signature
 
@@ -105,8 +116,12 @@ Be exact about the limits.
 ## Who can use the key
 
 The key is the secret `TUNAOS_SB_KEY`. The certificate is the secret
-`TUNAOS_SB_CERT`. One step of the publish job gets them. A pull request from
-a fork gets no secret.
+`TUNAOS_SB_CERT`. One step of one job, `secure_boot_sign`, gets them, and
+that job runs no code of this repository. A runner gives the secrets of a
+job to every process of the job. The job is the boundary, not the step.
+For this reason the build and the publish run in other jobs.
+
+A pull request from a fork gets no secret.
 
 ### The target
 
@@ -116,8 +131,8 @@ the environment. The branch policy of the environment admits `main`
 only, and GitHub rejects a job that names the environment on any
 other branch. A workflow on a branch thus cannot read the key.
 
-The `build_final` job in `build-multirunner.yml` names the environment on
-`main` and `stable`. On any other ref the name is empty, so a branch dispatch still
+The `secure_boot_sign` job in `build-multirunner.yml` names the environment
+on `main` and `stable`. On any other ref the name is empty, so a branch dispatch still
 builds, with no environment and no key.
 `tests/pytest/test_secure_boot_environment.py` fails if a workflow reads the
 two secrets in any other job.
@@ -145,7 +160,7 @@ because an environment secret has the same name.
 
 - `promote-stable.yml` moves the branch `stable` and starts this build on
   it. The environment does not admit `stable`, so GitHub rejects
-  `build_final` there. This is safe: no branch `stable` exists on
+  `secure_boot_sign` there. This is safe: no branch `stable` exists on
   2026-11-25, and no ruleset protects that name. Before the first
   promotion, change `promote-stable.yml` to promote the tested digest with
   no second build, as Tromsø does. Do not admit `stable` again. A person
@@ -155,12 +170,31 @@ because an environment secret has the same name.
 - The same key signs systemd-boot and the kernel. On a machine that gets
   the key bundle, that key is also the platform key. The key has no offline
   root.
+- The key signs the systemd-boot and the kernel that the build gives it.
+  The build takes parts from remote caches that tuna-os does not operate,
+  and BuildStream checks no signature on them. The signature thus does not
+  prove that a boot file came from its pinned source. See "Remote Build
+  Caches" in [`SECURITY.md`](https://github.com/tuna-os/brussels/blob/main/SECURITY.md).
 
 ## What a test has shown
 
 | Claim | State |
 |---|---|
 | `sign-image.sh` and `verify-image.sh` work on the published Brussels image | Shown with a throwaway key, on a local machine. See tuna-os/tunaOS#4963. |
-| The publish job signs with the real key | Not shown. The nightly build must pass first. |
+| The publish job signs with the real key | Shown with the single-job layout: run 46641629516 (2026-12-01) passed `Add the Secure Boot layer`. The split into `secure_boot_sign` (#352) has not run yet. |
 | The image boots with Secure Boot on | Not shown. |
 | MokManager accepts the certificate on a PC | Not shown. |
+
+### Image-installer runs, 2026-12-22
+
+All of these runs of `image-installer.yml` had Secure Boot off.
+
+- Runs 51035491053 and 51178249746 passed.
+- Runs 51198760314 and 51199444044, which ran later, passed install and
+  unlock. Then they found no user session after login. They ran after the
+  greetd and regreet image of #424 was published.
+- The tunaOS pin of the workflow has moved to the harness fix for that login
+  (tuna-os/tunaOS#6082). No run has shown the fix yet.
+- The published image can still preselect a session other than XFCE at the
+  greeter (#481 is open). Until that changes, a green login stage does not by
+  itself prove that XFCE started.

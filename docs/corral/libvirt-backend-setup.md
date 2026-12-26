@@ -1,5 +1,5 @@
 ---
-sidebar_position: 17
+sidebar_position: 18
 title: "libvirt backend setup"
 ---
 
@@ -92,6 +92,10 @@ Corral does not give a storage pool or a network to `virt-install`. Those
 defaults come from `virt-install` and libvirt. Usually a host needs an active
 `default` pool and an active `default` network. A domain that Corral makes
 when it moves a VM onto libvirt always uses the `default` network.
+
+Corral keeps the disk of that domain in
+`~/.local/share/corral/vms/cache/libvirt`. A `qemu:///system` daemon must
+have search permission on each directory of that path.
 
 ## 3. Add a Corral context
 

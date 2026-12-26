@@ -1,6 +1,6 @@
 ---
-sidebar_position: 6
-title: "ci"
+sidebar_position: 7
+title: "CI reference"
 ---
 
 This is a map, not a historical runbook. Workflow YAML is authoritative when it
@@ -10,233 +10,46 @@ disagrees with this page.
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| `validate.yml` | PR and merge queue targeting `testing`, `next`, or `main` | Workflow checks, patch drift, and default/NVIDIA BST graphs |
-| `build.yml` | Relevant pushes to `testing`, labelled same-repo PRs, manual | Build the four x86 variants through remote execution, in a standard and a gaming job |
-| `publish.yml` | Successful build workflow on `testing`/`next`, manual recovery | Export CAS artifacts, publish immutable and stream tags, sign, attest, and attach SBOMs |
-| `e2e.yml` | Manual only | Run testsuite suites against an explicitly published image |
-| `build-aarch64.yml` | Manual only; automatic ARM CI paused | Build the decoupled aarch64 image on explicit request |
-| `boot-test-aarch64.yml` | Manual only; automatic ARM CI paused | Experimental ARM boot validation; requires KVM |
-| `execute-release.yml` | Manual dispatch (maintainer-initiated) | Verify and promote the tested x86 variants to `stable` |
+| `test.yml` | Every PR, pushes to `testing`, manual | The PR gates: shellcheck, yamllint, actionlint, Renovate config, `.bst` lint and `just` parsing. A PR that changes `patches/gvfs` also builds the unshipped Google Drive backend and runs its mock-server tests (`just test-gvfs-google-drive`). A PR that changes `patches/gnome-online-accounts` builds GNOME Online Accounts and runs its sign-in tests (`just test-goa-providers`) and the tests of which accounts a sandboxed app gets credentials for (`just test-goa-caller-filter`), and runs the published Lifafa Flatpak in its real sandbox against the patched goa-daemon (`just test-goa-caller-filter-flatpak`). A PR that changes `patches/evolution-data-server` builds the parts of evolution-data-server that use an account's access token and tests which servers an OAuth mail account's token is sent to (`just test-eds-oauth-origins`) |
+| `validate.yml` | PRs and merge queue targeting `testing` | `just validate`: the unit tests and the default/NVIDIA BST graphs (the BuildStream graph gate) |
+| `codeql.yml` | PRs and pushes on `testing`, weekly | CodeQL over the Python scripts |
+| `scorecard.yml` | Pushes to `testing`, branch protection changes, weekly | OpenSSF Scorecard, uploaded to code scanning |
+| `vulnerability-scan.yml` | Weekly, manual | Trivy over `ghcr.io/tuna-os/ohio:testing` and `ghcr.io/tuna-os/ohio-nvidia:testing`, uploaded to code scanning |
+| `build-ohio.yml` | Daily, manual | The multi-runner build on tuna-os/bst-ci; publishes and signs `ghcr.io/tuna-os/ohio` and `ghcr.io/tuna-os/ohio-nvidia` in lockstep |
+| `build-iso.yml` | After each build, PRs, manual, called by promotion | The live ISO and its boot gate |
+| `test-plain-install.yml`, `test-luks-install.yml` | PRs, weekly, called by promotion | Install from the ISO with fisherman and boot the installed system |
+| `promote-stable.yml`, `rollback-stable.yml` | Manual (promotion also through `auto-promote-stable.yml`) | Move `:stable` in lockstep on `ohio` and `ohio-nvidia` by digest after both ISO and install gates |
+| `merge-dakota.yml` | Daily, manual | One pull request that merges Dakota's newest green `testing` build ([rules](https://github.com/tuna-os/ohio/blob/testing/scripts/merge_dakota.py)). Merge it with a merge commit, never a squash. It leaves Ohio's workflows and signing files alone, and fails with a list of files when a conflict needs a person |
+| `track-bst-sources.yml`, `track-tuna-desktop.yml`, `follow-dakota.yml` | Daily | Pull requests that update `.bst` sources, Tuna Desktop and the Dakota junctions |
 
-The `build` job runs on the `DAKOTA_BUILD_RUNNER` repository variable and the
-signing jobs (`pr-image` and `publish-image`) on `DAKOTA_SIGN_RUNNER`. Both
-default to GitHub-hosted `ubuntu-26.04` when unset. The two pools must stay
-separate: build-pool runners may share the cache server's casd socket, and a
-signing job there would store the Secure Boot key in the production CAS.
-`just validate` rejects a signing job on any other runner, the
-signing pool outside signing jobs, and a key removal step without
-`if: always()`.
+The tracking workflows open their pull requests with the tuna-os `BOT_TOKEN`
+secret. A pull request opened with the built-in `GITHUB_TOKEN` starts no
+`pull_request` workflows, so it would never get the gates above.
 
-On build-pool runners that sit on the cache server, `generate-bst-ci-config`
-uses casd's unix socket (`casd-socket`, default `/run/casd/casd.sock`) instead
-of the mTLS endpoint, and mounts its directory into the bst container through
-`BST_PODMAN_EXTRA_ARGS`. buildbox-casd accepts `unix:` remotes as plaintext
-gRPC channels (`buildboxcommon_connectionoptions.cpp` in
-[buildbox](https://gitlab.com/BuildGrid/buildbox/buildbox)); BuildStream passes
-the `url` through unchanged, though its
-[configuration docs](https://docs.buildstream.build/master/using_config.html)
-only list `http` and `https`. The socket has no TLS or client identity and
-grants write access to the production CAS, so the action only uses it when the
-socket exists and the job has both remote execution and pushes on. Every
-signing job has pushes off and never reaches it; the checker renders the config
-with a live socket to prove both cases.
-
-PRs do not publish their image, so `e2e.yml` does not run on pull requests: it
-would test a stale public tag rather than the PR. Run it manually only after the
-intended image is available.
-
-ARM build and boot-test workflows no longer follow publish/build completion.
-There is no usable ARM boot-test environment: the configured hosted runner lacks
-KVM, which the boot test requires. Keep both workflows manual-only until ARM
-boot validation is available. Manual builds still publish/sign ARM images, but
-must be followed by a separate explicit boot-test dispatch; a skipped KVM test
-is not boot-verification evidence. ARM elements and x86 CI are unchanged.
-
-GitHub's [manual workflow documentation](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
-describes `workflow_dispatch`; the workflow must exist on the default branch,
-which is `testing` in Dakota. Scheduled workflows also use that default branch,
-not `main`.
-
-## Build and publish contract
-
-`build.yml` places BuildStream artifacts in the remote CAS. `publish.yml` can
-export only artifacts already built for its resolved SHA. Normal flow:
-
-```text
-testing/next change → build.yml → remote CAS → publish.yml
-                                      └──────→ immutable :SHA
-                                               + :testing or :next
-```
-
-The build matrix contains default, NVIDIA, gaming, and NVIDIA-gaming variants.
-The standard and gaming jobs remain concurrent, sharing one execution host.
-Each gets two `scheduler.builders` and eight `build.max-jobs`, splitting GBM's
-four-parent-element budget across the two jobs. Keep capacity available for
-nested compiler actions: parent element actions occupy executor slots while
-waiting for their children. These are build-system budgets, not CPU quotas.
-Do not increase either job's budget without accounting for its sibling.
-
-The GNOME junction patch queue follows
-[GBM's recc defaults](https://github.com/GNOME/gnome-build-meta/commit/e5048b9b16a931f6c26c57beaad7cbe457ceeb67):
-compiler-level remote execution and `RECC_USE_LOCALCAS` stay enabled, but
-`RECC_USE_JOBSERVER` is off by default. GBM also
-[removed its CI opt-in](https://github.com/GNOME/gnome-build-meta/commit/30e84dec77b634bd798aabdc2e4cbdd545d954f7).
-Releasing a jobserver token while waiting remotely lets Ninja submit more
-compiler requests than `max-jobs`; reducing builders alone does not bound that
-queue. In the older pinned junction, simply disabling `recc_optimisations`
-would also disable LocalCAS, so the backport separates the two settings.
-
-Like GBM, remote execution inherits the top-level `cache.storage-service`;
-it does not configure a separate execution storage service. This follows
-[BuildStream's shared-CAS configuration](https://docs.buildstream.build/master/using_config.html#cache-control)
-and keeps payloads remote until needed. Signing/export jobs still omit remote
-storage and execution and keep the shared caches read-only. Dakota's socket
-keepalive interval and mTLS fallback are retained for its server configuration;
-GBM's endpoint and authentication settings must not be copied verbatim.
-
-`publish-image` and `pr-image` use the same shape: a standard and a gaming job,
-each signing its default and NVIDIA image in one BuildStream session, so the
-shared boot set is built once. `-o gaming` is project-wide, so each value needs
-its own job. Exports run one at a time (they share `.build-out`), then BuildStream's
-local cache is deleted and chunkify and push run both images in parallel.
-Each chunkify holds an overlay copy-up, output and import of an 11 GB image,
-so a signing runner needs about 95 GB free at the peak; the cache-box
-signing VMs have 200 GB disks. Secure Boot signing is never optional: each
-job first builds its kernel's whole signing chain (`bluefin/secure-boot.bst`,
-`bluefin/signed-modules.bst` and `bluefin-nvidia/nvidia-signed-modules.bst`)
-in a step with no fallback, and neither job is continue-on-error, so a signing
-failure in either one fails the run and blocks promotion of every image. The
-PR image job runs the same gate. Past that gate only the default image is
-required: an optional image that fails to compose, export, chunkify or push
-drops out with a warning and is listed as not published in the job summary.
-`.github/image-variants.json` declares the `publish` role with one slot per OCI
-element, and `just validate` fails if the inline matrix drifts
-
-from it, the job stops reading each image's continue flag, or the signing gate
-becomes optional.
-
-Publish records the pushed digest and passes that receipt between jobs. Signing,
-attestation, stream-tag promotion, and verification operate on the resolved SHA
-or digest rather than rediscovering mutable tag state.
-
-## PR builds
-
-Adding the `build` label to a same-repo PR queues a full four-variant build in
-the shared BuildStream queue, behind any running stream build. Each new push to
-a labelled PR queues again; the stale check skips runs a newer push has
-superseded. Fork PRs cannot build: they have no cache credentials and a
-runner-local build does not finish.
-
-A successful PR build exports each variant, in a standard and a gaming job,
-and pushes
-`ghcr.io/projectbluefin/dakota<suffix>:pr-N`. PR images are Secure Boot signed
-with the release key, so the label is maintainer-only, and they are never
-promoted; `bootc switch` to one to try it. Once `pr-test` passes,
-`pr-comment` posts or updates a PR comment with `bootc switch` instructions for
-each variant built from the PR head commit. `pr-cleanup.yml` deletes the tags
-when the PR closes.
-
-There is no automated x86 boot gate. Before merging a change to a signing
-input (the kernel, modules, shim, systemd-boot, fwupd, or a junction bump), a
-maintainer boots the `:pr-N` image on real hardware with Secure Boot on and
-checks `dakota-secure-boot status` and `ujust verify`.
-
-## Next synchronization
-
-The `next` stream is paused until the next GNOME beta: `sync-next.yml` is
-disabled and has no push trigger, and `build.yml` no longer builds `next`.
-The machinery below is kept for its return.
-
-`sync-next.yml` synthesizes `next` from `testing`, restores `NEXT_OWNED` paths,
-and three-way merges `NEXT_MERGED` files. Divergence outside those lists or a
-merge conflict stops the sync before its lease-protected push.
-
-Kernel recipes, patches, OGC fragments and vendored FDSDK configuration helpers
-remain next-owned. `files/linux/dakota-config.sh` is shared: capability fixes
-flow from testing without replacing next's kernel versions. Do not mark all of
-`files/linux` next-owned, which would silently retain stale capability settings.
-
-Keep unrelated dependency additions away from next-only replacement blocks in
-`NEXT_MERGED` files (for example, the BPF dependencies in `bluefin/deps.bst`).
-Even an insertion adjacent to a replacement can conflict. Moving that insertion
-on `testing` without changing the dependency set can unblock the merge without
-changing next's SDK overlay. Check all merged files against the current branch
-tips; do not resolve these conflicts by blindly choosing either entire file or
-by expanding `NEXT_OWNED`, which would prevent testing updates flowing through.
+Ohio keeps Dakota's `build.yml`, `prow.yml`, `pr-autoupdate.yml`,
+`pr-cleanup.yml` and `renovate-automerge.yml` in the tree, disabled in the
+repository settings. They need projectbluefin's runners, apps and images. Do
+not enable them.
 
 ## Stable release
 
-`testing` is the default branch and integration trunk. `sync-next.yml` derives
-`next` from it with the next-stream overlay. Stable promotion selects a published
-`testing` commit SHA and promotes its images by digest; it does not build from
-`main`, merge into `main` first, or promote the `next`/`btw` streams.
-
-`execute-release.yml` has no schedule. Both the workflow input and the local
-recipe default to **preflight only**. The Python helper in `scripts/release.py`
-prints the mode, repository, workflow ref, and candidate before dispatching:
-
-```bash
-just release          # dispatch remote preflight; no promotion
-just release --apply  # explicitly enable stable promotion
-```
-
-These commands dispatch `projectbluefin/dakota` at remote `testing`, not the
-local worktree or a fork inferred from Git remotes. Preflight resolves testing
-HEAD, requires a successful `publish.yml` run for that exact SHA, resolves the
-default-image digest, and compares it to `:stable`. Missing publication fails
-with a clear error; an already-current stable digest is a successful no-op.
-Wait for the selected SHA's build and publish to finish before cutting stable.
-
-After post-release verification passes, `execute-release.yml` invokes the reusable
-`post-release.yml` workflow, which resolves the promoted `dakota-nvidia:stable`
-digest, mints a scoped Mergeraptor GitHub App token (`contents: write`), and dispatches
-downstream via `repository_dispatch` (`event_type: dakota-release`):
-
-1. `projectbluefin/dakota-iso`: builds live ISO carrying `image_ref`
-2. `projectbluefin/documentation`: refreshes site data and deploys to Pages
-3. `projectbluefin/website`: refreshes image SBOMs and versions and deploys to Pages
-Preflight **does not run the reusable promotion workflow**, including its
-signature checks and full variant resolution. A green preflight is not proof
-that every promotion check passed. On apply, the existing anchored cosign
-policy and digest-based promotion remain in place, followed by GitHub release
-creation. The testsuite release gate remains disabled in workflow configuration.
-
-For recovery, append `sha=<full-40-character-SHA>` to either command to select
-an already-published testing commit instead of testing HEAD. Empty, abbreviated,
-malformed, or repeated SHA arguments are rejected before dispatch. This explicit
-recovery override bypasses only the successful-publish-run lookup; digest
-resolution and apply-time signature checks still run. Without an explicit SHA,
-preflight and apply resolve HEAD independently and may select different commits
-if testing advances between runs.
-
-Stable promotion neither updates `main` nor requires it to match the promoted
-SHA. Post-release verification compares all four `:stable` image digests with
-their SHA-tagged candidates and retains the existing stale-branch scan and
-untagged GHCR cleanup. These checks depend on image promotion, not a Git branch
-update; no branch-protection bypass is needed.
-
-`python3 -m unittest scripts.test_release` runs offline Python tests with a mocked `gh`,
-including the real argument path. It is registered in `validate` so CI
-runs it too. Unlike `just release`, it creates no remote workflow run.
-
-```text
-merge into testing → build → publish SHA-tagged images
-                   └→ sync-next.yml → next (separate rolling stream)
-
-just release → preflight → inspect the run's candidate and result
-just release --apply → verify signatures → promote digests to :stable
-                                        └→ create GitHub release
-
-ISO: separate dakota-iso workflow consumes :stable (not main)
-```
+`just release` dispatches `promote-stable.yml` on `testing` as a dry run;
+`just release --apply` moves `:stable` on both `ghcr.io/tuna-os/ohio` and
+`ghcr.io/tuna-os/ohio-nvidia` in lockstep. Add `sha=<full-40-character-SHA>` to
+promote a given signed build. The promotion verifies both candidates' cosign
+signatures, runs the live ISO, plain install and LUKS install gates against each
+digest, and copies each digest to `:stable` and `:stable-YYYYMMDD` without
+rebuilding. `rollback-stable.yml` moves both `:stable` tags back to an earlier
+signed commit's digests the same way.
 
 ## Automatic stable promotion
 
-In Ohio, `ghcr.io/tuna-os/ohio:stable` follows `testing` on its own; the
-owner gave standing approval for this. Machines that track `:stable` (the
-owner's daily laptop among them) take every promotion on their next
-`bootc upgrade`, so the automation only picks a candidate and leaves all
-checking to the unchanged `promote-stable.yml`.
+In Ohio, `ghcr.io/tuna-os/ohio:stable` and
+`ghcr.io/tuna-os/ohio-nvidia:stable` follow `testing` in lockstep; the owner
+gave standing approval for this. Machines that track `:stable` (the owner's
+daily laptop among them) take every promotion on their next `bootc upgrade`, so
+the automation only picks a candidate and leaves all checking to the unchanged
+`promote-stable.yml`.
 
 `auto-promote-stable.yml` runs after each `Build Ohio (Multi-Runner)` run on
 `testing`, every 4 hours, and by hand (`dry_run` defaults to true there).
@@ -245,22 +58,25 @@ checking to the unchanged `promote-stable.yml`.
 | Rule | Result |
 |---|---|
 | A `promote-stable.yml` or `rollback-stable.yml` run has not finished | wait for the next trigger |
-| `rollback-stable.yml` moved `:stable` after the last promotion | pause until a person promotes by hand (`just release --apply`) |
+| `rollback-stable.yml` moved `:stable` after the last promotion, or its move job started and did not succeed (it copies `:stable` first, so a failed run may have moved it) | pause until a person promotes by hand (`just release --apply`) |
 | Candidate: the newest `build-ohio.yml` run on `testing` whose `sign_final` succeeded at least 12 h ago | newer builds keep soaking |
 | The candidate's digest is already `:stable`, or it is not ahead of `:stable`'s commit | nothing to do |
 | `promote-stable.yml` already failed for the candidate and `testing` has moved past it (or a newer signed build is soaking) | wait for the newer build instead of retrying |
 | `promote-stable.yml` already failed twice for the candidate | stop with an error; a person looks |
 | Otherwise | dispatch `promote-stable.yml` with `target_sha` and `dry_run=false` |
 
-`promote-stable.yml` then verifies the keyless signature, refuses to move
-`:stable` backwards, and runs the full gates on the exact digest: live ISO
-build and boot, plain install, LUKS install. Only when all three pass does
-skopeo copy the digest to `:stable` and `:stable-YYYYMMDD`, followed by the
-stable ISO build (kept as an Actions artifact; nothing goes to R2). A failed gate moves nothing. The gates
-are the install workflows as they are on `testing` now, so a candidate built
-before a new proof landed can fail that proof; the newer build that carries
-the fix becomes the candidate once it has soaked. Its run name
-carries the commit, which is how failures are counted.
+`promote-stable.yml` then verifies the keyless signatures and the key
+signatures (`files/tuna/signing/tuna-os.pub`) that installed systems require for
+both `ohio` and `ohio-nvidia`, refuses to move `:stable` backwards on either,
+and runs the full gates on both exact digests: live ISO build and boot, plain
+install, LUKS install. Only when all six gates pass does skopeo copy each
+digest to `:stable` and `:stable-YYYYMMDD`, followed by both stable ISO builds
+(kept as Actions artifacts; nothing goes to R2). A failed gate moves nothing. Each gate
+checks out the candidate's commit, so its scripts and ISO recipes match the
+image even when `testing` has added proofs since. The workflow steps themselves
+still come from `testing`: add a new check inside a script the gate already
+runs, or make a new step skip a candidate whose commit does not have it. The run
+name carries the commit, which is how failures are counted.
 
 The soak is 12 hours of wall-clock time after the build was signed, not a
 second gate pass: the full gates take about 2.5 hours of ISO builds and VM

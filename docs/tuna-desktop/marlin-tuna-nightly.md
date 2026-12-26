@@ -1,6 +1,6 @@
 ---
-sidebar_position: 27
-title: "marlin tuna nightly"
+sidebar_position: 39
+title: "Published Marlin Tuna Desktop nightly"
 ---
 
 The `marlin-tuna-nightly` workflow qualifies one immutable digest of the
@@ -46,6 +46,10 @@ built from source, so new assertions still get a VM gate before release.
 The workflow interface (`--published`, `--tour`, `--soak` and the receipt
 helpers `strict_published_repeat` and `qualification_receipt`) must stay
 compatible with every release tag that a published image can ship.
+`--published --app-integration` and `--published --profile autotz` are newer
+than some of those tags, so the workflow asks the checked-out harness for each
+first (below: [app integration](#app-integration-boot-report-only),
+[automatic time zone](#automatic-time-zone-boot-report-only)).
 The fixture requires every shipped package version to remain present
 unchanged. It therefore installs its packages against the package databases
 the image shipped with (`tuna-vm-published-pacman`), never a fresh
@@ -62,7 +66,9 @@ login.
 Since tunaOS#3438 (2026-10-20) the published flavor logs in through stock
 GDM: it ships no greetd, gtkgreet or `/etc/greetd` files. The fixture
 provisions the public `tuna-test` account and adds QEMU guest agent probes,
-a count-only GTK input client, the lifecycle's brightness, Date & Time and
+a count-only GTK input client, the app-integration boot's client fixtures
+and their local Flatpak repository, the automatic time zone boot's observers
+and reverse-geocode stub certificate, the lifecycle's brightness, Date & Time and
 Orca focus/speech probes (the same helpers as the current-build fixture),
 Disks and System Monitor for the existing application tour, plus serial
 capture. Its AccountsService record only lists the account in GDM's user
@@ -74,7 +80,13 @@ reaches the journal through GDM's own `gdm-wayland-session` stream. An
 initial/autologin session is rejected.
 
 Each of five pristine snapshot boots waits for GDM's actual non-root
-gnome-shell greeter in its active `gdm-launch-environment` session and
+greeter in its active `gdm-launch-environment` session. Which greeter is
+expected comes from the image: when its payload hashes include
+`/usr/bin/tuna-greeter` (tunaOS#6203), the boot also requires
+`V-GREETER-TUNA`, the return to the greeter after logout and reboot must be
+Tuna's, and `V-LOCK-USER-SWITCH` runs; an older image keeps GNOME Shell's
+greeter. This applies once the harness that qualifies the image (its release
+tag, or `published-harness`) contains it. Each boot then
 checks the sessions GDM offers (`V-GREETER-LIST`), computed as GDM 51.1
 `libgdm/gdm-sessions.c` does: entries with `NoDisplay`, `Hidden` or a
 missing `TryExec` program are dropped and one entry per name is kept. The
@@ -123,21 +135,90 @@ Tuna evidence; archival inventory is not current feature qualification.
 | Area | Checks |
 |---|---|
 | Install and boot | `bootc install to-disk` of the digest, `V-DRM`, `V-SHELL`, `V-PANEL`, `V-NOPANIC`, `V-REPEAT` |
-| Greeter | `V-GREETER-LIST`, `V-GDM-FALLBACK`, `V-GDM-LOGIN`, `V-DISPLAY-MANAGER` |
+| Greeter | `V-GREETER-LIST`, `V-GDM-FALLBACK`, `V-GDM-LOGIN`, `V-DISPLAY-MANAGER`; `V-GREETER-TUNA` on an image that ships the Tuna greeter, from the first release whose harness has this |
 | Session and portals | `V-CALENDAR`, `V-PORTAL`, `V-PORTAL-GNOME`, `V-PORTAL-SCREENSHOT`, `V-PORTAL-SCREENCAST` |
-| Lock and sleep | `V-LOCK`, `V-AUTH-FAIL-CLOSED`, `V-SLEEP-DELAY-INHIBITOR`, `V-SUSPEND-UNLOCKED`, `V-SUSPEND-LOCKED-FRAME`, `V-SLEEP-AUTH-FAIL-CLOSED`, `V-SLEEP-FRESH-AUTH`, `V-LIFECYCLE` |
-| Bounded soak | `V-SOAK` and the startup checks on a sixth pristine boot ([soak](https://github.com/tuna-os/tuna-desktop/blob/main/docs/soak.md)) |
+| Lock and sleep | `V-LOCK`, `V-AUTH-FAIL-CLOSED`, `V-SLEEP-DELAY-INHIBITOR`, `V-SUSPEND-UNLOCKED`, `V-SUSPEND-MENU`, `V-SUSPEND-LOCKED-FRAME`, `V-SLEEP-AUTH-FAIL-CLOSED`, `V-SLEEP-FRESH-AUTH`, `V-LIFECYCLE`; `V-NOTIFY-LOCK`, `V-NOTIFY-APP` and `V-LOCK-KEYRING` from the first release whose harness has them; `V-LOCK-USER-SWITCH` on an image that ships the Tuna greeter, from the first release whose harness has this |
+| App integration (report-only) | `V-PICKER*` and the other [app-integration gates](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing/vm-proofs.md) on their own pristine boot, from the first release whose harness has it |
+| Automatic time zone (report-only) | `V-AUTOTZ` and `V-NIGHT-LIGHT-GEOCLUE` on their own pristine boot, from the first release whose harness has it |
+| Bounded soak | `V-SOAK` and the startup checks on a separate pristine boot ([soak](https://github.com/tuna-os/tuna-desktop/blob/main/docs/soak.md)) |
 
 The VM profile is the existing q35/OVMF KVM guest: four CPUs, 6 GiB RAM,
 virtio VGA at 1280×800 and the existing 20 GiB raw disk. The daily workflow
 requires KVM rather than silently falling back to emulation. It also runs
 on pull requests that change the workflow, fixture or harness.
 
-After the qualification boots, a sixth pristine boot runs the bounded
+### App-integration boot (report-only)
+
+After the five qualification boots, one more pristine boot of the same disk
+runs `scripts/tuna-vm-lane --published --app-integration` from the release
+harness, capped at 30 minutes: the file-picker parenting, lock, second-output
+and Flatpak document-grant gates (`V-PICKER`, `V-PICKER-LOCKED`,
+`V-PICKER-OUTPUTS`, `V-PICKER-FLATPAK`, #404) and the rest of that boot's
+[gates](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing/vm-proofs.md). The fixture layer adds only the CI clients;
+Nautilus, the portals, Flatpak, Xwayland and IBus must be the image's own.
+`V-SHORTCUT-INHIBIT`, `V-VIEWPORTER` and `V-PROTOCOL-CLIENTS` always fail here:
+their clients are built from the tested commit for the `marlin-vm` job only,
+and a missing client is never a pass.
+
+It runs from the first release that contains this wiring. The harness of
+`v1.0.0-beta.4` and earlier cannot run it: the workflow finds that its
+`Containerfile.published` does not install `tuna-vm-app-integration`, skips
+the boot and writes `not run: harness <tag> has no published app-integration
+boot` to the job summary, which is not a pass. **No published run of this
+boot has happened yet**, so the step is report-only: a failure does not fail
+the job. Its verdicts, failures included, have their own table in the job
+summary and their own `app_integration` section in `qualification.json`
+(`status`, `checks` and the boot's policy fields). They are never part of
+`checks` or the strict five-boot repeat. The boot's files are the
+`published-marlin-tuna-app-integration-<run id>` artifact.
+
+### Automatic time zone boot (report-only)
+
+The next pristine boot of the same disk runs
+`scripts/tuna-vm-lane --profile autotz --published --require-kvm` from the
+release harness, capped at 20 minutes: `V-AUTOTZ` and `V-NIGHT-LIGHT-GEOCLUE`
+([what they check](https://github.com/tuna-os/tuna-desktop/blob/main/docs/vm-lifecycle.md#required-independent-native-automatic-timezone),
+# 359).
+
+- **Location.** A static GeoClue source and a stubbed reverse geocoder, as on
+  the source-built image: not GPS and not the live geocoding provider. The
+  fixture layer adds only the four observer files and the stub's certificate,
+  whose CA is limited to `nominatim.gnome.org`. GeoClue, its agent policy,
+  `tuna-geoclue-agent-policy` and `gsd-datetime` are the image's own; a
+  missing one fails the boot.
+- **Image receipt.** Before the disk step removes the images, the workflow
+  hashes the installed Tuna Desktop binaries and observers inside the fixture
+  image and writes a receipt with `"acquisition": "published"`. It names the
+  shipped package and version, because the nightly does not have the package
+  archive, and never contains a `package_sha256`. Observers that differ from
+  the release harness are refused. If no receipt can be made, the boot fails.
+- **Administrator.** GNOME lets only an administrator's session change the
+  zone. The published `tuna-test` account is not in `wheel`, and
+  `G-DATETIME-POLKIT` in the five strict boots needs that. So on this boot
+  alone the lane adds the account to `wheel` at the greeter, as root through
+  the guest agent, and checks that the logged-in compositor and shell hold the
+  group. QEMU runs with `-snapshot`, so the change is lost with the boot.
+  `published-administrator.json` records the groups before and after and that
+  the lane made the change. If any of this fails, `V-AUTOTZ` fails.
+
+It is wired from the first release that contains this change. The harness of
+`v1.0.0-beta.4` and earlier cannot run it, and the job summary then says
+`not run: harness <tag> has no published automatic time zone boot`, which is
+not a pass. **No published run of this boot has happened yet**, so it is
+report-only like the app-integration boot: its own table in the job summary,
+its own `automatic_timezone` section in `qualification.json`, never part of
+`checks` or the strict repeat. A boot without a verdict for both gates is
+reported as a failure. The boot's files are the
+`published-marlin-tuna-autotz-<run id>` artifact.
+
+### Bounded soak
+
+After that, a separate pristine boot runs the bounded
 [VM soak](https://github.com/tuna-os/tuna-desktop/blob/main/docs/soak.md): 3000 s of memory sampling and native frame pacing
 (900 s on pull requests), published as the
 `published-marlin-tuna-soak-<run id>` artifact with a summary of memory and
-frame pacing over time. The job allows 150 minutes for both.
+frame pacing over time. The job allows 180 minutes for all of these
+boots.
 
 The artifact records the digest under test, fixture image identity, shipped
 package version and hashes, harness commit (the workflow commit),
@@ -181,7 +262,8 @@ including both actual panel clock-change gates on the final lifecycle boot,
 must pass. The first four boots prove startup; only the fifth runs the
 tour/lifecycle. No final-only gate is claimed on an earlier boot. Old
 all-pass compatibility receipts lacking these fields are not strict evidence.
-The separate sixth soak receipt records its own actual boot policy.
+The separate app-integration, automatic time zone and soak receipts record their own actual boot
+policy.
 
 `qualification.json` and the job summary list every check with its result
 for that digest. A failure also writes `failure.json` with the run URL,
@@ -189,7 +271,8 @@ digest and a bounded journal excerpt containing only lifecycle/health
 markers; it is retained with the other evidence instead of sending
 messages or filing issues.
 
-These checks do not qualify physical hardware or output hotplug, and the
+These checks do not qualify physical hardware or physical output hotplug (the
+app-integration boot hotplugs a virtual head), and the
 bounded soak is not the [24-hour soak](https://github.com/tuna-os/tuna-desktop/blob/main/docs/soak.md#endurance-soak-reports).
 
 Source references: [TunaOS GDM switch for Tuna flavors](https://github.com/tuna-os/tunaOS/blob/main/experiences/tuna/README.md),

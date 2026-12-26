@@ -1,6 +1,6 @@
 ---
-sidebar_position: 14
-title: "corral journey"
+sidebar_position: 18
+title: "Published-image journey through Corral"
 ---
 
 `scripts/tuna-corral-journey` walks the daily-driver journey on a
@@ -56,7 +56,10 @@ console frames for each step.
    `tuna` or empty. The receipt keeps both under `fresh_account`.
 5. Every step writes its frame, its guest-side checks, and the `tuna-*`
    journal lines it caused to `manifest.json` with timestamps. A step's
-   result is `pass`, `fail` or `not-exercised` (with the reason). Then
+   result is `pass`, `fail` or `not-exercised` (with the reason). Below a
+   failed step's line, the job log names each failed check and shows what it
+   observed, on one line cut at 300 characters. The guest password and key
+   material are masked there. Then
    `corral delete --wait` removes the VM, its disks and any build
    leftovers, and `corral list` must no longer show the VM. Give `--keep`
    to keep the VM.
@@ -114,6 +117,82 @@ For the upgrade, rollback and crash-recovery proof of the v1 safety-net
 gate, add `--upgrade-to` with a second digest; it replaces the tour with the
 steps in [upgrade-recovery.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/upgrade-recovery.md) and records
 `scope: upgrade-recovery`.
+For the installed session-restore proof (P-SY-08,
+[session-restore.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/design/session-restore.md)), add `--session-restore`;
+it stages the test-payload Wayland client (`scripts/lib/corral_session_restore_client.py`,
+not shipped in `tuna-desktop`) inside systemd user scopes, moves and resizes
+windows via real noVNC input, logs out and reboots from the power menu,
+verifies window geometry restoration, checks a `--no-session` negative control,
+kills the compositor with SIGKILL and checks the last recorded layout comes back
+at the next login, and records reboot shutdown ordering under `session_restore` with
+`scope: session-restore`. The order comes from the compositor's own journal lines
+after `logind Reboot sent`: `window sessions saved at exit: N open windows` means
+it went first and recorded them; `a client left its window session: N open windows
+not recorded` before that means the apps went first and their latest layout is
+lost. On an image from before those lines, the session's scope stopping first
+in the journal also shows that the compositor went first. When such a journal
+does not show the order, the stores read just before and after the reboot can:
+if the first holds the session with the main window elsewhere and the second holds the layout on screen before the reboot,
+the compositor recorded the open windows at its exit, before the client left.
+`shutdown_ordering.basis` says which evidence decided, `journal` or `store`, and
+the journal always wins; `store_before_reboot` and `store_after_reboot` keep both
+stores. If neither shows it, the order is `unknown`, which fails the step.
+
+Each restore step needs what the steps before it produced: the arranged
+windows, the logout, the reboot. When an earlier step failed before producing
+it, the later step is `not-exercised` and its reason names that step. The run
+still exits nonzero because of the failed step. The negative control needs only
+a logged-in session and the staged client, so it runs even after a failed
+restore step, and it ignores the client windows that are already open. If no
+restored main rectangle is known, it cannot compare against one: its other
+checks still count, and the step is `not-exercised`, never `pass`.
+`session_restore.negative_control` records the rectangle it compared with.
+
+### Session restore on a hosted runner
+
+`--backend qemu` runs the `--session-restore` journey in a VM on this host
+instead of KubeVirt; no other mode accepts it. The
+[session-restore-journey](https://github.com/tuna-os/tuna-desktop/blob/main/.github/workflows/session-restore-journey.yml)
+workflow runs it on a GitHub-hosted runner with KVM. Dispatch it by hand:
+
+```sh
+gh workflow run session-restore-journey.yml                        # newest marlin:tuna
+gh workflow run session-restore-journey.yml -f digest=sha256:<64 hex digits>
+```
+
+The steps, the checks and the noVNC input are the same. What differs is in
+`scripts/lib/corral_qemu.py`:
+
+- Corral is the signed release that module pins, and `--corral-source` names a
+  checkout of the same commit. Corral's own `LocalBuilder` installs the image
+  from its digest, unchanged. The installed system gets a throwaway root SSH
+  key, the `tuna-test` account and a serial console, all before the first boot
+  and all recorded under `provision`. The private key stays outside the
+  evidence directory and is deleted with the run.
+- The published image ships sshd off. This path turns it on with the kernel
+  argument `systemd.wants=sshd.service`, in the installed boot entry only; the
+  image is not changed.
+- If the VM does not become ready, the run stops and leaves a screenshot of
+  it, `not-ready.png`. The manifest records the screenshot command and its
+  result under `not_ready_capture`, also when the screenshot fails.
+- The VM has 4 vCPUs, 6 GiB, UEFI, virtio video at 1280x800 and a USB tablet.
+  Corral gives an amd64 VM no tablet, so the module adds one to the launch
+  command Corral recorded. Another console size stops the run.
+- `corral ssh` needs a Tailscale address, so guest commands use plain ssh to
+  the loopback port Corral forwards. `corral wait`, `console` and
+  `screenshot` work as on KubeVirt.
+- `identity.json` holds the VM directory's inode, the process behind its QMP
+  socket and the name QMP reports. A change in any of them stops the run, and
+  cleanup deletes only that VM. `--node` and `--keep` are refused.
+
+The artifact `session-restore-journey` holds `manifest.json`, the frames, the
+serial log and the disk build log, also after a failure. The job summary lists
+the restore steps and the shutdown order, with its basis, in separate sections:
+an order neither the journal nor the stores show fails as `unknown`, and that is
+not a lost layout.
+
+### Portal requesters
+
 The native Screenshot requester remains connected until the actual portal
 Response and retains a returned PNG, without app-ID or consent bypass. Its
 request-time console frame requires visual review; a successful PNG response

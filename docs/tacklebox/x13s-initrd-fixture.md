@@ -1,6 +1,6 @@
 ---
 sidebar_position: 18
-title: "x13s initrd fixture"
+title: "X13s emitted-initrd fixture"
 ---
 
 This fixture tests an experimental Fedora 44 ARM64 initrd. It does not build an ISO.

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 8
-title: "user extensions"
+title: "User Extensions"
 ---
 
 [TOC]

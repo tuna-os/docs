@@ -5,6 +5,7 @@ title: "speech-provider-espeak"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/speech-provider-espeak
 ---
 
 This is a Spiel speech provider that features the very capable eSpeak-NG engine.

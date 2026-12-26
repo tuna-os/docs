@@ -1,0 +1,246 @@
+---
+sidebar_position: 12
+title: "Full-matrix results"
+---
+
+The latest full sweep of the browser builder, for
+[#126](https://github.com/tuna-os/iso-builder/issues/126).
+
+- Date (UTC): 2026-12-22 to 2026-12-23
+- Run: [51069906969](https://github.com/tuna-os/iso-builder/actions/runs/51069906969) (`workflow_dispatch` on `main`)
+- Commit: [`0f94744500ebe414009ef36ba571e05dab301fe8`](https://github.com/tuna-os/iso-builder/commit/0f94744500ebe414009ef36ba571e05dab301fe8)
+- Planned editions: 79, all finished
+- Green: 48 (browser build and live boot passed)
+- Red: 31 (26 gated by the catalog, 5 new findings)
+
+A green TunaOS cell proves a browser build and a live boot. It does not prove
+an encrypted install or a reboot; this sweep did not measure those for any of
+the 77 TunaOS editions. `Catalog qualification` is separate, older evidence
+with its own date, and this sweep did not produce it.
+
+## Freshness
+
+This table describes only the commit and the date above. Run a new `run_full`
+sweep and update this file:
+
+- after a tacklebox engine bump;
+- after a change to the edition list (`e2e/editions.json`);
+- at least once per quarter.
+
+## New findings
+
+These 5 editions failed although the catalog gate did not refuse them. **The
+causes are not established**, except for `projectbluefin/dakota:stable`; for
+`ublue-os/aurora:stable`, a later run shows a likely one.
+
+- `marlin:niri`: the browser build passed (12.1 GiB ISO); the live boot (guest) step failed with exit code 2.
+- `yellowfin:gnome-nvidia`: the browser build failed, with no ISO on disk; the live boot did not run.
+- `marlin:kde-nvidia`: the browser build failed, with no ISO on disk; the live boot did not run.
+- `projectbluefin/dakota:stable`: the browser build failed, with no ISO on disk; the live boot did not run.
+  A diagnostic re-run ([51271204542](https://github.com/tuna-os/iso-builder/actions/runs/51271204542))
+  showed the cause: the app requested a live-source receipt for a custom image,
+  which has no live overlay, so the engine refused the build
+  ([#822](https://github.com/tuna-os/iso-builder/issues/822)).
+- `ublue-os/aurora:stable`: the browser build failed, with no ISO on disk; the live boot did not run.
+  A re-run on `main` ([51273148225](https://github.com/tuna-os/iso-builder/actions/runs/51273148225))
+  reached the 20-minute inspect limit while layers were still being processed
+  (part 216 of 256). This sweep did not capture its own error, so the same cause
+  is likely here but not proven
+  ([#823](https://github.com/tuna-os/iso-builder/issues/823)).
+
+## Re-run of the 5 findings
+
+- Date (UTC): 2026-12-23
+- Run: [51269643000](https://github.com/tuna-os/iso-builder/actions/runs/51269643000) (`workflow_dispatch` on `main`)
+- Green: 2. Red: 3.
+
+This run does not change the sweep's table or totals, which describe the sweep
+only. The two green cells prove a browser build and a live boot, not an
+encrypted install or a reboot. Why they passed this time is not established.
+
+- `marlin:kde-nvidia`: green.
+- `yellowfin:gnome-nvidia`: green.
+- `marlin:niri`: red. The browser build passed (12.1 GiB ISO); the guest check
+  failed again with exit code 2. The [README](https://github.com/tuna-os/iso-builder/blob/main/README.md#where-the-guest-runs-runner)
+  directs niri cells to `runner=karnataka-gpu`, because the hosted runners have
+  no GPU, so the next measurement belongs there. The missing GPU is a likely
+  explanation, not a proven one: `bonito:niri` passed on the hosted runner in
+  the sweep. `marlin:niri` passed later: see the
+  [follow-up run](#follow-up-run-of-2-findings).
+- `ublue-os/aurora:stable`: red. The browser build reached the fixed 20-minute
+  inspect limit at `Downloading the system (part 221 of 256)`. The 5-minute stall
+  watchdog had not fired, so the evidence points to slow progress, not a dead
+  engine. Inspect may now take 40 minutes, within the same 90-minute total for
+  inspect and build. No run has measured that change yet.
+- `projectbluefin/dakota:stable`: red. It failed again; the cause was not
+  established in this run. After
+  [#828](https://github.com/tuna-os/iso-builder/pull/828), a later run on `main`
+  ([51315999770](https://github.com/tuna-os/iso-builder/actions/runs/51315999770),
+  2026-12-23) passed the browser build (9.5 GiB ISO). The live boot then failed
+  because `/sysroot` did not mount, so the run reached no LUKS install or reboot.
+  The cause of the mount failure is not established
+  ([#822](https://github.com/tuna-os/iso-builder/issues/822)).
+
+## Follow-up run of 2 findings
+
+- Date (UTC): 2026-12-23
+- Run: [51331332397](https://github.com/tuna-os/iso-builder/actions/runs/51331332397) (`workflow_dispatch` on `main`)
+- Green: 1. Red: 1.
+
+This run does not change the sweep's table or totals, which describe the sweep
+only.
+
+- `marlin:niri`: green. This proves a browser build and a live boot only, not an
+  encrypted install or a reboot. Why it passed this time is not established.
+- `projectbluefin/dakota:stable`: red. The browser build passed (9.5 GiB ISO).
+  The guest step failed with `ERROR: readiness marker not seen within 900s`. The
+  log shows `Failed to mount sysroot.mount - /sysroot` and then
+  `Dependency failed for bootc-root-setup.service`. This is the same `/sysroot`
+  symptom as in run
+  [51315999770](https://github.com/tuna-os/iso-builder/actions/runs/51315999770).
+  The cause is still not established
+  ([#822](https://github.com/tuna-os/iso-builder/issues/822)). The run started
+  before [#830](https://github.com/tuna-os/iso-builder/pull/830) merged, so its
+  failure summary has no `serial:` lines. The next run of this cell should show
+  them.
+
+## What is still open
+
+- Of the 5 findings, 3 have since passed a browser build and a live boot:
+  `yellowfin:gnome-nvidia`, `marlin:kde-nvidia` and `marlin:niri`.
+- 2 are still open: `projectbluefin/dakota:stable`
+  ([#822](https://github.com/tuna-os/iso-builder/issues/822)) and
+  `ublue-os/aurora:stable`
+  ([#823](https://github.com/tuna-os/iso-builder/issues/823)). For aurora, no
+  run recorded in this file has measured the longer inspect limit.
+- The 26 [gated editions](#gated-by-the-catalog) stay gated until each has a
+  qualification receipt. This is not a pass and not an approved exception.
+- These runs did not measure encrypted install and reboot for any of the 77
+  TunaOS editions. Only a `strict_roundtrip_test` run with
+  `strict_install_mode=both` measures it, one edition per run.
+
+## Gated by the catalog
+
+The browser app refuses to build an edition that
+`app/public/catalog-snapshot.json` does not qualify, so these 26 red cells are
+expected. The reason comes from the snapshot.
+
+- `grouper:gnome-zfs`: no-qualification-receipt
+- `guppy:gnome`: no-qualification-receipt
+- `marlin:gnome-cachyos`: no-qualification-receipt
+- `bonito-rawhide:gnome-hwe`: no-qualification-receipt
+- `bonito:gnome-nvidia`: inherited-live-overlay-stale
+- `sailfin:cosmic`: no-qualification-receipt
+- `wahoo:cosmic`: no-qualification-receipt
+- `hummingbird:cosmic`: no-qualification-receipt
+- `hummingbird:gnome`: no-qualification-receipt
+- `wahoo:gnome`: no-qualification-receipt
+- `yellowfin:niri`: no-qualification-receipt
+- `albacore:niri`: no-qualification-receipt
+- `skipjack:niri`: no-qualification-receipt
+- `sailfin:niri`: no-qualification-receipt
+- `bonito-rawhide:niri`: no-qualification-receipt
+- `sailfin:xfce`: no-qualification-receipt
+- `guppy:xfce`: no-qualification-receipt
+- `marlin:pantheon`: no-qualification-receipt
+- `sailfin:kde`: no-qualification-receipt
+- `flounder-sid:kde`: no-qualification-receipt
+- `guppy:kde`: no-qualification-receipt
+- `wahoo:kde`: no-qualification-receipt
+- `skipjack:kde-hwe`: no-qualification-receipt
+- `albacore:kde-hwe`: no-qualification-receipt
+- `marlin:kde-cachyos`: no-qualification-receipt
+- `flounder-sid:kde-nvidia`: no-qualification-receipt
+
+## Results
+
+- `gated`: the catalog does not qualify the edition, so the app refused the build.
+- `not run`: the cell did not reach this step.
+- `not measured`: the sweep does not test this for the edition.
+- `not in catalog`: a reference edition, which the catalog does not list.
+
+`Live boot` is the outcome of the whole guest step. The advisory installer
+walkthrough is not in this table. It is in the `full-matrix-report-*` artifact
+of the run, which GitHub keeps for 90 days.
+
+| Edition | Browser build | Live boot | Encrypted install and reboot | Catalog qualification |
+|---|---|---|---|---|
+| `yellowfin:gnome` | pass | pass | not measured | qualified (2026-11-08) |
+| `bonito:kde` | pass | pass | not measured | qualified (2026-11-19) |
+| `sailfin:gnome` | pass | pass | not measured | qualified (2026-11-12) |
+| `flounder:xfce` | pass | pass | not measured | qualified (2026-11-14) |
+| `flounder-sid:gnome` | pass | pass | not measured | qualified (2026-11-14) |
+| `grouper:gnome` | pass | pass | not measured | qualified (2026-11-12) |
+| `grouper:gnome-zfs` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `marlin:niri` | pass | fail | not measured | qualified (2026-11-19) |
+| `skipjack:gnome` | pass | pass | not measured | qualified (2026-11-11) |
+| `albacore:gnome` | pass | pass | not measured | qualified (2026-11-15) |
+| `guppy:gnome` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `marlin:gnome` | pass | pass | not measured | qualified (2026-11-06) |
+| `marlin:gnome-cachyos` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `bonito:gnome` | pass | pass | not measured | qualified (2026-11-06) |
+| `bonito-rawhide:gnome` | pass | pass | not measured | qualified (2026-11-14) |
+| `bonito-rawhide:gnome-hwe` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `gurnard:pantheon` | pass | pass | not measured | qualified (2026-11-20) |
+| `skipjack:gnome-nvidia` | pass | pass | not measured | qualified (2026-11-11) |
+| `yellowfin:gnome-nvidia` | fail | not run | not measured | qualified (2026-11-08) |
+| `albacore:gnome-nvidia` | pass | pass | not measured | qualified (2026-11-15) |
+| `bonito:gnome-nvidia` | gated | not run | not measured | unqualified (inherited-live-overlay-stale) |
+| `marlin:gnome-nvidia` | pass | pass | not measured | qualified (2026-11-06) |
+| `yellowfin:gnome-hwe` | pass | pass | not measured | qualified (2026-11-13) |
+| `albacore:gnome-hwe` | pass | pass | not measured | qualified (2026-11-15) |
+| `skipjack:gnome-hwe` | pass | pass | not measured | qualified (2026-11-12) |
+| `bonito:gnome-hwe` | pass | pass | not measured | qualified (2026-11-13) |
+| `bonito:cosmic` | pass | pass | not measured | qualified (2026-11-13) |
+| `marlin:cosmic` | pass | pass | not measured | qualified (2026-11-15) |
+| `yellowfin:cosmic` | pass | pass | not measured | qualified (2026-11-13) |
+| `albacore:cosmic` | pass | pass | not measured | qualified (2026-11-16) |
+| `skipjack:cosmic` | pass | pass | not measured | qualified (2026-11-12) |
+| `grouper:cosmic` | pass | pass | not measured | qualified (2026-11-14) |
+| `sailfin:cosmic` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `bonito-rawhide:cosmic` | pass | pass | not measured | qualified (2026-11-14) |
+| `wahoo:cosmic` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `hummingbird:cosmic` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `hummingbird:gnome` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `wahoo:gnome` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `yellowfin:niri` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `albacore:niri` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `skipjack:niri` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `bonito:niri` | pass | pass | not measured | qualified (2026-11-22) |
+| `sailfin:niri` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `bonito-rawhide:niri` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `grouper:xfce` | pass | pass | not measured | qualified (2026-11-14) |
+| `marlin:xfce` | pass | pass | not measured | qualified (2026-11-16) |
+| `sailfin:xfce` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `albacore:xfce` | pass | pass | not measured | qualified (2026-11-20) |
+| `bonito:xfce` | pass | pass | not measured | qualified (2026-11-13) |
+| `yellowfin:xfce` | pass | pass | not measured | qualified (2026-11-20) |
+| `skipjack:xfce` | pass | pass | not measured | qualified (2026-11-21) |
+| `guppy:xfce` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `bonito-rawhide:xfce` | pass | pass | not measured | qualified (2026-11-14) |
+| `flounder-sid:xfce` | pass | pass | not measured | qualified (2026-11-14) |
+| `yellowfin:kde` | pass | pass | not measured | qualified (2026-11-15) |
+| `skipjack:kde` | pass | pass | not measured | qualified (2026-11-16) |
+| `albacore:kde` | pass | pass | not measured | qualified (2026-11-16) |
+| `marlin:kde` | pass | pass | not measured | qualified (2026-11-16) |
+| `marlin:pantheon` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `sailfin:kde` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `flounder:kde` | pass | pass | not measured | qualified (2026-11-14) |
+| `flounder-sid:kde` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `grouper:kde` | pass | pass | not measured | qualified (2026-11-14) |
+| `guppy:kde` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `bonito-rawhide:kde` | pass | pass | not measured | qualified (2026-11-19) |
+| `wahoo:kde` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `yellowfin:kde-hwe` | pass | pass | not measured | qualified (2026-11-16) |
+| `skipjack:kde-hwe` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `albacore:kde-hwe` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `marlin:kde-cachyos` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `yellowfin:kde-nvidia` | pass | pass | not measured | qualified (2026-11-15) |
+| `skipjack:kde-nvidia` | pass | pass | not measured | qualified (2026-11-16) |
+| `albacore:kde-nvidia` | pass | pass | not measured | qualified (2026-11-16) |
+| `bonito:kde-nvidia` | pass | pass | not measured | qualified (2026-11-19) |
+| `marlin:kde-nvidia` | fail | not run | not measured | qualified (2026-11-16) |
+| `flounder:kde-nvidia` | pass | pass | not measured | qualified (2026-11-14) |
+| `flounder-sid:kde-nvidia` | gated | not run | not measured | unqualified (no-qualification-receipt) |
+| `projectbluefin/dakota:stable` | fail | not run | not run | not in catalog |
+| `ublue-os/aurora:stable` | fail | not run | not run | not in catalog |

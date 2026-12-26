@@ -1,6 +1,6 @@
 ---
-sidebar_position: 13
-title: "profiles"
+sidebar_position: 14
+title: "Profile Workflow Guide"
 ---
 
 A profile is a JSON file. It records your theme flavor, your tool settings, and

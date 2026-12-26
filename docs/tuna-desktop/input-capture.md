@@ -1,6 +1,6 @@
 ---
-sidebar_position: 23
-title: "input capture"
+sidebar_position: 34
+title: "Input capture"
 ---
 
 Tuna Desktop serves `org.gnome.Mutter.InputCapture` (#1040), the private

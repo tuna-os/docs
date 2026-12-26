@@ -1,7 +1,7 @@
 {
   "tunaOS": {
-    "revision": "9a33f2ce98c9660628a43c5bbf5d5212682f0f3e",
-    "lastSuccessfulFetch": "2026-12-07T17:52:49.227Z",
+    "revision": "23306e223565289763ce2496e973255e1a1a8098",
+    "lastSuccessfulFetch": "2026-12-26T12:01:52.572Z",
     "status": "ok",
     "pages": {
       "tunaos/index": "README.md",
@@ -12,8 +12,8 @@
     }
   },
   "bluefin-cli": {
-    "revision": "d13d10e0bf2df5dad9b19986bbd40fa28e0dfe61",
-    "lastSuccessfulFetch": "2026-12-07T17:52:49.792Z",
+    "revision": "828d6c0a306a82bf893c6fef406de4b234790375",
+    "lastSuccessfulFetch": "2026-12-26T12:01:53.813Z",
     "status": "ok",
     "pages": {
       "bluefin-cli/index": "README.md",
@@ -21,6 +21,7 @@
       "bluefin-cli/ROADMAP": "ROADMAP.md",
       "bluefin-cli/SECURITY": "SECURITY.md",
       "bluefin-cli/ai": "docs/ai.md",
+      "bluefin-cli/auto-qa-tuning": "docs/auto-qa-tuning.md",
       "bluefin-cli/brewfile-guide": "docs/brewfile-guide.md",
       "bluefin-cli/cncf": "docs/cncf.md",
       "bluefin-cli/configuration": "docs/configuration.md",
@@ -41,8 +42,8 @@
     }
   },
   "tunaos-packages": {
-    "revision": "2bb8bd4b7d02c2439b1a75109bfa4e05674ba3f1",
-    "lastSuccessfulFetch": "2026-12-07T17:52:50.596Z",
+    "revision": "a2156a74ff915734af62f9e1b6305725c947e694",
+    "lastSuccessfulFetch": "2026-12-26T12:01:55.213Z",
     "status": "ok",
     "pages": {
       "tunaos-packages/index": "README.md",
@@ -52,10 +53,12 @@
       "tunaos-packages/SECURITY": "SECURITY.md",
       "tunaos-packages/ALMA-PACKAGE-SUPPLY": "docs/ALMA-PACKAGE-SUPPLY.md",
       "tunaos-packages/ALMA-RUST-BOOTSTRAP": "docs/ALMA-RUST-BOOTSTRAP.md",
-      "tunaos-packages/CAS-GARBAGE-COLLECTION": "docs/CAS-GARBAGE-COLLECTION.md",
+      "tunaos-packages/ASAHI-EL10-AARCH64": "docs/ASAHI-EL10-AARCH64.md",
+      "tunaos-packages/AURORA-EL10-AARCH64": "docs/AURORA-EL10-AARCH64.md",
       "tunaos-packages/FACTORY-STATUS": "docs/FACTORY-STATUS.md",
       "tunaos-packages/GNOME50-REPO-PUBLISH": "docs/GNOME50-REPO-PUBLISH.md",
       "tunaos-packages/HUMMINGBIRD-TARGET": "docs/HUMMINGBIRD-TARGET.md",
+      "tunaos-packages/NVIDIA-DRIVER-SELINUX-COPY": "docs/NVIDIA-DRIVER-SELINUX-COPY.md",
       "tunaos-packages/PACKAGE_FACTORY": "docs/PACKAGE_FACTORY.md",
       "tunaos-packages/PATCH_POLICY": "docs/PATCH_POLICY.md",
       "tunaos-packages/PUBLICATION-IDENTITY": "docs/PUBLICATION-IDENTITY.md",
@@ -68,11 +71,13 @@
       "tunaos-packages/WARM-BUILDER": "docs/WARM-BUILDER.md",
       "tunaos-packages/WITHDRAWN-PACKAGES": "docs/WITHDRAWN-PACKAGES.md",
       "tunaos-packages/XFWL4-PORTING": "docs/XFWL4-PORTING.md",
+      "tunaos-packages/auto-qa-tuning": "docs/auto-qa-tuning.md",
       "tunaos-packages/desktop-parity-audit": "docs/desktop-parity-audit.md",
       "tunaos-packages/gnome-desktop-contract": "docs/gnome-desktop-contract.md",
       "tunaos-packages/gnome-parity-gap": "docs/gnome-parity-gap.md",
       "tunaos-packages/gnome-shell-common-2026-09-26": "docs/gnome-shell-common-2026-09-26.md",
       "tunaos-packages/hummingbird-desktop-gap": "docs/hummingbird-desktop-gap.md",
+      "tunaos-packages/hummingbird-factory-throughput": "docs/hummingbird-factory-throughput.md",
       "tunaos-packages/hummingbird-throughput": "docs/hummingbird-throughput.md",
       "tunaos-packages/rfc011-conversions": "docs/rfc011-conversions.md",
       "tunaos-packages/rfc011-phase3-gates": "docs/rfc011-phase3-gates.md",
@@ -80,8 +85,8 @@
     }
   },
   "tromso": {
-    "revision": "d31afa05d3c6f50fd229658c486d0612fa25cadd",
-    "lastSuccessfulFetch": "2026-12-07T17:52:51.307Z",
+    "revision": "f24910e8d1565bbdf0139fa844ab280e2fdbc206",
+    "lastSuccessfulFetch": "2026-12-26T12:01:56.936Z",
     "status": "ok",
     "pages": {
       "tromso/index": "README.md",
@@ -92,6 +97,7 @@
       "tromso/ARCHITECTURE": "docs/ARCHITECTURE.md",
       "tromso/MAINTAINING": "docs/MAINTAINING.md",
       "tromso/OBSERVABILITY": "docs/OBSERVABILITY.md",
+      "tromso/OGC": "docs/OGC.md",
       "tromso/UPSTREAM-ALIGNMENT": "docs/UPSTREAM-ALIGNMENT.md",
       "tromso/branding-audit": "docs/branding-audit.md",
       "tromso/ci-and-iso-pipeline": "docs/ci-and-iso-pipeline.md",
@@ -101,8 +107,8 @@
     }
   },
   "brussels": {
-    "revision": "70e2e9010d74f832711bc3f59c561bdf9c520565",
-    "lastSuccessfulFetch": "2026-12-07T17:52:51.780Z",
+    "revision": "ffbc85acc6cc4bbc314cb824ab1b75cb79160790",
+    "lastSuccessfulFetch": "2026-12-26T12:01:58.305Z",
     "status": "ok",
     "pages": {
       "brussels/index": "README.md",
@@ -110,7 +116,10 @@
       "brussels/ROADMAP": "ROADMAP.md",
       "brussels/SECURITY": "SECURITY.md",
       "brussels/docs-README": "docs/README.md",
+      "brussels/aurora": "docs/aurora.md",
       "brussels/auto-qa-tuning": "docs/auto-qa-tuning.md",
+      "brussels/branding": "docs/branding.md",
+      "brussels/chunkah-ownership": "docs/chunkah-ownership.md",
       "brussels/ci-and-iso-pipeline": "docs/ci-and-iso-pipeline.md",
       "brussels/migration-brussels": "docs/migration-brussels.md",
       "brussels/retro": "docs/retro.md",
@@ -121,8 +130,8 @@
     }
   },
   "tacklebox": {
-    "revision": "941c435bce6b110ab9d200a2317ac120ba7cadfd",
-    "lastSuccessfulFetch": "2026-12-07T17:52:52.357Z",
+    "revision": "242f6ea027a6bfdcf6211b3b4ed8daa38282e593",
+    "lastSuccessfulFetch": "2026-12-26T12:01:59.219Z",
     "status": "ok",
     "pages": {
       "tacklebox/index": "README.md",
@@ -147,8 +156,8 @@
     }
   },
   "Tavern": {
-    "revision": "7a4393ffb2f42323a665337312351fa1adf01161",
-    "lastSuccessfulFetch": "2026-12-07T17:52:53.073Z",
+    "revision": "57bbb658e623eef176bcf8722453115f76c1951a",
+    "lastSuccessfulFetch": "2026-12-26T12:02:00.609Z",
     "status": "ok",
     "pages": {
       "tavern/index": "README.md",
@@ -167,8 +176,8 @@
     }
   },
   "corral": {
-    "revision": "982d0a87eacf1d6ee64674e6640490e3589a288a",
-    "lastSuccessfulFetch": "2026-12-07T17:52:53.956Z",
+    "revision": "dc4ae4e4a2d5fc0fa504431a3b9c650244bc45d8",
+    "lastSuccessfulFetch": "2026-12-26T12:02:02.081Z",
     "status": "ok",
     "pages": {
       "corral/index": "README.md",
@@ -181,6 +190,7 @@
       "corral/backend-parity": "docs/backend-parity.md",
       "corral/backend-support": "docs/backend-support.md",
       "corral/ci-boot-gate": "docs/ci-boot-gate.md",
+      "corral/client-gestures": "docs/client-gestures.md",
       "corral/deployment-modes": "docs/deployment-modes.md",
       "corral/enterprise-readiness": "docs/enterprise-readiness.md",
       "corral/first-party-plugins": "docs/first-party-plugins.md",
@@ -190,11 +200,15 @@
       "corral/libvirt-backend-setup": "docs/libvirt-backend-setup.md",
       "corral/plugin-marketplace": "docs/plugin-marketplace.md",
       "corral/proxmox-api": "docs/proxmox-api.md",
+      "corral/sunshine": "docs/sunshine.md",
+      "corral/talos-backend-setup": "docs/talos-backend-setup.md",
       "corral/testing": "docs/testing.md",
       "corral/troubleshooting": "docs/troubleshooting.md",
+      "corral/usb": "docs/usb.md",
       "corral/user-guide": "docs/user-guide.md",
       "corral/vdi-ct-pools": "docs/vdi-ct-pools.md",
       "corral/vdi-epic-status": "docs/vdi-epic-status.md",
+      "corral/vdi-nodes": "docs/vdi-nodes.md",
       "corral/vdi": "docs/vdi.md",
       "corral/web-ui-extension-points": "docs/web-ui-extension-points.md",
       "corral/web-ui-patterns-survey": "docs/web-ui-patterns-survey.md"
@@ -220,8 +234,8 @@
     }
   },
   "flatpak-index": {
-    "revision": "6a4bda14e9d421055f7d5d79a5948db28066ff9d",
-    "lastSuccessfulFetch": "2026-12-07T17:52:54.358Z",
+    "revision": "6a9c2a5c5ad88c363db5e22146ab6031e39e0bb7",
+    "lastSuccessfulFetch": "2026-12-26T12:02:04.266Z",
     "status": "ok",
     "pages": {
       "flatpak-index/index": "README.md",
@@ -247,8 +261,8 @@
     }
   },
   "branding": {
-    "revision": "78281cbcfb03d4abbf4f9ed0ea2ea03f7e9965dd",
-    "lastSuccessfulFetch": "2026-12-07T17:52:55.115Z",
+    "revision": "17563db1a6fa2233cec1dc782979c8ac7f35d6fd",
+    "lastSuccessfulFetch": "2026-12-26T12:02:05.166Z",
     "status": "ok",
     "pages": {
       "branding/index": "README.md",
@@ -287,8 +301,8 @@
     }
   },
   "iso-builder": {
-    "revision": "dabadb299041dd4657bde99c6b05a5a4a2b114ad",
-    "lastSuccessfulFetch": "2026-12-07T17:52:58.484Z",
+    "revision": "d8ebbd9630d094c129268ba99cb85cdb00b705fb",
+    "lastSuccessfulFetch": "2026-12-26T12:02:08.519Z",
     "status": "ok",
     "pages": {
       "iso-builder/index": "README.md",
@@ -297,16 +311,18 @@
       "iso-builder/BUILDER-CONFIG": "docs/BUILDER-CONFIG.md",
       "iso-builder/MULTI-BOOT-DRIVE-MANAGEMENT": "docs/MULTI-BOOT-DRIVE-MANAGEMENT.md",
       "iso-builder/QUALIFICATION": "docs/QUALIFICATION.md",
+      "iso-builder/auto-qa-tuning": "docs/auto-qa-tuning.md",
       "iso-builder/browser-build-observations": "docs/browser-build-observations.md",
       "iso-builder/browser-qualification-integration-plan": "docs/browser-qualification-integration-plan.md",
       "iso-builder/browser-quickstart": "docs/browser-quickstart.md",
       "iso-builder/candidate-retention": "docs/candidate-retention.md",
+      "iso-builder/full-matrix-results": "docs/full-matrix-results.md",
       "iso-builder/iso-builder-3797-same-byte-handoff": "docs/iso-builder-3797-same-byte-handoff.md"
     }
   },
   "homebrew-tap": {
-    "revision": "0794bc926b30220bd226af9916eca3dc5f5c4369",
-    "lastSuccessfulFetch": "2026-12-07T17:52:59.180Z",
+    "revision": "bd8f2d16c38dd1e227e413ef51f69681e44b750d",
+    "lastSuccessfulFetch": "2026-12-26T12:02:09.279Z",
     "status": "ok",
     "pages": {
       "homebrew-tap/index": "README.md",
@@ -315,8 +331,8 @@
     }
   },
   "scoop-bucket": {
-    "revision": "4bac7cd9d87643b14bf327ee64260ec3f1a75c23",
-    "lastSuccessfulFetch": "2026-12-07T17:53:00.000Z",
+    "revision": "97b36402fd6eb39906aadbbfb71072963b03609f",
+    "lastSuccessfulFetch": "2026-12-26T12:02:09.718Z",
     "status": "ok",
     "pages": {
       "scoop-bucket/index": "README.md",
@@ -340,8 +356,8 @@
     }
   },
   "bst-ci": {
-    "revision": "ef19ece528e65fb547144b1832718444a68b3b74",
-    "lastSuccessfulFetch": "2026-12-07T17:53:00.659Z",
+    "revision": "58289b7c7db53a46039c4f3abd9ee483be69b5b2",
+    "lastSuccessfulFetch": "2026-12-26T12:02:10.245Z",
     "status": "ok",
     "pages": {
       "bst-ci/index": "README.md",
@@ -402,8 +418,8 @@
     }
   },
   "spindle": {
-    "revision": "2c376c5c542872fecfe9843d46a4f7006b2fb7fa",
-    "lastSuccessfulFetch": "2026-12-07T17:53:05.945Z",
+    "revision": "58d0a8f4911c237af763e802d9189455fa824570",
+    "lastSuccessfulFetch": "2026-12-26T12:02:12.190Z",
     "status": "ok",
     "pages": {
       "spindle/index": "README.md",
@@ -412,13 +428,16 @@
       "spindle/SECURITY": "SECURITY.md",
       "spindle/SPEC": "SPEC.md",
       "spindle/benchmarks": "docs/benchmarks.md",
+      "spindle/call-latency": "docs/call-latency.md",
       "spindle/conformance-testing": "docs/conformance-testing.md",
       "spindle/dashboard": "docs/dashboard.md",
       "spindle/delegated-auth": "docs/delegated-auth.md",
+      "spindle/delivery-loops": "docs/delivery-loops.md",
       "spindle/deploy": "docs/deploy.md",
       "spindle/developer-guide": "docs/developer-guide.md",
       "spindle/divergence": "docs/divergence.md",
       "spindle/ess-kubernetes-driver": "docs/ess-kubernetes-driver.md",
+      "spindle/first-contribution": "docs/first-contribution.md",
       "spindle/lifecycle": "docs/lifecycle.md",
       "spindle/maintenance": "docs/maintenance.md",
       "spindle/matrix-rtc": "docs/matrix-rtc.md",
@@ -434,10 +453,12 @@
       "spindle/policy-servers": "docs/policy-servers.md",
       "spindle/rate-limits": "docs/rate-limits.md",
       "spindle/releasing": "docs/releasing.md",
+      "spindle/scale-out-gate": "docs/scale-out-gate.md",
       "spindle/spec-gaps": "docs/spec-gaps.md",
       "spindle/state-migration-performance": "docs/state-migration-performance.md",
       "spindle/synapse-kubernetes-cutover": "docs/synapse-kubernetes-cutover.md",
       "spindle/synapse-migration-drill": "docs/synapse-migration-drill.md",
+      "spindle/synapse-room-recovery": "docs/synapse-room-recovery.md",
       "spindle/telemetry-guidelines": "docs/telemetry-guidelines.md",
       "spindle/troubleshooting": "docs/troubleshooting.md",
       "spindle/v0.1.0-readiness": "docs/v0.1.0-readiness.md",
@@ -473,8 +494,8 @@
     }
   },
   "compass": {
-    "revision": "078321082fa685212e9412c8319f0c7e2566ae01",
-    "lastSuccessfulFetch": "2026-12-07T17:53:10.348Z",
+    "revision": "766e169e572837a23e5446b135b05a7f9ac85864",
+    "lastSuccessfulFetch": "2026-12-26T12:02:15.401Z",
     "status": "ok",
     "pages": {
       "compass/index": "README.md",
@@ -488,20 +509,22 @@
     }
   },
   "quickcast": {
-    "revision": "341af49f889d60eeef5f75dd898a35b182f0a817",
-    "lastSuccessfulFetch": "2026-12-07T17:53:10.955Z",
+    "revision": "519d0ce5ab636509697a7bdf5271a4149ff5b2c8",
+    "lastSuccessfulFetch": "2026-12-26T12:02:16.219Z",
     "status": "ok",
     "pages": {
       "quickcast/index": "README.md",
       "quickcast/CONTRIBUTING": "CONTRIBUTING.md",
       "quickcast/ROADMAP": "ROADMAP.md",
       "quickcast/SECURITY": "SECURITY.md",
-      "quickcast/ARCHITECTURE": "docs/ARCHITECTURE.md"
+      "quickcast/ARCHITECTURE": "docs/ARCHITECTURE.md",
+      "quickcast/FLATPARK": "docs/FLATPARK.md",
+      "quickcast/MANUAL_VALIDATION": "docs/MANUAL_VALIDATION.md"
     }
   },
   "ccleft": {
-    "revision": "e72934eb9b7491185ff9ccb0806988dd09be6dc6",
-    "lastSuccessfulFetch": "2026-12-07T17:53:13.047Z",
+    "revision": "c9a48226babddb1e00b7db79444a1c7feb15b12e",
+    "lastSuccessfulFetch": "2026-12-26T12:02:16.740Z",
     "status": "ok",
     "pages": {
       "ccleft/index": "README.md",
@@ -510,8 +533,8 @@
     }
   },
   "tuna-desktop": {
-    "revision": "0514525c86eeb5c390684a8fb2ca2606a8096fff",
-    "lastSuccessfulFetch": "2026-12-07T17:53:17.197Z",
+    "revision": "421fdb43ab8fed0263306480ee59f5ddb8cf12fd",
+    "lastSuccessfulFetch": "2026-12-26T12:02:22.175Z",
     "status": "ok",
     "pages": {
       "tuna-desktop/index": "README.md",
@@ -520,6 +543,9 @@
       "tuna-desktop/SECURITY": "SECURITY.md",
       "tuna-desktop/docs-README": "docs/README.md",
       "tuna-desktop/accessibility-shell": "docs/accessibility-shell.md",
+      "tuna-desktop/accounts-matrix-journey": "docs/accounts-matrix-journey.md",
+      "tuna-desktop/agent-testing": "docs/agent-testing.md",
+      "tuna-desktop/agent-tools": "docs/agent-tools.md",
       "tuna-desktop/api-stability": "docs/api-stability.md",
       "tuna-desktop/architecture": "docs/architecture.md",
       "tuna-desktop/benchmarks": "docs/benchmarks.md",
@@ -527,17 +553,26 @@
       "tuna-desktop/capture-security": "docs/capture-security.md",
       "tuna-desktop/ci-fast-iteration": "docs/ci-fast-iteration.md",
       "tuna-desktop/ci-runners": "docs/ci-runners.md",
+      "tuna-desktop/color-filters": "docs/color-filters.md",
       "tuna-desktop/corral-journey": "docs/corral-journey.md",
       "tuna-desktop/datetime-proof": "docs/datetime-proof.md",
+      "tuna-desktop/default-agent": "docs/default-agent.md",
       "tuna-desktop/development": "docs/development.md",
+      "tuna-desktop/dictation": "docs/dictation.md",
+      "tuna-desktop/dock-and-blur": "docs/dock-and-blur.md",
       "tuna-desktop/environment": "docs/environment.md",
+      "tuna-desktop/experimental-modes": "docs/experimental-modes.md",
       "tuna-desktop/extension-ports": "docs/extension-ports.md",
       "tuna-desktop/extensions": "docs/extensions.md",
+      "tuna-desktop/gnome-52-colour-management-spike": "docs/gnome-52-colour-management-spike.md",
       "tuna-desktop/gnome-parity": "docs/gnome-parity.md",
       "tuna-desktop/gnome-settings-audit": "docs/gnome-settings-audit.md",
       "tuna-desktop/greeter": "docs/greeter.md",
+      "tuna-desktop/hardware-qualification": "docs/hardware-qualification.md",
+      "tuna-desktop/identity-vm-journey": "docs/identity-vm-journey.md",
       "tuna-desktop/input-capture": "docs/input-capture.md",
       "tuna-desktop/install": "docs/install.md",
+      "tuna-desktop/keybinding-parity": "docs/keybinding-parity.md",
       "tuna-desktop/keymap": "docs/keymap.md",
       "tuna-desktop/legacy-upgrade": "docs/legacy-upgrade.md",
       "tuna-desktop/marlin-tuna-nightly": "docs/marlin-tuna-nightly.md",
@@ -545,6 +580,7 @@
       "tuna-desktop/nested-session": "docs/nested-session.md",
       "tuna-desktop/network-agent": "docs/network-agent.md",
       "tuna-desktop/niri-parity": "docs/niri-parity.md",
+      "tuna-desktop/notifications": "docs/notifications.md",
       "tuna-desktop/parity-ledger": "docs/parity-ledger.md",
       "tuna-desktop/performance-profiling": "docs/performance-profiling.md",
       "tuna-desktop/portal-screenshot-consent": "docs/portal-screenshot-consent.md",
@@ -562,6 +598,7 @@
       "tuna-desktop/session-operations": "docs/session-operations.md",
       "tuna-desktop/settings-desktop-inventory": "docs/settings-desktop-inventory.md",
       "tuna-desktop/settings-map": "docs/settings-map.md",
+      "tuna-desktop/shake-to-find": "docs/shake-to-find.md",
       "tuna-desktop/site": "docs/site.md",
       "tuna-desktop/soak": "docs/soak.md",
       "tuna-desktop/suspend-resume-hardware": "docs/suspend-resume-hardware.md",
@@ -571,6 +608,7 @@
       "tuna-desktop/upgrade-recovery": "docs/upgrade-recovery.md",
       "tuna-desktop/v1-variant-qualification": "docs/v1-variant-qualification.md",
       "tuna-desktop/v1": "docs/v1.md",
+      "tuna-desktop/valent-parity": "docs/valent-parity.md",
       "tuna-desktop/visual-capture-corral-request": "docs/visual-capture-corral-request.md",
       "tuna-desktop/visual-capture-matrix": "docs/visual-capture-matrix.md",
       "tuna-desktop/visual-capture-refresh": "docs/visual-capture-refresh.md",
@@ -584,8 +622,8 @@
     }
   },
   "athens": {
-    "revision": "22ad14c8688f8b5b19fd9915b6b7da8bb2850b49",
-    "lastSuccessfulFetch": "2026-12-07T17:53:17.740Z",
+    "revision": "66882ca5d93043a56b0cdcebcf3fb9c4965532d6",
+    "lastSuccessfulFetch": "2026-12-26T12:02:26.693Z",
     "status": "ok",
     "pages": {
       "athens/index": "README.md"
@@ -613,16 +651,19 @@
     }
   },
   "tuta-unofficial-sdk": {
-    "revision": "1bf60af136d9d1a2f5c8eb65a3201f0935a98a00",
-    "lastSuccessfulFetch": "2026-12-07T17:53:20.033Z",
+    "revision": "dc1b2095888af04a75ea327c4c674ae32f4f0ac8",
+    "lastSuccessfulFetch": "2026-12-26T12:02:27.271Z",
     "status": "ok",
     "pages": {
-      "tuta-unofficial-sdk/index": "README.md"
+      "tuta-unofficial-sdk/index": "README.md",
+      "tuta-unofficial-sdk/CONTRIBUTING": "CONTRIBUTING.md",
+      "tuta-unofficial-sdk/SECURITY": "SECURITY.md",
+      "tuta-unofficial-sdk/dependency-updates": "docs/dependency-updates.md"
     }
   },
   "flatpark": {
     "revision": "97dda79a7ab404ca885d761e7f3051a98a7c99f9",
-    "lastSuccessfulFetch": "2026-12-07T17:53:21.095Z",
+    "lastSuccessfulFetch": "2026-12-26T12:02:28.419Z",
     "status": "ok",
     "pages": {
       "flatpark/index": "README.md",
@@ -646,32 +687,36 @@
     }
   },
   "proton-unofficial-sdk": {
-    "revision": "5267a944e90fd84b8c7e2ca262c68a7bf002a5bb",
-    "lastSuccessfulFetch": "2026-12-07T17:53:25.091Z",
+    "revision": "e3e21cfd3a44ebf12abf1f3f6526294c3f36fca1",
+    "lastSuccessfulFetch": "2026-12-26T12:02:29.731Z",
     "status": "ok",
     "pages": {
-      "proton-unofficial-sdk/index": "README.md"
+      "proton-unofficial-sdk/index": "README.md",
+      "proton-unofficial-sdk/calendar-event-writes": "docs/calendar-event-writes.md",
+      "proton-unofficial-sdk/live-testing": "docs/live-testing.md"
     }
   },
   "installer": {
-    "revision": "ccbdc18afdc3b8a7cbbaa4745b4643da1de6697b",
-    "lastSuccessfulFetch": "2026-12-07T17:52:56.731Z",
+    "revision": "45855b4efb3cd9ed10335bc56b06f62d57c857d5",
+    "lastSuccessfulFetch": "2026-12-26T12:02:07.223Z",
     "status": "ok",
     "pages": {
       "bootc-installer/index": "README.md",
       "bootc-installer/CONTRIBUTING": "CONTRIBUTING.md",
       "bootc-installer/ROADMAP": "ROADMAP.md",
       "bootc-installer/DESIGN-AUDIT": "docs/DESIGN-AUDIT.md",
+      "bootc-installer/HIG-AUDIT-gnome": "docs/HIG-AUDIT-gnome.md",
       "bootc-installer/MIGRATION": "docs/MIGRATION.md",
       "bootc-installer/PARITY": "docs/PARITY.md",
       "bootc-installer/RELEASE": "docs/RELEASE.md",
+      "bootc-installer/ci-setup-tax": "docs/ci-setup-tax.md",
       "bootc-installer/gui-walkthrough": "docs/gui-walkthrough.md",
       "bootc-installer/live-iso": "docs/live-iso.md"
     }
   },
   "tuna-system": {
-    "revision": "edcc2a6ef81579692f5dbcc34b16269aa37701ed",
-    "lastSuccessfulFetch": "2026-12-07T17:53:27.043Z",
+    "revision": "37c5a024cada9710d1c487c38d818675e3767f73",
+    "lastSuccessfulFetch": "2026-12-26T12:02:32.712Z",
     "status": "ok",
     "pages": {
       "tuna-system/index": "README.md",
@@ -679,21 +724,24 @@
     }
   },
   "ohio": {
-    "revision": "0b7b73038f53fdc73e78a69aa746270e1bd13cc2",
-    "lastSuccessfulFetch": "2026-12-07T17:53:27.585Z",
+    "revision": "1dd8a2f7cab6fdb00987a0e915c3cec215435341",
+    "lastSuccessfulFetch": "2026-12-26T12:02:33.562Z",
     "status": "ok",
     "pages": {
       "ohio/index": "README.md",
       "ohio/CONTRIBUTING": "CONTRIBUTING.md",
       "ohio/SECURITY": "SECURITY.md",
+      "ohio/aurora": "docs/aurora.md",
       "ohio/branding": "docs/branding.md",
       "ohio/build": "docs/build.md",
       "ohio/ci": "docs/ci.md",
+      "ohio/enterprise-login": "docs/enterprise-login.md",
       "ohio/feedback-loop": "docs/feedback-loop.md",
       "ohio/live-iso": "docs/live-iso.md",
       "ohio/oci-assembly": "docs/oci-assembly.md",
       "ohio/patches": "docs/patches.md",
       "ohio/pr-checklist": "docs/pr-checklist.md",
+      "ohio/proton-accounts": "docs/proton-accounts.md",
       "ohio/speech": "docs/speech.md",
       "ohio/tunaos-live-iso": "docs/tunaos-live-iso.md",
       "ohio/workflow": "docs/workflow.md"
@@ -701,15 +749,15 @@
   },
   "speech-provider-piper": {
     "revision": "1455df9a2fb658ace777a820da0a2edc05073a8c",
-    "lastSuccessfulFetch": "2026-12-07T17:53:27.919Z",
+    "lastSuccessfulFetch": "2026-12-26T12:02:34.380Z",
     "status": "ok",
     "pages": {
       "speech-provider-piper/index": "README.md"
     }
   },
   "speechd-spiel": {
-    "revision": "80e559bb4f3914871f238fc296f57c5d01018552",
-    "lastSuccessfulFetch": "2026-12-07T17:53:28.238Z",
+    "revision": "260042324d32a1116a9a1729a0f5a38ce7885d0f",
+    "lastSuccessfulFetch": "2026-12-26T12:02:35.140Z",
     "status": "ok",
     "pages": {
       "speechd-spiel/index": "README.md"
@@ -717,7 +765,7 @@
   },
   "orca-spiel": {
     "revision": "3db84bcb7b421fe134395afcf05b4022da684676",
-    "lastSuccessfulFetch": "2026-12-07T17:53:31.547Z",
+    "lastSuccessfulFetch": "2026-12-26T12:02:38.179Z",
     "status": "ok",
     "pages": {
       "orca-spiel/index": "README.md",
@@ -732,7 +780,7 @@
   },
   "libspiel": {
     "revision": "7c88081b03ebb2903817cf101e4b9906052155c9",
-    "lastSuccessfulFetch": "2026-12-07T17:53:31.973Z",
+    "lastSuccessfulFetch": "2026-12-26T12:02:39.105Z",
     "status": "ok",
     "pages": {
       "libspiel/index": "README.md"
@@ -740,7 +788,7 @@
   },
   "speech-provider-espeak": {
     "revision": "02b41494829112957f68289fd2149719bb9d8091",
-    "lastSuccessfulFetch": "2026-12-07T17:53:32.362Z",
+    "lastSuccessfulFetch": "2026-12-26T12:02:39.473Z",
     "status": "ok",
     "pages": {
       "speech-provider-espeak/index": "README.md"
@@ -748,15 +796,15 @@
   },
   "libspeechprovider": {
     "revision": "54b6013c2529e208e6a3385076e686fa1c71ef93",
-    "lastSuccessfulFetch": "2026-12-07T17:53:32.737Z",
+    "lastSuccessfulFetch": "2026-12-26T12:02:39.884Z",
     "status": "ok",
     "pages": {
       "libspeechprovider/index": "README.md"
     }
   },
   "escape-hatch": {
-    "revision": "433bd8cadb427d0fb8efd295926fc9d75fed3dff",
-    "lastSuccessfulFetch": "2026-12-22T11:32:13.551Z",
+    "revision": "6cb7fb219aac514f9cd3c0e9d5696f2a52100b75",
+    "lastSuccessfulFetch": "2026-12-26T12:02:31.911Z",
     "status": "ok",
     "pages": {
       "media-writer/index": "README.md",
@@ -764,6 +812,152 @@
       "media-writer/testing": "docs/testing.md",
       "bootc-migrate/index": "bootc-migrate/README.md",
       "bootsahi/index": "macos/README.md"
+    }
+  },
+  "bst-image-template": {
+    "revision": "8a14336740e9bd33b4d13e3e860109cf9eb2aa78",
+    "lastSuccessfulFetch": "2026-12-26T12:02:40.391Z",
+    "status": "ok",
+    "pages": {
+      "bst-image-template/index": "README.md",
+      "bst-image-template/ddi": "docs/ddi.md",
+      "bst-image-template/desktops": "docs/desktops.md",
+      "bst-image-template/e2e": "docs/e2e.md",
+      "bst-image-template/iso": "docs/iso.md",
+      "bst-image-template/layered": "docs/layered.md",
+      "bst-image-template/reference": "docs/reference.md",
+      "bst-image-template/signing": "docs/signing.md"
+    }
+  },
+  "tuna-auth": {
+    "revision": "51a94da92b1c256e68431dba90701040b2e41ebb",
+    "lastSuccessfulFetch": "2026-12-26T12:02:41.084Z",
+    "status": "ok",
+    "pages": {
+      "tuna-auth/index": "README.md",
+      "tuna-auth/SECURITY": "SECURITY.md",
+      "tuna-auth/offline-policy": "docs/offline-policy.md",
+      "tuna-auth/passkey-sign-in": "docs/passkey-sign-in.md",
+      "tuna-auth/passkeys": "docs/passkeys.md",
+      "tuna-auth/test-plan-sssd": "docs/test-plan-sssd.md"
+    }
+  },
+  "tuna-remote": {
+    "revision": "d0ac4f2c6407049ce68f2738dc95d97c55cf5f53",
+    "lastSuccessfulFetch": "2026-12-26T12:02:41.751Z",
+    "status": "ok",
+    "pages": {
+      "tuna-remote/index": "README.md",
+      "tuna-remote/bootstrap-node": "docs/bootstrap-node.md",
+      "tuna-remote/e2e-harness": "docs/e2e-harness.md",
+      "tuna-remote/internet-pairing": "docs/internet-pairing.md",
+      "tuna-remote/manual-attended-flow": "docs/manual-attended-flow.md",
+      "tuna-remote/protocol-sketch": "docs/protocol-sketch.md",
+      "tuna-remote/security-model": "docs/security-model.md",
+      "tuna-remote/security-review-gate": "docs/security-review-gate.md",
+      "tuna-remote/testing": "docs/testing.md"
+    }
+  },
+  "bootables": {
+    "revision": "ea31ab79fea72a97ad1c23c932fa946f987a4e08",
+    "lastSuccessfulFetch": "2026-12-26T12:02:42.391Z",
+    "status": "ok",
+    "pages": {
+      "bootables/index": "README.md",
+      "bootables/CONTRIBUTING": "CONTRIBUTING.md",
+      "bootables/logos": "docs/logos.md",
+      "bootables/newcomer-experience": "docs/newcomer-experience.md"
+    }
+  },
+  "gnome-extensions-store": {
+    "revision": "4e1962c6481ec7e59ef3077037718c867d489145",
+    "lastSuccessfulFetch": "2026-12-26T12:02:43.270Z",
+    "status": "ok",
+    "pages": {
+      "gnome-extensions-store/index": "README.md",
+      "gnome-extensions-store/catalog-format": "docs/catalog-format.md",
+      "gnome-extensions-store/flatpark": "docs/flatpark.md"
+    }
+  },
+  "agents": {
+    "revision": "42c1b24e0a15f2cd2d3a75b89a261d2a3a149b76",
+    "lastSuccessfulFetch": "2026-12-26T12:02:43.729Z",
+    "status": "ok",
+    "pages": {
+      "agents/index": "README.md",
+      "agents/releasing": "docs/releasing.md"
+    }
+  },
+  "ci": {
+    "revision": "aadf3a78612537a312c9547614988dd83023674f",
+    "lastSuccessfulFetch": "2026-12-26T12:02:44.157Z",
+    "status": "ok",
+    "pages": {
+      "ci/index": "README.md",
+      "ci/aws-setup-commands": "docs/aws-setup-commands.md",
+      "ci/best-practices": "docs/best-practices.md",
+      "ci/bihar-android-experiment": "docs/bihar-android-experiment.md",
+      "ci/bihar-baked-runner": "docs/bihar-baked-runner.md",
+      "ci/bihar-zot-staging": "docs/bihar-zot-staging.md",
+      "ci/build-farm": "docs/build-farm.md",
+      "ci/buildstream-cache-aws": "docs/buildstream-cache-aws.md",
+      "ci/buzzsaw-snapshot": "docs/buzzsaw-snapshot.md",
+      "ci/cache-key-fixes": "docs/cache-key-fixes.md",
+      "ci/cache-strategy": "docs/cache-strategy.md",
+      "ci/ci-wins-2026-12-18": "docs/ci-wins-2026-12-18.md",
+      "ci/credits-and-free-compute": "docs/credits-and-free-compute.md",
+      "ci/enterprise-perks-for-ci": "docs/enterprise-perks-for-ci.md",
+      "ci/evidence": "docs/evidence.md",
+      "ci/fanout-audit": "docs/fanout-audit.md",
+      "ci/flatpak-builder-pull": "docs/flatpak-builder-pull.md",
+      "ci/github-enterprise-and-oss-programs": "docs/github-enterprise-and-oss-programs.md",
+      "ci/job-fanout": "docs/job-fanout.md",
+      "ci/larger-runner-trial": "docs/larger-runner-trial.md",
+      "ci/local-cache-bihar": "docs/local-cache-bihar.md",
+      "ci/main-cancel-superseded": "docs/main-cancel-superseded.md",
+      "ci/measurement": "docs/measurement.md",
+      "ci/org-settings": "docs/org-settings.md",
+      "ci/pricing-full-2026-12-17": "docs/pricing-full-2026-12-17.md",
+      "ci/pricing": "docs/pricing.md",
+      "ci/red-hat-community-infra": "docs/red-hat-community-infra.md",
+      "ci/rerun-policy": "docs/rerun-policy.md",
+      "ci/runner-plan": "docs/runner-plan.md",
+      "ci/runs-on-aws": "docs/runs-on-aws.md",
+      "ci/schedule-policy": "docs/schedule-policy.md",
+      "ci/schedule-rollout": "docs/schedule-rollout.md",
+      "ci/self-hosted-bang-for-buck": "docs/self-hosted-bang-for-buck.md",
+      "ci/self-hosted-drain-plan": "docs/self-hosted-drain-plan.md",
+      "ci/sharding-candidates": "docs/sharding-candidates.md",
+      "ci/slot-budget": "docs/slot-budget.md",
+      "ci/timeout-policy": "docs/timeout-policy.md",
+      "ci/wait-polling": "docs/wait-polling.md",
+      "ci/workflow-consolidation": "docs/workflow-consolidation.md"
+    }
+  },
+  "hive-lite": {
+    "revision": "bb0ece40072bdbfa6f27d75c9287181fef56889c",
+    "lastSuccessfulFetch": "2026-12-26T12:02:45.881Z",
+    "status": "ok",
+    "pages": {
+      "hive-lite/index": "README.md"
+    }
+  },
+  "cluster": {
+    "revision": "7f8f8662dc0948463545426b8e61fca63085b440",
+    "lastSuccessfulFetch": "2026-12-26T12:02:46.411Z",
+    "status": "ok",
+    "pages": {
+      "cluster/index": "README.md",
+      "cluster/control-plane": "docs/control-plane.md"
+    }
+  },
+  "bootc-vdi": {
+    "revision": "c689212014c04ed9ee70bd9b44c450f07acca141",
+    "lastSuccessfulFetch": "2026-12-26T12:02:46.835Z",
+    "status": "ok",
+    "pages": {
+      "bootc-vdi/index": "README.md",
+      "bootc-vdi/design": "docs/design.md"
     }
   }
 }

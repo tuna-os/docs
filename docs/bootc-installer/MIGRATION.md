@@ -1,6 +1,6 @@
 ---
-sidebar_position: 5
-title: "MIGRATION"
+sidebar_position: 6
+title: "Monorepo migration: the five installer frontends in one repository"
 ---
 
 This repository now holds every TunaOS / Bluefin bootc installer frontend.

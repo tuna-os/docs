@@ -1,6 +1,6 @@
 ---
-sidebar_position: 11
-title: "developer guide"
+sidebar_position: 13
+title: "Developer architecture guide"
 ---
 
 This page maps the Rust workspace to the concerns a contributor is likely to
@@ -25,7 +25,7 @@ spindle-operator (standalone deployment control plane)
 | Crate | Owns | Starts here |
 | --- | --- | --- |
 | `spindle-core` | Matrix event values, the monotonic linear log, state snapshots and the bounded federation-DAG overlay | `crates/spindle-core/src/lib.rs`, then `log.rs`, `state.rs`, `pdu.rs` and `state_table.rs` |
-| `spindle-store` | Durable ordered-key persistence, record codecs, backups and migrations; it uses Fjall and depends on `spindle-core` | `crates/spindle-store/src/lib.rs`, then `codec.rs`, `backup.rs` and `migrate.rs` |
+| `spindle-store` | Durable ordered-key persistence, record codecs, backups and migrations; it uses Fjall and depends on `spindle-core` | `crates/spindle-store/src/lib.rs`, then `interface.rs`, `fjall_store.rs`, `codec.rs`, `backup.rs` and `migrate.rs` |
 | `spindle-server` | The client-server and server-server HTTP surface, authentication, rooms, federation, media, administration and the `spindle` executable | `crates/spindle-server/src/main.rs`, `lib.rs` and `routes.rs` |
 | `spindle-operator` | A separate control plane for durable operations, deployment drivers, audit evidence, operator authentication and its browser console | `crates/spindle-operator/src/lib.rs`, then `engine.rs`, `driver.rs`, `api.rs` and `auth.rs` |
 
@@ -71,6 +71,11 @@ the API family. Then check all of these boundaries:
 - `auth.rs`: use `Authenticated` or another explicit extractor when the route
   needs an identity. A handler that should authenticate must not parse a bearer
   token in an ad hoc way.
+- Handler state: give a handler only the state that it uses. Write a small
+  state type with `impl FromRef<AppState>` and take it with `State<_>`.
+  `presence_routes.rs` does this with `PresenceState`. The router keeps
+  `AppState`, and a test can make the small type alone. Use `AppState` only
+  when the handler uses many subsystems, and write the reason in a comment.
 - `surface.rs`: update the advertised Matrix surface only after the code
   makes the route available and tests cover it.
 - `crates/spindle-server/tests/` or the owning module tests: prove the route's
@@ -81,6 +86,17 @@ the API family. Then check all of these boundaries:
 
 A feature flag can change whether a route exists. Keep the route table,
 `/versions` claims and tests aligned for each feature combination.
+
+### Keep handler logic apart from `AppState`
+
+A test for a handler that takes `State<AppState>` needs a whole server.
+Put the rules (input checks, "does this account exist") in plain
+functions. Give each function only the values it reads, such as `&str`
+values or a store-backed type like `Accounts`. The handler then only
+extracts, calls and replies. `moderation_routes.rs` is the model: `check_reason`,
+`check_score` and `is_local_account` have unit tests that need no
+`AppState`. Move one module at a time (#498), and prefer a narrow
+`FromRef` substate when a function needs several subsystems (#550).
 
 ### Fix an authentication or authorization bug
 
@@ -121,8 +137,14 @@ for the current resolver boundary.
 
 ### Change a storage read, write or recovery path
 
-Start in `crates/spindle-store/src/lib.rs`:
+Start in `crates/spindle-store/src/lib.rs`, which re-exports the public API:
 
+- `interface.rs` defines the `ReadView` and `Store` traits and their support
+  types. It names no backend.
+- `fjall_store.rs` is the Fjall backend: `FjallStore`, `FjallCheckpoint` and
+  `SchemaMarker`. `group_commit.rs` groups its fsync calls.
+- `room.rs` defines `RoomStore`, which persists one room's log through any
+  `Store`. `error.rs` defines `StoreError`.
 - `codec.rs` defines the on-disk record representation and versioned record
   format.
 - `backup.rs` defines store backup and restore behavior.

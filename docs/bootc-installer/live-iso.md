@@ -1,6 +1,6 @@
 ---
-sidebar_position: 9
-title: "live iso"
+sidebar_position: 11
+title: "Building a bootc Live ISO with bootc-installer"
 ---
 
 This document explains how to build a bootable live ISO that auto-launches

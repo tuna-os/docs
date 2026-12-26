@@ -1,6 +1,6 @@
 ---
-sidebar_position: 37
-title: "venue playbook"
+sidebar_position: 42
+title: "The venue playbook: setting up the mesh and the conference Spindle, and testing it for 3,000 attendees"
 ---
 
 This is the operator's and tester's companion to docs/mesh-federation.md.

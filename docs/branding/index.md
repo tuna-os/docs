@@ -5,6 +5,7 @@ title: "branding"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/branding
 ---
 
 The TunaOS identity has two parts. These files are the same marks that ship in

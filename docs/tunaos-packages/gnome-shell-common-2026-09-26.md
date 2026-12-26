@@ -1,6 +1,6 @@
 ---
-sidebar_position: 27
-title: "gnome shell common 2026 09 26"
+sidebar_position: 30
+title: "GNOME schema dependency failure — 2026-09-26"
 ---
 
 The wootc experiment installed a pinned Yellowfin image in a VM and created an

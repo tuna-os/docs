@@ -1,6 +1,6 @@
 ---
 sidebar_position: 5
-title: "ARCHITECTURE"
+title: "Architecture"
 ---
 
 This document is a map of the Quickcast codebase: which components exist, how a
@@ -42,10 +42,14 @@ flowchart LR
 | Area | Location | Responsibility |
 | --- | --- | --- |
 | Entry and actions | `src/main.rs`, `src/application.rs` | GtkApplication `org.tunaos.Quickcast`. Exposes GActions such as `toggle-record`, `bubble-position`, `show-preferences` and `quit`. |
-| Main window | `src/window/` | Recording controls, source and audio toggles, the completion view with **Copy video** and **Open video**, and the clipboard hand-off. |
+| Main window | `src/window/` | Recording controls, source and audio toggles, the completion view with **Copy Video** and **Open Video**, and the clipboard hand-off. |
 | Recording state machine | `src/recording.rs` | `Recording` GObject. Owns the public lifecycle API (start, pause, resume, stop, cancel) and the `RecordingState` values. |
+| Window recording session | `src/window/recording_session.rs` | `RecordingSession`: the one `Recording` a `Window` owns, its signal handler ids, and the busy rule. Holds no widgets, so its logic is unit-tested without GTK. |
+| Saved recording | `src/window/saved_recording.rs` | `SavedRecording`: the last saved file, the pending copy, and the clipboard formats. Holds no widgets, so its logic is unit-tested without a `Window`. |
+| Logout and idle inhibitor | `src/window/inhibitor.rs` | `Inhibitor`: the cookie that blocks logout and idle during a recording, and the rules for taking and releasing it. Holds no widgets, so its logic is unit-tested without a `Window`. |
+| Window view state | `src/window/view_state.rs` | `ViewState`: the page to show and the record, pause and cancel actions to enable for each recording state. `Window` applies it to the widgets. Holds no widgets, so its logic is unit-tested without a `Window`. |
 | Recording submodules | `src/recording/` | `portal_session.rs` (portal negotiation), `pipeline_runner.rs` (settings to pipeline), `pipeline_monitor.rs` (bus messages, duration, flush progress), `delay.rs` (cancellable countdown). |
-| Portal bindings | `src/screencast_portal/` | Thin `gio::DBusProxy` wrapper for `org.freedesktop.portal.ScreenCast`, plus request/handle, variant and window-identifier helpers. |
+| Portal bindings | `src/screencast_portal/` | Thin `gio::DBusProxy` wrapper for `org.freedesktop.portal.ScreenCast`, plus request/handle, variant and window-identifier helpers. Only `recording/portal_session.rs` uses it: that adapter returns `CaptureStream`s (`src/capture.rs`) and a session handle, so no other module names a portal type. A test in `capture.rs` checks this. |
 | Capture source and crop | `src/capture.rs` | The PipeWire video source bin (`make_videosrc_bin`) and `CaptureCrop`, the stream-pixel crop computed from a region selection. Shared by the area selector preview and the recording pipeline, which do not import each other. |
 | Pipeline builder | `src/pipeline.rs` | `PipelineBuilder` assembles the recording pipeline from the capture source: optional scale and crop, audio sources, encoders and muxer, and the file sink. |
 | Encoder profiles | `data/resources/profiles.yml` | Named container profiles (WebM/VP8, MP4/H.264 + AAC, and others) that hold the encoder and muxer pipeline fragments. Loaded from the GResource bundle by `src/profile.rs`. |
@@ -78,6 +82,9 @@ flowchart LR
 3. **Stop.** `Recording::stop` sends an EOS event to the pipeline. The bus delivers
    EOS, and `pipeline_monitor` moves the state to `Flushing`, updating progress
    while the encoder drains.
+   `Pipeline::send_event` waits for every source on the UI thread, so a source that
+   is blocked freezes the window. A sound source blocks when its timestamps are far
+   ahead. `repair_wrapped_timestamps` in `src/pipeline.rs` prevents the known case.
 4. **Finish.** After the bus reports successful end-of-stream, the state moves to
    `Finished` and the `finished` signal carries the `gio::File`. The window shows the
    completion view. Cancellation and errors take a different path and never reach the
@@ -85,15 +92,16 @@ flowchart LR
 
 ## Clipboard hand-off
 
-When a recording finishes, `Window` stores the file as the pending copy. The window
-then places one `ContentProvider` on the clipboard with three formats:
+When a recording finishes, `Window` stores the file in its `SavedRecording`
+(`src/window/saved_recording.rs`) as the pending copy. `SavedRecording` then places one
+`ContentProvider` on the clipboard with three formats:
 
 - `GdkFileList`, for GTK and portal-based file transfer.
 - `text/uri-list`.
 - `x-special/gnome-copied-files`, for GNOME file managers.
 
 On GNOME Wayland, the copy can need the completion window to be focused. The pending
-copy is therefore retried when the window becomes active. **Copy video** triggers the
+copy is therefore retried when the window becomes active. **Copy Video** triggers the
 same path again. The pending copy is set only after a successful finish.
 
 ## Shell companion and IPC

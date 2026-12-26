@@ -1,6 +1,6 @@
 ---
 sidebar_position: 8
-title: "getting started"
+title: "Getting started with Compass"
 ---
 
 Compass is a keyboard launcher for the Linux desktop. Open it with a key, type a few letters, and
@@ -357,7 +357,7 @@ Compass reads theme files in the same format as Vicinae, so a Vicinae theme work
 
 ## Privacy
 
-Compass sends no telemetry. On its own, it makes two kinds of request:
+Compass sends no telemetry. On its own, it makes three kinds of request:
 
 - It asks Compass's GitHub releases whether a newer version is out, at most every six hours. Turn
   this off with **Check for updates** in Settings, or `launcher.check_for_updates` in the
@@ -367,6 +367,16 @@ Compass sends no telemetry. On its own, it makes two kinds of request:
   you convert one and the rates are a day old. Nothing is downloaded if you never convert a
   currency. To stop it entirely, set `COMPASS_DISABLE_AUTO_RATE_REFRESH=1` in Compass's
   environment; conversions then use the last rates downloaded, if any.
+- For the icon of a website, it asks a favicon service, `twenty-icons.com` unless you choose
+  another. This happens when Clipboard History lists a web link you copied, and when root search
+  shows a shortcut that uses its site's icon, which is the default for a web link. The request
+  carries the link's host name, such as `example.com`, and nothing else of the link. A host that
+  is not a public website is never sent, and its links show a generic icon: an IP address, a
+  one-word name such as `wiki` or `localhost`, and a name that ends in `.local`, `.internal`,
+  `.lan`, `.home`, `.corp`, `.home.arpa`, `.onion`, `.test` or `.invalid`. A fetched icon is
+  kept in `$XDG_CACHE_HOME/compass/images` and not asked for again. To stop it, set
+  `"favicon_service": "none"` in `compass.json` and restart Compass; links then show a generic
+  icon. `"google"` asks Google's favicon service instead.
 
 Everything else happens only when you ask for it, such as browsing the Vicinae Store or the
 Raycast Store and installing an extension. What an installed extension does is up to it.
@@ -384,6 +394,12 @@ compass doctor --check-only
 `--check-only` prints only the problems. When you
 [report a bug](https://github.com/tuna-os/compass/issues/new), include the full `compass doctor`
 output, your distribution and desktop, and how you installed Compass.
+
+### The launcher's renderer
+
+Compass draws with Vulkan where the driver can run it, and otherwise switches to OpenGL or to
+software rendering and says so in its output. To choose yourself, set `WGPU_BACKEND` (`vulkan` or
+`gl`) or `ICED_BACKEND` (`wgpu` or `tiny-skia`); Compass then keeps your choice.
 
 ### Live file-index settings
 

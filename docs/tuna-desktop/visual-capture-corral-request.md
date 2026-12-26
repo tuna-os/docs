@@ -1,6 +1,6 @@
 ---
-sidebar_position: 58
-title: "visual capture corral request"
+sidebar_position: 73
+title: "Visual capture: installed-image (Corral) request"
 ---
 
 States that nested fixtures cannot show truthfully, requested for

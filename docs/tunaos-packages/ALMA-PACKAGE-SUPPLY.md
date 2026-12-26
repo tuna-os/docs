@@ -1,6 +1,6 @@
 ---
 sidebar_position: 6
-title: "ALMA PACKAGE SUPPLY"
+title: "Alma package supply"
 ---
 
 `alma10` and `alma10-kitten` build separate packages for Albacore and
@@ -72,6 +72,52 @@ file includes aggregate times in `phaseSeconds` for acquisition, index
 construction, signatures, byte binding and QEMU. These measurements, not
 the existence of a cache, establish any savings. These results do not
 measure a speedup for the full collector.
+
+## Siblings for the install check
+
+An Alma cell has no published index. A recipe that needs another factory
+package at runtime builds, then fails its install check with
+`nothing provides <name>`.
+
+Set `ci.alma_candidate: true` in such a recipe. The verify step then runs
+`scripts/build-alma-cell-candidate.sh`. It plans the factory recipes that the
+runtime dependencies name, builds them in order with the native chain, and
+signs them with a key made for that run. The install check reads that
+repository with `gpgcheck=1` and `repo_gpgcheck=1`. Only the output of the
+cell itself is unsigned.
+
+The repository stays outside `artifacts/`, so the cell does not cache, attest
+or ship it. Every run rebuilds it, a cache hit included. The key is removed
+on exit. Production publication stays forbidden, and `ci.peers` stays
+rejected on Alma targets.
+
+These recipes name another factory recipe as a runtime dependency, on
+both Alma targets:
+
+| Recipe | Factory package it needs |
+|---|---|
+| `iio-niri` (enabled) | `niri`, which needs `libseat` |
+| `niri` | `libseat` |
+| `cosmic-comp` | `libseat`, `cosmic-icon-theme` |
+| `cosmic-icon-theme` | `pop-icon-theme` |
+| `cosmic-launcher` | `pop-launcher`, `cosmic-icon-theme` |
+| `cosmic-greeter` | `greetd`, `cosmic-comp`, `cosmic-icon-theme` |
+| `cosmic-session` | the COSMIC desktop recipes |
+| `cosmic-settings` | `cosmic-randr`, `cosmic-settings-daemon`, `cosmic-icon-theme` |
+| `cosmic-applets` | `cosmic-panel`, `cosmic-icon-theme` |
+| `cosmic-workspaces` | `cosmic-comp`, `cosmic-icon-theme` |
+| `cosmic-app-library`, `cosmic-bg`, `cosmic-files`, `cosmic-idle`, `cosmic-initial-setup`, `cosmic-notifications`, `cosmic-osd`, `cosmic-osk`, `cosmic-term`, `xdg-desktop-portal-cosmic` | `cosmic-icon-theme` |
+| `dms` | `quickshell` |
+| `dms-cli` | `dms`, `quickshell` |
+| `dms-greeter` | `greetd`, `quickshell` |
+| `gtkgreet` | `greetd` |
+| `input-remapper` | `python3-evdev` |
+| `xfwl4` | `xfwm4-themes` |
+
+The list comes from the recipes, not from the Alma repositories. A vendor
+repository can also carry one of these names. Some recipes, such as `niri` and
+`cosmic-comp`, also need a factory package to build. The key covers only the
+install check, so it does not help those.
 
 ## Complete factory selection
 

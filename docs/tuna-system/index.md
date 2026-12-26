@@ -5,6 +5,7 @@ title: "TunaOS System"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/tuna-system
 ---
 
 One window, the same on every desktop. It shows which version of TunaOS you run and checks for updates. It restarts to finish them. It goes back to the previous version when something is wrong.
@@ -26,16 +27,20 @@ Never post account credentials or API keys in issues or pull requests.
 
 | Page | What you can do |
 |---|---|
-| Overview | See the name, version, build date and fingerprint of your system. See if an update waits. Copy system information for a request for help. |
+| Overview | See if an update waits, and open Updates from there. See the name, version, build date and fingerprint of your system. Copy system information for a request for help. |
 | Updates | Check for an update. Download and install it. Restart to finish. |
-| Go back | Start the previous version at the next restart. Undo that before you restart. |
+| Previous Version | Go back: start the previous version at the next restart. Undo that before you restart. |
+
+When the app cannot read the system, each page says so and offers another try. When the computer has no TunaOS update service, each page says that instead, and offers no other try. When a check or an install fails, a banner says so. The CI `screenshots` job draws and checks all three.
+
+You can close the window during an install. The install continues, and a notification says so. When it ends, a notification says that the update is ready, with a **Restart** button, or that it failed. **Restart** opens the app, which asks before it restarts. If you open the app during the install, it shows the install. The CI `screenshots` job checks this against the scripted test helper. On a real desktop it is unproven.
 
 We designed the pages for disk protection (recovery key, TPM, Secure Boot). They are not built yet.
 Refer to [docs/SYSTEM-GUI.md in tunaOS](https://github.com/tuna-os/tunaOS/blob/main/docs/SYSTEM-GUI.md) for the design and the reasons.
 
 ![The Updates page](https://raw.githubusercontent.com/tuna-os/tuna-system/main/docs/screenshots/updates.png)
 
-The pictures are from CI run 46310539136 (the `screenshots` artifact), drawn against the scripted test helper.
+The pictures are from CI run 51096237112 (the `screenshots` artifact), drawn against the scripted test helper.
 
 ## How it works
 
@@ -65,7 +70,13 @@ just demo           # opens the app against a scripted test helper
 
 The test helper, `tuna-system-mock-helper`, serves the same D-Bus interface on the session bus.
 It plays one story: up to date, update found, update installed, going back.
+With `--notifications` it also stands in for the notification service of the desktop.
 It never touches your machine. Build it with `--features mock`.
+
+## Release
+
+`.github/workflows/release.yml` starts only by hand. By default it is a dry run: it builds and checks the app tarball and the helper files, and publishes nothing.
+To publish, the owner approves the version, then someone pushes its tag and starts the workflow on that tag with the dry run off.
 
 ## Files for an image
 

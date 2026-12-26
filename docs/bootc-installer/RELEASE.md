@@ -1,17 +1,42 @@
 ---
-sidebar_position: 7
-title: "RELEASE"
+sidebar_position: 8
+title: "Release flow: dev → validate → prod"
 ---
 
-This repository ships five installer frontends from two branches:
+This repository ships six installer frontends from two branches:
 
 | Branch | Role | Who pushes to it |
 |---|---|---|
 | `dev` | Integration. Every PR targets it. | People, via PRs. Bots push `[skip ci]` screenshot refreshes. |
-| `prod` | What ships. Always a fast-forward of `dev`. | Only `promote.yml`. Nobody pushes to `prod` by hand. |
+| `prod` | What ships. | `promote.yml` after the gate, or a writer by hand. See "Release ref protection". |
 
 Everything between the two is automated. The only manual actions that exist
 are escape hatches, listed at the end.
+
+### Release ref protection
+
+`release.yml` trusts two names: the `prod` branch and a `v*` tag. The baseline
+organization ruleset has the default branch only. Issue #529 records the
+accepted rules for the two names.
+
+Until the owner applies them, an account with write access can do these steps:
+
+- Push `prod` by hand, force-push it, or delete it.
+- Push a `v*` tag on any commit.
+
+A manual release run on `prod`, or the tag push, ships that commit.
+
+The accepted direction for #529 is option A. The owner adds these rules to the
+organization ruleset:
+
+- `prod`: `deletion` and `non_fast_forward`. `promote.yml` only moves `prod`
+  forward, so the rules do not stop it. A writer can still fast-forward `prod`
+  by hand. Option B (`restrict updates` with a deploy-key bypass) stops that.
+- `v*` tags: `deletion` and `update`. A tag cannot move after the push. The
+  hotfix path can still create tags.
+
+The rules block a rewind and a deletion, which are irreversible. They do not
+limit who can push.
 
 ## The pipeline
 
@@ -32,22 +57,21 @@ on the actual `dev` commit, never the PR's.
 
 | Workflow | Gates | Runs on |
 |---|---|---|
-| `flatpak.yml` | GNOME production (x86_64 + aarch64) and devel bundles build | every push |
+| `flatpak.yml` | GNOME production (x86_64 + aarch64) and devel bundles build. A gate job runs first: a pull request that touches only `docs/`, `frontends/`, `.tekton/` or root-level `*.md` files does not build the GNOME bundles, while every dev push does | every push |
 | `python-test.yml` | GTK frontend unit + UI tests, coverage ratchet | every push |
 | `go-test.yml` | fisherman submodule vet + tests + race | every push |
-| `flatpak-frontends.yml` | kde / cosmic / niri / xfce Flatpaks build (publish=false) | when that frontend changed |
+| `flatpak-frontends.yml` | kde / cosmic / niri / xfce / pantheon Flatpaks build (publish=false) | when that frontend changed |
 | `screenshots-*.yml` | each frontend launches, renders every page, pixel audit passes | when that frontend changed |
 | `ci-niri.yml`, `cargo-sources-cosmic.yml` | frontend-specific checks | when relevant |
 | `e2e.yml` | every frontend drives its real backend path to Done, and the recipe each produced is installed by fisherman and booted in a VM | every push |
 | `validate-flatpak.yml` | each GNOME Flatpak manifest is valid JSON with an app id, a runtime and a command | every push |
-| `recipe-compliance.yml` | the five frontends write the same recipe for each case in `shared/recipe/fixtures/compliance.json`. Its `Recipe compliance` job is in `REQUIRED_CHECKS` | every push |
+| `recipe-compliance.yml` | the six frontends write the same recipe for each case in `shared/recipe/fixtures/compliance.json`. Its `Recipe compliance` job is in `REQUIRED_CHECKS` | every push |
 | `cargo-test-cosmic.yml` | COSMIC frontend `cargo test` | when the COSMIC sources changed |
 | `browser-walkthrough.yml`, `wasm-kde.yml` | GNOME, XFCE and Niri advance in a browser; the KDE frontend compiles for WebAssembly | when that frontend changed |
 | `wasm-cosmic.yml` | advisory: the COSMIC frontend compiles for WebAssembly against the pinned tuna-os forks. It never blocks promotion | when the COSMIC frontend changed |
 | `actionlint.yml` | the workflow files pass actionlint | when a workflow changed |
 | `actions-security.yml` | `.github/workflows/actions.lock` agrees with the workflows, and zizmor finds no problem (see "Action pinning") | every push |
 | `sbom.yml` | each frontend's SPDX SBOM builds and passes the release check (dry run: a run artifact only) | when an SBOM input changed |
-| `ste.yml` | the Markdown prose stays in the `.ste-budget` | when a Markdown file changed |
 | `walkthrough.yml` | cross-frontend parity page regenerates | after any screenshot job |
 
 A push to `dev` also refreshes the `latest-dev` **pre-release** with the GNOME
@@ -199,7 +223,7 @@ have no attestation yet.
 | Promote a specific older commit on `dev` | Same dispatch with `sha:`. It must be on `dev` and ahead of `prod`. |
 | Hotfix that cannot wait for `dev` | Push a `v*` tag on a commit; `release.yml` runs for the tag. Prefer a normal PR to `dev` and a forced promotion. |
 | A bad release is `latest` | `runbooks/auto-release-rollback.md`: demote it with `gh release edit --latest=false` and promote the last good one. Never delete releases or tags. |
-| Republish a frontend's Flatpak by hand | Actions → *Publish Flatpak* → Run workflow on `prod`, and select the frontend. |
+| Republish a frontend's Flatpak by hand | Actions → *Publish Flatpak* → Run workflow on `prod`, and select the frontend. The workflow refuses to publish from any other branch; with `publish` off it builds only, on any branch. |
 | A publish job fails with `permission_denied: write_package` | Every frontend now publishes to the one package `ghcr.io/tuna-os/bootc-installer` (tags `gnome`, `kde`, `cosmic`, `niri`, `xfce`, each also `-<arch>` and `-<tag>-<arch>`; GNOME keeps `latest`). That package belongs to this repository, so this should not recur. If it does, the token lacks `packages: write` on the calling workflow. |
 | Pause promotion | Disable the *Promote dev → prod* workflow in the Actions UI. Merges keep landing on `dev`; nothing ships until it is re-enabled. |
 
@@ -244,9 +268,30 @@ runs. `actions-security.yml` runs `gh actions-lock --verify`, which fails
 when the lockfile and the workflows do not agree, and zizmor. To change an
 action, edit its `uses:` line, then run `gh actions-lock`. Renovate waits 7
 days before it takes a new action release. Container images stay pinned by
-digest. The lockfile does not cover a reusable workflow in another
-repository, so `tuna-os/*` reusable workflows are pinned to a full commit
-SHA with `# main` as a trailing comment. Renovate updates that SHA.
+digest. GHCR and the Fedora registry give a digest no release time, so
+Renovate cannot wait for the Flatpak builder and Fedora images, and a person
+merges their updates. The actionlint image follows the same Renovate rules as
+an action. The `flatpak-builder-image` column of `shared/ci/frontends.json`
+and the `image:` lines of `publish-oci.yml` must name the same digests. The
+`.tekton/` pilots name the digests of `publish-oci.yml` and `e2e.yml`. The
+lockfile does not cover a reusable workflow in another repository, so
+`tuna-os/*` reusable workflows are pinned to a full commit SHA with `# main`
+as a trailing comment. Renovate updates that SHA.
+
+## Packages that a job installs
+
+A `run:` step that installs from PyPI or npm follows one of two rules. A job
+that holds a write permission, or a secret other than `GITHUB_TOKEN`,
+installs only from a file with hashes: `pip install --require-hashes -r
+<file>` or `npm ci`. Each other job names an exact version, for example
+`pytest==9.2.0`.
+
+`shared/ci/job_installs.py` prints each install that does not follow its
+rule. The script is a report. It does not fail a check.
+`tests/unit/test_ci_job_installs.py` shows the report in the warnings of
+pytest.
+`frontends/niri/tests/gui/requirements.txt` is the file with hashes for
+`capture-screens.py` of the Niri frontend.
 
 ## Things the flow does not do
 

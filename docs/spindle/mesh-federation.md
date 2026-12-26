@@ -1,6 +1,6 @@
 ---
-sidebar_position: 18
-title: "mesh federation"
+sidebar_position: 21
+title: "Federating with a Bluetooth mesh: the Spindle–Neutrino system"
 ---
 
 The IndiaFOSS Companion project runs Matrix rooms on phones with no

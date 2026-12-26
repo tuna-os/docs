@@ -5,12 +5,14 @@ title: "proton-unofficial-sdk"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/proton-unofficial-sdk
 ---
 
 An unofficial Proton Mail client library in Go: SRP login with TOTP and
 human verification, folder and label sync with event-based increments,
 decrypted RFC 5322 messages, read and star state, moves, end-to-end
-encrypted sending and server-side logout. One JSON request in, one JSON
+encrypted sending, contacts as vCards, calendars as iCalendar (read-only)
+and server-side logout. One JSON request in, one JSON
 reply out, usable three ways:
 
 - **as a Go package**, `github.com/tuna-os/proton-unofficial-sdk/protonsdk`;
@@ -34,7 +36,7 @@ reply out, usable three ways:
 > account](#watching-an-account)), don't bulk-process mailboxes, and expect
 > that Proton can change or close the API at any time.
 
-The current release is 0.1.5. The protocol follows the needs of its
+The current release is 0.1.7. The protocol follows the needs of its
 first two users, Hylki's Proton support and the Tuna Mail Android app, and
 may still change; the envelope's `version` field guards incompatible
 changes.
@@ -62,6 +64,11 @@ changes.
   recipients by PGP/MIME or PGP/Inline when they publish a key, cleartext
   only with explicit consent; replies and forwards threaded through their
   parent; uncertain submits detected rather than retried.
+- Contacts as decrypted vCards with the result of their signature check:
+  listed, then kept up to date from the event log; created, changed without
+  losing pinned keys, and deleted.
+- Calendars and their events as decrypted iCalendar for a range of dates,
+  then changes; repeating events with their exceptions. Read-only.
 - Server-side logout.
 
 ## Security model
@@ -75,13 +82,19 @@ changes.
   revisions Proton Mail Bridge ships. This repository adds no cryptographic
   code of its own; it chooses which of those calls to make, in the order
   Bridge and Proton's web client make them (`sendprefs.go` is a port of
-  Bridge's per-recipient encryption table).
-- **Plaintext stays in memory.** The library writes nothing to disk and
-  keeps no state between requests; decrypted mail exists only in the reply.
+  Bridge's per-recipient encryption table; the split of a contact into
+  cards and the parts of a calendar event follow the web client).
+- **Plaintext stays in memory.** The library writes nothing to disk;
+  decrypted mail exists only in the reply. It keeps no state between
+  requests, except in [serve mode](#serve-mode), which holds one session and
+  its unlocked keys in memory.
 - **The session is the secret.** It carries the tokens and the
   bcrypt-salted mailbox passphrase (never the password). Callers store it
   encrypted — a keyring on the desktop, the Android Keystore on Android —
   and treat it like the password.
+- **Signatures are reported, not assumed.** A contact or event whose
+  signature is missing or wrong is returned and says so; it is never called
+  verified, never hidden, and never signed again by a save.
 - **Nothing is logged.** go-proton-api's logrus output and resty's logger
   are silenced, a library panic becomes `helper_failed`, and replies carry
   only fixed codes, never server text or request data.
@@ -102,7 +115,8 @@ reply := protonsdk.Request(`{"version":1,"op":"login","email":"…","password":"
 
 `Request(string) string` and `RequestBytes([]byte) []byte` run one request
 under the 90-second budget and return its envelope (no trailing newline);
-`Serve(io.Reader, io.Writer)` is the helper's framing. All three are safe
+`Serve(io.Reader, io.Writer)` is the helper's framing, [serve
+mode](#serve-mode) included. All three are safe
 for concurrent use, but two requests carrying the same session race on its
 refresh token: run one account's requests one at a time, each with the
 session the previous reply returned. The package silences logrus
@@ -116,7 +130,8 @@ echo '{"version":2,"op":"login"}' | ./proton-helper
 # {"version":1,"error":{"code":"unsupported_version"}}
 ```
 
-One request on stdin up to EOF, one reply line on stdout, exit 0 always.
+One request on stdin up to EOF, one reply line on stdout, exit 0 always;
+or many of them in [serve mode](#serve-mode).
 Installed or linked as `hylki-proton`, the same binary is the helper Hylki
 runs for Proton accounts; it behaves identically under either name.
 A caller should allow a few seconds over the 90-second budget for startup
@@ -138,7 +153,7 @@ dependencyResolutionManagement {
 
 // build.gradle.kts
 dependencies {
-    implementation("org.tunaos.proton:proton-sdk-android:0.1.5")
+    implementation("org.tunaos.proton:proton-sdk-android:0.1.7")
 }
 ```
 
@@ -163,6 +178,10 @@ val inbox = account.sync(limit = 50)
 val mime: ByteArray = account.message(inbox.messages.first().id).mime
 val unread = account.search(ProtonSearchQuery(sender = "ada@example.com", isUnread = true), limit = 50)
 account.watch(since = inbox.eventId).collect { event -> /* resync what it names */ }
+
+val contacts = account.contactsSync()             // vCards; check contact.signature
+val calendar = account.calendars().first { it.isAvailable }
+val month = account.calendarEvents(calendar.id, startMs, endMs)
 ```
 
 `ProtonAccount` owns its session and enforces the rotation contract:
@@ -200,6 +219,35 @@ the native library.
   codes below.
 - The client identifies as `x-pm-appversion: Other`, the API's third-party
   slot, never as an official client.
+
+### Serve mode
+
+A one-shot run resumes the session every time: it fetches the user and the
+addresses and unlocks the keys again. Serve mode answers many requests on one
+run and does that once.
+
+```
+→ {"version":1,"op":"serve"}
+← {"version":1,"result":{"serving":true}}
+→ {"version":1,"op":"sync","session":{…},"limit":50}
+← {"version":1,"result":{…}}
+```
+
+- The first stdin line is the serve request, newline-terminated. It may carry
+  a `session`, which is not used. stdin stays open. Without the newline, or
+  with any other field, it is not a handshake but a one-shot request.
+- Each following line is one request, exactly as a one-shot run reads it
+  (so it must not contain a newline), and gets one reply line, in order. A
+  blank line is a request too (`invalid_request`). Each has its own 90-second
+  budget and the 32 MiB cap. Closing stdin ends the process.
+- The resumed session is reused for requests that carry it as the previous
+  reply returned it, for at most 10 minutes after it was resumed. It is
+  forgotten after any failed request, after `revoke`, and when a request
+  carries a different session; one is held at a time. A change made to the
+  account elsewhere (a new address, a changed password) may therefore be
+  seen up to 10 minutes late.
+- Rotation is as below: persist the `session` of every reply and send it
+  with the next request.
 
 ## Sessions and token rotation
 
@@ -454,6 +502,8 @@ Result:
 | `mail_changed`    | sorted ids of the folders the created or changed mail is in now    |
 | `updated`         | ids of messages created or changed                                 |
 | `deleted`         | ids of messages deleted                                            |
+| `contacts_changed` | contacts changed, or have to be listed anew: `contacts_sync` with its own `since` |
+| `calendars_changed` | a calendar was added, removed or changed (not its events): `calendars` again |
 | `session`         | see rotation                                                       |
 
 An event names a changed message's labels as they are *now*, so a move
@@ -541,6 +591,11 @@ pair of `<>` is stripped, at most 998 bytes each; `references` holds at most
 100 of them in at most 16 KiB. Anything else is `invalid_request` (no
 partial acceptance: a malformed id refuses the send).
 
+An attachment's `cid` follows the same character and length rule, with or
+without its one pair of `<>`; it needs no `@`. Anything else, a lone bracket
+or the empty string included, is `attachment_failed`: use `null` for an
+attachment that is not inline.
+
 **Threading.** Before anything is written, the helper looks the parent up
 among the account's own messages by Message-ID (Proton's `ExternalID`
 filter): `in_reply_to` first, then `references` newest first, at most four
@@ -577,7 +632,10 @@ A recipient's contact card is read under the spelling the card itself uses
 for the address, and only after its signature verifies against the
 account's keys. A card that does not verify refuses the send with
 `send_failed` instead of being ignored: it may be what pins the key or asks
-for encryption.
+for encryption. A card that verifies must also be clear about the address:
+when it does not name the address, or a `KEY`, `X-PM-*` or `EMAIL` line that
+matters for it cannot be read, the send is refused with `contact_unreadable`.
+Retrying does not help; the user has to correct the contact.
 
 A card that pins keys for the address decides which key is the recipient's.
 When the API offers keys for that address and none of them is pinned, the
@@ -589,8 +647,10 @@ and the key that replaced it is not pinned. This is where the table leaves
 Bridge, which would use the API's key, or the retired pinned one; Proton's
 web client refuses as well. To send again, the user trusts the new key (or
 removes the old one) in the contact. One exception: a card that says not to
-encrypt to keys it does not pin gets cleartext, as it asked, and `secure`
-delivery refuses that as usual.
+encrypt to keys it does not pin, and does not itself ask for encryption,
+gets cleartext, as it asked, and `secure` delivery refuses that as usual.
+That setting speaks only for keys the card does not pin: a pinned key the
+API offers is encrypted to whatever the setting says.
 
 Then a draft is created (body encrypted to the sender's key, Reply-To and
 the Message-ID set), attachments are uploaded encrypted, and the packages
@@ -693,6 +753,181 @@ Names are trimmed, 1–100 characters without control characters, else
 `rename_folder` answer `{"folder": <folder row as sync lists it>,
 "session"}`, `delete_folder` answers `{"session"}`.
 
+### `contacts_sync`
+
+Request: `session`, optional `cursor` (a `next_cursor`), optional `since`
+(an `event_id`); not both. Without either it lists every contact, with
+`since` it reports what changed.
+
+Result:
+
+| key           | value                                                                   |
+|---------------|-------------------------------------------------------------------------|
+| `contacts`    | contact rows (below), about 200 per reply; `[]` with `since`            |
+| `total`       | how many contacts there are; `null` with `since`                        |
+| `all_ids`     | every contact id, on the first page of a listing with ≤ 10 000 contacts; otherwise `null` |
+| `next_cursor` | pass as `cursor` for the next page, or `null` at the end                |
+| `event_id`    | pass as `since` next time — taken *before* listing; `null` on later pages, where the first page's id stays the one to keep |
+| `changes`     | only with `since`, otherwise `null`: `{"refresh", "more", "deleted", "updated"}` as in `sync`, with contact rows in `updated` |
+| `session`     | see rotation                                                            |
+
+A listing that meets a contact id that is not URL-safe base64 fails with
+`invalid_id` instead of leaving the contact out.
+
+A contact may come twice in a listing when others were deleted meanwhile;
+take the later row. An id in `all_ids` that no page brought and no later
+change deletes means the list moved in a way the paging cannot see: list
+again. With `since`, `more` means that the log goes on (after about 100
+changed contacts): call again from `event_id`. `refresh` means the log cannot
+tell what changed: list again.
+
+Contact row:
+
+| key               | value                                                              |
+|-------------------|--------------------------------------------------------------------|
+| `id`, `uid`       | Proton's id, and the vCard's UID                                   |
+| `vcard`           | one decrypted vCard (4.0, or 3.0 if stored so), all cards joined   |
+| `unverified_vcard` | the part of `vcard` that no valid signature covers, as a vCard; `null` when there is none |
+| `signature`       | `verified`, `missing` or `invalid` (below)                         |
+| `unsigned_fields` | names of properties no valid signature covers, sorted              |
+| `code`            | `null`, or why a part is missing from `vcard`: `decryption_failed`, `content_invalid`, `contact_too_large` |
+| `server_name`     | the display name in Proton's index. It is not encrypted or signed: use it only to say which contact cannot be read |
+| `modified_ms`     | last change                                                        |
+
+`signature` is the account's own signature over its own contacts:
+
+- `verified`: the user's keys signed everything except the contact groups
+  (`CATEGORIES`), which Proton keeps in clear text and nobody signs.
+- `missing`: something else is not signed, or nothing is.
+- `invalid`: a signature is there and does not fit. The contact was changed
+  by someone without the user's keys, or signed with a key the account no
+  longer has.
+
+A contact that is not `verified` is listed all the same. Show that it is not,
+and do not take a pinned `KEY` or an address for encryption from it. `vcard`
+holds everything, so that it can be changed and sent back; `unverified_vcard`
+has the very lines nobody vouches for. `unsigned_fields` has only their names,
+and a name can be on a signed line too. The signature is per card: it proves
+that the user wrote the parts, not that they are the newest version.
+
+The property lines are the cards' own, folds, quotes and escapes included;
+only the line endings become CRLF and control characters are removed. As in
+Proton's web client, a signature may leave out the spaces and tabs that end
+the lines. A card that is not exactly one vCard is `content_invalid`, and
+nothing of it is in `vcard`. A line in a card that is no property is passed on
+as it is.
+
+### `contact_save`
+
+Request: `session`, `vcard` (one vCard, at most 1 MiB), optional `id` (the
+contact to change; without it a new one is made). Result: `{"contact":
+<contact row>, "session"}`.
+
+The properties are written where Proton's own clients put them: `FN`, `UID`,
+`EMAIL`, `KEY` and `X-PM-*` in the signed card, `CATEGORIES` in the clear one,
+everything else in the encrypted and signed one. Every address gets a group
+(`item1.EMAIL`). A missing `FN` is made from `N`, the first address or `ORG`;
+a missing `UID` is generated.
+
+To change a contact, send back the `vcard` you were given with the changes in
+it. What it leaves out:
+
+- a standard property (RFC 6350, except `KEY`) that is missing is removed;
+- any other property, `KEY`, `X-PM-*` and unknown ones, is kept as it was.
+  Those of an address stay with that address, whichever group the request
+  puts it in, and go when the address goes. To replace one, send it in the
+  group of its address.
+
+So a caller that never heard of pinned keys cannot drop one by accident.
+
+A line that is not changed is written as it was, byte for byte, except that
+white space at the end of a line goes, because Proton's web client leaves it
+out when it signs. A line that is no property, which a contact may hold, may
+come back as it was handed out or be left out: it stays either way. A new one
+is refused (`invalid_contact`).
+
+Refused without a change: a stored contact that is not `verified`
+(`contact_unverified`: saving would put the user's signature on content that
+does not have it) or cannot be read completely (the row's `code`), and a
+`vcard` with the `UID` of another contact (`invalid_contact`). After
+`timeout` or `transport_failed` the contact may have been saved: changing the
+same `id` again is safe; before creating again, look for its `UID` with
+`contacts_sync`. The server keeps no version to compare with, so of two
+clients that change a contact at once the later one wins.
+
+### `contact_delete`
+
+Request: `session`, `ids` (≤ 50). Deletes contacts for good. Result:
+`outcomes` as in `mark_read`. An id is reported deleted only when the server
+confirms it; if its reply cannot be read or leaves an id out, the call fails
+with `request_failed`, and some contacts may be gone: ask `contacts_sync`.
+
+### `calendars`
+
+Request: `session`. Result: `{"calendars": [...], "session"}`, each row:
+`id`, `name`, `description`, `color` (`#rrggbb`), `kind` (`personal`,
+`subscription`, `holidays` or `other`), `owner` (the owner's address),
+`address` (the account's address in this calendar), `can_write` (the account
+may change its events in Proton's apps; this library does not write events),
+`is_hidden`, and `is_available` (`false` while the calendar has to be set up
+or unlocked again in Proton's app). List again when `events` reports
+`calendars_changed`.
+
+### `calendar_events`
+
+Read-only. Two forms:
+
+- **A range:** `session`, `calendar`, `start_ms`, `end_ms` (epoch
+  milliseconds, at most 400 days apart), optional `cursor`.
+- **Changes:** `session`, `calendar`, `since` (an `event_id` from this
+  operation; it is of this calendar and not one from `sync`).
+
+Result: `calendar`, `events` (event rows, about 100 per reply; `[]` with
+`since`), `next_cursor`, `event_id`, `changes`, `session` — as in
+`contacts_sync`, with event rows in `updated`. `changes` covers all the
+calendar's events, not only those in a range. Changes to events are not in
+the account's event log: poll the calendars that are in use, no more often
+than `events`.
+
+Event row:
+
+| key               | value                                                              |
+|-------------------|--------------------------------------------------------------------|
+| `id`, `uid`       | Proton's id, and the iCalendar UID                                 |
+| `recurrence_ms`   | `null`, or for a changed occurrence of a series the original start it replaces |
+| `ical`            | one `VCALENDAR` with one `VEVENT`; `null` when not even the times can be read |
+| `signature`       | `verified`, `other_signer`, `missing` or `invalid` (below)         |
+| `signed_by`       | addresses whose signatures were checked and fit                    |
+| `unsigned_fields` | names of properties no valid signature covers, sorted              |
+| `code`            | `null`, or why a part is missing: `decryption_failed`, `content_invalid`, `event_too_large` |
+| `color`           | the event's own colour, or `null` for the calendar's               |
+| `modified_ms`     | last change                                                        |
+
+**Repeating events.** A series is one row with `RRULE` and `EXDATE`, and each
+changed occurrence another row with the same `uid`, its `RECURRENCE-ID` and
+`recurrence_ms`. The range form always returns the whole series, including
+occurrences moved out of the range: without them a caller would still draw
+the occurrence at its old time. Expand the rule, leave out every occurrence
+whose original start another row's `RECURRENCE-ID` names, and show those rows
+where they say. `deleted` and `updated` are per row, so nothing else has to be
+read again. One reply may hold a series an earlier page already brought.
+
+**Time zones** are IANA names (`DTSTART;TZID=Europe/Zurich:…`) without a
+`VTIMEZONE`: resolve them with the system's time zone data.
+
+**Signatures.** `verified` means the account's own address keys signed the
+event. In a shared calendar and for invitations others do: `other_signer`
+says that every signature fits a key of an address in `signed_by`. Those keys
+come from Proton's key server, so it is Proton's word that they belong to that
+address. `missing`: something is unsigned (all of a subscribed calendar is),
+or the author's key could not be found. `invalid`: a signature does not fit.
+Signed content is never replaced by unsigned content of the same event.
+
+**Attendees** carry their answer as `PARTSTAT`, left out when Proton did not
+give one. **Reminders** are the event's own or the calendar's defaults, as
+`VALARM` with `ACTION:DISPLAY`; reminders by mail are left out because
+Proton's server sends those itself.
+
 ## Error codes
 
 | code | meaning |
@@ -717,22 +952,34 @@ Names are trimmed, 1–100 characters without control characters, else
 | `timeout` | the 90-second budget ran out |
 | `request_failed` | the server refused a request for a reason with no code of its own |
 | `invalid_id` | an id is empty or not URL-safe base64 (ids go into request paths) |
-| `invalid_page` | `limit`/`offset` out of range, or `cursor` with an `offset` |
+| `invalid_page` | `limit`/`offset` out of range, `cursor` with an `offset`, or a `cursor` of contacts or events this library did not give |
 | `invalid_batch` | more than 50 ids |
 | `folder_not_found` | the folder/destination id does not exist |
 | `invalid_destination` | a view or label, not a place mail can be moved to |
-| `decryption_failed` | the message body cannot be decrypted |
-| `attachment_failed` | an attachment cannot be fetched, decrypted, decoded or uploaded |
+| `decryption_failed` | the message body, or a card of the contact to change, cannot be decrypted; also a row's `code` |
+| `attachment_failed` | an attachment cannot be fetched, decrypted, decoded or uploaded, or its `cid` is malformed |
 | `invalid_recipient` | no recipients, a malformed address, or one the server refuses |
 | `sender_unknown` | the sender is not one of the account's sending addresses |
 | `ordinary_delivery_requires_consent` | `delivery: "ordinary"` without `ordinary_confirmed` |
 | `confidential_send_unsupported` | `delivery: "secure"` but a recipient would get cleartext |
+| `contact_unreadable` | the recipient's contact has a key, setting or address that cannot be read: nothing was sent, and the contact has to be corrected first |
 | `message_too_large` | the server refuses the message size |
 | `send_failed` | definite send failure: nothing was sent, safe to retry |
 | `send_uncertain` | the submit may have delivered: never retry automatically |
 | `folder_readonly` | a system folder, which cannot be renamed or deleted |
+| `invalid_contact` | the `vcard` is not one well-formed vCard, has neither a name nor an address, or is another contact's |
+| `contact_not_found` | the contact id does not exist |
+| `contact_unverified` | the stored contact's signature is missing or wrong, so it is not changed |
+| `contact_too_large` | the contact is over 1 MiB |
+| `contact_save_failed` | the server refused the contact, or it could not be signed or encrypted |
+| `event_too_large` | only a row's `code`: the event is over 1 MiB |
+| `content_invalid` | the stored contact or event is not well-formed; also a row's `code` |
+| `calendar_not_found` | the calendar id does not exist |
+| `calendar_unavailable` | the account's keys do not open the calendar: it has to be unlocked in Proton's app |
+| `invalid_range` | `start_ms`/`end_ms` negative, reversed or over 400 days apart |
 
-Per-id outcome codes (`mark_read`, `move`, `star`, `label`, `delete`):
+Per-id outcome codes (`mark_read`, `move`, `star`, `label`, `delete`,
+`contact_delete`):
 `null`, `request_failed`, `not_attempted`, or one of `transport_failed` /
 `timeout` / `session_revoked` for the id an outage hit.
 
@@ -767,6 +1014,9 @@ Per-id outcome codes (`mark_read`, `move`, `star`, `label`, `delete`):
   `message_too_large`. `unsupported_operation`, `unsupported_u2f`,
   `unsupported_webauthn`, `resume_failed`, `incomplete_response`,
   `unsupported_legacy_body` and `body_too_large` are never produced.
+- Contact and event rows add `unsigned_fields` and real `signature` values,
+  contact rows also `unverified_vcard`: Tuta authenticates its data with
+  symmetric keys and has no signatures.
 - `events` is new: Tuta's helper streams `watch` over its event bus
   websocket; Proton has no push for third-party clients, so the caller
   polls.
@@ -783,13 +1033,17 @@ Per-id outcome codes (`mark_read`, `move`, `star`, `label`, `delete`):
 
 ## Building and testing
 
-The Go module needs Go ≥ 1.26.11. Everything below is offline, from
-`vendor/`:
+The Go module needs Go ≥ 1.27.5, the `go` directive in `go.mod`. An older
+`go` downloads that toolchain itself first, which needs the network; with
+`GOTOOLCHAIN=local` it stops with a version error instead. Everything below
+is offline, from `vendor/`:
 
 ```sh
 gofmt -l protonsdk cmd tools.go           # must print nothing
 go vet -mod=vendor ./...
 go vet -mod=vendor -tags tools .          # tools.go is behind a build tag
+GOFLAGS=-mod=vendor go run honnef.co/go/tools/cmd/staticcheck ./...
+GOFLAGS=-mod=vendor go run honnef.co/go/tools/cmd/staticcheck -tags live ./...
 go test -mod=vendor ./...
 go build -mod=vendor -trimpath -o proton-helper ./cmd/proton-helper
 ```
@@ -835,8 +1089,10 @@ No test talks to the real Proton API.
 
 Two steps, both in the [Tuna Mail build
 image](https://github.com/tuna-os/tuna-mail/tree/main/tools/build-env)
-(JDK 21, Android SDK 37, NDK 28.2, Go 1.26, gomobile), or anywhere with the
-same tools:
+(JDK 21, Android SDK 37, NDK 28.2, Go, gomobile), or anywhere with the
+same tools. When the image's Go is older than the one `go.mod` names, the
+`go` command downloads the newer toolchain first, so that build needs the
+network:
 
 ```sh
 scripts/build-aar.sh                      # gomobile bind → build/gomobile/
@@ -863,6 +1119,22 @@ the Maven zip as assets — the same shape as
 [tuta-unofficial-sdk](https://github.com/tuna-os/tuta-unofficial-sdk)'s
 Android artifact, so an app consumes both the same way. Bump
 `VERSION_NAME` in `android/gradle.properties` with the tag.
+
+To release without pushing a tag, run CI by hand on `main` with `release`
+checked (Actions → CI → Run workflow, or
+`gh workflow run ci.yml --ref main -f release=true`). It publishes
+`v<VERSION_NAME>` from that commit, and fails if the tag or release exists.
+
+A merged security fix protects nobody until it is in a release. The daily
+run of `.github/workflows/govulncheck.yml` (job "security fixes waiting for
+a release") fails when a commit on `main` whose title starts with
+`fix(security)`, or starts with `fix` and names an advisory (`GO-YYYY-NNNN`,
+`GHSA-…`, `CVE-…`), has waited more than 7 days in no `v*` tag. It lists
+every such commit, so a red run says which fixes the next release must
+carry. It does not run on pull requests; to check before a release, run
+the workflow by hand (Actions → govulncheck → Run workflow). The script it
+runs lives in `tuna-os/gtk-office-suite` (`tools/release`), pinned by
+commit in the workflow.
 
 ### Using it from Hylki
 
@@ -900,7 +1172,11 @@ Hylki builds the helper from a submodule, offline, from `vendor/`:
   generator and the `bind/seq` runtime always match. Minimum version
   selection takes `x/crypto`, `x/net`, `x/sys` and `x/text` to the versions
   it requires.
-- `vendor/` (~51 MiB) is committed for offline builds (Hylki's Flatpak).
+- `honnef.co/go/tools` (staticcheck, the linter CI runs) is pinned by the
+  `tool` directive in `go.mod`, not by `tools.go`: `go vet` refuses an
+  import of a program. It is a development tool; the library and the helper
+  do not link it.
+- `vendor/` (~54 MiB) is committed for offline builds (Hylki's Flatpak).
   About two thirds of it is the test server's own dependencies: `go mod
   vendor` includes test imports, though the library links none of them.
   After any `go.mod` change run `go mod tidy && go mod vendor` and commit
@@ -921,9 +1197,15 @@ Hylki builds the helper from a submodule, offline, from `vendor/`:
   implemented; `secure` delivery refuses such recipients instead.
 - `all_ids` is skipped past 10 000 messages to stay inside the budget; use
   `since` for incremental sync.
+- Calendar events cannot be created, changed or deleted, nor invitations
+  answered: go-proton-api has no call for it. What writing them needs is in
+  [docs/calendar-event-writes.md](https://github.com/tuna-os/proton-unofficial-sdk/blob/main/docs/calendar-event-writes.md).
+- Contact groups are not resolved: `CATEGORIES` is what the contact's own
+  card says. `contact_save` does not create groups or change membership.
 - `search` covers metadata only; bodies and attachments are end-to-end
   encrypted (see `search`).
-- Not yet validated against a live account.
+- Not yet validated against a live account. To run the live check by hand,
+  see [docs/live-testing.md](https://github.com/tuna-os/proton-unofficial-sdk/blob/main/docs/live-testing.md).
 
 ## License
 

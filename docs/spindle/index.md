@@ -5,6 +5,7 @@ title: "Spindle"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/spindle
 ---
 
 **One binary for Matrix chat, login and calls. No PostgreSQL, no separate
@@ -69,15 +70,9 @@ documentation before you decide.
   ([#693](https://github.com/tuna-os/spindle/issues/693)).
 - Most of your traffic is in very large public rooms that many servers
   share. Forks are frequent there, and the linear log then does the same
-  state resolution as each other server. Each open room also keeps its
-  index in memory ([#816](https://github.com/tuna-os/spindle/issues/816)).
-- You need open public registration. Spindle has registration tokens and
-  rate limits, but no CAPTCHA and no general storage quota for each account
-  ([#829](https://github.com/tuna-os/spindle/issues/829)).
-- You need message retention policies, LDAP or SAML, or third-party
-  invites. Spindle does not have them
-  ([#817](https://github.com/tuna-os/spindle/issues/817),
-  [docs/spec-gaps.md](https://github.com/tuna-os/spindle/blob/main/docs/spec-gaps.md)).
+  state resolution as each other server.
+- You need LDAP or SAML, or third-party invites. Spindle does not have
+  them ([docs/spec-gaps.md](https://github.com/tuna-os/spindle/blob/main/docs/spec-gaps.md)).
 - You need a long record of stable releases. Each Spindle release is a
   prerelease, and a format migration can need downtime.
 
@@ -139,14 +134,19 @@ In the container, set `bind = "0.0.0.0:8008"` and `[storage] path =
 "/var/lib/spindle"`. [docs/releasing.md](https://github.com/tuna-os/spindle/blob/main/docs/releasing.md) tells how to
 verify the provenance of an image or a tarball.
 
-**Other commands:** `promote-admin` (mints the first admin offline),
+**Other commands:** `spindle help` lists them all, and `spindle <command>
+--help` gives the usage of one. They include
+`promote-admin` (mints the first admin offline),
 `set-password-hash` (imports Argon2 or bcrypt hashes),
 `issue-reset-link` (a password-reset link that needs no mail),
+`link-identity` (links an account to an upstream OIDC identity),
 `backup` / `restore` / `verify-media`, `migrate`, `gc` (frees unused state).
 `import-mas` moves MAS accounts to the built-in provider. The release
 builds have it; from source, build with `--features mas-import`.
 `import-synapse` reads a Synapse PostgreSQL database. The release builds
 have it too; from source, build with `--features synapse-import`.
+`recover-synapse-rooms` plans and applies the recovery of departed rooms
+([docs/synapse-room-recovery.md](https://github.com/tuna-os/spindle/blob/main/docs/synapse-room-recovery.md)).
 See [docs/lifecycle.md](https://github.com/tuna-os/spindle/blob/main/docs/lifecycle.md) and
 [docs/migration-workspace.md](https://github.com/tuna-os/spindle/blob/main/docs/migration-workspace.md).
 
@@ -188,9 +188,10 @@ CI proves this against Synapse in both directions, and the benchmark rig
 federates with Tuwunel.
 
 MSC3995 hub mode is an opt-in optimisation layered on top, negotiated per room
-via `m.room.hub`. Where every peer supports it, forks become structurally
-impossible and the exception path is dead code. It is behind the `hub-mode`
-cargo feature, which is off by default and is not in the release builds.
+via `org.spindle.msc3995.hub`. Where every peer supports it, forks become
+structurally impossible and the exception path is dead code. It is behind the
+`hub-mode` cargo feature, which is off by default and is not in the release
+builds.
 
 ---
 
@@ -207,7 +208,7 @@ cargo feature, which is off by default and is not in the release builds.
 | **M6** Differentiators | In progress | Hub mode is built behind the off-by-default `hub-mode` feature and tested between Spindle peers. MLS is a recorded no-go ([docs/mls.md](https://github.com/tuna-os/spindle/blob/main/docs/mls.md)) |
 | **M7** MatrixRTC | Server side served | **MSC4140 delayed events** — the dead-man's switch that stops calls accumulating ghost participants, which no other Rust homeserver served when Spindle added it — plus MSC4354 sticky events, MSC4143 transport discovery, a built-in LiveKit JWT service or the OpenID round trip for an external one, ringing and decline. Element Call's own Playwright suite runs with Spindle in Synapse's seat: thirteen specs pass, among them a two-party call with video through LiveKit and MatrixRTC 2.0 sticky-event membership with a rejoin after an improper leave. Spindle's own specs in the same rig add ringing, churn, a restart mid-call and a federated call |
 
-**336 routes** and a **424-test Complement ratchet** in CI, over a workspace of
+**360 routes** and a **410-test Complement ratchet** in CI, over a workspace of
 100+ test suites. The first two are gated — the [dashboard](https://github.com/tuna-os/spindle/blob/main/docs/dashboard.md)
 is parsed from the router and CI fails on drift, and the ratchet is a file every
 entry of which must pass — so what they say matches `main` rather than matching
@@ -279,13 +280,14 @@ Nine read endpoints served any room's contents to any account
 # 268 exists because the finding rate was "however much someone happened to
 look".
 
-**The rigour of the room log does not yet cover everything beside it.** A
-review in 2026-11 found that writes of one key do not sync
-([#810](https://github.com/tuna-os/spindle/issues/810)), that a restore is not
-atomic ([#811](https://github.com/tuna-os/spindle/issues/811)), that clients do
+**The rigour of the room log did not cover everything beside it.** A
+review in 2026-11 found that writes of one key did not sync
+([#810](https://github.com/tuna-os/spindle/issues/810)), that a restore was not
+atomic ([#811](https://github.com/tuna-os/spindle/issues/811)), that clients did
 not get the state that fork resolution changed
 ([#819](https://github.com/tuna-os/spindle/issues/819)), and that open rooms
-stay in memory ([#816](https://github.com/tuna-os/spindle/issues/816)). The
+stayed in memory ([#816](https://github.com/tuna-os/spindle/issues/816)). All
+issues from that review closed by 2026-12-07. The
 [roadmap](https://github.com/tuna-os/spindle/blob/main/ROADMAP.md#what-the-2026-11-review-found) has the full list.
 
 The risks that would invalidate the headline claim are enumerated in
@@ -308,6 +310,7 @@ The risks that would invalidate the headline claim are enumerated in
 | [docs/lifecycle.md](https://github.com/tuna-os/spindle/blob/main/docs/lifecycle.md) | Backup, restore, migrations |
 | [docs/migration-workspace.md](https://github.com/tuna-os/spindle/blob/main/docs/migration-workspace.md) | Synapse cutover gates, evidence, authority, and recovery |
 | [docs/synapse-kubernetes-cutover.md](https://github.com/tuna-os/spindle/blob/main/docs/synapse-kubernetes-cutover.md) | Reversible ESS/Kubernetes quiesce and the production cutover gates |
+| [docs/synapse-room-recovery.md](https://github.com/tuna-os/spindle/blob/main/docs/synapse-room-recovery.md) | Plan and apply the recovery of the rooms every local user left before the cutover |
 | [docs/ess-kubernetes-driver.md](https://github.com/tuna-os/spindle/blob/main/docs/ess-kubernetes-driver.md) | Discover, fence, switch, and recover an ESS deployment without two writers |
 | [docs/rate-limits.md](https://github.com/tuna-os/spindle/blob/main/docs/rate-limits.md) | Every rate and cap, and the growth nothing bounds yet |
 | [docs/matrix-rtc.md](https://github.com/tuna-os/spindle/blob/main/docs/matrix-rtc.md) | Calls end to end: the SFU, the JWT service built in or beside, and what a token cannot promise |

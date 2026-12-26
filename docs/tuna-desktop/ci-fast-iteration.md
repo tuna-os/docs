@@ -1,6 +1,6 @@
 ---
-sidebar_position: 12
-title: "ci fast iteration"
+sidebar_position: 15
+title: "Fast iteration on karnataka before you push"
 ---
 
 A pull request pays for a queue (the self-hosted scale sets in

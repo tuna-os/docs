@@ -1,6 +1,6 @@
 ---
-sidebar_position: 22
-title: "user guide"
+sidebar_position: 26
+title: "Corral User Guide & Feature Manual"
 ---
 
 Welcome to the comprehensive user guide for **Corral** — the unified management platform for virtual machines, pet-pod containers, and local hypervisors.
@@ -30,6 +30,22 @@ kubeconfig:
 corral peer add homelab https://corral.example.ts.net
 ```
 
+A peer that refuses anonymous callers needs a service token. Start the
+remote `corral web` with `CORRAL_PEER_TOKEN` set. If `corral-auth` is in
+front of it, give the gateway the same value in `CORRAL_PEER_TOKEN` or
+`--peer-token`. Then give that value to the local Corral:
+
+```bash
+corral peer add homelab https://corral.example.ts.net --token "$TOKEN"
+```
+
+Corral keeps the token in `config.yaml` and sends it as
+`Authorization: Bearer`. The remote Corral gives a request with this token
+admin rights, so treat the token as an admin password. A peer request is a
+service identity, not a user, so it cannot hold a VDI desktop. To change the
+token, run `corral peer add` again with the same name. Without `--token`,
+that command keeps the token that you saved before.
+
 For a console, Corral tries the direct address that the VM advertises first.
 It relays through the peer only when direct access is not available.
 
@@ -44,6 +60,7 @@ Corral with a built-in fake fleet. Then pick the backend that you have.
 | KubeVirt | [kubevirt-proxmox-setup.md](https://github.com/tuna-os/corral/blob/main/docs/kubevirt-proxmox-setup.md) |
 | Incus | [incus-backend-setup.md](https://github.com/tuna-os/corral/blob/main/docs/incus-backend-setup.md) |
 | libvirt | [libvirt-backend-setup.md](https://github.com/tuna-os/corral/blob/main/docs/libvirt-backend-setup.md) |
+| Talos Hypervisor | [talos-backend-setup.md](https://github.com/tuna-os/corral/blob/main/docs/talos-backend-setup.md) |
 | Proxmox VE | The commands below, and [ADR-0009](https://github.com/tuna-os/corral/blob/main/docs/adr/0009-proxmox-backend.md) |
 
 **Local QEMU/KVM** — a VM on this machine, under a systemd user unit:
@@ -92,6 +109,18 @@ Corral reads the Proxmox token from `CORRAL_PROXMOX_TOKEN`, or from
 `proxmox.token` in the context entry of `~/.config/corral/config.yaml`.
 `corral create NAME --context pve --iso local:iso/debian.iso` creates a VM on
 Proxmox. The ISO must already be on a PVE storage, named by its volume id.
+
+**Talos Hypervisor** — the VMs of one Talos 1.15 host:
+
+```bash
+corral context add hv1 --backend talos --context 10.0.0.5
+corral doctor --context hv1
+corral list
+```
+
+Corral runs `talosctl` and needs a few settings before it can create a VM. See
+[talos-backend-setup.md](https://github.com/tuna-os/corral/blob/main/docs/talos-backend-setup.md).
+
 A backend that the CLI cannot create on (VirtualBox, vSphere, Xen, Nutanix)
 stops with `create is not supported on backend NAME from the CLI`; Corral
 never creates the VM on a different backend instead.
@@ -322,7 +351,7 @@ made for it:
 
 - The VM and its VMI.
 - The disks: the DataVolumes and the PVCs.
-- The cloud-init Secret and the Windows answer-file ConfigMap.
+- The cloud-init Secret and the Windows answer-file Secret.
 - The tailnet proxy and the LAN Service.
 - The snapshots, the restores and the clones of the VM.
 - The CronJobs of `corral schedule`, `corral snapsched` and `corral backup`.
@@ -442,6 +471,33 @@ stdout:
 `elapsed_seconds` of a condition is the time at which it became true. A
 condition that Corral did not check has no `observed` value.
 
+### Choose a bootc image
+
+```bash
+corral images --type bootc         # every bootc image
+corral images --desktop gnome      # those with GNOME; "none" for no desktop
+corral images search "arch linux"  # by name, base, publisher or description
+corral bootc create dev --image bluefin
+```
+
+The list has the base images of Fedora and CentOS, and the images of
+[bootables.org](https://bootables.org) that passed the check of that catalog.
+It is part of each Corral release, thus it works without a network. The web UI
+has the same list, with a search and a choice of desktop, in **Create VM**.
+
+The names of tuna-os images start with `tuna-`, and those of Universal Blue have
+no prefix. All others start with the owner of their source repository.
+
+- Images that are `experimental` come after the others.
+- Images made for NVIDIA GPUs or handhelds, for arm64 only, or with no recent
+  build come last.
+- Names of older Corral versions still work. `corral images --old-names` lists
+  them with the image that each stands for.
+
+An image is made and signed by its own publisher. Corral does not check that
+signature when it pulls the image. `corral images --type bootc --json` gives the
+signer, so that you can check it with `cosign verify`.
+
 ### Clone a VM and use templates (KubeVirt)
 
 ```bash
@@ -466,6 +522,10 @@ corral move web --to libvirt --dry-run   # the plan and the warnings, no change
 corral move web --to libvirt
 corral move web --to qemu --name web-local
 ```
+
+During the move, Corral keeps the disk in a private directory below the
+system temporary directory. `--scratch DIR` selects a different directory.
+Corral removes its private directory when the move ends.
 
 To move a KubeVirt VM to another node of the same cluster with no stop, use
 `corral migrate web --node NODE`.
@@ -573,7 +633,7 @@ Run `corral web`, then open the Proxmox-style web UI on port 8006 of `localhost`
 - **Datacenter Tree**: Navigate through all VMs, CTs, and Incus instances across local and cluster nodes.
 - **Live CPU & Memory Sparklines**: Real-time load graphs for each VM.
 - **Tag Filters**: Filter instances by custom tags (`prod`, `dev`, `desktop`).
-- **Mobile Responsive**: Manage your VM fleet from your mobile browser.
+- **Phones and tablets**: The layout, the dialogs and the console controls change to fit a small screen and a finger.
 - **Theme & Brand**: Customize accent colours and the header brand, and inject custom CSS. Use CLI flags, a config file, or the built-in Settings page.
 
 ![Mobile Dashboard](https://raw.githubusercontent.com/tuna-os/corral/main/docs/screenshots/dashboard-mobile.png)
@@ -591,20 +651,40 @@ keys `g` then `t` open the topology from anywhere.
 #### Several dashboards
 
 A Datacenter or node screen can hold more than one dashboard. Use the picker
-above the widgets to switch, and New to add one. Each dashboard keeps its own
+above the widgets to switch, and the `⋯` menu beside it to add one. Each dashboard keeps its own
 arrangement and its own density. So you can keep one screen for capacity and
 another for a failure you need to chase.
 
-Rename changes the name of the current dashboard. Delete removes it and its
-arrangement; the widgets stay available under Add widget. A screen always
-keeps at least one dashboard, so the last one does not delete.
+The `⋯` button beside the picker also has Duplicate, Rename and Delete. Delete
+removes the dashboard and its arrangement. A screen always keeps at least one
+dashboard, so the last one does not delete.
 
 Dashboards live in your own browser, like the rest of the layout. corral
-shares them with nobody.
+shares them with nobody. To give one to somebody else, use Export to a file,
+and let them use Import from a file.
+
+#### Build a dashboard
+
+1. Open the `⋯` menu above the widgets and choose New dashboard.
+2. Choose what to start from: the usual widgets, a template for capacity or
+   for trouble, a copy, or nothing.
+3. Choose Add widget. Some widgets ask what to show. For example, a guest list
+   can show only the stopped guests with one tag. You can add such a widget
+   more than once.
+4. Drag a title bar to move a widget, and its corner to resize it. The keyboard
+   does the same: focus a title bar and use the arrow keys, with `Shift` to
+   resize. The `⋯` menu of a widget changes its settings and its title.
+5. Choose Done. Undo changes puts the dashboard back as it was before Edit.
+
+To change a dashboard later, choose Edit. Outside Edit nothing moves, so a drag
+or a scroll cannot spoil the arrangement.
+
+A tablet shows the widgets in two columns and a phone in one. That does not
+change the arrangement for a larger screen.
 
 #### Dashboard density
 
-The Density control above a dashboard sets how much room each widget takes:
+In Edit, the Density control sets how much room each widget takes:
 Compact, Cosy or Roomy. Compact fits more on one screen. Each dashboard keeps
 its own choice, and Reset layout puts it back with the arrangement.
 
@@ -635,12 +715,59 @@ The items that you used last show at the top of the list.
 | `?` | Show the list of shortcuts |
 | `/` | Filter the tree by guest name |
 | `c` | Open the console of the selected VM |
-| `s` | Start or stop the selected VM |
+| `s` | Start the selected VM, or ask to stop it |
 | `g` then `d` | Go to the datacenter |
 | `g` then `t` | Go to the topology |
 | `v` | Switch the tree to the next view |
 | `t` | Show the Tasks panel, and hide it again |
 | `e` | Show the Events panel for the selection, and hide it again |
+| `Enter` | In a list, open the guest |
+| `Space` | In a list, add the guest to the selection, or remove it |
+| `Delete` | In a list, ask to delete the guest |
+
+With the mouse, double-click a guest to open its console. `Ctrl`-click or
+`Shift`-click selects several guests, and a right-click on one of them opens a
+menu for all of them.
+
+The middle button opens a guest in a new tab. If you drag one guest of a
+selection onto a node or a pool, all of the selection goes there.
+
+A console gets every key, except these three:
+
+| Key | Action |
+|---|---|
+| Left `Ctrl`+left `Alt`, pressed alone | Release the keyboard |
+| `Ctrl+Alt+Enter` | Enter or leave full screen (`Control+Command+F` on macOS) |
+| `Ctrl+Alt+End` | Send `Ctrl+Alt+Del` |
+
+Settings can change the first of them.
+
+In a terminal, `Ctrl+Shift+C` copies and `Ctrl+Shift+V` pastes. The
+[gesture rules](https://github.com/tuna-os/corral/blob/main/docs/client-gestures.md) have the full list.
+
+#### A console on a phone or a tablet
+
+| Fingers | On a tablet (Direct) | On a phone (Trackpad) |
+|---|---|---|
+| Tap | Click there | Click at the cursor |
+| Tap with two, or three | Right click, or middle click | The same |
+| Drag | Drag with the left button | Move the cursor |
+| Drag with two | Scroll | Scroll |
+| Hold | Right click | Hold the left button, to drag |
+| Pinch | Zoom | Zoom |
+| Drag with three | Move the zoomed view | The same |
+
+The bar below the console switches between the two modes. It also has the
+on-screen keyboard, the keys that a touch keyboard lacks, and a button for each
+gesture that needs more than one finger. `Ctrl`, `Alt`, `Shift` and `Super`
+stay down for the next key.
+
+#### Move and resize a dialog
+
+Drag a dialog by its title to see what is behind it. Drag its corner to resize
+it, or focus the corner and use the arrow keys. Corral remembers the size.
+
+#### Find things faster
 
 You can also narrow the palette by a field. Type `node=corral-1` to see only
 the guests on that node, or `status=stopped` to see the stopped ones. The
@@ -648,6 +775,7 @@ fields are `node`, `namespace`, `status`, `backend` and `tag`. A field and a
 name work together: `node=corral-1 web` searches only that node.
 
 The one-key shortcuts do not operate when you type in a field or in a console.
+You can switch them off in Settings.
 A read-only user does not see the actions that change a guest.
 
 The server also refuses these actions to a read-only user. A read-only user
@@ -681,10 +809,15 @@ web:
 
 **Settings page** (web UI → Settings in the sidebar):
 
-- Colour picker with preset swatches (Orange, Blue, Green, Purple, Red, Amber)
+- Appearance: colour scheme, accent colour, text size, table density and animations
+- Consoles: the keys that let go of the keyboard, the screen size, the touch mode and the key bar
+- Workspace: reset the layout, and export or import all settings of this browser
+
+These stay in your browser and apply at once. Server branding is for everyone:
+
 - Brand title, emoji, and subtitle fields with live header preview
 - Custom CSS textarea that injects styles immediately as you type
-- Save button persists to `config.yaml`
+- Save button persists it, with the accent colour, to `config.yaml`
 
 Precedence: CLI flags > config.yaml > built-in defaults (🤠 Corral, orange
 accent).
@@ -767,6 +900,7 @@ Corral provides single-command remote access to guest displays and shells:
 ![VM Summary & VNC](https://raw.githubusercontent.com/tuna-os/corral/main/docs/screenshots/vm-summary.png)
 
 - **VNC Display**: `corral viewer <vm-name>` opens a VNC session. In the Web UI, `noVNC` shows the display in the browser, with nothing to install.
+- **RDP**: The RDP tab of a VM opens its desktop in the browser when the guest runs an RDP server: Windows with remote desktop turned on, GNOME Remote Desktop, or xrdp. Type a user name and password, or leave both empty to sign in on the guest's own screen, if it allows that. Text that you copy goes both ways in browsers that let the page use the clipboard, which needs HTTPS or `localhost`. Corral does not store the password.
 - **Screenshot**: `corral screenshot <vm-name> -o screen.png` saves the display of a local QEMU or KubeVirt VM as a PNG. It also tells you if the screen is blank, and `--require-paint` fails on a blank screen. KubeVirt captures go through `virtctl vnc screenshot`.
 - **Interactive TTY / SSH**: `corral ssh <vm-name>` or `corral ct console <ct-name>` connects your terminal to a shell in the guest (through SSH, `virtctl ssh`, or `incus exec`).
 
@@ -872,7 +1006,47 @@ corral pointer <vm-name> 1236 12 --click left  # click at x=1236, y=12
   It excludes a stripped PowerShell BOM and the optional appended Return.
   Corral never prints the source or its encoded payload.
 
+#### USB devices (KubeVirt)
+
+`corral usb attach desk 1050:0407` gives a USB device of your computer to a VM.
+See [USB devices for KubeVirt VMs](https://github.com/tuna-os/corral/blob/main/docs/usb.md).
+
 ---
+
+#### Printers of this computer (local VMs)
+
+A local QEMU VM can print on the printers of this computer. This is off by
+default. Turn on **Printers** on the Hardware page of the GNOME app, or set
+`printers` in the [hardware API](https://github.com/tuna-os/corral/blob/main/docs/api.md#hardware-of-local-vms), and start the VM
+again.
+
+`lpstat -p` on this computer lists the names of the printers. In a Linux guest
+with CUPS, add one once:
+
+```sh
+sudo lpadmin -p office -E -v ipp://10.0.2.100:631/printers/office -m everywhere
+```
+
+On Windows, add a printer by its address,
+`http://10.0.2.100:631/printers/office`. Use a queue of a driverless (IPP
+Everywhere) printer, such as one made with `-m everywhere`: it is the only kind
+that has printed from Windows in testing. Windows could also add a queue with the
+`generic.ppd` driver, but printing on such a queue is not yet tested.
+
+The guest needs no driver. It can print on each of your CUPS queues, see and
+cancel its own jobs, and do no administration of CUPS. It does not see the jobs
+of other people. Everyone who is signed in to the guest can print.
+
+This is tested with two Linux guests. A small guest that uses `ipptool` asks
+about the printer, prints, lists its jobs, and cannot cancel another person's
+job. An Ubuntu 24.04 cloud image adds the queue with `lpadmin -m everywhere`
+and prints a short text file with `lp`. In both tests the queue of this computer
+is stopped, so no page comes out of a printer.
+
+A CI test covers a Windows Server 2025 guest that prints on a driverless (IPP
+Everywhere) queue through a stand-in printer. A physical printer, other Linux
+distributions and the print dialog of a desktop are **not yet tested**. The
+guest does not add the printers by itself.
 
 ### 3. Bootable Container Images (`bootc`)
 
@@ -932,8 +1106,9 @@ corral vmtest gate --bootc ghcr.io/tuna-os/yellowfin:latest \
 ```
 
 With the default `--keep` behavior, use the SSH command printed in the
-summary. Its private key stays outside the artifact directory, so the uploaded
-evidence does not expose it.
+summary. Its private key stays outside the artifact directory. From CI, add
+`--publish DIR` and upload the files that `uploads` in `result.json` lists: they
+are [redacted evidence and a receipt](https://github.com/tuna-os/corral/blob/main/docs/ci-boot-gate.md#what-to-upload-from-ci).
 
 The run leaves the VM up, so the next step tests a real machine over SSH.
 It also writes the guest's serial console, a screenshot of every stage of the
@@ -981,6 +1156,7 @@ corral plugin remove <name>
 - `gpu`: GPU / PCI passthrough, via discovery of the device plugin.
 - `windows`: First-class creation of Windows VMs (UEFI, TPM, virtio drivers).
 - `vdi`: Desktop pools for Virtual Desktop Infrastructure (VDI).
+- `sunshine`: Game streams with Sunshine and Moonlight (Experimental).
 
 #### Plugin screens and widgets
 

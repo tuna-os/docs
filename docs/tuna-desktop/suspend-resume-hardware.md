@@ -1,6 +1,6 @@
 ---
-sidebar_position: 51
-title: "suspend resume hardware"
+sidebar_position: 65
+title: "Suspend, resume and the locked session on real hardware"
 ---
 
 This page is the daily-driver beta check for suspend/resume
@@ -15,11 +15,13 @@ record a run on a physical machine.
 |---|---|
 | The session holds a logind `delay` inhibitor on `sleep` while unlocked | `V-SLEEP-DELAY-INHIBITOR` |
 | The compositor locks on `PrepareForSleep(true)` and releases the inhibitor only after every lit output scanned out a locked frame | `V-SUSPEND-UNLOCKED`, `V-SUSPEND-LOCKED-FRAME`, unit tests in `crates/compositor/src/sleep.rs` |
-| After a real S3 in a VM the first snapshot is locked, applications are intact and the lock repaints | `V-SUSPEND` |
+| After a real S3 in a VM the first snapshot is locked, the frame is not the desktop and applications are intact (whether the lock mask repaints is logged, not gated) | `V-SUSPEND` |
 | A password attempt in flight at suspend is refused and fresh authentication then works | `V-SLEEP-AUTH-FAIL-CLOSED`, `V-SLEEP-FRESH-AUTH` |
 | A client repaints after wake and unlock | `V-SLEEP-CLIENT-REPAINT` |
 
-The gates are defined in [vm-lifecycle.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/vm-lifecycle.md). The lock
+The gates are defined in [vm-lifecycle.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/vm-lifecycle.md) and cited by
+[P-LK-01](https://github.com/tuna-os/tuna-desktop/blob/main/docs/parity/P-LK-01.md) and [P-SY-01](https://github.com/tuna-os/tuna-desktop/blob/main/docs/parity/P-SY-01.md), so the
+`parity-ledger` job fails unless every one of them passed. The lock
 design is in [ADR 0011](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0011-lock-auth-and-capture-grant-lifecycle.md).
 
 ## What it cannot prove

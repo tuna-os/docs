@@ -26,7 +26,8 @@ Never post account credentials or API keys in issues or pull requests.
 
 | Path | What lives here |
 |---|---|
-| `scripts/update-index.py` | Standalone, self-contained implementation that adds/replaces one app's entry in an OCI index. This file is the canonical copy. The [`update-flatpak-index` composite action](https://github.com/tuna-os/.github/tree/main/.github/actions/update-flatpak-index) is a byte-identical copy of it, and application repos should prefer that action. If a repo vendors this script at `.github/scripts/update-index.py`, see the README's "How to add a new Flatpak" section before changing its interface. |
+| `scripts/update-index.py` | Standalone, self-contained implementation that adds/replaces one app's entry in an OCI index. This file is the canonical copy. Kept for repairs to the frozen index and contract tests; do not adopt it for new publishing (use [FlatPark](https://flatpark.org)). The [`update-flatpak-index` action in `tuna-os/.github`](https://github.com/tuna-os/.github/tree/main/.github/actions/update-flatpak-index) is a retired, frozen older copy that is not kept in sync. See the README's "How to add a new Flatpak" section for historical context before changing its interface. |
+| `.github/actions/update-flatpak-index/` | **Deprecated.** Emits a deprecation warning and must not be used for new publishing because the `tuna-os` Flatpak remote is retired (publish new apps to [FlatPark](https://flatpark.org)). Kept temporarily so repairs to the frozen index still run `scripts/update-index.py` from the same commit. `tests/test_publisher_action.py` pins it to the script. |
 | `scripts/enrich-index.py` | Re-reads AppStream labels from the registry and repairs/audits an index file in place (missing metadata, missing screenshots). |
 | `scripts/oci.py` | Shared OCI layout/registry helpers used by the other scripts. |
 | `templates/` | Starting points for new app metainfo files; see `docs/METAINFO.md`. |

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 29
-title: "hummingbird throughput"
+sidebar_position: 33
+title: "Where Hummingbird desktop build time actually goes"
 ---
 
 Measured from the GitHub Actions logs of five real `Build Hummingbird desktops`

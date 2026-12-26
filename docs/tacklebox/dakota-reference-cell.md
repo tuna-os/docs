@@ -1,6 +1,6 @@
 ---
 sidebar_position: 11
-title: "dakota reference cell"
+title: "Dakota reference cell"
 ---
 
 This triage record covers the three failures in

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 64
-title: "wellbeing effect protocol"
+sidebar_position: 79
+title: "Wellbeing (#354) grayscale/fade renderer protocol proposal (0.35)"
 ---
 
 For root: effect semantics corrected to actual GNOME 51 source (an

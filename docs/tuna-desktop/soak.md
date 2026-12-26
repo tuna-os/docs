@@ -1,6 +1,6 @@
 ---
-sidebar_position: 50
-title: "soak"
+sidebar_position: 64
+title: "Actual guest endurance evidence"
 ---
 
 `scripts/tuna-vm-soak` observes a running Tuna Desktop session inside an isolated test VM for 24 hours by default. A newly booted GNOME base image is not a Tuna Desktop soak. Install a qualified Tuna Desktop payload, record its source revision and image digest, and establish the real session before starting this observer. It does not change the shipping image, display-manager configuration or user settings.
@@ -96,8 +96,8 @@ records the same startup checks. `scripts/tuna-vm-lane --soak 3000
 --soak-warmup 600` then starts the fixture's copy of the observer
 (`/usr/libexec/tuna-soak/`, installed by `Containerfile.published`, whose
 build stage compiles the native workload) as the root transient unit
-`tuna-vm-soak`. The workload uses the session's own
-`tuna-nested-<compositor pid>` socket. With the default 60 s interval that is
+`tuna-vm-soak`. The workload uses the session's own socket,
+the one the compositor listens on (`wayland-0` for the login session). With the default 60 s interval that is
 50 minutes and 50 samples, 40 minutes of them after the ten-minute warmup.
 Pull requests that change the lane, fixture or soak scripts rehearse the
 same wiring for 900 s with a 300 s warmup.

@@ -5,13 +5,14 @@ title: "tuta-unofficial-sdk"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/tuta-unofficial-sdk
 ---
 
 An unofficial, community-maintained Tuta (Tutanota) SDK for Rust: sign in,
 read and decrypt mail, send it end-to-end encrypted (to Tuta recipients by
 key, to everyone else behind a password), keep drafts, manage folders and
-labels, import mail, keep contact passwords and watch the event bus for
-changes. Tuta offers no IMAP, SMTP or JMAP: mail is end-to-end encrypted on
+labels, import mail, keep the address book, read calendars and watch the
+event bus for changes. Tuta offers no IMAP, SMTP or JMAP: mail is end-to-end encrypted on
 the server, and only Tuta's own client library can sign in and decrypt it.
 This SDK wraps that library in a typed async API, and ships `tuta-helper`, a
 small JSON-over-stdio program on top of it for applications that would
@@ -55,9 +56,14 @@ and Tuna Mail for Android, and may still change before 1.0.
   attachments; a definite or uncertain outcome read from the wire.
 - Contact passwords for password-protected recipients, read and stored the
   way Tuta's own apps keep them.
+- The address book as vCards: a full listing, then changes from the event
+  log; create, change and delete contacts.
+- Calendars as iCalendar, read-only: the events in a range of time with
+  their series and changed occurrences, then changes.
 - Import of a MIME message into a folder, as the official desktop importer
   does (Legend and Unlimited plans).
-- Push: a stream of folder and mail changes from Tuta's event bus.
+- Push: a stream of folder and mail changes from Tuta's event bus, and of
+  contact and calendar changes when asked for.
 - Android and the JVM: a Kotlin library (`org.tunaos.tuta:tuta-sdk-android`)
   with typed data classes, coroutines and fixed-code exceptions over the
   helper protocol, run in process through uniffi.
@@ -70,7 +76,7 @@ release and commit [tutabridge](https://github.com/spartanz51/tutabridge)
 pins, with tutabridge's patches. This repository adds no cipher, key
 derivation or key exchange of its own: it composes the official client's
 service requests on top of the SDK, wraps symmetric keys only with the SDK's
-own AES functions, and exposes a few SDK internals through six small
+own AES functions, and exposes a few SDK internals through ten small
 patches:
 
 - `01-recipient-key-data.patch` exposes
@@ -109,6 +115,29 @@ patches:
   (`LoginFacade.cancelCreateSession`): an unauthenticated
   `SecondFactorAuthService` DELETE naming the pending session, which the
   server then drops. It adds no cryptography.
+- `07-own-contact-group.patch` adds `ContactFacade::is_own_contact` and
+  makes `set_preshared_password` refuse a contact the user's contact group
+  does not own (exactly one membership names the owner group, and it is the
+  contact group). The crate reads and writes contact passwords only on such
+  contacts. It adds no cryptography.
+- `08-encrypt-default-values.patch` encrypts values that hold their type's
+  default (false, 0, "") like the official client's
+  `CryptoMapper.encryptValue`, instead of writing a bare `""`. The server
+  decrypts a draft's confidential flag and method for external recipients,
+  and `SendDraftService` returns 500 when they arrive as `""`. It adds no
+  cryptography.
+- `09-change-contacts.patch` adds `ContactFacade::update_contact`, which
+  changes a contact with a PATCH of the attributes that differ, as the
+  official client's `EntityRestClient.update` does (its
+  `PatchGenerator.computePatches`, ported for values and aggregations), and
+  refuses a contact that is not the contact group's own or was not decrypted
+  completely. `EntityClient::erase_list_elements` deletes elements of a list
+  and `ContactFacade::contact_list_id` names the user's. It adds no
+  cryptography.
+- `10-malformed-replies.patch` makes the SDK return an error for a reply that
+  does not have the shape it promises (no body, other JSON, a number out of
+  range, a key of another length) where it unwrapped or asserted it and ended
+  the process. It changes no cryptography.
 
 Secrets stay secrets: passwords, session tokens and wrapped keys are held in
 `secrecy`/`zeroize` types with no `Debug` form, never go in argv or the
@@ -117,6 +146,10 @@ addresses, ids, tokens and key bytes. A send never falls back to SMTP and
 never quietly drops encryption. Recipient keys are not verified (see
 [Delivery](#delivery)); each one's version and fingerprint is reported so a
 caller can pin them.
+
+Found a security problem? Report it privately; see
+[SECURITY.md](https://github.com/tuna-os/tuta-unofficial-sdk/blob/main/SECURITY.md) for the reporting route and what must never go in
+a public issue.
 
 ### Sources
 
@@ -193,14 +226,17 @@ The API, all `async` on a tokio runtime:
 | Folders, labels | `create_folder(&Name, Option<&Id>)`, `rename_folder(&FolderEdit)`, `delete_folder(&Id) -> FolderDeletion`, `create_label(&Name, &Color)`, `update_label(&Id, &LabelEdit)`, `delete_label(&Id)` |
 | Sending | `send(SendRequest) -> SendOutcome`, `send_within(SendRequest, Duration)`; `Thread::new(in_reply_to, references, action)` |
 | Drafts | `drafts::save(&Session, &DraftRequest) -> Id`, `drafts::delete(&Session, &Id)` |
-| Contacts | `contacts::passwords(&Session, &[String])`, `contacts::store_passwords(&Session, &Passwords)` |
+| Contacts | `contacts::passwords(&Session, &[String])`, `contacts::store_passwords(&Session, &Passwords)`; `Session::contacts(Option<&ContactCursor>) -> ContactList`, `contact_changes(&LogPosition) -> ContactChanges`, `save_contact(Option<&Id>, &ContactCard) -> ContactRow`, `delete_contacts(&[Id])` (see [Contacts](#contacts)) |
+| Calendars | `Session::calendars`, `events(&CalendarId, EventRange, Option<&EventCursor>) -> CalendarEvents`, `event_changes(&CalendarId, &LogPosition) -> CalendarChanges` (see [Calendars](#calendars)) |
 | Import | `ImportMessage::parse(bytes, unread)`, `Session::import(&Id, ImportMessage) -> Option<Id>` |
-| Push | `Session::watch() -> Watch`, a `futures_core::Stream<Item = Result<WatchEvent>>`; `Watch::close` |
+| Push | `Session::watch() -> Watch`, a `futures_core::Stream<Item = Result<WatchEvent>>`; `Session::watch_all` (contacts and calendars too); `Watch::close` |
 | Diagnostics | `diagnostics::enable(prefix)`, or `TUTA_SDK_DEBUG=1` |
 
 Inputs that can be checked offline are typed and checked when built: `Id`,
 `Page`, `Name`, `Color`, `FolderEdit`, `LabelEdit`, `LabelChanges`,
-`Thread`, `ImportMessage`, `DraftRequest::check`, `Search`, `SearchCursor`.
+`Thread`, `ImportMessage`, `DraftRequest::check`, `Search`, `SearchCursor`,
+`ContactCard`, `ContactCursor`, `CalendarId`, `EventRange`, `EventCursor`,
+`LogPosition`.
 Every failure is an
 `Error`, a `#[non_exhaustive]` enum whose `code()` is the fixed snake_case
 code listed under [Error codes](#error-codes); `Error::from_code` maps a code
@@ -228,7 +264,7 @@ it is not on crates.io. Three ways in:
 
   ```toml
   [dependencies]
-  tuta-unofficial-sdk = { git = "https://github.com/tuna-os/tuta-unofficial-sdk", tag = "v0.3.2-vendored" }
+  tuta-unofficial-sdk = { git = "https://github.com/tuna-os/tuta-unofficial-sdk", tag = "v0.4.0-vendored" }
   ```
 
   `scripts/vendor.sh` makes such a tag from a release tag. The plain tags
@@ -246,12 +282,41 @@ For a Flatpak build, list `cargo-sources.json` (see
 (or use a vendored tag) before `cargo build --offline --locked`, and install
 the binary you need.
 
+#### Building tuta-helper offline
+
+The vendored tag is also the self-contained source for a distribution that
+builds `tuta-helper` with no network (BuildStream, Flatpak). Its
+`Cargo.lock` lists every crate with a checksum and the one git dependency
+(uniffi-rs) with a commit. The crates themselves are not in the tag: fetch
+them first, for example with `cargo fetch --locked` or from the source list
+in `cargo-sources.json`, then build:
+
+```sh
+cargo build --release --locked --offline -p tuta-helper
+```
+
+Fetch everything in the lock file, the git dependency included: Cargo
+resolves the whole workspace even to build one package.
+
+The build needs Rust 1.88 or newer and a C compiler and linker (`aws-lc-sys`
+and `ring` compile C and assembly; `aws-lc-sys` needs CMake on some
+targets). It needs no Python, submodules or `prepare.sh`. CI makes the
+vendored form of every commit it tests and runs this build from it
+(`scripts/check-vendored.sh`).
+
+The code committed in `prepared/` is the Tuta SDK
+(`prepared/sdk/generated`, GPL-3.0, its `LICENSE.txt`) with the patches
+listed in `prepared/sdk/patches`, and tutabridge's `tutabridge-tuta` crate
+(`prepared/crates/tuta`, GPL-3.0-or-later). The crates Cargo fetches keep
+their own licences; `deny.toml` lists those allowed.
+
 ## The helper protocol
 
 `tuta-helper` is the library behind a JSON protocol on private stdio: a
 caller starts it once per operation, writes one request to its stdin, reads
 one reply from its stdout, and waits for it to exit; only `watch`, which
-holds Tuta's push channel open, streams one line per change instead. The
+holds Tuta's push channel open, streams one line per change instead, and
+`serve` (see [Serve](#serve)) answers many requests on one run. The
 helper does not listen on a socket, keep a local cache, or speak any mail
 protocol. Decrypted mail goes back as headers, a body and attachments.
 
@@ -302,7 +367,12 @@ Every request carries `version: 1` and an `op`:
 | `contact_passwords` | `session`, `addresses` (at most 100) | `recipients`: `{address, external, password}` per distinct address, in request order (see [Delivery](#delivery)) |
 | `store_contact_passwords` | `session`, `passwords` (`{address: password}`, at most 100) | Empty object |
 | `import` | `session`, compound `folder`, `mime_base64` (the whole RFC 5322 message, standard base64), optional `unread` (default `false`) | The new mail's `id`, or null when the server had not listed it yet |
-| `watch` | `session` | A stream of event lines until stdin closes |
+| `contacts_sync` | `session`, optional `cursor` or `since` | `contacts`, `next_cursor`, `event_id`, `changes` (see [Contacts](#contacts)) |
+| `contact_save` | `session`, `vcard` (at most 1 MiB), optional compound `id` of the contact to change | `contact`: its row |
+| `contact_delete` | `session`, `ids` (1 to 50 compound ids) | Per-id outcomes |
+| `calendars` | `session` | `calendars` (see [Calendars](#calendars)) |
+| `calendar_events` | `session`, `calendar`, and either `start_ms`, `end_ms` and an optional `cursor`, or `since` | `calendar`, `events`, `next_cursor`, `event_id`, `changes` (see [Calendars](#calendars)) |
+| `watch` | `session`, optional `groupware` (default `false`) | A stream of event lines until stdin closes |
 
 A reply is either `{"version":1,"result":{...}}` or
 `{"version":1,"error":{"code":"..."}}`; a sign-in waiting on its second
@@ -378,9 +448,17 @@ An error carries a fixed code, never SDK or server text:
   `secure_external_sender_unsupported` (password-protected delivery from a
   shared mailbox or an external user, which the official client refuses
   too), `ordinary_delivery_requires_consent`, `send_failed`, `send_uncertain`.
-- Contacts: `contact_save_failed` when `store_contact_passwords` could not
-  write a contact, plus `invalid_batch` and `invalid_recipient` for the
-  address lists.
+- Contacts: `contact_save_failed` when `contact_save` or
+  `store_contact_passwords` could not write a contact, `invalid_contact` (the
+  `vcard` is not one well-formed vCard, has neither a name nor an address, or
+  has the `UID` of another contact), `contact_not_found` (no such contact in
+  the account's own list), `contact_too_large` (over 1 MiB), plus
+  `invalid_batch` and `invalid_recipient` for the address lists.
+- Calendars: `calendar_not_found`, `calendar_unavailable` (the account's keys
+  do not open the calendar), `invalid_range` (negative, empty, reversed or
+  over 400 days). `event_too_large` (over 1 MiB) is only a row's `code`, and
+  `content_invalid` (a stored contact or event that is not well-formed) is a
+  row's `code` or the reason why a contact cannot be changed.
 - `revoke_failed` when the server would not close a session.
 - Folders and labels: `folder_not_found`, `folder_exists` (a sibling has the
   name, ignoring case), `not_custom_folder` (system folders are never
@@ -546,7 +624,152 @@ operation timeout applies. Every line carries `version: 1`:
   after it. While the bus reconnects, the session is checked over REST, so
   an expired session ends the watch instead of retrying forever.
 
-Lines name folders only, never a mail's content.
+With `"groupware": true` there are two more, for `contacts_sync` and
+`calendar_events` with their `since`:
+
+- `{"event":"contacts_changed"}` when the address book changed.
+- `{"event":"calendar_changed","calendar":"<id>"}` when an event of that
+  calendar did.
+
+Lines name folders and calendars only, never a mail's content.
+
+### Contacts
+
+These operations and those for [calendars](#calendars) have the names,
+fields and codes of
+[proton-unofficial-sdk](https://github.com/tuna-os/proton-unofficial-sdk)'s
+helper, so one caller can speak to both. What Tuta has nothing for is `null`
+or empty.
+
+`contacts_sync` without `cursor` and `since` starts a listing of the account's
+address book:
+
+| Key | Value |
+| --- | --- |
+| `contacts` | Contact rows, about 200 per reply; `[]` with `since` |
+| `next_cursor` | Pass as `cursor` for the next part; null at the end |
+| `event_id` | Pass as `since` next time. Taken before anything is listed; null on later parts, where the first part's stays the one to keep |
+| `changes` | Only with `since`, else null: `{refresh, more, deleted, updated}`, ids in `deleted` and contact rows in `updated` |
+| `total`, `all_ids` | Always null: Tuta reports neither. A contact that a complete listing does not bring is gone |
+
+With `since` the reply says what changed, from the log the official client
+reads after it was offline. `more` means that the log goes on (after about 100
+changed contacts): call again from `event_id`. `refresh` means that it cannot
+tell: list again. Tuta keeps the log for 45 days, so that happens to a caller
+that was away for longer. An `event_id` belongs to the operation, and for
+events to the calendar, that gave it.
+
+A contact row:
+
+| Key | Value |
+| --- | --- |
+| `id`, `uid` | The contact's compound id. Tuta stores no vCard UID, so `uid` is the same |
+| `vcard` | One vCard 4.0; null when nothing can be read |
+| `code` | Null, or why (a part of) `vcard` is missing: `decryption_failed`, `content_invalid`, `contact_too_large`. `content_invalid` is also a contact in the list that the account's contact group does not own |
+| `signature` | Always null: Tuta does not sign contacts. `unsigned_fields` is `[]` |
+| `server_name`, `modified_ms` | Always null: Tuta keeps neither |
+
+The vCard has `N`, `FN` (made from the name's parts), `NICKNAME`, `BDAY`,
+`TITLE` (Tuta's role), `ORG` with the department, `EMAIL`, `TEL`, `ADR` (one
+text, where the street goes), `URL`, `IMPP`, `RELATED`, `ANNIVERSARY`,
+`NOTE`, and beyond RFC 6350 `SOCIALPROFILE`, `PRONOUNS`, `X-ABDATE` for other
+dates and `X-PHONETIC-FIRST-NAME`, `-MIDDLE-` and `-LAST-`. An entry with a
+type of the user's own has it as `X-ABLABEL` in its group. The photo and the
+password for encrypted mail are not in it (see `contact_passwords`).
+
+`contact_save` stores a new contact, or changes the one with `id`. To change
+one, send back the `vcard` you were given with the changes in it: a standard
+property (RFC 6350) that is missing is removed. The others stay as they are
+unless the vCard has them, and what a vCard does not say, the photo and the
+password, always stays. Only the attributes that differ are sent, as the
+official client does, and nothing when nothing does. Tuta has a fixed set of
+fields: other properties of the vCard are not stored, and the row in the reply
+shows what was. A contact that cannot be read completely is not changed
+(`decryption_failed`). After `timeout` or `transport_failed` the contact may
+have been saved: changing the same `id` again is safe; before creating again,
+look for it with `contacts_sync`. Of two clients that change one field at once
+the later one wins.
+
+`contact_delete` deletes for good.
+
+### Calendars
+
+Read-only: this SDK does not write events.
+
+`calendars` lists `id`, `name` (empty for a calendar nobody named, for which
+the official client has its own word), `description` (always empty), `color`
+(`#rrggbb`), `kind` (`personal`, or `subscription` for a copy of a calendar
+elsewhere), `owner` (the account's address for its own, else null), `address`
+(the account's), `can_write` (in Tuta's own apps), `is_hidden` (always false:
+the apps keep that per device) and `is_available` (whether the account's keys
+open it). The calendar of birthdays is not in it: the apps make it from the
+contacts.
+
+`calendar_events` has two forms. With `start_ms` and `end_ms` (epoch
+milliseconds, at most 400 days apart) it lists the events that have something
+in that range, about 100 per reply, and goes on with `cursor`. With `since` it
+reports what changed among all the calendar's events, as `contacts_sync` does.
+
+An event row:
+
+| Key | Value |
+| --- | --- |
+| `id`, `uid` | The event's compound id, and the iCalendar `UID`; `uid` is null when the event cannot be read. Tuta gives an event a new id when its start changes: the old one is in `deleted` |
+| `recurrence_ms` | Null, or for a changed occurrence of a series the original start it replaces |
+| `ical` | One `VCALENDAR` with one `VEVENT`; null when it cannot be read |
+| `code` | Null, or why (a part of) it is missing: `decryption_failed`, `content_invalid`, `event_too_large` |
+| `signature` | Always null: Tuta does not sign events. `signed_by` and `unsigned_fields` are `[]` |
+| `color`, `modified_ms` | Always null: Tuta keeps neither |
+
+- **Repeating events.** A series is one row with `RRULE` and `EXDATE`, and
+  each changed occurrence another row with the same `uid`, its
+  `RECURRENCE-ID` and `recurrence_ms`. A range brings the whole series, also
+  occurrences moved out of the range, because without them a caller would
+  still draw the occurrence at its old time. Expand the rule, leave out every
+  occurrence whose original start an `EXDATE` or another row's
+  `RECURRENCE-ID` names, and show those rows where they say. Tuta's `EXDATE`
+  holds the starts of changed occurrences too, so a program that applies
+  `EXDATE` to them as well would lose them. A series that has ended by its
+  `COUNT` may come although nothing of it is in the range, and a later part
+  may bring a row again.
+- **Time zones** are IANA names (`DTSTART;TZID=Europe/Zurich:...`) without a
+  `VTIMEZONE`: resolve them with the system's time zone data. All-day events
+  have dates.
+- **Description.** Tuta stores HTML; `DESCRIPTION` is its text.
+- **Reminders** are the user's own, as `VALARM` with `ACTION:DISPLAY`.
+- `DTSTAMP`, which iCalendar requires, is always 1970-01-01: Tuta keeps no
+  time of change.
+
+### Serve
+
+A one-shot run resumes the session for its single request. A resume is
+several round trips plus the download of Tuta's type model: 2-7 s
+depending on the distance to Tuta's servers, paid again by every folder
+sync and every message opened. A caller that makes many requests for one
+account starts the helper once in `serve` mode instead:
+
+1. Write `{"version":1,"op":"serve"}` and a newline, and keep stdin open.
+   The helper answers `{"version":1,"result":{"serving":true}}`.
+2. Write one request per line, each exactly what a one-shot run would read
+   (JSON never needs a raw newline), and read one reply line for each, in
+   order. Replies are the ones a one-shot run prints.
+3. Close stdin to stop; the helper exits 0.
+
+The run keeps the session it last resumed, so later requests on the same
+`session` skip the sign-in. It is kept for at most 10 minutes
+(`KEPT_SESSION_LIFETIME`), because a signed-in session caches the user's
+group keys and follows no event bus here, and it is dropped after any
+failed request, so a session the server refused is signed in afresh. Each
+request still has its own 90-second limit. A line over the request cap,
+or one cut off by EOF, is answered and ends the run. `watch` is not
+served: it keeps a run of its own.
+
+A helper older than `serve` reads such a run's stdin to EOF before it
+answers, so a caller should give the first reply a few seconds and fall
+back to one run per request when none comes.
+
+In the library, `Client::keep_sessions` gives any long-lived client the
+same reuse.
 
 ### Delivery
 
@@ -708,6 +931,11 @@ that failed its checks reads like any other.
 The numbers are passed on as Tuta sets them, so a value Tuta adds later
 arrives unchanged: treat one this list does not name as not confirmed.
 
+A header's `is_draft` is true for a mail in the draft state with a draft body;
+`is_scheduled` is true when it has a scheduled send time, so a saved draft is
+unscheduled when `is_draft && !is_scheduled`.
+It is not a sender check.
+
 ## Android and the JVM
 
 `org.tunaos.tuta:tuta-sdk-android` runs the [helper protocol](#the-helper-protocol)
@@ -748,7 +976,7 @@ ways:
   }
   // the module's build.gradle.kts
   dependencies {
-      implementation("org.tunaos.tuta:tuta-sdk-android:0.3.2")
+      implementation("org.tunaos.tuta:tuta-sdk-android:0.4.0")
   }
   ```
 
@@ -779,7 +1007,9 @@ tuta.watch(session).collect { event -> /* Ready, MailChanged(folder), ... */ }
 | `createFolder`, `renameFolder`, `deleteFolder`, `createLabel`, `updateLabel`, `deleteLabel` | the same |
 | `send(SendRequest)`, `saveDraft(DraftRequest)`, `deleteDraft` | `send`, `save_draft`, `delete_draft` |
 | `contactPasswords`, `storeContactPasswords`, `import` | the same |
-| `watch(session): Flow<TutaWatchEvent>` | `watch`; cancelling the flow stops it |
+| `contactsSync`, `saveContact`, `deleteContacts` | `contacts_sync`, `contact_save`, `contact_delete` |
+| `calendars`, `calendarEvents`, `calendarChanges` | `calendars`, `calendar_events` |
+| `watch(session, groupware): Flow<TutaWatchEvent>` | `watch`; cancelling the flow stops it |
 | `rawRequest(json): String` | any request object, answered verbatim |
 
 A failure is a `TutaException`, a sealed class by family (`Session`,
@@ -831,6 +1061,21 @@ code list against the library's, every operation's field names (each test
 request fails a check the Rust side runs before any I/O), error families,
 transport failures against a closed local port, watches that fail and that
 are cancelled, and lenient decoding.
+
+The emulator smoke tests (`android/smoke-test`) unpack the built Maven
+repository from `:tuta-sdk-android:dist` and install a minimal consumer app
+onto an `x86_64` API 34 Android emulator (CI runs this on changes to
+`android/`, `crates/tuta-ffi/`, or `.github/workflows/ci.yml`), without
+`INTERNET` permission or credentials. Together with the JVM tests, CI
+proves automatically that the release AAR and its POM dependencies resolve
+and package cleanly, JNA loads `libtuta_ffi.so` on Android, `TutaClient`
+constructs with Android's trust-store setup, the uniffi error-code and
+protocol-version surface matches the Kotlin layer, and async `rawRequest`
+plus offline request checks work on ART. What still needs a human run (#7)
+is the live Tuta sign-in (`TUTA_LIVE=1` with test-account credentials and
+TOTP) and running the AAR on a physical `arm64-v8a` phone (verifying
+`arm64-v8a` native loading, real TLS to Tuta, sign-in with TOTP, folder
+sync, reading a mail, `search`, `getMime`, and `cancelSignIn`).
 
 ### Library size
 
@@ -886,6 +1131,14 @@ cargo fmt -p tuta-unofficial-sdk -p tuta-helper -p tuta-ffi -p tuta-ffi-bindgen 
 cargo deny check
 ```
 
+CI runs these checks on every pull request (`ci.yml`), plus
+`actions-security.yml`: `gh actions-lock --verify` compares the workflows
+with the pins in `.github/workflows/actions.lock`, and zizmor lints the
+workflows. A pull request that adds or bumps an action fails until
+`actions.lock` has its entry. Once a day, `advisories.yml` runs cargo-deny's
+advisory check against `Cargo.lock` and the release check (see
+[Packaging](#packaging)).
+
 `git submodule update --init --recursive` fetches the submodules of an
 existing clone. `prepare.sh` is a quick no-op when `prepared/` is current;
 run it again after updating the submodule or `sdk-patches/`.
@@ -899,31 +1152,48 @@ TUTA_EMAIL=ada@tuta.com cargo run --example read_mail   # password on stdin
 
 ### Live tests
 
-The unit tests never touch the network. Three live tests, ignored by default
+The unit tests never touch the network. Four live tests, ignored by default
 and gated on `TUTA_LIVE=1`, run against Tuta's servers with a test account's
 `TUTA_LIVE_EMAIL`, `TUTA_LIVE_PASSWORD` and, when it has a second factor,
 `TUTA_LIVE_TOTP`:
 
 ```sh
 TUTA_LIVE=1 TUTA_LIVE_EMAIL=... TUTA_LIVE_PASSWORD=... TUTA_LIVE_TOTP=... \
-    cargo test -p tuta-unofficial-sdk --test live -- --ignored
+    cargo test -p tuta-unofficial-sdk --test live confidential_send -- --ignored
+TUTA_LIVE=1 TUTA_LIVE_EMAIL=... TUTA_LIVE_PASSWORD=... TUTA_LIVE_TOTP=... \
+    cargo test -p tuta-unofficial-sdk --test live contacts_and_calendar -- --ignored
 TUTA_LIVE=1 ... cargo test -p tuta-helper --test live -- --ignored
 # android/tuta-sdk-jvm/.../LiveTest.kt: remove its @Ignore locally, then
 cd android && TUTA_LIVE=1 ... ./gradlew --no-daemon --no-configuration-cache \
     :tuta-sdk-jvm:test --tests '*LiveTest*'
 ```
 
-The library's signs in once, lists folders and labels, resumes the saved
-session, saves, updates and discards a draft, watches the event bus, sends
-one confidential mail with an attachment to the account itself, reads the
-received copy back (body, attachment, MIME), marks it read, and deletes both
-copies for good before closing its session. The helper's signs in once
-through the binary, syncs, reads the newest mail through the `hylki-tuta`
-name and lists labels, then revokes the session; it sends nothing. The
-Kotlin one signs in once through `TutaClient`, restores the session from its
-JSON, syncs the Inbox, reads the newest mail, lists labels, waits for the
-watch's `Ready`, then revokes the session and sees it refused; it sends
-nothing. A TOTP code is good for one sign-in: take a fresh one for each.
+Run the library's two tests one at a time, by name, as above: without a name
+both run at once and use the same TOTP code. A TOTP code is good for one
+sign-in: take a fresh one for each command.
+
+The library's mail test signs in once, lists folders and labels, resumes the
+saved session, saves, updates and discards a draft, watches the event bus,
+sends one confidential mail with an attachment to the account itself, reads
+the received copy back (body, attachment, MIME), marks it read, and deletes
+both copies for good before closing its session. The library's contacts and
+calendar test signs in once, reads until it has one of the account's own
+contacts and one calendar event, then closes its session; it writes and
+prints no contact or event. It fails unless the account has such a contact
+and an event at most 200 days before or after today. The helper's signs in
+once through the binary, syncs, reads the newest mail through the
+`hylki-tuta` name and lists labels, then revokes the session; it sends
+nothing. The Kotlin one, when `TUTA_LIVE_TOTP` is set, first starts a sign-in
+without a code and cancels the pending second-factor session
+(`cancelSignIn`), then signs in once through `TutaClient`, restores the
+session from its JSON, syncs the Inbox, reads the newest mail and exports its
+MIME (`getMime`), runs a bounded search (`search`), lists labels, waits for
+the watch's `Ready`, then revokes the session and sees it refused; it sends
+nothing.
+
+Live run status: the library's contacts and calendar test, the Kotlin live
+test and the arm64 on-device check (load `libtuta_ffi`, sign in with TOTP,
+list folders, read one mail) have not been run yet and are tracked in #7.
 
 ## Packaging
 
@@ -949,6 +1219,25 @@ The Android library is built by `android/` (see
 JVM tests and attaches `tuta-sdk-android-X.Y.Z.aar` and
 `tuta-sdk-android-X.Y.Z-maven.zip` to the GitHub release. The version is the
 Cargo workspace's, read by the Gradle build.
+
+A merged security fix protects nobody until it is in a release. The daily
+run of `.github/workflows/advisories.yml` (job "security fixes waiting for a
+release") fails when a security fix on `main` has waited more than 7 days in
+no `v*` tag. The check knows a security fix by any one of these:
+
+- its title starts with `fix(security)`, or starts with `fix` and names an
+  advisory (`RUSTSEC-…`, `GHSA-…`, `CVE-…`);
+- its commit message has the line `Security-Fix: yes`;
+- its pull request has the `security` label. The label also works when you
+  add it after the merge.
+
+Mark each security fix in one of these ways, or the check does not see it. A
+red run lists every such commit, so it says which fixes the next release must
+carry. The check
+does not run on pull requests; to check before a release, run the workflow
+by hand (Actions → advisories → Run workflow). The script it runs lives in
+`tuna-os/gtk-office-suite` (`tools/release`), pinned by commit in the
+workflow.
 
 ## Patches policy
 
@@ -1005,6 +1294,10 @@ run the helper by hand to see it.
 - `watch` reports which folders changed, not what changed in them; the caller
   syncs those folders. Missed batches are replayed only while one `watch`
   runs: a new `watch` starts from the present.
+- Calendar events are read, not written, and invitations are not answered.
+- Contacts are read from the account's own list only; contact lists shared
+  with it are left out. Tuta's fields do not hold everything a vCard can
+  (see [Contacts](#contacts)).
 - Sessions are not refreshed. Each helper operation resumes the stored
   session, and a revoked or expired one means signing in again.
 - On Android the pinned SDK sends its own `log` calls to logcat under the
@@ -1018,4 +1311,6 @@ GPL-3.0-or-later (see `LICENSE`), as the Tuta SDK and tutabridge are. The
 helper runs as a separate program from its caller. The Android library does
 not: `libtuta_ffi` runs inside the app, so an app that ships
 `tuta-sdk-android` is a combined work under GPL-3.0-or-later (Apache-2.0
-code such as Thunderbird for Android's may be combined into it).
+code such as Thunderbird for Android's may be combined into it). For the
+code a vendored tag bundles, see
+[Building tuta-helper offline](#building-tuta-helper-offline).

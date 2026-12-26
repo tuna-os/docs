@@ -5,6 +5,7 @@ title: "Escape Hatch"
 hide_title: true
 
 status: alpha
+source_repo: https://github.com/tuna-os/escape-hatch
 ---
 
 > ⚠️ **Alpha** — early development. Not production-ready. APIs and behaviour may change without notice.
@@ -131,10 +132,21 @@ secrets that sign the apps.
 ## Your own image
 
 You can also keep this app as it is and install your own image with it. The
-image must be public on `ghcr.io`, and a workflow on the `main` branch of your
-GitHub repository must sign it. The helper builds an ISO from it
-([`helper/README.md`](https://github.com/tuna-os/escape-hatch/blob/main/helper/README.md)). The Windows engine moves a PC to it
-([`windows/docs/custom-images.md`](https://github.com/tuna-os/escape-hatch/blob/main/windows/docs/custom-images.md)).
+image must be public on `ghcr.io` or `quay.io`, and a workflow of your GitHub
+repository must sign it, on the `main` branch unless you name another one. The
+image comes from its builder, not from TunaOS. The signature shows only who
+built it, not that it is safe or that it starts.
+
+- The Linux app makes a USB installer from it: "Use Your Own Image…" in the
+  menu of the first USB step ([`linux/README.md`](https://github.com/tuna-os/escape-hatch/blob/main/linux/README.md#your-own-image)).
+- The helper builds an ISO from it on the command line
+  ([`helper/README.md`](https://github.com/tuna-os/escape-hatch/blob/main/helper/README.md)).
+- The Windows engine moves a PC to it
+  ([`windows/docs/custom-images.md`](https://github.com/tuna-os/escape-hatch/blob/main/windows/docs/custom-images.md)).
+
+iso.tunaos.org does not build images from arbitrary owners. Its relay serves
+only a fixed list of organizations, and it stays that way: a relay for every
+owner would be open to all. Use one of the three ways above instead.
 
 ## Status
 

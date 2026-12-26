@@ -1,6 +1,6 @@
 ---
-sidebar_position: 52
-title: "test strategy"
+sidebar_position: 66
+title: "Verification and test strategy"
 ---
 
 **Status:** Active. Unit, integration, and nested proof layers run in CI; the parity, VM, hardware, accessibility, and performance layers are open work tracked on the roadmap board.  
@@ -72,7 +72,7 @@ The nested proof jobs today assert liveness: the session lived, pixels changed, 
 
 1. **Pinned baseline capture.** Boot `ghcr.io/tuna-os/marlin:gnome` in a VM once per baseline bump and record the reference journeys (overview, search and launch, workspaces, Alt-Tab, quick settings, notifications, lock, calendar) as frames, recordings, and AT-SPI tree dumps. Store them as versioned artifacts named by GNOME release and image digest.
 2. **Semantic assertions.** Journeys assert the GNOME behavior, not a pixel delta: after Super the overview lists N window previews and the workspace strip; after typing, the top result is the expected app; after Escape, focus returns to the previous window. Shell state is read through an introspection channel so scripts assert state, not screenshots.
-3. **Parity ledger.** [`docs/parity-ledger.md`](https://github.com/tuna-os/tuna-desktop/blob/main/docs/parity-ledger.md) holds one row per GNOME 51 behavior: baseline evidence, Tuna Desktop status, test ID, deviation, owner, disposition. CI fails when a row regresses from pass. Undocumented gaps are not parity (roadmap change control).
+3. **Parity ledger.** [`docs/parity-ledger.md`](https://github.com/tuna-os/tuna-desktop/blob/main/docs/parity-ledger.md) has one row file, `docs/parity/<ID>.md`, per GNOME 51 behavior: baseline evidence, Tuna Desktop status, test ID, deviation, owner, disposition. CI fails when a row regresses from pass. Undocumented gaps are not parity (roadmap change control).
 4. **Recorded human review.** Frame review stays human but leaves an artifact: per release, a checklist naming reviewer, Tuna Desktop frames, and the baseline frames they were compared against.
 5. **Same-image comparison.** Reference (Marlin GNOME flavor) and candidate (Marlin Tuna Desktop flavor) run on the same VM image family and hardware profile, so performance and behavior comparisons are like for like.
 
@@ -126,8 +126,8 @@ gaps visible. The separate measured lane below enforces current module
 floors and artifact completeness for the registered cases.
 
 `measured-coverage.yml` separately runs instrumented workspace tests with
-LLVM tools and the Rust toolchain and cargo-llvm-cov version that the workflow
-pins. Its artifact contains raw
+LLVM tools, on the Rust release `rust-toolchain.toml` pins, with the
+cargo-llvm-cov version that the workflow pins. Its artifact contains raw
 LLVM JSON, test output, exact source revision, package/tool versions, the
 reproduction command, and a report of source line/region coverage for every
 crate and the lock, PAM unlock, session-lock and IPC modules. Missing crate
@@ -142,9 +142,13 @@ The floors guard this documented source-file measurement scope; they do not
 claim branch coverage, GUI journey coverage or complete security boundary
 cases. Those remaining gates stay tracked by #8.
 
-Every instrumented process writes its `.profraw` profile while it exits, and
-`llvm-profdata` rejects the whole merge if any profile is truncated. A test or
-supervisor must not SIGKILL an instrumented child that may already be exiting.
+Every instrumented process writes its `.profraw` profile while it exits. The
+measured lane passes `--failure-mode all`, so a corrupt profile is left out of
+the merge and the job log says how many were; the merge fails only if no
+profile can be read. A failed `cargo llvm-cov` run also prints the end of
+`test-stderr.log`. A left-out profile still loses that process's coverage, so a
+test or supervisor must not SIGKILL an instrumented child that may already be
+exiting.
 A process that tells its owner it is done (for example by closing a pipe) must
 do so only when it has finished exiting.
 

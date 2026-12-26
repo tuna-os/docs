@@ -1,6 +1,6 @@
 ---
 sidebar_position: 9
-title: "RECIPE GEN"
+title: "recipe-gen input reference"
 ---
 
 `tacklebox recipe-gen` reads one YAML or JSON file and writes a JSON recipe.

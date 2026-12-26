@@ -1,6 +1,6 @@
 ---
 sidebar_position: 6
-title: "remote controller commands"
+title: "Orca D-Bus Service Commands Reference"
 ---
 
 The service can be accessed at:

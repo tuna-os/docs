@@ -1,6 +1,6 @@
 ---
-sidebar_position: 30
-title: "rfc011 conversions"
+sidebar_position: 34
+title: "RFC 011 Phase 1 — build-order conversion ledger"
 ---
 
 Under [the RFC](https://github.com/tuna-os/tunaos-packages/blob/main/docs/rfc/rfc011-unified-gap-driven-factory.md), Phase 1 needs

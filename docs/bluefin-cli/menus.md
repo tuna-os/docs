@@ -1,6 +1,6 @@
 ---
-sidebar_position: 12
-title: "menus"
+sidebar_position: 13
+title: "Interactive Menu Structure"
 ---
 
 The interactive menu is a persistent TUI shell (`internal/tui/app`): a stack

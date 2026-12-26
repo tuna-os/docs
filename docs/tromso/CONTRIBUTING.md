@@ -54,10 +54,11 @@ just bst --no-interactive show --deps all oci/tromso.bst
 Changes to shell scripts, YAML, or GitHub Actions should also run
 ShellCheck, yamllint with `.yamllint.yml`, or actionlint respectively.
 
-Another CI check can fail a pull request: the `actions-security` workflow
-verifies `.github/workflows/actions.lock` and scans the workflows with zizmor.
-If you change a `uses:` line in a workflow, update `actions.lock` in the same
-pull request.
+One other CI check can fail a pull request:
+
+- The `actions-security` workflow verifies `.github/workflows/actions.lock`
+  and scans the workflows with zizmor. If you change a `uses:` line in a
+  workflow, update `actions.lock` in the same pull request.
 
 ## Pull Requests
 

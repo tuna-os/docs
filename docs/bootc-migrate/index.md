@@ -5,16 +5,18 @@ title: "bootc-migrate"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/escape-hatch
 ---
 
 [![CI](https://github.com/tuna-os/media-writer/actions/workflows/bootc-migrate-ci.yml/badge.svg)](https://github.com/tuna-os/media-writer/actions/workflows/bootc-migrate-ci.yml)
 [![E2E](https://github.com/tuna-os/media-writer/actions/workflows/bootc-migrate-e2e-tests.yml/badge.svg?branch=main)](https://github.com/tuna-os/media-writer/actions/workflows/bootc-migrate-e2e-tests.yml?query=branch%3Amain)
 
 In-place conversion tool for an OSTree-backend bootc system (for example,
-Bluefin) to a ComposeFS-backend bootc system (for example, Dakota). It keeps
+Bluefin Classic) to a ComposeFS-backend bootc system (for example, Bluefin).
+"Bluefin Classic" is the older Fedora-based image, `ghcr.io/ublue-os/bluefin`.
+"Bluefin" is the current image, `ghcr.io/projectbluefin/dakota`. The tool keeps
 `/home`, `/var`, and `/etc` customizations, flatpaks, container storage, and
 user accounts.
-
 
 ## Contribute compute — no code needed
 
@@ -28,9 +30,9 @@ The guide covers prerequisites, verified `just` setup, credentials, provider
 costs, and how to stop with Ctrl+C. Your subscription quota or API charges apply.
 Never post account credentials or API keys in issues or pull requests.
 
-## Migrate Bluefin → Dakota (quick start)
+## Migrate Bluefin Classic → Bluefin (quick start)
 
-The common case: **Bluefin stable (btrfs) → Dakota stable**. Five steps. Your
+The common case: **Bluefin Classic (btrfs) → Bluefin**. Five steps. Your
 old OSTree deployment stays in the boot menu as a fallback the whole time.
 
 > ⚠️ **Back up anything you can't afford to lose first.** This rewrites how your
@@ -96,6 +98,7 @@ podman cp bmc-extract:/usr/local/bin/bootc-migrate .
 podman rm bmc-extract
 sudo install -m755 bootc-migrate /usr/local/bin/bootc-migrate
 ```
+
 </details>
 
 <details>
@@ -107,6 +110,7 @@ cd media-writer/bootc-migrate
 cargo build --release
 sudo install -m755 target/release/bootc-migrate /usr/local/bin/
 ```
+
 </details>
 
 **2. Dry-run** — makes no changes and checks that your system is ready:
@@ -124,7 +128,8 @@ sudo bootc-migrate \
 ```
 
 **4. Reboot** — the new composefs entry is the default. If anything looks wrong,
-pick the old **Bluefin / OSTree** entry in the boot menu to get straight back.
+pick the old **OSTree** entry in the boot menu to get straight back. Its title
+can still say only "Bluefin".
 
 ```bash
 sudo systemctl reboot
@@ -223,7 +228,7 @@ The completed route will use this contract:
 ```mermaid
 flowchart TB
     %% ── Source: what we migrate from ────────────────────────────
-    subgraph SRC["Source &middot; OSTree-backed Bluefin"]
+    subgraph SRC["Source &middot; OSTree-backed Bluefin Classic"]
         direction TB
         S_USR["<b>/</b> &mdash; OSTree hardlink farm<br/>/usr/etc &middot; /ostree/repo object store"]
         S_ETC["<b>/etc</b><br/>live, 3-way-merge source"]
@@ -244,7 +249,7 @@ flowchart TB
     end
 
     %% ── Target: what we migrate to ──────────────────────────────
-    subgraph DST["Target &middot; ComposeFS-backed Dakota"]
+    subgraph DST["Target &middot; ComposeFS-backed Bluefin"]
         direction TB
         D_CFS["<b>/composefs/</b><br/>images/ (EROFS) &middot; objects/ &middot; streams/"]
         D_STATE["<b>/state/deploy/&lt;verity&gt;/</b><br/>etc/ &middot; &lt;verity&gt;.origin"]
@@ -263,7 +268,7 @@ flowchart TB
     P5 -- "copy from sealed mount" --> D_BOOT
     P5 -. "efibootmgr &middot; Linux Boot Manager" .-> NVRAM(["UEFI NVRAM"])
 
-    RUN["<b>Booted Dakota</b><br/>/ = composefs overlay (RO)<br/>/etc writable &larr; state/<br/>/var writable &larr; state/os/default/var"]
+    RUN["<b>Booted Bluefin</b><br/>/ = composefs overlay (RO)<br/>/etc writable &larr; state/<br/>/var writable &larr; state/os/default/var"]
     DST -. "reboot &rarr; systemd-boot &rarr; kernel<br/>cmdline composefs=&lt;verity&gt;" .-> RUN
 
     %% ── Lane colours ────────────────────────────────────────────
@@ -328,7 +333,7 @@ commit` removes the OSTree fallback and makes composefs permanent.
 ### 1. Decide your target
 
 The migration takes a `--target-image` — the composefs-backed bootc image
-you want to end up on. Today the validated path is **Bluefin → Dakota**:
+you want to end up on. Today the validated path is **Bluefin Classic → Bluefin**:
 
 ```
 ghcr.io/projectbluefin/dakota:stable     # default target
@@ -362,7 +367,7 @@ LUKS) is non-gating.
 > in [docs/support-matrix.md](https://github.com/tuna-os/escape-hatch/blob/main/bootc-migrate/docs/support-matrix.md#utah-ostree--utah-composefs).
 
 The target must share a base lineage with the source: its `ID_LIKE` must
-overlap yours, or both images must ship the same package manager. Bluefin,
+overlap yours, or both images must ship the same package manager. Bluefin Classic,
 Silverblue and CentOS-based images are all one dnf family. The tool
 refuses a target from another family, for example Fedora → openSUSE,
 because the standard `/etc` merge would carry your Fedora configuration
@@ -446,7 +451,7 @@ bootc status --json | jq .status.booted.composefs        # non-null
 
 Spend a day on it. Run your usual workflow — flatpaks, dnf, containers,
 homebrew, GNOME extensions, whatever. Everything that lived under `/home`,
-`/var`, and `/etc` on Bluefin should be where you left it. If something
+`/var`, and `/etc` on Bluefin Classic should be where you left it. If something
 is missing or broken, you can roll back (see below).
 
 A login banner (`/etc/motd.d/85-bootc-migrate`) reminds you to run
@@ -703,7 +708,7 @@ What's intentionally *not* carried forward:
 - GRUB2 config files (`grub2.cfg`, `grub2-efi.cfg`, `/etc/grub.d/`) — the
   target uses systemd-boot
 - Source-image `/etc` files the target image removed (e.g. `sshd_config.d/40-redhat-crypto-policies.conf`
-  which references `/etc/crypto-policies/` paths Dakota doesn't ship)
+  which references `/etc/crypto-policies/` paths Bluefin doesn't ship)
 
 ### Troubleshooting
 
@@ -724,7 +729,7 @@ What's intentionally *not* carried forward:
 
 ## Requirements
 
-- Booted on an OSTree-backed bootc system (Bluefin, Aurora, Silverblue…)
+- Booted on an OSTree-backed bootc system (Bluefin Classic, Aurora, Silverblue…)
 - UEFI firmware with writable NVRAM (for the systemd-boot path; GRUB2 fallback
   works on BIOS)
 - Btrfs or XFS sysroot with reflink/CoW support
@@ -782,14 +787,14 @@ and push to `main` runs a round-robin slice of the gating cells (see the
 | composefs → ostree (non-gating) | dakota:stable → fedora-bootc:44 | btrfs | 40G |
 | composefs → ostree, fault after ESP wipe (non-gating) | dakota:stable → fedora-bootc:44 | btrfs | 40G |
 | composefs → ostree, fault before BootNext (non-gating) | dakota:stable → fedora-bootc:44 | btrfs | 40G |
-| composefs → ostree, Dakota → Utah (non-gating) | dakota:stable → utah:testing | btrfs | 80G |
+| composefs → ostree, Bluefin → Utah (non-gating) | dakota:stable → utah:testing | btrfs | 80G |
 | composefs image swap (non-gating) | dakota:stable → utah:testing | btrfs | 40G |
 | ostree → composefs, Utah → Utah (non-gating) | utah:testing → utah:testing | btrfs on LUKS | 60G |
 | cross-family image swap (non-gating) | tunaOS marlin:gnome → utah:testing | btrfs | 60G |
 | composefs → ostree, Marlin → Utah (non-gating) | tunaOS marlin:gnome → utah:testing | btrfs | 80G |
 | tunaOS desktop ring, ostree re-base with `--de-migrate` (4 cells, non-gating) | albacore gnome → niri → cosmic → xfce → gnome | btrfs | 40G |
 | package install (exploratory) | Fedora Cloud → fedora-bootc:43 | btrfs | 40G |
-| package install (exploratory) | Fedora Workstation → Bluefin | btrfs + separate /boot | 60G |
+| package install (exploratory) | Fedora Workstation → Bluefin Classic | btrfs + separate /boot | 60G |
 | package install (exploratory) | Ubuntu Cloud → fedora-bootc:43 (cross-family) | ext4 | 40G |
 
 Of the composefs migration cells, only the two `xfs*` cells exercise the
@@ -833,7 +838,7 @@ cargo build --release -p bootc-rebase
 | `boot-entries [--json] [--interactive] [--rename-branding] [--apply] [--undo]` | Enumerate and classify UEFI boot entries: dead (loader path missing), generic-label, duplicate, firmware-managed, plus which are protected and why. **Dry-run by default** — a bare invocation is the read-only audit. `--interactive` opens a checklist (protected entries are unselectable), `--rename-branding` proposes renaming the booted entry to `PRETTY_NAME`, `--apply` writes the result to NVRAM after a typed confirmation and a restorable snapshot, and `--undo` replays that snapshot. | Audit and the cleanup **planner** are unit-tested (protections, the last-bootable-entry guard, and the "every entry looks dead ⇒ the ESP is wrong" refusal). The gating OSTree re-base E2E cell also renames a live OVMF NVRAM entry, applies the plan, undoes it, and asserts byte-identical `efibootmgr -v` output. This covers the executor and snapshot restore; it does **not** cover the separate, unimplemented GRUB2→systemd-boot flip ([#31](https://github.com/tuna-os/bootc-migrate/issues/31), [#189](https://github.com/tuna-os/bootc-migrate/issues/189)) |
 | `commit [--apply] [--yes] [--force]` | After a composefs → ostree re-base has booted, remove the composefs state it kept as rollback (#315). **Dry run by default**: checks that the system booted the OSTree deployment the install report names, that the ESP snapshot and a shim/GRUB firmware entry exist, and that every path of the old `/var` is present in the live `/var`. It then lists every path it would delete, with sizes. `--apply` deletes after a typed confirmation. It first requires the boot transaction to classify as complete, promotes the observed-good target entry in UEFI `BootOrder`, and records that promotion. Then it copies the install report and ESP snapshot into the live `/var/lib/bootc-rebase` and removes the old `/var`, the composefs store and the composefs deployments. It never modifies the OSTree repo, `/boot` or the ESP. `--force` accepts failed cleanup checks, but never an unobserved boot transaction, a composefs boot, or a filesystem mounted inside a path to delete. | Unit-tested against a fixture physical root. The non-gating composefs → ostree cell runs the dry run, then `--apply`, observes target-first `BootOrder`, then reboots and checks system health |
 | `de-migrate stash\|restore` | Move a user's desktop-environment config (GNOME dconf/gnome-shell, KDE kdeglobals/plasma, COSMIC, niri, XFCE) into or out of a stash directory around a cross-DE re-base — union of paths per issue [#68](https://github.com/tuna-os/bootc-migrate/issues/68), never deletes. `--run-hooks` executes `pre-switch.d`/`post-switch.d` scripts with `REBASE_FROM_DE`/`REBASE_TO_DE`/`REBASE_STASH_DIR`/`REBASE_HOME` set. `--dry-run` previews without touching anything. | Done. Also runs automatically inside `rebase --de-migrate`; this subcommand remains the manual escape hatch for images shipping several desktops (which detection refuses to guess between) |
-| `rebase --de-migrate` | Detects the desktop environment the target image ships (registry-streamed session files, session binaries, and display-manager default session — no `podman pull`) and the one this host runs. When they differ, stashes every human account's outgoing DE config before staging and re-exposes any stash a previous re-base in the other direction left behind, running the `pre-switch.d`/`post-switch.d` hooks around each. | Done, unit-tested; **off by default** — a re-base never touches per-user desktop state unless asked to. The non-gating Bluefin→Aurora E2E cell passes `--de-migrate`, seeds GNOME config, and asserts that the cross-DE plan and stash are created. Because target desktop detection uses the registry scan, this evidence depends on that exploratory cell completing successfully ([#68](https://github.com/tuna-os/bootc-migrate/issues/68), [#188](https://github.com/tuna-os/bootc-migrate/issues/188)) |
+| `rebase --de-migrate` | Detects the desktop environment the target image ships (registry-streamed session files, session binaries, and display-manager default session — no `podman pull`) and the one this host runs. When they differ, stashes every human account's outgoing DE config before staging and re-exposes any stash a previous re-base in the other direction left behind, running the `pre-switch.d`/`post-switch.d` hooks around each. | Done, unit-tested; **off by default** — a re-base never touches per-user desktop state unless asked to. The non-gating Bluefin Classic→Aurora E2E cell passes `--de-migrate`, seeds GNOME config, and asserts that the cross-DE plan and stash are created. Because target desktop detection uses the registry scan, this evidence depends on that exploratory cell completing successfully ([#68](https://github.com/tuna-os/bootc-migrate/issues/68), [#188](https://github.com/tuna-os/bootc-migrate/issues/188)) |
 | `migrate-bootloader --to systemd-boot [--promote\|--undo] [--from-image <image>]` | GRUB2 → systemd-boot conversion, standalone of a backend re-base. | **Implemented** — stages every existing deployment on the ESP, installs systemd-boot, creates a one-boot `BootNext` trial without changing `BootOrder`, and installs a `kernel-install` resync hook. If the host does not ship `systemd-bootx64.efi`, `--from-image <image>` supplies a registry-reachable image to extract it from. `--promote` requires that the running system booted from the trial before making it persistent; `--undo` restores the prior firmware order and removes only the migration-owned files. The `bootloader-trial` QEMU cell covers the OVMF BootOrder swap, reboot, resync, promotion, and undo path. |
 
 The `rebase` route table in `crates/bootc-migrate-core/src/rebase_plan.rs` is

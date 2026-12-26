@@ -1,6 +1,6 @@
 ---
-sidebar_position: 7
-title: "api stability"
+sidebar_position: 10
+title: "Crate API stability, wire versioning and MSRV"
 ---
 
 This page records what the workspace crates promise to code that depends
@@ -18,8 +18,8 @@ pinned. Release (package) versioning is a separate policy, described in
   shell control protocol, D-Bus interfaces, and shared files. These are
   versioned on their own terms (below). A component built from one commit
   is only guaranteed to work with the other components from that commit.
-- **No MSRV is declared.** The supported toolchain is the current stable
-  Rust that CI installs.
+- **No MSRV is declared.** The supported toolchain is the Rust release
+  [`rust-toolchain.toml`](https://github.com/tuna-os/tuna-desktop/blob/main/rust-toolchain.toml) pins.
 
 ## Crates and tiers
 
@@ -39,7 +39,9 @@ release.
 | `tuna-wallpaper` | library | compositor | internal |
 | `tuna-backlight` | library | shell-gtk | internal |
 | `tuna-magnifier` | library | compositor, shell-gtk | internal; its session JSON file is a cross-process contract |
-| `tuna-shell-host` | library + `tuna-shell-host`, `tuna-ibus-bridge` binaries | shell-gtk | internal |
+| `tuna-ibus` (`crates/ibus`) | library | shell-host (`tuna-ibus-bridge`), shell-gtk | internal; it reads IBus's wire format, which ibus-daemon defines |
+| `tuna-ipp` (`crates/ipp`) | library | shell-gtk | internal |
+| `tuna-shell-host` | library + `tuna-ibus-bridge` binary | shell-gtk | internal |
 | `tuna-compositor` | library + `tuna-compositor`, `tuna-session` binaries | shell-host (tests only) | internal |
 | `tuna-shell-gtk` | binary | none | internal |
 | `tuna-wallpaper-svg` | binary | none | internal |
@@ -88,47 +90,76 @@ processes.
 The protocol between the compositor and the shell is a `u32`
 little-endian length prefix followed by a postcard body
 ([ADR 0002](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0002-shell-control-ipc-envelope.md)). Its version is
-`ProtocolVersion { major, minor }`. `ProtocolVersion::CURRENT` in
-`crates/shell-control-schema/src/lib.rs` is the single source of truth,
-and its doc comment lists what each minor added.
+`ProtocolVersion { major, minor }`. `MINORS` in
+`crates/shell-control-schema/src/minors.rs` is the single source of truth: it
+lists every minor and what it added, and `ProtocolVersion::CURRENT` is derived
+from its last entry.
 
 **How peers check versions.**
 
 - The compositor refuses a `Hello` with a different major, sending a typed
   `IncompatibleVersion` error. Otherwise it records the peer's minor
-  (`crates/compositor/src/control.rs:518-532`).
+  (`Session::handshake_with` in `crates/compositor/src/control.rs`).
 - The shell accepts a compositor whose major matches and whose minor is
   not newer than its own (`ProtocolVersion::is_compatible_with`,
-  `crates/shell-control-schema/src/lib.rs:254-256`;
-  `crates/shell-host/src/control.rs:494-511`).
+  `crates/shell-control-schema/src/lib.rs`;
+  `crates/shell-host/src/control.rs`).
 - Decoding rejects a foreign major before any other `Hello` handling
-  (`lib.rs:2162-2169`).
+  (`decode_frame` in `lib.rs`).
+- Each side then lists the named features it understands in
+  `Message::Features`, once per connection, to a peer of minor 107 or later.
 
 **Postcard is positional.** Enum variants are encoded by index and struct
 fields in order. Appending a variant or field therefore changes the bytes,
-and the doc comments repeatedly note "Positional postcard peers must ship
-together." The packages always ship the compositor and shells from one
-commit. The rules for a wire change are:
+and peers that differ in a struct's fields must ship together. The packages
+always ship the compositor and shells from one commit, but after an update in
+a running session an old one may meet a new one. The rules for a wire change
+are:
 
-1. Bump `minor` once per wire change, and add a line to the
-   `ProtocolVersion::CURRENT` doc comment saying what it adds.
-2. Append new `Message`, `CommandKind`, `StateOp` variants and new fields
-   after the existing ones. Never reorder, remove or retype existing ones
-   within a major.
-3. When a message is new in minor N, the compositor sends it only to peers
-   advertising minor N or later. Examples: `NativeOutputInventory` (0.37)
-   and `AuthEvent` (0.44), in `crates/shell-control-schema/README.md`.
-   Reject commands a peer's minor cannot have sent.
-4. Bound every new collection and string at decode time (`MAX_*`
-   constants, `DecodeError::CollectionTooLong`). Frames over
+1. **Add a named feature.** A new message, command or field is one new file,
+   `crates/shell-control-schema/src/features/<name>.rs`. The file name is the
+   wire name: lowercase ASCII letters, digits and `_`, after a letter. The file
+   has the payload type and its `Feature` impl; the
+   [README there](https://github.com/tuna-os/tuna-desktop/blob/main/crates/shell-control-schema/src/features/README.md) has a
+   template. The build finds the file: edit no list, no enum, no minor and no
+   README. A new field on an existing message is its own feature payload, sent
+   beside that message.
+2. **Send it only to a peer that lists it.** Each side lists its features once
+   per connection. The typed senders check the list and send nothing to a peer
+   without the feature:
+   - compositor to shell: `ControlHub::set_feature_state` for state, which a
+     newcomer also gets once its list arrives, and `ControlHub::send_feature`
+     for an event. The shell gets `Handled::Feature`.
+   - shell to compositor: `ControlClient::send_feature`. The compositor acts
+     on it in the handler given to `ControlHub::on_feature`.
+
+   Decide what happens without the feature, and test it with a peer that does
+   not list it.
+3. **Never change a shipped payload.** Do not add, remove, reorder or retype
+   its fields. A new shape gets a new name. Never reorder, remove or retype
+   the existing `Message`, `CommandKind` and `StateOp` variants or their fields
+   within a major either; their minor checks stay as they are.
+4. Bound every new collection and string: in `Feature::is_valid` for a
+   feature, which runs when encoding and when decoding. Frames over
    `MAX_FRAME_BYTES` (1 MiB) are rejected before decoding.
 5. Bump `major` only for a deliberate incompatible reset. The current
    major is 0.
-6. **Concurrent pull requests.** Minor numbers are assigned at merge time.
-   Develop against "main's minor + 1" and keep the schema additions easy to
-   renumber. Before merge, rebase onto `origin/main`, take main's current
-   minor + 1, append your variants after whatever main has, and update the
-   minor-gated sends to the final number.
+6. **A minor is only for changing the envelope itself**: `Hello`, `Features`
+   or the variants that carry features. Append the next number to `MINORS`,
+   under a comment saying what it adds, and send the change only to peers of
+   that minor or later. Do not write the current number anywhere else: a gap or
+   a repeated number does not compile, and a test fails if the crate README
+   lists minors. A shell refuses a compositor with a newer minor, so a minor
+   costs more than a feature.
+
+**Concurrent pull requests.** Two pull requests that each add a feature merge
+in either order, with no text conflict and nothing to renumber
+(`crates/shell-control-schema/tests/feature_merge_tests.rs`). This covers the
+schema crate only. Two pull requests that edit the same lines of a handler in
+the compositor or the shell can still conflict.
+
+[ADR 0026](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0026-shell-control-named-features.md) has the reasons and the
+result for each mix of old and new peers.
 
 ### D-Bus interfaces
 
@@ -152,12 +183,13 @@ commit. The rules for a wire change are:
 
 ## Minimum supported Rust version
 
-No crate declares `rust-version`, and there is no `rust-toolchain` file.
-The supported toolchain is **the current stable Rust release**. CI's
-build, lint and test jobs install `stable` through `dtolnay/rust-toolchain`
-(`.github/workflows/ci.yml`). Two workflows pin their own toolchains for
-reproducibility: fuzzing uses a dated nightly (`.github/workflows/fuzz.yml`)
-and measured coverage a fixed stable (`.github/workflows/measured-coverage.yml`).
+No crate declares `rust-version`. The supported toolchain is **the release
+[`rust-toolchain.toml`](https://github.com/tuna-os/tuna-desktop/blob/main/rust-toolchain.toml) pins**. Every CI job that uses
+rustup, the runner image and local rustup builds take it from that file, and
+Renovate proposes each new release as a pull request, so its new lints fail
+there and not on `main` (#2859). The exceptions are fuzzing, which needs a
+dated nightly (`.github/workflows/fuzz.yml`), and the Arch package lanes, which
+build with Arch's own Rust as Arch users do.
 
 This is deliberate:
 
@@ -175,7 +207,7 @@ compilers cannot build the workspace. List the declared values with:
 cargo metadata --format-version 1 --locked | jq -r '.packages[] | select(.rust_version) | "\(.rust_version) \(.name)"' | sort -V | tail -5
 ```
 
-Building with any toolchain older than current stable is unsupported, even
+Building with any toolchain older than the pinned one is unsupported, even
 if it works. A crate promoted to the unstable or stable tier must declare
 `rust-version` in its manifest and gain a CI job on that toolchain.
 
@@ -198,6 +230,5 @@ if it works. A crate promoted to the unstable or stable tier must declare
   `third-party/` (`[patch.crates-io]` in `Cargo.toml`). Renovate is disabled
   for `third-party/**` (`renovate.json`), so those move only through an
   explicit upstream review.
-- Renovate (`renovate.json`) and Dependabot (`.github/dependabot.yml`,
-  weekly Cargo updates) open update PRs. Each must pass the same CI gates
+- Renovate (`renovate.json`) opens update PRs, including Cargo updates. Each must pass the same CI gates
   as any other change.

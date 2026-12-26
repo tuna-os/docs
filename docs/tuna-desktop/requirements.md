@@ -1,6 +1,6 @@
 ---
-sidebar_position: 43
-title: "requirements"
+sidebar_position: 56
+title: "Parent requirement register"
 ---
 
 **Status:** Active. Defines the parent requirements `R1`–`R16` that the

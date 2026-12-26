@@ -1,6 +1,6 @@
 ---
-sidebar_position: 13
-title: "PATCH POLICY"
+sidebar_position: 15
+title: "Patch policy"
 ---
 
 TunaOS does not copy patches from downstream merely to match another package. The default Tideforge recipe is an unpatched upstream release.

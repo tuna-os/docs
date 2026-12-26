@@ -1,6 +1,6 @@
 ---
-sidebar_position: 16
-title: "development"
+sidebar_position: 21
+title: "Development Guide"
 ---
 
 Welcome to Tuna Desktop. This guide covers everything you need to set up your development environment, understand the codebase structure, and contribute to the project.
@@ -9,9 +9,9 @@ Welcome to Tuna Desktop. This guide covers everything you need to set up your de
 
 ### Rust toolchain
 
-- **Rust stable** with `rustfmt` and `clippy`, from [rustup.rs](https://rustup.rs):
-  `rustup component add rustfmt clippy`. CI builds with the current stable
-  toolchain. No crate declares a `rust-version` (MSRV); all crates use
+- **Rust** with `rustfmt` and `clippy`, from [rustup.rs](https://rustup.rs):
+  `rustup toolchain install` in the checkout installs the release
+  [`rust-toolchain.toml`](https://github.com/tuna-os/tuna-desktop/blob/main/rust-toolchain.toml) pins, the one CI uses. No crate declares a `rust-version` (MSRV); all crates use
   edition 2021, and some dependencies need a recent stable compiler. The
   [API stability policy](https://github.com/tuna-os/tuna-desktop/blob/main/docs/api-stability.md#minimum-supported-rust-version)
   explains why and what would change it.
@@ -29,6 +29,8 @@ sudo apt-get install -y \
   libxkbcommon-dev pkg-config libgtk-4-dev libpipewire-0.3-dev \
   libfontconfig1-dev librsvg2-common libadwaita-1-dev libgweather-4-dev \
   libpam-wrapper libpam0g-dev libclang-dev zstd \
+  libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+  gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
   libglib2.0-dev libglib2.0-bin libglib2.0-dev-bin \
   python3-yaml gsettings-desktop-schemas \
   meson ninja-build libwayland-dev wayland-protocols
@@ -77,7 +79,8 @@ spektacular version check
 
 ## Project Structure
 
-The project is a Cargo workspace with nine crates. The crate manifests and
+The project is a Cargo workspace; `members` in the root `Cargo.toml` lists
+its crates. The crate manifests and
 existing crate `README.md` files describe their purpose and dependencies.
 
 ```
@@ -86,9 +89,11 @@ tuna-desktop/
 │   ├── background/           # tuna-background: GNOME background placement/shading settings
 │   ├── backlight/            # tuna-backlight: bounded backlight/owned-connector reads
 │   ├── compositor/           # tuna-compositor and tuna-session binaries (Smithay)
+│   ├── ibus/                 # tuna-ibus: IBus wire values and property model (bridge, GTK panel)
+│   ├── ipp/                  # tuna-ipp: IPP codec and CUPS client (quick-settings printers)
 │   ├── output/               # tuna-output: compositor-owned native DRM output identity
 │   ├── shell-control-schema/ # tuna-shell-control: compositor/shell IPC protocol
-│   ├── shell-host/           # tuna-shell-host: original shell binary and shared shell logic
+│   ├── shell-host/           # tuna-shell-host: shared toolkit-free shell logic and tuna-ibus-bridge
 │   ├── shell-gtk/            # tuna-shell-gtk: GTK4/libadwaita shell (ADR 0006)
 │   ├── wallpaper/            # tuna-wallpaper: wallpaper decoding
 │   ├── wallpaper-svg/        # tuna-wallpaper-svg: bounded native stream helper
@@ -149,9 +154,10 @@ The nested compositor runs inside your current Wayland or X11 session for safe d
 
 This command:
 
-- Builds `tuna-compositor` and `tuna-shell-host` (debug build)
-- Starts the compositor on a private socket (named `tuna-nested-<pid>` by default)
-- Logs output to `~/.local/state/tuna-nested/tuna-nested-<pid>/nested.log`
+- Builds `tuna-compositor` and `tuna-shell-gtk` (debug build)
+- Starts the compositor on the first free `wayland-N` socket, as Mutter does
+  (`wayland-1` inside a `wayland-0` desktop; `--socket NAME` names one instead)
+- Logs output to `~/.local/state/tuna-nested/<socket>/nested.log`
 - Displays the socket name and log path for reference
 
 The session runs until you press Ctrl+C or terminate the process.
@@ -165,7 +171,7 @@ Tuna Desktop implements a supervised shell-host restart mechanism. Test it with:
 ./scripts/tuna-nested run
 
 # In another terminal, simulate a shell crash:
-./scripts/tuna-nested kill-shell --socket tuna-nested-<pid>
+./scripts/tuna-nested kill-shell --socket wayland-1  # the socket `run` printed
 ```
 
 The compositor will:
@@ -240,9 +246,9 @@ For deeper understanding of Tuna Desktop's design:
 
 ### Adding a new protocol feature
 
-1. Define the protocol in `crates/shell-control-schema/`
+1. Add a named feature in `crates/shell-control-schema/src/features/`, by the steps in [API stability](https://github.com/tuna-os/tuna-desktop/blob/main/docs/api-stability.md#shell-control-protocol-tuna-shell-control)
 2. Implement compositor side in `crates/compositor/`
-3. Implement shell-host side in `crates/shell-host/`
+3. Implement shell side in `crates/shell-gtk/` (and shared client/model in `crates/shell-host/` if needed)
 4. Add a protocol probe in `.spektacular/work/` if appropriate
 5. Document the change in `docs/adr/` if it's a significant choice
 

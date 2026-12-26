@@ -1,6 +1,6 @@
 ---
-sidebar_position: 7
-title: "conformance testing"
+sidebar_position: 8
+title: "Conformance and interoperability testing"
 ---
 
 How Spindle proves the two claims the design rests on: that **existing clients

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 12
-title: "RELEASING"
+title: "Releasing Tavern"
 ---
 
 Tavern releases have one version source and one trigger.
@@ -19,20 +19,39 @@ A merge to `main` never invents or increments a version.
 5. The **Prepare Release Tag** workflow dispatches **Release** at that tag.
    A tag push made with `GITHUB_TOKEN` alone does not start another workflow.
    Release validates the tag/metadata contract and builds all three formats.
+   It launches the AppImage with Ubuntu's GTK and with Homebrew's, and does not publish if either launch crashes.
    It creates one GitHub release, and publishes SHA-256 checksums, an SPDX SBOM, and signed attestations.
 6. Verify an artifact with `gh attestation verify ARTIFACT --repo tuna-os/Tavern`.
    Compare it with `SHA256SUMS` before you update downstream packages.
 
 The org tap owns `Casks/tavern.rb`. Tavern changes only its version and two
 checksums. The updater needs `HOMEBREW_TAP_SSH_KEY`. It is a deploy key with write access to that tap.
+The updater pushes the change to a `tavern-cask-<version>` branch, never to the
+tap's `main`. The tap opens a PR for that branch and tests the cask. Users get
+the release only after that PR merges. A second run for the same version updates
+the same branch, or does nothing if the branch is current.
 Before a release with new AppImage paths, update the cask structure in the tap.
 In particular, the v0.1.9 cask uses `dev.hanthor.Tavern` desktop and icon paths;
 a release with `org.tunaos.tavern` paths needs a matching tap change.
 The updater preserves these paths; it does not infer a migration.
 
-The recommended Flatpak also follows tested `main` commits through `prod`.
-This channel can contain changes beyond the latest numbered release.
-Record channel versions and install results in #104 before you claim parity.
+The recommended Flatpak is the FlatPark package.
+It installs the AppImage of one numbered release.
+A change on `main` goes to FlatPark users only with the next release.
+Thus a security fix on `main` is not in the FlatPark package before that release.
+
+This repository does not write the old `tuna-os` remote.
+After #431, `publish-flatpak.yml` builds the Flatpak from `prod` only as a check.
+It does not push an image to ghcr.io, and it does not update the index of that remote.
+
+One job outside this repository still writes that channel. The daily
+`Build Flatpaks` workflow in `tuna-os/docs` (`.github/workflows/build-flatpaks.yml`)
+builds Tavern `main` and pushes `ghcr.io/tuna-os/tavern:latest`. It does not
+go through `prod`. Thus that channel can contain changes beyond `prod` and
+beyond the latest numbered release. The subject label of that image names a
+`tuna-os/docs` commit, not a Tavern commit.
+
+Read the result of the `Verify release parity` job before you claim parity.
 Tags without a GitHub Release are historical source markers, not published
 releases. Do not delete or repoint them.
 
@@ -46,11 +65,13 @@ release. A tag is a stable release only when each channel has it:
 - the Homebrew cask in tuna-os/homebrew-tap
 
 The job examines the GitHub Release and its assets at once. Other workflows
-publish the cask and the OCI image later. Thus the job runs
+publish the cask and the OCI image later. The cask counts only when its PR is
+merged into the tap's `main`. Thus the job runs
 `tools/check-release-parity.py` again and again for a maximum of 20 minutes.
-If a channel does not have the tag after that time, the job fails. If the job
-cannot read a channel (token scope, registry down), it shows a warning and
-does not fail.
+If a channel does not have the tag after that time, the job fails.
+If only the cask is missing, merge its PR in the tap, then run the failed job
+again. If the job cannot read a channel (token scope, registry down), it shows
+a warning and does not fail.
 
 Run the gate locally against any tag:
 

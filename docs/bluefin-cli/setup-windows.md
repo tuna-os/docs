@@ -1,6 +1,6 @@
 ---
-sidebar_position: 17
-title: "setup windows"
+sidebar_position: 18
+title: "Windows Setup Guide"
 ---
 
 This guide shows how to install and set up `bluefin-cli` on Windows.

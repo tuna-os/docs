@@ -1,6 +1,6 @@
 ---
-sidebar_position: 15
-title: "maintenance"
+sidebar_position: 18
+title: "Maintenance"
 ---
 
 This page says how the repository stays current. It tracks the Matrix
@@ -71,7 +71,7 @@ reproductions of what the suite found.
 ## 3. The weekly upkeep report
 
 `upkeep.yml` runs on Mondays and edits one issue with the label `upkeep`.
-Locally, `just upkeep` prints the same four reports:
+Locally, `just upkeep` prints the same five reports:
 
 **Pins behind upstream** (`upstream-pins.py --upstream`). Every upstream
 this repository pins by hand, read from the file that uses it, against the
@@ -80,10 +80,24 @@ Docker bases and the Go module; this covers the rest.
 
 **MSCs against the proposals** (`msc-ledger.py --upstream`). Each ledger
 entry's pull request on `matrix-spec-proposals`: open, merged or closed,
-with its labels. Two findings matter. A *served* MSC that has landed
-upstream while the ledger records no `stable` version means the stable
-spelling exists and clients will start sending it — see §5. A *planned* MSC
-closed unmerged is one to stop planning for.
+with its labels. The report checks the Matrix spec release notes before
+it suggests a `stable` version. A merge alone does not set a version.
+A *planned* MSC that closed unmerged is one to stop planning for.
+
+**Newly merged MSCs** (`msc-ledger.py --discover`). This lists the
+proposals that merged since the last run and that the ledger does not know
+yet. Each one has a verdict: `homeserver`, `not-homeserver`, or
+`needs-triage`. The verdict reads the spec changelog first, then the
+proposal text. A MSC cited under a server part of the spec must also ask
+the server for something in its own words.
+
+For each `homeserver` verdict, the workflow opens one issue with the label
+`msc`. It skips a MSC that already has an issue. The rest stay in the
+report for a person to read (see §6).
+
+The first run after this lands is a backfill. Dispatch the workflow by
+hand with a `since` date. Without it, the weekly window files nothing and
+the backlog waits.
 
 **What a spec pin bump would bring** (`spec-drift.py` against matrix-spec
 `main`). The operations that differ between the pinned spec and today's
@@ -157,19 +171,32 @@ Spindle serves proposals ahead of the spec when a client it targets needs
 them: Element X's sliding sync, MatrixRTC's delayed and sticky events. Each
 one goes through the same life:
 
+New proposals reach the tracker on their own. Each Monday the upkeep run
+lists the MSCs that merged since the last run and are not in the ledger.
+It opens one issue for each MSC that is a homeserver change. If the run
+cannot judge a MSC, the MSC stays in the report for a person to read.
+
+The issue is an implementation task. Its body has the acceptance list, and
+its only label is `msc`. A person adds `stage/010-actionable` and
+`approved-direction` to release it for hive pickup. The ledger entry
+arrives with the implementation: `served`, or `partial` with notes. If the
+answer is no, close the issue with the reason and add a `declined` entry.
+The run then stops asking: the closed issue and the ledger both
+count as known.
+
 1. **Add.** Serve it under the `unstable/org.matrix.mscNNNN` prefix the
    proposal names, advertise the flag in `surface::UNSTABLE_FEATURES` only
    if the endpoint answers, and add the entry to `contrib/msc/ledger.toml`
    with `status = "served"` and the test that proves it. `msc-ledger.py
    --check` refuses a flag or a route the ledger does not own, and a served
    entry with no test naming the MSC.
-2. **Stabilise.** When the weekly report says the proposal merged, the
-   stable spelling exists. Serve both — the stable path and the unstable
-   one, with the same handler, as `auth_metadata` does — record the spec
-   version in the entry's `stable` field, and keep the flag until the
-   clients that check it have moved. A proposal that has merged but that
-   no spec release names yet gets `merged = true` instead: there is no
-   stable spelling to adopt, and the report stops asking until there is.
+2. **Stabilise.** When a spec release cites the proposal, check for a new
+   stable spelling. If there is one, serve both the stable and unstable
+   paths with the same handler, as `auth_metadata` does. Keep the flag
+   until the clients that check it have moved. Record the release in
+   `stable`. If the proposal has merged but no release cites it, record
+   `merged = true` instead. The report checks for a release each week,
+   even when the ledger already records the merge.
 3. **Retire.** The unstable route and flag go once no pinned client sends
    them; the entry stays, with its `stable` version, so the page still says
    what was served and when.
@@ -245,3 +272,51 @@ reviewed edit to the table. When the upkeep report says a release changed
    `cargo update -p ruma-state-res` to update the workspace lock.
    Put the drift section of the report in the pull request description.
    The reviewer then reads the upstream change next to the rebased patch.
+
+## 9. Measure a CI lane (#1194)
+
+`ci-lane-times.yml` is dispatch-only. It runs `scripts/ci-lane-times.py`,
+which sorts completed runs of one workflow into before and after a cutoff
+commit (by whether the cutoff is an ancestor of the run's commit), keeps
+runs whose required job succeeded, and compares median wall time and median
+runner-minutes. Dispatch it once per lane:
+
+| lane | workflow | job | cutoff | before cutoff |
+|---|---|---|---|---|
+| Rust quality gate | `ci.yml` | `Rust quality gate` | `4337f1a70d9b6280f6430d97429bc89c5ccc383a` | none |
+| Complement | `compliance.yml` | `complement-suite` | `2fe5039146bcea4ebedca0910531f46ab6fd305e` (set `event` to `pull_request`) | `e7877d661331e9f0f86bebe4e328c109c40876a8` |
+
+`--before-cutoff <sha>` (input `before_cutoff`) ends the before side at an
+earlier commit than `--cutoff`; runs between the two are left out, which
+keeps a slower intermediate split out of both sides. Setting `workflow` to
+`both` measures `ci.yml` (before `4337f1a7`, after `01ed6087`, push) and
+`compliance.yml` (before `e7877d66`, after `2fe50391`, pull_request) in one
+dispatch, as two jobs. So the Complement after side holds only runs that
+share one image build. With `both`, the input `after_cutoff` starts the
+after side of the two lanes at that commit in place of `01ed6087` and
+`2fe50391`. Use it to count only runs that include a later change. The
+before sides stay the same.
+
+`LANES` in the script lists the jobs of each lane. When you add a job that
+the required job waits for, add its name there. If you do not,
+`scripts/ci-lane-times-test.py` fails, and each measurement runs that test
+first.
+
+The report also shows the costliest steps of the after side in
+runner-minutes, with the before side beside them. Matrix shards are summed.
+If a split moved a step to a different job, the before column names the job
+that had it.
+
+Only the lane's own jobs are timed (wall time is the first lane job's
+start to the last one's end), only one event type is used so both sides run the same work, and
+only the newest 10 runs per side count (`--window`, to bound API calls and
+skip old runs of a smaller suite). Use `push` (to `main`) for `ci.yml`. Use
+`pull_request` for `compliance.yml`: it shards three ways and filters the
+suite only on pull requests, while a push to `main` runs one unsharded
+shard. For pull requests the side is the run's creation time against the
+cutoff commit's date, not the compare API. A run whose split legs were skipped (a
+prose-only change) is left out. The last log line is the verdict: `PASS` needs median wall down 40% or more
+and median runner-minutes up 25% or less, with at least `min_runs` (3) runs
+on each side. `FAIL` and `INSUFFICIENT_DATA` fail the job. The table also
+goes to the job summary. Locally: `GITHUB_TOKEN=... scripts/ci-lane-times.py
+--repo tuna-os/spindle --workflow ci.yml --job 'Rust quality gate' --cutoff <sha>`.

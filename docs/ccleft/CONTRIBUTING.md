@@ -42,11 +42,17 @@ Run the same checks CI runs, in this order:
 ```
 gofmt -l .                        # must print nothing
 go vet ./...
+go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
 go test -race -count=1 ./...      # drop -race if no C compiler is available
 CGO_ENABLED=0 go build -trimpath -o /dev/null ./cmd/ccleft
 ```
 
 If `gofmt -l .` prints any file paths, run `gofmt -w .` before committing.
+
+This staticcheck release needs Go 1.26 or newer, so CI runs it only in the
+`stable` Go job. An older local Go downloads a newer toolchain unless
+`GOTOOLCHAIN=local` is set. Keep the version the same here, in `AGENTS.md` and
+in `.github/workflows/ci.yml`.
 
 For `Dockerfile` changes, also run `docker build -t ccleft:local .`.
 
@@ -65,6 +71,21 @@ not; the workflow file has the exact `docker run` command CI uses. A new Go
 security release or advisory can fail this check on a pull request that
 changed nothing related. The fix is then a `Dockerfile` digest or dependency
 bump.
+
+When changing the quota logic in `reading.go` (state derivation and window
+calculations), also run the mutation tests:
+
+```
+make mutation
+```
+
+This runs a pinned [gremlins](https://gremlins.dev) release, which changes one
+operator at a time and expects a root package test to fail each time. It takes
+about a minute, needs network access the first time, and is not part of CI. Any
+`LIVED` or `NOT COVERED` mutant fails the command: add the missing assertion, or
+simplify the code if the mutant cannot change behavior. gremlins needs Go 1.25;
+an older Go downloads that toolchain unless `GOTOOLCHAIN=local` is set. The
+settings are in `Makefile` and `.gremlins.yaml`.
 
 Provider behavior is tested with `httptest` servers and recorded payloads under
 [`testdata/`](https://github.com/tuna-os/ccleft/blob/main/testdata/README.md). Tests must not contact live provider APIs or
@@ -125,6 +146,8 @@ A TunaOS maintainer reviews and merges after required CI checks pass and review
 feedback is resolved. This repository is maintained directly rather than as a
 fork; no upstream synchronization step is required. Keep [NOTICE](https://github.com/tuna-os/ccleft/blob/main/NOTICE)
 accurate when importing or adapting external work.
+
+Maintainers cut releases by following [RELEASING.md](https://github.com/tuna-os/ccleft/blob/main/RELEASING.md).
 
 ## License
 

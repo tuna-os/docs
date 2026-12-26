@@ -1,11 +1,11 @@
 ---
-sidebar_position: 29
-title: "spec gaps"
+sidebar_position: 33
+title: "Spec gaps"
 ---
 
 
 
-Read against [matrix-spec](https://github.com/matrix-org/matrix-spec) at `c6a54df51148`, the pin
+Read against [matrix-spec](https://github.com/matrix-org/matrix-spec) at `e09106c0223a`, the pin
 `scripts/openapi-check.py` validates responses against. An operation is
 *served* when the router registers its method and path; the placeholders
 are compared by position, not by name. Bumping the pin rewrites this file,
@@ -13,7 +13,7 @@ and the diff is the work the release brought.
 
 ## Client-Server API
 
-145 of 166 operations served.
+159 of 172 operations served.
 
 ### Not served, in the spec since before v1.1
 
@@ -29,15 +29,7 @@ and the diff is the work the release brought.
 - `GET /_matrix/client/v3/events` — `peeking_events.yaml`
 - `GET /_matrix/client/v3/events/{eventId}` *(deprecated)* — `old_sync.yaml`
 - `GET /_matrix/client/v3/initialSync` *(deprecated)* — `old_sync.yaml`
-- `GET /_matrix/client/v3/pushrules/global/` — `pushrules.yaml`
 - `POST /_matrix/client/v3/register/msisdn/requestToken` — `registration.yaml`
-- `GET /_matrix/client/v3/rooms/{roomId}/initialSync` — `room_initial_sync.yaml`
-- `GET /_matrix/client/v3/thirdparty/location` — `third_party_lookup.yaml`
-- `GET /_matrix/client/v3/thirdparty/location/{protocol}` — `third_party_lookup.yaml`
-- `GET /_matrix/client/v3/thirdparty/protocol/{protocol}` — `third_party_lookup.yaml`
-- `GET /_matrix/client/v3/thirdparty/protocols` — `third_party_lookup.yaml`
-- `GET /_matrix/client/v3/thirdparty/user` — `third_party_lookup.yaml`
-- `GET /_matrix/client/v3/thirdparty/user/{protocol}` — `third_party_lookup.yaml`
 - `GET /_matrix/media/v3/preview_url` *(deprecated)* — `content-repo.yaml`
 
 ### Not served, added in v1.18
@@ -57,22 +49,26 @@ and the diff is the work the release brought.
 
 ### Not served, in the spec since before v1.1
 
-- `PUT /_matrix/federation/v1/3pid/onbind` — `third_party_invite.yaml`
+- `POST /_matrix/federation/v1/3pid/onbind` — `third_party_invite.yaml`
 - `PUT /_matrix/federation/v1/exchange_third_party_invite/{roomId}` — `third_party_invite.yaml`
 - `PUT /_matrix/federation/v1/invite/{roomId}/{eventId}` — `invites-v1.yaml`
 - `POST /_matrix/policy/v1/sign` — `room_policy.yaml`
 
 ## Served beyond the spec at this pin
 
-187 routes the pinned spec does not define: MSC surfaces under
+199 routes the pinned spec does not define: MSC surfaces under
 `unstable/`, the admin and MAS-compatibility APIs, and stable spellings
 newer than the pin. Each MSC route must be accounted for in
 `contrib/msc/ledger.toml`; `scripts/msc-ledger.py --check` enforces that.
 
 - `/.well-known/openid-configuration`
+- `/_matrix/client/unstable/com.beeper.msc4437/profile/{}`
 - `/_matrix/client/unstable/im.nheko.summary/rooms/{}/summary`
 - `/_matrix/client/unstable/io.element.msc4195/rtc/livekit/delegate_delayed_leave`
 - `/_matrix/client/unstable/io.element.msc4195/rtc/livekit/get_token`
+- `/_matrix/client/unstable/io.element.msc4388/rendezvous`
+- `/_matrix/client/unstable/io.element.msc4388/rendezvous/{}`
+- `/_matrix/client/unstable/io.element.msc4388/rendezvous/{}/{}`
 - `/_matrix/client/unstable/io.element.msc4502/rooms/{}/is_joined`
 - `/_matrix/client/unstable/io.element.msc4512/appservice/fed_proxy`
 - `/_matrix/client/unstable/org.matrix.msc2965/auth_metadata`
@@ -91,22 +87,21 @@ newer than the pin. Each MSC route must be accounted for in
 - `/_matrix/client/unstable/org.matrix.msc4143/rtc/transports`
 - `/_matrix/client/unstable/org.matrix.simplified_msc3575/sync`
 - `/_matrix/client/v1/appservice/fed_proxy`
-- `/_matrix/client/v1/delayed_events/{}`
-- `/_matrix/client/v1/delayed_events/{}/{}`
-- `/_matrix/client/v1/rtc/transports`
-- `/_matrix/client/v3/rooms/{}/delayed_event/{}/{}`
+- `/_matrix/client/v1/rendezvous`
+- `/_matrix/client/v1/rendezvous/{}`
+- `/_matrix/client/v1/rendezvous/{}/{}`
+- `/_matrix/client/v3/auth/{}/fallback/web`
 - `/_matrix/client/v3/rooms/{}/is_joined`
 - `/_matrix/client/v3/rooms/{}/state/{}`
 - `/_matrix/client/v3/rtc/livekit/delegate_delayed_leave`
 - `/_matrix/client/v3/rtc/livekit/get_token`
 - `/_matrix/federation/unstable/io.element.msc4195/rtc/livekit/get_token`
 - `/_matrix/federation/v1/rtc/livekit/get_token`
-- `/_matrix/federation/v1/send_join/{}/{}`
-- `/_matrix/federation/v1/send_leave/{}/{}`
 - `/_spindle/admin/ui`
 - `/_spindle/admin/ui/app.js`
 - `/_spindle/admin/ui/styles.css`
 - `/_spindle/admin/v1/audit`
+- `/_spindle/admin/v1/auth_providers/{}/users/{}`
 - `/_spindle/admin/v1/backup`
 - `/_spindle/admin/v1/backup/stream`
 - `/_spindle/admin/v1/event_reports`
@@ -127,6 +122,9 @@ newer than the pin. Each MSC route must be accounted for in
 - `/_spindle/admin/v1/registration_tokens`
 - `/_spindle/admin/v1/registration_tokens/new`
 - `/_spindle/admin/v1/registration_tokens/{}`
+- `/_spindle/admin/v1/registrations/pending`
+- `/_spindle/admin/v1/registrations/pending/{}/approve`
+- `/_spindle/admin/v1/registrations/pending/{}/reject`
 - `/_spindle/admin/v1/room/{}/media/quarantine`
 - `/_spindle/admin/v1/rooms`
 - `/_spindle/admin/v1/rooms/{}`
@@ -159,6 +157,7 @@ newer than the pin. Each MSC route must be accounted for in
 - `/_spindle/rtc/livekit/sfu/get`
 - `/_spindle/rtc/livekit/sfu/webhook`
 - `/_synapse/admin/v1/audit`
+- `/_synapse/admin/v1/auth_providers/{}/users/{}`
 - `/_synapse/admin/v1/backup`
 - `/_synapse/admin/v1/deactivate/{}`
 - `/_synapse/admin/v1/event_reports`
@@ -181,6 +180,9 @@ newer than the pin. Each MSC route must be accounted for in
 - `/_synapse/admin/v1/registration_tokens`
 - `/_synapse/admin/v1/registration_tokens/new`
 - `/_synapse/admin/v1/registration_tokens/{}`
+- `/_synapse/admin/v1/registrations/pending`
+- `/_synapse/admin/v1/registrations/pending/{}/approve`
+- `/_synapse/admin/v1/registrations/pending/{}/reject`
 - `/_synapse/admin/v1/reset_password/{}`
 - `/_synapse/admin/v1/room/{}/media/quarantine`
 - `/_synapse/admin/v1/rooms`
@@ -233,6 +235,7 @@ newer than the pin. Each MSC route must be accounted for in
 - `/_synapse/mas/upsert_device`
 - `/account`
 - `/account/3pid/validate`
+- `/account/cross-signing-reset`
 - `/account/deactivate`
 - `/account/emails/add`
 - `/account/emails/remove`
@@ -250,6 +253,7 @@ newer than the pin. Each MSC route must be accounted for in
 - `/oauth2/authorize`
 - `/oauth2/device`
 - `/oauth2/device_authorization`
+- `/oauth2/register`
 - `/oauth2/registration`
 - `/oauth2/revoke`
 - `/oauth2/token`

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 27
-title: "web ui patterns survey"
+sidebar_position: 32
+title: "Web UI: a survey of reference interfaces"
 ---
 
 This page records a survey of other interfaces, and what corral took from each

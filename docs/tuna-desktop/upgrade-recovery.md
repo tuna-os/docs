@@ -1,6 +1,6 @@
 ---
-sidebar_position: 55
-title: "upgrade recovery"
+sidebar_position: 69
+title: "Upgrade, rollback and crash-recovery proof on the published image"
 ---
 
 This is the proof behind the v1 gate "Release safety nets hold: recovery

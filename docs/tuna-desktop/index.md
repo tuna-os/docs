@@ -5,6 +5,7 @@ title: "Tuna Desktop"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/tuna-desktop
 ---
 
 Tuna Desktop is a slop reimplementation of GNOME Shell for
@@ -15,7 +16,9 @@ shell: overview, app grid and search, quick settings, notifications,
 calendar, lock screen, portals and accessibility. Apps are stock GNOME/GTK
 apps run unchanged; Tuna does not reimplement them. The goal is to do
 everything GNOME 51's shell does and respond faster at the same CPU and memory
-cost. It is an independent implementation, not a GNOME Shell fork: it does
+cost. Every performance comparison so far ran in a virtual machine on the
+llvmpipe software renderer; no physical-GPU result exists yet, so no GPU
+performance claim is made ([hardware qualification](https://github.com/tuna-os/tuna-desktop/blob/main/docs/hardware-qualification.md)). It is an independent implementation, not a GNOME Shell fork: it does
 not run GNOME Shell extensions or use private Mutter APIs. The project was
 formerly named **Roost**; [packaging/README.md](https://github.com/tuna-os/tuna-desktop/blob/main/packaging/README.md#upgrading-from-the-former-name)
 covers upgrading from the old packages.
@@ -37,6 +40,45 @@ Frames from the TunaOS Marlin image booted in a CI virtual machine. The
 ([GIF](https://github.com/tuna-os/tuna-desktop/blob/main/docs/walkthrough/overview-demo.gif), [provenance](https://github.com/tuna-os/tuna-desktop/blob/main/docs/walkthrough/README-media.md))
 and the [walkthrough](https://github.com/tuna-os/tuna-desktop/blob/main/docs/walkthrough.md) show every feature as it looks
 today.
+
+## How it compares with GNOME Shell
+
+Tuna Desktop copies GNOME 51's shell, element by element. It is a beta,
+and most of the shell is still catching up: 71 of 108 rows in the
+[parity ledger](https://github.com/tuna-os/tuna-desktop/blob/main/docs/parity-ledger.md) are partial, and v1 is not declared.
+Where it already does better, the numbers below are measured, not promised.
+All of them come from virtual machines on software rendering.
+
+**If the shell crashes, your apps keep running.** The panel, overview and
+menus run in their own process. Kill it and the compositor restarts it,
+with every window still open. Recorded 2026-11-29, with three GNOME apps
+open. A crash of the compositor itself still ends the session, as a GNOME
+Shell crash does.
+
+**Scrollable tiling is built in.** Super+Shift+T turns a workspace into a
+strip of columns, niri style. GNOME needs an extension for this. The layout
+is proven in the nested session; a few niri behaviors differ, like the view
+stopping at the strip's ends instead of running past and snapping back.
+
+**It answers faster and uses less memory, on the paired benchmark.** Whole
+session CPU, median: 6.0% of one core against GNOME's 20.0%. Overview opens
+in 200 ms at p95 against GNOME's 543 ms. Whole session memory: 706 MiB
+against 877 MiB. Run 48617814933, 2026-12-10. A second benchmark harness
+measures the same machines differently and shows Tuna using more CPU at
+idle and in the overview; the two disagree, and neither runs on real
+hardware yet.
+
+**Small extras, all off by default.** Automatic screen brightness,
+magnifier zoom by scrolling, a battery gauge, and a Mosaic window layout.
+Each is an opt-in setting, proven by its own gate.
+
+**Where GNOME is still ahead.** GNOME Shell extensions do not load in Tuna
+Desktop. Colour management and HDR are not there yet. The login screen is
+still GDM's own greeter. And Tuna runs GNOME's daemons underneath, so a new
+GNOME release can change what it has to serve.
+
+The [project site](https://tuna-os.github.io/tuna-desktop/) shows every
+claim above beside the run or recording it came from.
 
 ## Status
 
@@ -69,6 +111,15 @@ tested on virtual KMS in CI; physical GPU qualification is still open.
   signed one publishes use one of the routes below
   ([details](https://github.com/tuna-os/tuna-desktop/blob/main/docs/install.md#test-drive-in-a-vm-one-command)).
 
+- **On other distros** (packaging from #1365; none is published yet, so
+  build from this checkout):
+
+  | Distro | Command |
+  |---|---|
+  | Nix | `nix run github:tuna-os/tuna-desktop#nested` (flake) |
+  | Fedora 45 | `v=1.0.0-beta.3; rpmdev-setuptree && git archive --prefix=tuna-desktop-$v/ -o ~/rpmbuild/SOURCES/tuna-desktop-$v.tar.gz HEAD && sudo dnf builddep packaging/copr/tuna-desktop.spec && rpmbuild -ba packaging/copr/tuna-desktop.spec` (COPR spec) |
+  | Arch | `TUNA_LOCAL_SRC="$PWD" makepkg -f --dir packaging/arch` (the AUR recipe, `tuna-desktop-git`, is built and proved in CI but not published yet) |
+
 - **Installed**: [docs/install.md](https://github.com/tuna-os/tuna-desktop/blob/main/docs/install.md) covers the TunaOS image,
   the Debian-format package, building from source and logging in through
   GDM.
@@ -86,7 +137,8 @@ tested on virtual KMS in CI; physical GPU qualification is still open.
 
 ## Build and test
 
-Rust stable plus the system libraries listed in the
+The Rust release [`rust-toolchain.toml`](https://github.com/tuna-os/tuna-desktop/blob/main/rust-toolchain.toml) pins, plus the
+system libraries listed in the
 [development guide](https://github.com/tuna-os/tuna-desktop/blob/main/docs/development.md#prerequisites). With
 [`just`](https://github.com/casey/just) installed:
 

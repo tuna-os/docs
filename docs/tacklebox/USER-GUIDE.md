@@ -1,6 +1,6 @@
 ---
 sidebar_position: 10
-title: "USER GUIDE"
+title: "Tacklebox User Guide"
 ---
 
 Tacklebox turns **bootable container images** into **bootable media**. A
@@ -71,6 +71,11 @@ and `/etc/flatpak/preinstall.d`. The baseline runs
 `flatpak preinstall --system -y --noninteractive` and pins each new runtime. The
 installer copies the live `/var/lib/flatpak` to the target, so the installed
 system gets the same set. If the install fails, the build stops.
+
+Apps with extra data unpack it in a `bwrap` sandbox during the install. For
+that, the customize container runs without podman's AppArmor profile, and the
+baseline makes `/proc/sys/user` writable for the `flatpak preinstall` command
+only. The rest of `/proc/sys` stays read-only.
 
 Flatpak needs `CAP_NET_ADMIN` to deploy on some hosts. If `bwrap` reports
 `loopback: Failed RTM_NEWADDR`, set `TBOX_CUSTOMIZE_CAPS=NET_ADMIN`. Set
@@ -245,6 +250,10 @@ media. The live environment then installs **without any network pull**
 — the installer (fisherman, or `bootc install` directly) reads the
 image from the embedded store. This is the reliable path: guest
 networking under virtualization is not dependable for multi-GB pulls.
+
+Before it packs a separate (overlay) store, the build reads every payload back
+and checks its layers. A mismatch fails the build and names the payload. See
+[what the check covers](https://github.com/tuna-os/tacklebox/blob/main/docs/offline-multi-image-handoff.md#verification-of-the-overlay-store-at-build-time).
 
 ## 6. Day-2: update / add / remove
 

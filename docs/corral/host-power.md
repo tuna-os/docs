@@ -1,6 +1,6 @@
 ---
-sidebar_position: 14
-title: "host power"
+sidebar_position: 15
+title: "Host power hook"
 ---
 
 Some VM hosts are not always on. Examples are an on-demand cloud instance

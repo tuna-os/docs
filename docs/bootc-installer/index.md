@@ -5,6 +5,7 @@ title: "TunaOS installer"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/installer
 ---
 
 <div>
@@ -47,7 +48,7 @@ You supply the image.
 | You are | You get |
 |---|---|
 | The builder of a bootc image | An installer for your live ISO. You set the name, the artwork, the text and the image catalog in `/etc/bootc-installer/`. You do not fork the code. Refer to [Customise the installer for your image](https://github.com/tuna-os/installer/blob/dev/docs/guide/customising.md). |
-| The maintainer of a desktop spin | A frontend in the toolkit of your desktop: GNOME, KDE Plasma, COSMIC, Niri or XFCE. All five drive the same backend with the same recipe. |
+| The maintainer of a desktop spin | A frontend in the toolkit of your desktop: GNOME, KDE Plasma, COSMIC, Niri, XFCE or Pantheon. All six drive the same backend with the same recipe. |
 | A person with a computer | The installer on the live ISO of your distribution. You can also run it as a Flatpak on a Linux system that you have now. |
 | An administrator | An unattended install from a JSON recipe. Refer to [Recipes and autoinstall](https://github.com/tuna-os/installer/blob/dev/docs/guide/recipes.md). |
 
@@ -82,7 +83,6 @@ For the devel build and a tour of each screen, refer to [Install and use the ins
 
 The frontends do not have all features yet, and some features have open defects.
 [`docs/PARITY.md`](https://github.com/tuna-os/installer/blob/dev/docs/PARITY.md) shows what each frontend does and links the issues.
-The installer does not set the language, the keyboard layout or the time zone of the new system yet.
 
 ## How it works
 
@@ -115,9 +115,9 @@ The [guidebook](https://github.com/tuna-os/installer/blob/dev/docs/guide/README.
 
 ## Frontends
 
-This repository holds all five frontends.
+This repository holds all six frontends.
 They share the fisherman backend, the recipe schema and the screen contract in [`shared/`](https://github.com/tuna-os/installer/blob/dev/shared).
-CI renders all five frontends in [`docs/walkthrough/`](https://github.com/tuna-os/installer/blob/dev/docs/walkthrough/README.md).
+CI renders all six frontends in [`docs/walkthrough/`](https://github.com/tuna-os/installer/blob/dev/docs/walkthrough/README.md).
 
 On a live ISO, each frontend starts fisherman on the host.
 The file `/etc/bootc-installer/live-iso-mode` tells fisherman that the image is on the media.
@@ -137,6 +137,7 @@ To move it by hand, run `shared/ci/fisherman_pins.py`.
 | COSMIC | `frontends/cosmic/` | libcosmic (Rust) | [frontends/cosmic/docs/gui-walkthrough.md](https://github.com/tuna-os/installer/blob/dev/frontends/cosmic/docs/gui-walkthrough.md) |
 | Niri | `frontends/niri/` | Quickshell QML + Go | [frontends/niri/docs/gui-walkthrough.md](https://github.com/tuna-os/installer/blob/dev/frontends/niri/docs/gui-walkthrough.md) |
 | XFCE | `frontends/xfce/` | GTK3 / PyGObject | [frontends/xfce/docs/gui-walkthrough.md](https://github.com/tuna-os/installer/blob/dev/frontends/xfce/docs/gui-walkthrough.md) |
+| Pantheon | `frontends/pantheon/` | GTK4 / Granite 7 / PyGObject | [frontends/pantheon/README.md](https://github.com/tuna-os/installer/blob/dev/frontends/pantheon/README.md) |
 
 CI moves a release from `dev` to `prod` when all checks pass: [`docs/RELEASE.md`](https://github.com/tuna-os/installer/blob/dev/docs/RELEASE.md).
 For the merge of the old repositories, refer to [`docs/MIGRATION.md`](https://github.com/tuna-os/installer/blob/dev/docs/MIGRATION.md).

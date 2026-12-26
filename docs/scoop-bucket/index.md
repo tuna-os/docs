@@ -5,6 +5,7 @@ title: "scoop-bucket"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/scoop-bucket
 ---
 
 Scoop bucket for TunaOS tooling. This repository makes its manifests from the

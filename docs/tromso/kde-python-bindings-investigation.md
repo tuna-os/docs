@@ -1,7 +1,9 @@
 ---
-sidebar_position: 12
-title: "kde python bindings investigation"
+sidebar_position: 13
+title: "Investigation: re-enabling KDE Python bindings (BUILD_PYTHON_BINDINGS)"
 ---
+
+> **Note (2026-12-20):** the `qt6-shiboken6.bst` and `qt6-pyside6.bst` elements were removed in #725 because nothing consumes them. This investigation is kept as history.
 
 Issue: tuna-os/tromso#2
 

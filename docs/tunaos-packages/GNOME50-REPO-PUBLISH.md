@@ -1,6 +1,6 @@
 ---
-sidebar_position: 10
-title: "GNOME50 REPO PUBLISH"
+sidebar_position: 11
+title: "GNOME 50 repo publish"
 ---
 
 The GNOME 50 family index for EL10 is `https://repo.tunaos.org/gnome50/10-stream-x86_64/`.

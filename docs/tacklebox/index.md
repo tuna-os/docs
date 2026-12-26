@@ -5,6 +5,7 @@ title: "Tacklebox"
 hide_title: true
 
 status: stable
+source_repo: https://github.com/tuna-os/tacklebox
 ---
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](https://github.com/tuna-os/tacklebox/blob/main/LICENSE)
@@ -143,15 +144,8 @@ It also does not change catalogs that independent frontends maintain.
 * [GitHub ISO setup](https://github.com/tuna-os/tacklebox/blob/main/docs/github-iso-setup.md) — ISO builds in CI, with the necessary host packages
 * [Runbooks](https://github.com/tuna-os/tacklebox/blob/main/runbooks) — build/ISO generation and boot/update problem diagnosis
 
-The Bazzite AIO, GNOME, KDE, and PoC workflows first upload each ISO to its dated R2 key.
-They then copy the same object within the same `R2:` remote to the existing `-latest.iso` key.
-Dated ISOs and checksum publication remain unchanged;
-the copy does not delete the dated object or change retention policy.
-[Rclone's S3 backend](https://rclone.org/s3/#s3-copy-cutoff) uses multipart
-server-side copy for large objects, including ISOs over 5 GiB.
-[R2 supports CopyObject and UploadPartCopy](https://developers.cloudflare.com/r2/api/s3/api/);
-its [object and multipart limits](https://developers.cloudflare.com/r2/platform/limits/)
-still apply. These workflows retain their existing chunk-size and concurrency settings.
+The Bazzite AIO, GNOME, KDE, PoC, and `pure-iso` workflows build and verify ISOs
+but do not publish them; ISO publishing to R2 was retired.
 
 ## 🛠 Usage
 
@@ -211,6 +205,11 @@ Every environment is installed in live mode. See the
 ```bash
 sudo tacklebox build recipe.json /dev/sda
 ```
+
+`build` and `update` refuse a block device that is not removable (internal
+disks, loop devices) unless you pass `--allow-fixed-disk`, and one with a
+partition mounted outside `/run/media/` and `/media/`. `--yes` skips only the
+prompt, not these checks.
 
 ### Refresh an Existing USB / Image
 
@@ -437,7 +436,8 @@ creates the GitHub Release.
 `.github/workflows/release-image.yml` publishes the multi-architecture
 `ghcr.io/tuna-os/tacklebox` image on every `main` push and `v*` tag. The
 workflow adds two tags for each version: one with a leading `v` and one
-without it. If a bad image reaches `:latest`, see
+without it. A manual run on a branch other than `main` builds the image and
+does not push it. If a bad image reaches `:latest`, see
 [`runbooks/rollback-a-bad-tacklebox-image.md`](https://github.com/tuna-os/tacklebox/blob/main/runbooks/rollback-a-bad-tacklebox-image.md).
 Boot/update and build/ISO-generation failures have their own runbooks in
 [`runbooks/`](https://github.com/tuna-os/tacklebox/blob/main/runbooks).
