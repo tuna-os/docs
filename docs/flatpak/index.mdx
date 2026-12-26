@@ -15,7 +15,8 @@ community Flatpak remote. TunaOS does not use its old `tuna-os` remote
 TunaOS images already have the FlatPark remote for the whole system. They also
 install Letters, Tables and Decks on the first start with a network. GNOME,
 KDE, COSMIC, niri and Tuna Desktop add Compass. Other systems need the steps
-below.
+below. Icefish (NixOS) is the exception: its desktop images have both remotes,
+but `icefish:base` has Flathub only.
 
 ## 1. Add the remote
 
@@ -28,6 +29,10 @@ flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.fla
 ```
 
 ## 2. Install apps
+
+On TunaOS images, `flatpak install` and `flatpak update` in an interactive
+`bash` or `fish` shell run through `rpak`. Icefish has no `rpak`. See
+[Installing and updating with `rpak`](/docs/flatpak/guide#installing-and-updating-with-rpak).
 
 See the [App Guide](/docs/flatpak/guide) for the full catalog, and for the apps
 that are not on FlatPark yet.
