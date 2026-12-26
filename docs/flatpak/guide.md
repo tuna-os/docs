@@ -81,6 +81,45 @@ flatpak remote-delete --force tuna-os
 
 Open **GNOME Software** or **KDE Discover** — after adding the FlatPark remote, TunaOS apps appear in the app list for one-click installation.
 
+## Installing and updating with `rpak`
+
+[`rpak`](https://github.com/flatpark/rpak) is a wrapper around `flatpak`. Some
+apps download extra files when you install them (extra data). `rpak` fetches
+those files in parallel, so `install` and `update` finish sooner. Afterwards it
+deletes the cached installers from your user installation, and from any
+installation it can write to. It does not delete anything from a system
+installation that you cannot write to. It prints `sudo rpak clean` instead, and
+that command frees the space.
+
+In a terminal, `bash` and `fish` run these three commands through `rpak`:
+
+- `flatpak install`
+- `flatpak update`
+- `flatpak upgrade`
+
+Every other `flatpak` command is stock Flatpak, including `flatpak uninstall`.
+To skip `rpak` for one command, type `command flatpak install ...`. Some images
+read `/etc/profile.d` in login shells only. In another shell, type `rpak`
+yourself.
+
+`rpak uninstall` is different from `flatpak uninstall`. In a terminal it also
+asks whether to delete the app's data. The `flatpak uninstall` command never
+asks that.
+
+Limits:
+
+- **No offline redeploy.** After `rpak` removes a cached installer,
+  `flatpak --no-pull` cannot redeploy that app without a network. In a test on
+  one image, `flatpak install --reinstall --no-pull` failed and left the app not
+  installed.
+- **GUI stores and background jobs do not use `rpak`.** GNOME Software, KDE
+  Discover and Bazaar, `flatpak-preinstall.service`, automatic updates and the
+  offline install medium call `/usr/bin/flatpak` directly. We have not tested
+  these with `rpak`.
+- **Icefish (NixOS) has no `rpak`.** Use `flatpak` there. The Icefish desktop
+  images register both Flathub and FlatPark. `icefish:base` registers only
+  Flathub.
+
 ## Managing Apps
 
 ### Update all Flatpaks
@@ -88,6 +127,9 @@ Open **GNOME Software** or **KDE Discover** — after adding the FlatPark remote
 ```bash
 flatpak update
 ```
+
+On TunaOS images with `rpak`, this runs `rpak update` in an interactive `bash`
+or `fish` shell.
 
 ### List installed Flatpaks
 
@@ -100,6 +142,9 @@ flatpak list --app
 ```bash
 flatpak uninstall org.tunaos.tables
 ```
+
+This is stock Flatpak. It keeps the app's data. To delete the data too, use
+`flatpak uninstall --delete-data`, or `rpak uninstall`, which asks first.
 
 ### Check for updates
 
