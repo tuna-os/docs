@@ -912,6 +912,30 @@
         "required-attempt-missing"
       ],
       "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "gnome-nvidia-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "albacore"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
       "scheduled": false,
       "status": "missing",
       "target": {
