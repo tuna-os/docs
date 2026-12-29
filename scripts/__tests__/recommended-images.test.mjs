@@ -148,3 +148,26 @@ test('the VM guide limits switching and layering to the regular images', () => {
   assert.ok(steps.length, 'no switch or layering step found; update this test');
   assert.deepEqual(steps.filter((b) => !/regular|Bonito,/.test(b)), []);
 });
+
+// Ohio has a ready installer image, which the builder link downloads and Escape
+// Hatch can write (#1085). The pages must not send a reader to build an ISO.
+test('the Ohio text offers the installer image download, not a browser build', () => {
+  const link = 'https://iso.tunaos.org/?image=ghcr.io/tuna-os/ohio:stable';
+  const chooser = read('src/components/InstallChooser/index.tsx');
+  const card = chooser.match(/^function OhioDownload\(\)[\s\S]*?^}/m)?.[0];
+  assert.ok(card, 'OhioDownload is not in the install chooser; update this test');
+  const siblings = read('docs/siblings.md').match(/^## Ohio\n[\s\S]*?(?=^## )/m)?.[0];
+  const getIt = siblings?.match(/^- \*\*Get it\.\*\*[\s\S]*?(?=^- )/m)?.[0];
+  assert.ok(getIt, 'siblings.md has no Ohio "Get it" line');
+
+  assert.ok(chooser.includes(`'${link}'`), 'the chooser does not link to the Ohio installer');
+  assert.ok(getIt.includes(`](${link})`), 'siblings.md does not link to the Ohio installer');
+  for (const [name, text] of [['chooser', card], ['siblings.md', getIt]]) {
+    assert.match(text, /installer\s+image/, name);
+    assert.match(text, /USB\s+stick/, name);
+    assert.match(text, /Escape Hatch/, name);
+    assert.doesNotMatch(text, /build (the|an)|in your browser|custom image|does not list|cannot/i, name);
+  }
+  const guide = read('docs/getting-started.md');
+  assert.doesNotMatch(guide, /Ohio\s+ISO|USB\s+(drive|stick)\s+for\s+Ohio/);
+});

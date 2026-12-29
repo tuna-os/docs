@@ -39,8 +39,10 @@ Ohio is [Dakota](/dakota) with Tuna Desktop in place of GNOME Shell. It is the
 image we recommend for the Tuna desktop. It is an alpha: use a virtual machine
 or a computer you can reinstall.
 
-- **Get it.** [Get Ohio](/download#ohio) explains how to build the ISO (the
-  installer in a single file) and write it to a USB stick.
+- **Get it.** [Download the Ohio installer
+  image](https://iso.tunaos.org/?image=ghcr.io/tuna-os/ohio:stable) and write it
+  to a USB stick. Escape Hatch can also make an Ohio USB stick.
+  [Get Ohio](/download#ohio) has the other ways.
 - **Image.** `ghcr.io/tuna-os/ohio:stable`, or `ohio:testing` for the daily
   build. It is for `x86_64` computers. The signed installer images are at
   `ghcr.io/tuna-os/ohio-installer`.
