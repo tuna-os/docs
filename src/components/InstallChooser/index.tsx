@@ -15,7 +15,7 @@ import {
   type Platform,
 } from '@site/src/data/media-writer';
 import {X13S_BUILDER_URL, X13S_GUIDE_URL, X13S_REPORT_URL} from '@site/src/data/x13s';
-const OHIO_BUILDER_URL = 'https://iso.tunaos.org/?image=ghcr.io/tuna-os/ohio:stable';
+const OHIO_INSTALLER_URL = 'https://iso.tunaos.org/?image=ghcr.io/tuna-os/ohio:stable';
 const OHIO_SWITCH_COMMAND = 'sudo bootc switch ghcr.io/tuna-os/ohio:stable';
 const ESCAPE_HATCH_URL = 'https://github.com/tuna-os/escape-hatch';
 import FactoryHealth from '@site/src/components/FactoryHealth';
@@ -377,22 +377,22 @@ function OhioDownload(): ReactNode {
         reinstall.
       </p>
       <div className={clsx(page.btnRow, page.btnRowLeft, styles.actions)}>
-        <a className={clsx('button', page.btnGhost, page.btnSmall)} href={OHIO_BUILDER_URL}>
-          Build the Ohio ISO
+        <a className={clsx('button', page.btnGhost, page.btnSmall)} href={OHIO_INSTALLER_URL}>
+          Download the Ohio installer
         </a>
       </div>
       <p className={styles.text}>
-        The builder does not list Ohio yet, so this link fills in the image for you. The
-        builder calls it a custom image. Or switch a bootc system to Ohio and keep your files:
+        This link downloads Ohio&apos;s ready installer image. Write it to a USB stick with{' '}
+        <a href={ETCHER_URL}>balenaEtcher</a>. <a href={ESCAPE_HATCH_URL}>Escape Hatch</a> can
+        also make an Ohio USB stick for you. Or switch a bootc system to Ohio and keep your
+        files:
       </p>
       <pre className={page.code}>
         <code>{OHIO_SWITCH_COMMAND}</code>
       </pre>
       <p className={styles.meta}>Use ohio:testing for the daily build.</p>
       <p className={styles.text}>
-        On Linux, <a href={ESCAPE_HATCH_URL}>Escape Hatch</a> can also move this computer to
-        Ohio. You cannot write an Ohio USB stick with Escape Hatch yet. Build the ISO in your
-        browser and write it with <a href={ETCHER_URL}>balenaEtcher</a>.
+        On Linux, Escape Hatch can also move this computer to Ohio.
       </p>
       <p className={styles.meta}>
         <Link to="/ohio">About Ohio</Link>

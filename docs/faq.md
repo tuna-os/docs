@@ -67,7 +67,7 @@ Three ways. The [download page](https://tunaos.org/download) shows all three:
 
 **Where do I download the ISOs?**
 
-TunaOS has no prebuilt ISOs. The ISO is built for you from the current image: use Escape Hatch from [tunaos.org/download](https://tunaos.org/download), or [build it in your browser](https://iso.tunaos.org). CI also builds a hybrid medium for the new installer. It is one file that boots as a CD and as a USB stick. CI does not publish it by default. See [Install TunaOS](installer.mdx).
+TunaOS has no prebuilt ISOs, but [Ohio](/download#ohio) has a ready installer image. For other images, the ISO is built for you from the current image: use Escape Hatch from [tunaos.org/download](https://tunaos.org/download), or [build it in your browser](https://iso.tunaos.org). CI also builds a hybrid medium for the new installer. It is one file that boots as a CD and as a USB stick. CI does not publish it by default. See [Install TunaOS](installer.mdx).
 
 **Can I keep Windows?**
 

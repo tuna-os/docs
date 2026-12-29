@@ -77,8 +77,9 @@ you need.
 
 TunaOS has no prebuilt ISOs. An ISO is a complete copy of the installer in a
 single file. Escape Hatch, from [Downloads](/download), or the
-[ISO builder](https://iso.tunaos.org) makes it from the current image. Dakota is
-a Project Bluefin image with [its own ISO download](/dakota).
+[ISO builder](https://iso.tunaos.org) makes it from the current image. Ohio has a
+ready [installer image](/download#ohio) to download. Dakota is a Project Bluefin
+image with [its own ISO download](/dakota).
 
 ## 2. Choose your start path
 
@@ -88,15 +89,16 @@ Use this path to install on a physical machine.
 
 1. Back up your files. The installer can erase the selected disk.
 2. Get Escape Hatch from [Downloads](/download) and choose your image. Its
-   default is the regular image, **Bonito with the Tuna desktop**. It cannot
-   write a USB drive for Ohio, Tromsø or Brussels yet. The links in the table
-   above explain how to get those.
+   default is the regular image, **Bonito with the Tuna desktop**. It also
+   offers Ohio. It cannot write a USB drive for Tromsø or Brussels yet. The
+   links in the table above explain how to get those.
    To check the image, see
    [Verify an ISO](verifying-downloads.md#1-verify-an-iso).
 3. Choose your USB drive. Escape Hatch makes the installer and writes it there.
    Check the destination: this erases that USB drive. If you have an ISO from the
-   [ISO builder](https://iso.tunaos.org), such as the Ohio ISO, or the Dakota
-   ISO, write it with Rufus or another image writer instead.
+   [ISO builder](https://iso.tunaos.org) or the Dakota ISO, or you downloaded the
+   [Ohio installer image](https://iso.tunaos.org/?image=ghcr.io/tuna-os/ohio:stable),
+   write it with Rufus or another image writer instead.
 4. Boot the USB from your firmware's boot menu. Review the
    [Secure Boot guide](secure-boot.md) if it does not boot.
 5. Follow the [installation guide](/download) and
@@ -135,15 +137,16 @@ the two systems' `/var` trees do not stay in sync.
 
 Use this path to try the desktop on a virtual disk, separate from your host OS.
 
-1. For the Tuna desktop, [build the Ohio ISO](/download#ohio) and save it. For a
-   regular image, open the [ISO builder](https://iso.tunaos.org) and choose it
+1. For the Tuna desktop, download the
+   [Ohio installer image](https://iso.tunaos.org/?image=ghcr.io/tuna-os/ohio:stable).
+   For a regular image, open the [ISO builder](https://iso.tunaos.org) and choose it
    there. To check the image, see
    [Verify an ISO](verifying-downloads.md#1-verify-an-iso). To try Dakota, use
    [its ISO](/dakota) instead.
 2. Create a VM in virt-manager or your hypervisor. Set **UEFI firmware**,
    **2 CPU cores**, **8 GB RAM**, and a **50 GB virtual disk**. The minimum
    VM size is 4 GB RAM and 25 GB disk.
-3. Attach the ISO as the VM's boot media, boot it, and install onto the virtual
+3. Attach the ISO or installer image as the VM's boot media, boot it, and install onto the virtual
    disk. Disconnect the ISO after installation and boot from that disk.
 4. Complete initial setup, then take a snapshot before you experiment.
 
