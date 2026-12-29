@@ -10,6 +10,9 @@ const fixture = () => ({schemaVersion: 1, kind: 'build-health', generatedAt: new
   freshnessPolicy: {buildSeconds: 172800, feedSeconds: 3600}, targets: requiredBuildTargets.map(target => ({target: {...target}, required: true, scheduled: true,
     latestAttempt: null, lastVerifiedPublication: null, packageReadiness: {status: 'missing', measuredAt: null, evidence: []}, contractStatus: 'missing', status: 'missing', reasons: ['required-attempt-missing'], measuredAt: null}))});
 assert.equal(validateBuildHealth(fixture(), now).targets.length, pin.requiredCount);
+// The browser smoke test serves the committed fixture. It must cover every required target.
+const committed = JSON.parse(readFileSync(new URL('../fixtures/build-health.json', import.meta.url)));
+assert.equal(validateBuildHealth(committed, Date.parse(committed.generatedAt)).targets.length, pin.requiredCount);
 for (const mutate of [f => f.extra = true, f => f.schemaVersion = 2, f => f.targets.pop(), f => f.targets.push(f.targets[0]),
   f => f.targets[0].target.platform = 'linux/amd64/v3', f => f.targets[0].required = false, f => f.coverageDigest = 'sha256:' + 'b'.repeat(64),
   f => f.generatedAt = '2026-02-31T00:00:00Z', f => f.generatedAt = '2027-01-01T00:00:00Z', f => f.targets[0].status = 'healthy',

@@ -46,6 +46,8 @@ export type Variant = {
   bestFor?: string;
   // One sentence that explains a branch name inside the base (Rawhide, Sid).
   gloss?: string;
+  // Proof state of work that has no published image yet. Name the run.
+  statusNote?: string;
   // Accent colours for the hero gradient + buttons.
   accent: string;
   accent2: string;
@@ -543,6 +545,8 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     baseUrl: 'https://gentoo.org',
     blurb: 'Source-based Gentoo packages compiled on immutable layers.',
     lede: 'Guppy tracks Gentoo Linux stable packages with fast compile updates and portage binhost support.',
+    statusNote:
+      'Pantheon on Guppy: an image build and its build-time desktop checks passed in tuna-os/tunaos run 52568048210. Booting, the greeter (login screen), the running desktop, the live ISO (try-before-install disk) and the installer are unproven. No Pantheon image is published or promoted.',
     accent: '#4e3a65',
     accent2: '#6b5883',
     stats: [

@@ -166,6 +166,7 @@ function VariantDetail({variant, isoNames}: {variant: Variant; isoNames: Set<str
       <p className={styles.detailLede}>{variant.lede}</p>
       {variant.bestFor && <p className={styles.bestFor}>{variant.bestFor}</p>}
       {variant.gloss && <p className={styles.bestFor}>{variant.gloss}</p>}
+      {variant.statusNote && <p className={styles.bestFor}>{variant.statusNote}</p>}
       <p className={styles.desktops}>{desktopList(variant)}</p>
       <StatsRow variant={variant} />
       <FlavorRows variant={variant} isoNames={isoNames} />
@@ -189,6 +190,7 @@ function VariantDetailCompact({variant, isoNames}: {variant: Variant; isoNames: 
       <p className={styles.detailLede}>{variant.blurb}</p>
       {variant.bestFor && <p className={styles.bestFor}>{variant.bestFor}</p>}
       {variant.gloss && <p className={styles.bestFor}>{variant.gloss}</p>}
+      {variant.statusNote && <p className={styles.bestFor}>{variant.statusNote}</p>}
       <p className={styles.desktops}>{desktopList(variant)}</p>
       <StatsRow variant={variant} />
       <FlavorRows variant={variant} isoNames={isoNames} />
