@@ -1,7 +1,7 @@
 {
   "repository": "tuna-os/tunaOS",
-  "revision": "4efe7067591a12caf4edefbf11fe42b86d78f191",
-  "requiredCount": 309,
-  "coverageDigest": "sha256:57e32ab025ae01116a3efcbd1ae0ef62c61a81de415605f14b92e9c60bb88e44",
+  "revision": "f6c7054e5221f237a2fabce2452176cad5f734d1",
+  "requiredCount": 310,
+  "coverageDigest": "sha256:533788b2a45f50b7e2335c679762a11070b8e99f9579fc0ba4137dda0105cf86",
   "pyyamlVersion": "6.0.2"
 }
