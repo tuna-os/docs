@@ -758,7 +758,7 @@ function HowWeCheckBand(): ReactNode {
                 still open.
               </li>
               <li>Several desktop screens come from unmerged installer commits, built in CI for the test.</li>
-              <li>The nightly run is off. The release gate asks for 14 green nights.</li>
+              <li>Scheduled runs test the grid cells and do not publish. The release gate asks for 14 green nights.</li>
             </ul>
             <div className={styles.btnGroup}>
               <Link className={clsx('button', styles.btnPrimary)} to="/docs/validation">
