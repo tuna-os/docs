@@ -56,8 +56,21 @@ desktops are below, from the VM test.
   as on the other tunaOS bases: `/etc` is per deployment and bootc carries
   your changes to the next image. `/home`, `/root`, `/opt`, `/srv` and `/mnt`
   live in `/var`.
-- Apps come from Flatpak (the image adds Flathub), containers (podman,
-  distrobox) and Homebrew (`programs.nix-ld` provides the FHS loader).
+- Apps come from Flatpak (desktop flavors register both `flathub` and
+  `flatpark`; `base` registers only `flathub`), containers (podman, distrobox)
+  and Homebrew (`programs.nix-ld` provides the FHS loader).
+- The first boot with a network installs the default apps of a desktop flavor
+  from `[flatpak_preinstall]` in [`tunaos.toml`](https://github.com/tuna-os/tunaOS/blob/main/tunaos.toml), which the
+  other images read too (`base` installs none). From `flathub`, every desktop
+  flavor gets Firefox (`org.mozilla.firefox`) and the Bazaar app store
+  (`io.github.kolunmi.Bazaar`), and `gnome` also gets Extension Manager
+  (`com.mattjakeman.ExtensionManager`). From `flatpark`, every desktop flavor
+  gets Letters (`org.tunaos.letters`), Tables (`org.tunaos.tables`), and Decks
+  (`org.tunaos.decks`); `gnome`, `kde`, `cosmic`, `niri`, and `tuna` get
+  Compass (`org.tunaos.compass`); and `tuna` declares Agents
+  (`org.tunaos.Agents`), though Icefish ships no host `omp` so Agents has
+  nothing to run there. It takes a few minutes, so the apps can appear after
+  your first login.
 - To change the system, change the flake and build your own image.
 
 ## How it differs from the other TunaOS bases
@@ -68,6 +81,9 @@ not FHS `/usr`, and there is no package manager in the image. The TunaOS
 contract (the brand, `image-info.json`, remora, uupd, Flatpak) is in
 [`modules/icefish-base.nix`](https://github.com/tuna-os/tunaOS/blob/main/icefish/modules/icefish-base.nix), and the pins for remora
 and uupd match tunaOS's.
+
+Icefish does not have `rpak` yet. The runtime
+desktop contract reports `rpak unsupported` on it and does not fail for that.
 
 ## Install
 
