@@ -51,48 +51,72 @@ computer.
 
 <Shot id="app-windows-start" caption="The first page asks what you want to do." />
 
-<h3>1. Choose your desktop</h3>
+<h3>1. Choose the system and the stick</h3>
 
-1. Tap the desktop that you want. The app starts on GNOME.
-2. Leave **System base** as it is.
-3. Tap **Continue**.
+The next page has the title **Write a USB Installer**. It has both lists.
 
-<Shot id="app-windows-choose" caption="Box 1: your desktop. Box 2: leave this. Box 3: Continue." />
+1. Wait until the app has read the list of systems.
+2. Open **Installer image**. Pick the line with your desktop, such as **TunaOS GNOME · based on Fedora 44**. If you are not sure, keep the line that the app picked.
+3. Under **USB stick**, find your stick. Look at its name and its size.
+4. Click your stick.
+5. Click **Continue**.
+
+<Drawing id="i-unplug-test" caption="Not sure which stick is yours? Unplug it and watch the list." />
 
 :::tip[You should see]
-A list of your USB sticks, with the title **Choose your USB stick**.
+The question **Erase this USB stick?**
 :::
 
-<h3>2. Choose your stick</h3>
+:::info[If not]
+No stick in the list? Plug it in again, or use another USB port. Then click **Refresh drives**.
 
-1. Find your stick in the list. Look at its name and its size.
-2. Tap your stick.
-3. Tap **Write to USB stick**.
-4. Read the question. It names the stick. Check the name again.
-5. Tap the red button **Erase and write**.
+The list of systems did not load? Check your internet. Then click **Try again**.
+:::
 
-<Shot id="app-windows-destination" caption="Box 1: your stick. Box 2: the button turns blue when you tap a stick." />
-<Shot id="app-windows-confirm" caption="The last question. Red erases. Blue cancels." />
+<h3>2. Erase and write</h3>
+
+1. Read the warning. It names the stick and the system. Check the name again.
+2. Click **Erase and write**.
+
+<Drawing id="erase-twice" caption="Everything on the stick is erased." />
+
+:::tip[You should see]
+A progress bar.
+:::
 
 :::info[If not]
-No stick in the list? Unplug it, wait, and plug it in again. Use another USB port.
+Wrong stick or wrong system? Click **Back**. Nothing is erased yet.
 :::
 
 <h3>3. Wait</h3>
 
 1. Do not unplug the stick.
 2. Do not close the app.
-3. If Windows asks for permission, tap **Yes**.
+3. If Windows asks for permission, click **Yes**.
 
-<Drawing id="i-wait" caption="Two stages. The app makes the file, then writes the stick." />
-<Shot id="app-windows-building" caption="Stage 1: the app makes the file." />
-<Shot id="app-windows-writing" caption="Stage 2: the app writes the stick and checks it." />
+<Drawing id="i-wait" caption="The app makes or downloads the file, then writes and checks the stick." />
+
+:::tip[You should see]
+The title above the bar changes as the app works. It can say **Downloading the installer image** or **Building the installer image**. Later it says **Writing to the USB stick** and **Checking the USB stick**.
+:::
+
+:::info[If not]
+Did you click **No** when Windows asked? The app says **Permission was not given**. Click **Write another USB stick** and start again.
+:::
 
 <h3>4. Done</h3>
 
-When you see **All done**, close the app and unplug the stick.
+When you see **The USB installer is ready**, close the app and unplug the stick.
 
-<Shot id="app-windows-done" caption="The last page. Your stick is ready." />
+<Drawing id="i-pull-stick" caption="Pull out the stick." />
+
+:::tip[You should see]
+A button called **Write another USB stick**. You only need it for a second stick.
+:::
+
+:::info[If not]
+Another title means the stick is not ready. Read the text under it. Then click **Write another USB stick** to try again.
+:::
 
 </OsPanel>
 <OsPanel os="macos">
@@ -232,10 +256,11 @@ rest, so the next steps of this guide do not apply. See
 
 ## Which base should I take?
 
-The app shows a list called **System base**. It is the system under your
-desktop. You do not need to change it. The app starts on Fedora. Your desktop
-looks the same on every base. On a Mac there is no such list. Each TunaOS system
-in the app has its own base, and Bonito is the one on Fedora.
+The base is the system under your desktop. Your desktop looks the same on every
+base. You do not need to change it. On Windows, the base is at the end of each line
+in the **Installer image** list. On Linux, it is the list called **Based on**.
+On a Mac there is no such list. Each TunaOS system in the app has its own base,
+and Bonito is the one on Fedora.
 
 ## How long will it take?
 
@@ -266,7 +291,7 @@ More in [Something went wrong](./troubleshooting.mdx).
 
 ## Only save a file
 
-The stick page can also save the installer as a file. This does not touch a stick.
+On Linux and Mac, the stick page can also save the installer as a file. This does not touch a stick.
 On Linux, tap **Save the Installer as a File**. On a Mac, click **Save the Installer as a File**. You need this for a [virtual machine](./try-in-a-vm.mdx).
 
 <StepDone id="write-usb" next={{to: '/docs/install-guide/start-from-usb', label: 'Next: Step 3, start from the stick'}} />
