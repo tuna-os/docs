@@ -13,7 +13,7 @@ import styles from './styles.module.css';
 
 // The steps a person sees on the keep-Windows path of /from-windows: the
 // download itself, then the Windows dialogs the site cannot show. The
-// app is Escape Hatch; its "Move this PC" mode installs TunaOS next to
+// app is Escape Hatch; its "Move This Computer" mode installs TunaOS next to
 // Windows, in one file of its own.
 export default function KeepWindowsGetStarted(): ReactNode {
   const [platform, setPlatform] = useState<Platform | null>(null);
@@ -91,7 +91,7 @@ export default function KeepWindowsGetStarted(): ReactNode {
                 administrator rights.
               </li>
               <li>
-                Choose <strong>Move this PC</strong>, choose an image, type a password, and restart
+                Choose <strong>Move This Computer to a New System</strong>, choose an image, type a password, and restart
                 when the app asks.
               </li>
               <li>At each start, choose TunaOS or Windows.</li>
