@@ -247,7 +247,7 @@ const APPS: Row[] = [
   ['app-linux-error', '5-error.png', 'An error page: Could not download TunaOS, with the buttons Try again and Show details. This one comes from a test that cuts the network.'],
   ['app-linux-error-storage', '5-error-storage.png', 'Not enough space: This needs about 26 GB free; you have 14 GB. Buttons Try again and Show details.'],
   ['app-linux-error-mismatch', '5-error-image-mismatch.png', 'This system is being updated: the published installer does not fit this system yet. Buttons Choose a different system, Try again and Show details.'],
-  ['app-windows-start', 'startup.png', 'The first page of Escape Hatch on Windows: What would you like to do, with Move this PC to TunaOS and Write a USB installer.'],
+  ['app-windows-start', 'startup.png', 'The first page of Escape Hatch on Windows: What would you like to do, with Move This Computer to a New System, Write a USB Installer and the button Next.'],
   ['app-windows-choose', '1-choose.png', 'Escape Hatch on Windows, step 1 of 4, Choose your desktop: GNOME, KDE Plasma, COSMIC, Niri and XFCE, a System base list and the button Continue. Box 1 marks GNOME, box 2 the System base list, box 3 Continue.'],
   ['app-windows-destination', '2-destination.png', 'Escape Hatch on Windows, step 2 of 4, Choose your USB stick: SanDisk Ultra 15.4 GB and Kingston DataTraveler 3.0 30.9 GB. Box 1 marks the first stick. Box 2 marks the button Write to USB stick.'],
   ['app-windows-confirm', '2b-erase-confirm.png', 'A question, Erase SanDisk Ultra (15.4 GB)? Everything on it will be deleted. A red button Erase and write and a blue button Cancel. Box 1 marks Erase and write.'],

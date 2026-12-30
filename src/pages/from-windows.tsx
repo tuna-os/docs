@@ -12,53 +12,63 @@ import styles from './from-windows.module.css';
 // keep Windows or replace it? This page holds both answers end to end,
 // so a Windows visitor never has to assemble the path from the download
 // page and the install guide themselves.
-// The keep path is KeepWindowsGetStarted (Escape Hatch and its
-// "Move this PC" mode, one source). The replace path is Escape Hatch and
-// its Move this computer mode: one app, no USB stick. The USB stick route stays
-// at the foot of the replace section as the tested alternative, and the
-// install guide, with pictures, stays its authority.
+// The keep path is KeepWindowsGetStarted (Escape Hatch installs TunaOS next to
+// Windows, one source). The app has no path that erases Windows at once:
+// replacing Windows starts with the same install and adds two later steps.
+// The facts are in windows/docs/status.md of tuna-os/escape-hatch, "Replace
+// Windows". The USB stick route does erase the drive. It stays at the foot of
+// the replace section, and the install guide, with pictures, is its authority.
 function ReplacePath(): ReactNode {
   const steps: Array<{title: string; body: ReactNode}> = [
     {
       title: 'Back up your files',
       body: (
         <>
-          This path erases the whole drive, Windows included. Copy your photos and
-          documents to another drive or the cloud, and open a few copies to check
-          they work.
+          The install keeps Windows and your files. Removing Windows later cannot be
+          undone. Copy your photos and documents to another drive or the cloud, and
+          open a few copies to check they work.
         </>
       ),
     },
     {
-      title: 'Download Escape Hatch and open it',
+      title: 'Install TunaOS next to Windows',
       body: (
         <>
-          <Link to="/docs/install-guide/get-media-writer">Download Escape Hatch</Link>{' '}
-          and open it. The app has no signature yet, so if Windows says it protected
-          your PC, choose More info, then Run anyway. Choose Yes when it asks for
-          administrator rights.
+          Follow the steps in <a href="#get-started">the section above</a>. On the
+          page <strong>Your account and disk</strong>, also select{' '}
+          <strong>Replace Windows when I am sure</strong>. The app then sets aside
+          space on drive C: for TunaOS. Windows still works as before.
         </>
       ),
     },
     {
-      title: 'Choose Move this computer to TunaOS',
+      title: 'Use TunaOS for a while',
       body: (
         <>
-          The first page asks what you want to do. Choose{' '}
-          <strong>Move this computer to TunaOS</strong>. The other choice, Write a
-          USB installer, makes a stick instead. Then choose your desktop and follow
-          the steps in the app. The app replaces the system on this computer.
+          At each start, choose TunaOS or Windows. If you change your mind, uninstall
+          TunaOS in Windows and give the space back.
         </>
       ),
     },
     {
-      title: 'Restart into TunaOS',
+      title: 'Move TunaOS into its own space',
       body: (
         <>
-          When the app finishes, restart the computer. TunaOS starts, and the first
-          start asks for your name, a password and your Wi-Fi. The guide&apos;s{' '}
-          <Link to="/docs/install-guide/first-start">first start page</Link> has a
-          picture of each screen.
+          In Windows, open Escape Hatch and choose <strong>Move Linux…</strong>. The
+          computer restarts and copies TunaOS, with your files in it, into the space
+          set aside. Keep the computer plugged in. Windows stays.
+        </>
+      ),
+    },
+    {
+      title: 'Remove Windows when you are sure',
+      body: (
+        <>
+          In TunaOS, open <strong>Move Fully to Linux</strong> and choose{' '}
+          <strong>Remove Windows…</strong>. The choice appears after TunaOS has
+          started three times from its own space and a day has passed. It first copies
+          the folders that TunaOS shares with Windows, such as Documents. Then it
+          deletes Windows and everything else on drive C:. You cannot undo this step.
         </>
       ),
     },
@@ -68,12 +78,12 @@ function ReplacePath(): ReactNode {
       <div className={clsx('container', page.sectionInner)}>
         <div className={page.sectionHead}>
           <Heading as="h2" className={page.sectionTitle}>
-            Replace Windows: Escape Hatch moves this computer
+            Replace Windows: install next to it first, remove it later
           </Heading>
           <p className={page.sectionSub}>
-            No USB stick and no separate installer. Escape Hatch is one Windows
-            app. In its Move this computer mode, the app replaces Windows on this
-            computer with TunaOS.
+            Escape Hatch does not erase Windows when it installs TunaOS. You use both
+            for a while. When you are sure, you remove Windows, and TunaOS gets the
+            space. You do not need a USB stick.
           </p>
         </div>
         <ol className={styles.steps}>
@@ -95,16 +105,22 @@ function ReplacePath(): ReactNode {
           </Link>
         </div>
         <p className={page.sectionSub}>
-          Stated plainly: Escape Hatch is alpha software, and it is not signed
-          yet. The project has tested the move in virtual machines, not yet on
-          real hardware. If you want the tested route today, use the USB stick
-          path below.
+          The app does not offer to replace Windows on every PC. It refuses when
+          BitLocker (Windows drive encryption) is on for drive C:, when you encrypt the
+          TunaOS disk, and for some systems. You can still install next to Windows, or
+          use a USB stick.
+        </p>
+        <p className={page.sectionSub}>
+          Escape Hatch is alpha software, and it is not signed yet. The project has
+          tested removing Windows in a virtual machine, with one system (Yellowfin with
+          GNOME). It has not tested it on real hardware.
         </p>
         <Heading as="h3" className={styles.stepTitle}>
           The other way to replace: a USB stick
         </Heading>
         <p className={page.sectionSub}>
-          Escape Hatch can also put TunaOS on a USB stick of 32 GB or more. You
+          This way erases the whole drive, Windows and your files included, so back up
+          first. Escape Hatch puts TunaOS on a USB stick of 32 GB or more. You
           start the computer from the stick and look around first. Nothing on the
           drive changes until the final Install button. The install guide covers
           this path end to end with pictures, in 45 to 90 minutes in total. It is
@@ -124,23 +140,21 @@ export default function FromWindows(): ReactNode {
   return (
     <Layout
       title="From Windows to TunaOS"
-      description="Move a Windows PC to TunaOS: keep Windows and install alongside it with Escape Hatch, or replace it with Escape Hatch in its Move this computer mode. Both paths on one page, with the USB stick guide as the tested route.">
+      description="Move a Windows PC to TunaOS with Escape Hatch: install next to Windows, then keep Windows or remove it later. Or replace Windows at once with a USB stick, as the install guide shows.">
       <header className={page.hero}>
         <div className={page.heroInner}>
           <Heading as="h1" className={page.heroTitle}>
             From Windows to TunaOS
           </Heading>
           <p className={page.heroLede}>
-            Start with one question: do you want to keep Windows on this computer, or
-            replace it? Keep it, and a small Windows app installs TunaOS next to it, with
-            no USB stick. Replace it, and Escape Hatch moves this computer to TunaOS in
-            its Move this computer mode, also with no USB stick. Both paths are on this
-            page, and both start the same way: copy your important files somewhere safe
-            first.
+            Escape Hatch, a small Windows app, installs TunaOS next to Windows, with no
+            USB stick. Then you decide: keep both, or remove Windows later, when you are
+            sure. To replace Windows at once, use a USB stick instead. Copy your
+            important files somewhere safe before you start any of them.
           </p>
           <div className={clsx(page.btnRow, page.btnRowLeft)}>
             <a className={clsx('button', page.btnPrimary)} href="#replace">
-              Replace Windows: move this computer
+              Replace Windows: how it works
             </a>
             <a className={clsx('button', page.btnGhost)} href={WINDOWS_INSTALLER_URL}>
               Keep Windows: download the installer
