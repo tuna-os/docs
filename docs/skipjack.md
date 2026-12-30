@@ -50,6 +50,10 @@ The installer test has seven stages. The grid on
 [How we test the install](validation.mdx#current-status) shows the newest
 result for each Skipjack desktop. Each mark links to its run.
 
+`ghcr.io/tuna-os/skipjack:gnome-nvidia-hwe` (x86_64) is **unproven**. This
+image has GNOME, the NVIDIA driver and the HWE kernel. TunaOS builds it again,
+but its own Gate boot (the start-up test of the built image) is **not run**.
+
 ## Install
 
 To install Skipjack on a PC, go to [Download TunaOS](/download). That page

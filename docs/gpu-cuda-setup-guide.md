@@ -16,7 +16,7 @@ AMD and Intel GPUs use open-source drivers. This guide does not cover them.
 | `-nvidia` | You have a supported NVIDIA GPU and want its driver |
 | `-hwe` | Your hardware needs the Hardware Enablement image. It has no NVIDIA driver |
 
-Do not use `-nvidia-hwe`. TunaOS builds `ghcr.io/tuna-os/albacore:gnome-nvidia-hwe` again, as a trial. It is [unproven](./albacore.md#installer-test-status): no boot test of it past `sysroot.mount` is on record. For Yellowfin and Skipjack, old `gnome-nvidia-hwe` tags still exist, but TunaOS does not build them now. They get no updates.
+Do not use `-nvidia-hwe`. TunaOS builds `ghcr.io/tuna-os/albacore:gnome-nvidia-hwe` again, as a trial. It is [unproven](./albacore.md#installer-test-status): no boot test of it past `sysroot.mount` is on record. TunaOS also builds `ghcr.io/tuna-os/yellowfin:gnome-nvidia-hwe` and `ghcr.io/tuna-os/skipjack:gnome-nvidia-hwe` again. Both are unproven: the Gate boot (the start-up test of the built image) of [Yellowfin](./yellowfin.md#installer-test-status) and of [Skipjack](./skipjack.md#installer-test-status) is not run.
 
 All `-nvidia` images are for x86_64 (AMD64). There is no ARM64 image with the NVIDIA driver.
 

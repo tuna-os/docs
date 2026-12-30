@@ -88,7 +88,7 @@
     ],
     "status": "available"
   },
-  "coverageDigest": "sha256:a2d19276b7cf93b5c68ecbe1d379b13cacb5c02764258d5ba90cfa9a942f73c1",
+  "coverageDigest": "sha256:d9a7d38b67430c0e820b8914441a4f9c877dd73206b94f1a2275f72c149b31b9",
   "freshnessPolicy": {
     "buildSeconds": 172800,
     "feedSeconds": 3600
@@ -7245,6 +7245,30 @@
     {
       "contractStatus": "missing",
       "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "gnome-nvidia-hwe",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "skipjack"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
       "latestAttempt": {
         "evidence": [
           {
@@ -10733,6 +10757,30 @@
       "target": {
         "cpuBaseline": "x86-64-v3",
         "flavor": "gnome-nvidia",
+        "hardwareScope": "generic",
+        "platform": "linux/amd64",
+        "variant": "yellowfin"
+      }
+    },
+    {
+      "contractStatus": "missing",
+      "lastVerifiedPublication": null,
+      "latestAttempt": null,
+      "measuredAt": null,
+      "packageReadiness": {
+        "status": "missing",
+        "measuredAt": null,
+        "evidence": []
+      },
+      "reasons": [
+        "required-attempt-missing"
+      ],
+      "required": true,
+      "scheduled": true,
+      "status": "missing",
+      "target": {
+        "cpuBaseline": "x86-64-v3",
+        "flavor": "gnome-nvidia-hwe",
         "hardwareScope": "generic",
         "platform": "linux/amd64",
         "variant": "yellowfin"
