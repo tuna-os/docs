@@ -53,6 +53,10 @@ The installer test has seven stages. The grid on
 [How we test the install](validation.mdx#current-status) shows the newest
 result for each Albacore desktop. Each mark links to its run.
 
+`ghcr.io/tuna-os/albacore:gnome-nvidia-hwe` (x86_64) is **unproven**. This
+image has GNOME, the NVIDIA driver and the HWE kernel. It builds again, but no
+boot test of it past the `sysroot.mount` step is on record.
+
 ## Install
 
 To install Albacore on a PC, go to [Download TunaOS](/download). That page
