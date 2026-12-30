@@ -58,6 +58,28 @@ The installer test has seven stages. The grid on
 [How we test the install](validation.mdx#current-status) shows the newest
 result for each Bonito desktop. Each mark links to its run.
 
+Install media built for four Bonito desktops now use btrfs by default. btrfs is
+the filesystem, the way files are stored on the disk
+([tunaos#4906](https://github.com/tuna-os/tunaos/issues/4906)). This is for amd64,
+the usual Intel and AMD PCs.
+
+A separate test checked this with disk encryption (LUKS). It is not the
+seven-stage installer test. Each run used a development ISO (an install disk
+file) built during the run, not a promoted (released) image.
+
+| Desktop | btrfs on an encrypted disk | Run |
+| --- | --- | --- |
+| GNOME | proven | [51847582671](https://github.com/tuna-os/tunaos/actions/runs/51847582671) |
+| KDE Plasma | proven | [51873508697](https://github.com/tuna-os/tunaos/actions/runs/51873508697) |
+| COSMIC | proven | [51904829051](https://github.com/tuna-os/tunaos/actions/runs/51904829051) |
+| XFCE | proven | [51929141194](https://github.com/tuna-os/tunaos/actions/runs/51929141194) |
+| Niri | unproven | [51946887644](https://github.com/tuna-os/tunaos/actions/runs/51946887644) (failed) |
+
+"Proven" means only this: the installed system has a btrfs root (main
+partition) on an encrypted disk, the passphrase opens it, and the system
+starts. Unlocking with the computer's security chip (TPM) is unproven. btrfs on
+arm64 (ARM computers) is unproven.
+
 ## Install
 
 To install Bonito on a PC, go to [Download TunaOS](/download). That page
