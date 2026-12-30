@@ -65,7 +65,8 @@ have not published it as a file. This page is its public summary.
 
 ## Current status
 
-These are the results on {AS_OF}.
+These are the results on {AS_OF}. That date is for the newest change,
+[`bonito:niri`](#bonito-with-niri). Other cells can show older runs.
 
 <OneExperience />
 
@@ -73,6 +74,38 @@ Each mark links to the newest run for that cell. These facts are in
 `src/data/experience.ts` of the [docs repository](https://github.com/tuna-os/docs).
 They come from the program log, not from a live feed. A newer run can change a
 cell before this page does.
+
+## Bonito with niri
+
+The newest installer run for `bonito:niri` in this record is
+[52116840296](https://github.com/tuna-os/tunaOS/actions/runs/52116840296)
+(2026-12-27). It ran on tunaOS `main`. The grid marks the cell as partial
+because of the limits below.
+
+The run installed offline with Secure Boot off. It used a virtual machine on a
+GitHub-hosted runner, with a virtual GPU (`virgl` over `vgem`).
+The tested `amd64` image is `sha256:1af2914a8bdf`.
+
+| Claim | Status | What the run showed |
+|---|---|---|
+| The seven stages on USB and CD | proven, on the tested image only | All seven pass on both. |
+| Disk unlock | proven, on the tested image only | The TPM (security chip) unlocks the disk. The recovery key opens it too. |
+| SELinux in the installed system | proven, on the tested image only | `Enforcing`. |
+| The same result on the promoted image | unproven | The promoted `amd64` image is `sha256:b5e7c8b0ba6f`. The record says `digest-mismatch`: it is not the tested image. |
+| A person checked the pictures | unproven | An agent opened all 60 screenshots. No person has. |
+| A screenshot of every installer page | unproven | The screenshots cover 9 distinct pages. [tunaOS#5879](https://github.com/tuna-os/tunaOS/issues/5879) counts 18. There is no picture of a done or reboot page. |
+| The filesystem that the Confirm page names | unproven | The page says `xfs`. The installed system uses `btrfs`. The cause is not known. |
+| Secure Boot on | not run | |
+| Accessibility test (`a11y`) | not run | |
+| Online install | not run | |
+| CD install on a computer with no TPM | not run | |
+| Real hardware | not run | |
+
+The sources are the `bonito:niri` row of
+[What we can prove](https://github.com/tuna-os/tunaOS/blob/main/docs/WHAT-WE-CAN-PROVE.md)
+and
+[matrix-provenance.json](https://github.com/tuna-os/tunaOS/blob/main/docs/matrix-provenance.json),
+which records the image digests.
 
 ## Installer test with Secure Boot on
 
@@ -110,10 +143,12 @@ and
   `main` and the fishermand pin from
   [tunaOS#5135](https://github.com/tuna-os/tunaOS/pull/5135). That pull
   request is still open.
-- **Unmerged installer screens.** The KDE, COSMIC, XFCE and niri runs use
-  screens from commits that [tuna-os/installer](https://github.com/tuna-os/installer)
-  has not merged. CI built them for the test. The screens that `main` pins can
-  differ. With the niri screens that `main` pins, stage 4 fails.
+- **Unmerged installer screens.** The KDE, COSMIC, XFCE and niri runs of
+  2026-12-11 use screens from commits that
+  [tuna-os/installer](https://github.com/tuna-os/installer) had not merged. CI
+  built them for the test. The screens that `main` pins can differ. In those
+  records, stage 4 fails with the niri screens that `main` pinned. The newer
+  [`bonito:niri` run](#bonito-with-niri) passes stage 4 on `main`.
 - **Known gaps.** The install progress bar does not move during the copy
   ([tunaOS#5167](https://github.com/tuna-os/tunaOS/issues/5167)). No run
   has shown the fix on a medium.

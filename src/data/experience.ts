@@ -10,7 +10,7 @@
 // retire-path.md. Update this file when a newer run changes a cell, and move
 // AS_OF with it. Do not write a state here that no run backs.
 
-export const AS_OF = '2026-12-11';
+export const AS_OF = '2026-12-27';
 
 export const RUN_URL = 'https://github.com/tuna-os/tunaOS/actions/runs/';
 
@@ -71,9 +71,9 @@ export const ROWS: Row[] = [
       cosmic: {state: 'proven', runs: ['48408523138']},
       xfce: {state: 'proven', runs: ['48408523138']},
       niri: {
-        state: 'failing',
-        runs: ['48408523138'],
-        note: 'Stages 1, 2, 3, 5, 6 and 7 pass on USB and CD. Stage 4 (Recovery key) fails on USB and CD.',
+        state: 'partial',
+        runs: ['52116840296'],
+        note: 'All 7 stages pass on USB and CD. The tested image is not the promoted one. No person has opened the screenshots. Not every installer page has a screenshot. The Confirm page says xfs, but the installed disk is btrfs.',
       },
       pantheon: NONE,
     },
