@@ -11,12 +11,20 @@ export function baseShipsV2(id) {
   return coverage.targets.some(({target}) =>
     target.variant === id && target.flavor === 'base' && target.platform === 'linux/amd64/v2');
 }
+// Targets the contract declares for a build that the site must not offer yet.
+// The key is `<repository name>:<tag>`. Build health still counts them.
+export const HELD_TARGETS = new Map([
+  ['guppy:pantheon', 'Declared upstream with promotion held, and no image is published (tuna-os/tunaos#6460).'],
+]);
+const offeredTargets = coverage.targets.filter(
+  ({publication}) => !HELD_TARGETS.has(`${publication.repository.split('/').at(-1)}:${publication.tag}`),
+);
 // The published image tags of one variant in the same reviewed contract.
 // variants.ts keeps display names and notes; this decides which image rows
 // the site may claim, so a new upstream flavor cannot be missed silently.
 export function publishedFlavorTags(id) {
   return [...new Set(
-    coverage.targets
+    offeredTargets
       .filter(row => row.target.variant === id)
       .map(row => row.publication.tag),
   )].sort();
@@ -58,7 +66,7 @@ export const PAGE_IMAGE_ALLOWLIST = new Map([
   ['yellowfin:latest', 'Generic example in the public library guide; the contract lists only desktop tags. Not checked against the registry.'],
 ]);
 const publishedImages = new Set(
-  coverage.targets.map(row => `${row.publication.repository}:${row.publication.tag}`),
+  offeredTargets.map(row => `${row.publication.repository}:${row.publication.tag}`),
 );
 // The `<repository>:<tag>` of each ghcr.io/tuna-os image in a text that the
 // contract does not publish. Placeholders such as <variant>:<tag> do not match.
