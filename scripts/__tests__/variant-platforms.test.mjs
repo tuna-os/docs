@@ -11,6 +11,7 @@ import {
   PAGE_IMAGE_ALLOWLIST,
   unpublishedImages,
   architectureSummary,
+  HELD_TARGETS,
 } from '../../src/data/variant-platforms.mjs';
 import {syncedTrees} from '../synced-trees.mjs';
 
@@ -55,6 +56,22 @@ for (const tag of ['gnome', 'xfce', 'tuna', 'kde-nvidia', 'xfce-nvidia']) {
   );
 }
 assert.deepEqual(publishedFlavorTags('redfin'), [], 'local-only variant has no published flavor tags');
+
+// A held target is declared upstream, but the site must not offer it.
+for (const key of HELD_TARGETS.keys()) {
+  const [name, tag] = key.split(':');
+  const image = `ghcr.io/tuna-os/${key}`;
+  assert.ok(
+    coverage.targets.some(row => `${row.publication.repository}:${row.publication.tag}` === image),
+    `${key} is held but the pinned contract no longer lists it; remove the held entry`,
+  );
+  assert.ok(
+    !VARIANTS.some(variant => variant.flavors.some(flavor => flavor.image === image)),
+    `${key} is held, so it must have no VARIANTS flavor row`,
+  );
+  assert.ok(!publishedFlavorTags(name).includes(tag), `${key} is held, so its tag is not published`);
+}
+assert.deepEqual(unpublishedImages('ghcr.io/tuna-os/guppy:pantheon'), ['guppy:pantheon']);
 
 for (const variant of VARIANTS) {
   const published = publishedFlavorTags(variant.id);
