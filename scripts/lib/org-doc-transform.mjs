@@ -749,6 +749,7 @@ export {
   readmeIndex,
   sanitizeHtml,
   fixRelativeLinks,
+  maskCode,
   onProse,
   frontmatter,
   subFrontmatter,
