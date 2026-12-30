@@ -56,10 +56,12 @@ computer.
 The next page has the title **Write a USB Installer**. It has both lists.
 
 1. Wait until the app has read the list of systems.
-2. Open **Installer image**. Pick the line with your desktop, such as **TunaOS GNOME · based on Fedora 44**. If you are not sure, keep the line that the app picked.
+2. Open **Installer image**. Pick the line with your desktop, such as **TunaOS GNOME · based on AlmaLinux Kitten 10**. If you are not sure, keep the line that the app picked.
 3. Under **USB stick**, find your stick. Look at its name and its size.
 4. Click your stick.
 5. Click **Continue**.
+
+<Shot id="app-windows-choose" caption="Box 1: the system. Box 2: your stick. Box 3: Continue." />
 
 <Drawing id="i-unplug-test" caption="Not sure which stick is yours? Unplug it and click Refresh drives." />
 
@@ -81,7 +83,7 @@ The list of systems did not load? Check your internet. Then click **Try again**.
 1. Read the warning. It names the stick and the system. Check the name again.
 2. Click **Erase and write**.
 
-<Drawing id="erase-twice" caption="Everything on the stick is erased." />
+<Shot id="app-windows-confirm" caption="The last question. Everything on the stick is erased." />
 
 :::tip[You should see]
 A progress bar.
@@ -98,6 +100,8 @@ Wrong stick or wrong system? Click **Back**. Nothing is erased yet.
 3. If Windows asks for permission, click **Yes**.
 
 <Drawing id="i-wait" caption="The app makes or downloads the file, then writes and checks the stick." />
+<Shot id="app-windows-building" caption="First the app makes the file." />
+<Shot id="app-windows-writing" caption="Then it writes the stick." />
 
 :::tip[You should see]
 The title above the bar changes as the app works. It can say **Downloading the installer image** or **Building the installer image**. Later it says **Writing to the USB stick** and **Checking the USB stick**.
@@ -111,7 +115,7 @@ Did you click **No** when Windows asked? The app says **Permission was not given
 
 When you see **The USB installer is ready**, close the app and unplug the stick.
 
-<Drawing id="i-pull-stick" caption="Pull out the stick." />
+<Shot id="app-windows-done" caption="The last page. Your stick is ready." />
 
 :::tip[You should see]
 A button called **Write another USB stick**. You only need it for a second stick.
@@ -250,7 +254,7 @@ Yes. Escape Hatch can also write the installers of a few other projects, such
 as Vanilla OS and Ubuntu Core Desktop. TunaOS does not make these systems.
 
 - **Linux:** On the desktop page, tap **Other Image-Based Systems**.
-- **Windows:** The systems are at the end of the **Installer image** list.
+- **Windows:** The TunaOS build of the app does not offer these systems yet.
 - **macOS:** At the end of the list, click **Other Image-Based Systems**.
 
 The app gets the file from the project. It compares the file with the checksum
