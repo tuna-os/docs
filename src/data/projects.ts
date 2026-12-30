@@ -769,7 +769,7 @@ export const PROJECTS: Project[] = [
     name: 'Escape Hatch',
     status: 'alpha',
     category: 'install',
-    tagline: 'Move this computer to TunaOS, or write a USB installer.',
+    tagline: 'Move this computer to a new system, or write a USB installer.',
     lede:
       'Escape Hatch (formerly Media Writer) is the front door of TunaOS. On Windows, macOS or Linux it downloads TunaOS and writes it to a USB stick. On the right kind of Linux computer it can also move that computer to TunaOS directly.',
     accent: '#0f4c81',
