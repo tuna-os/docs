@@ -255,12 +255,14 @@ const APPS: Row[] = [
   ['app-windows-writing', '3-progress-writing.png', 'Step 3 of 4 on Windows: the word Writing, a bar at 38 percent, and the text Do not unplug the USB stick.'],
   ['app-windows-done', '4-done.png', 'Step 4 of 4 on Windows: a green tick, All done, and Your USB stick is ready. Restart your computer and boot from it.'],
   ['app-windows-error', '4-error.png', 'An error on Windows: There is not enough free space on this computer, 25 GB needed, 3 GB available. Buttons Show details, Close and Try again.'],
-  ['app-macos-choose', '01-choose.png', 'Escape Hatch on macOS, step 1, Choose your TunaOS: GNOME, KDE Plasma and Niri, a Base system list, and the button Continue. Box 1 marks GNOME, box 2 the Base system list, box 3 Continue.'],
-  ['app-macos-destination', '02-destination.png', 'Escape Hatch on macOS, step 2, Choose a USB stick: SanDisk Ultra 32.01 GB and Kingston DataTraveler 15.94 GB. The line above the list says GNOME, AlmaLinux Kitten 10, Intel or AMD PC. Box 1 marks the stick. Box 2 marks Write to USB stick.'],
-  ['app-macos-confirm', '03-erase-confirmation.png', 'A question, Erase SanDisk Ultra (32.01 GB)? Everything on it will be deleted. Buttons Erase and Write, and Cancel. Box 1 marks Erase and Write.'],
-  ['app-macos-building', '04-progress.png', 'Step 3 on macOS, Creating your USB stick: the word Building, a bar at 45 percent, and the text Keep the USB stick plugged in and your Mac awake.'],
-  ['app-macos-writing', '05-progress-writing.png', 'Step 3 on macOS: the word Writing, a bar at 88 percent, 2.68 GB of 3.22 GB.'],
-  ['app-macos-done', '06-done.png', 'Step 4 on macOS: a green tick and Your USB stick is ready. Restart your computer and boot from it.'],
+  ['app-macos-choose', 'writer-1-choose.png', 'Escape Hatch on macOS, Try a new desktop: a list of systems by project. Bazzite is first, then Universal Blue with Aurora and Bluefin Classic, then TunaOS with Bonito. Box 1 marks Bonito.'],
+  ['app-macos-system', 'writer-2-system.png', 'The page of Bonito on macOS: the fish logo, a Version list set to GNOME, Desktop GNOME, Based on Fedora 44, and the button Continue. Box 1 marks the Version list. Box 2 marks Continue.'],
+  ['app-macos-destination', 'writer-3-destination.png', 'Choose a USB Stick on macOS: SanDisk Ultra 32.01 GB and Kingston DataTraveler 15.94 GB, and a row to save the installer as a file. Box 1 marks the first stick.'],
+  ['app-macos-confirm', 'writer-4-erase.png', 'A question on macOS, Erase SanDisk Ultra (32.01 GB)? Everything on it will be deleted. Buttons Cancel and Erase. Box 1 marks Erase.'],
+  ['app-macos-downloading', 'writer-5-downloading.png', 'Downloading Bonito GNOME on macOS: a bar at 17 percent, 1.1 GB of 2.6 GB, with the stages Download, Build, Write and Check below.'],
+  ['app-macos-building', 'writer-6-building.png', 'Making the installer on macOS: a bar at 52 percent, with the stages Download, Build, Write and Check below.'],
+  ['app-macos-writing', 'writer-7-writing.png', 'Writing to the USB stick on macOS: a bar at 84 percent, with the stages Download, Build, Write and Check below.'],
+  ['app-macos-done', 'writer-8-done.png', 'The last page on macOS: a green tick, Your USB stick is ready, two links to guides and the button Make Another.'],
 ];
 
 const RUNS: Record<string, string> = {
