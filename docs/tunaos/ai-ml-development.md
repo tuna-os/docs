@@ -7,18 +7,20 @@ TunaOS `-nvidia` variants ship NVIDIA drivers and CUDA pre-installed, making the
 
 ## Choosing the Right Variant
 
-For AI/ML work, use the `-nvidia` or `-nvidia-hwe` variants:
+For AI/ML work, use the `-nvidia` variants:
 
 ```bash
 # GNOME with NVIDIA + CUDA (stable kernel)
 ghcr.io/tuna-os/yellowfin:gnome-nvidia
 
-# GNOME with NVIDIA + CUDA (hardware enablement kernel)
-ghcr.io/tuna-os/yellowfin:gnome-nvidia-hwe
-
 # KDE Plasma with NVIDIA + CUDA
 ghcr.io/tuna-os/albacore:kde-nvidia
 ```
+
+Do not use `-nvidia-hwe`. `albacore:gnome-nvidia-hwe` is built again, as a
+trial. It is [unproven](../albacore.md#installer-test-status). Old Yellowfin and
+Skipjack `gnome-nvidia-hwe` tags still exist. TunaOS does not build them now,
+and they get no updates.
 
 Switch to an `-nvidia` variant:
 
