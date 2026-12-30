@@ -326,7 +326,7 @@ function WindowsCard({platform}: {platform: Platform | null}): ReactNode {
               administrator rights.
             </li>
             <li>
-              Choose <strong>Move this PC</strong>, choose an image, type a password, and restart
+              Choose <strong>Install Linux beside Windows</strong>, choose an image, type a password, and restart
               when the app asks.
             </li>
           </ol>
