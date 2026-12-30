@@ -243,6 +243,56 @@ jobs:
         run: |
           echo "=== Checking internal .md links ==="
           ERRORS=0
+          # Prints a page without its code, where a sample link is only text:
+          # fenced blocks, then inline spans. A span can wrap over lines, but
+          # not into another paragraph, list item, heading or table row.
+          strip_code() {
+            awk '
+              function flush(   rest, out, run, tail, n, found) {
+                rest = para; para = ""; out = ""
+                while (match(rest, /\\.|`+/)) {
+                  run = substr(rest, RSTART, RLENGTH)
+                  out = out substr(rest, 1, RSTART - 1)
+                  rest = substr(rest, RSTART + RLENGTH)
+                  if (substr(run, 1, 1) == "\\") { out = out run; continue }
+                  # The span ends at the next run of the same length.
+                  tail = rest; n = 0; found = 0
+                  while (!found && match(tail, /`+/)) {
+                    found = RLENGTH == length(run)
+                    n += RSTART + RLENGTH - 1
+                    tail = substr(tail, RSTART + RLENGTH)
+                  }
+                  if (found) rest = substr(rest, n + 1)
+                  else out = out run
+                }
+                if (out rest != "") print out rest
+              }
+              {
+                line = $0
+                sub(/^[ \t>]*(([-*+]|[0-9]+[.)])[ \t]+)?/, "", line)
+              }
+              fence != "" {
+                # Closes on the same character, at least as long.
+                sub(/[ \t\r]+$/, "", line)
+                if (index(line, fence) == 1) {
+                  gsub(substr(fence, 1, 1), "", line)
+                  if (line == "") fence = ""
+                }
+                next
+              }
+              match(line, /^(```+|~~~+)/) {
+                run = substr(line, 1, RLENGTH)
+                # A backtick after a backtick run makes it an inline span.
+                if (run ~ /^~/ || index(substr(line, RLENGTH + 1), "`") == 0) {
+                  flush(); fence = run; next
+                }
+              }
+              /^[ \t\r]*$/ { flush(); next }
+              /^[ \t>]*([-*+][ \t]|[0-9]+[.)][ \t]|#|\|)/ { flush() }
+              { para = para $0 "\n" }
+              END { flush() }
+            ' "$1"
+          }
           for f in $(find docs -name '*.md' -type f); do
             while IFS= read -r link; do
               target=$(echo "$link" | sed -n 's/.*\[.*\](\([^)]*\.md\(#[^)]*\)*\)).*/\1/p')
@@ -253,7 +303,7 @@ jobs:
                 echo "  BROKEN: $f -> $target"
                 ERRORS=$((ERRORS + 1))
               fi
-            done < <(grep -oP '\[.*?\]\([^)]+\.md(#[^)]*)?\)' "$f" 2>/dev/null || true)
+            done < <(strip_code "$f" | grep -oP '\[.*?\]\([^)]+\.md(#[^)]*)?\)' || true)
           done
           # Fails, rather than reporting. This block used to print the
           # count and exit 0, so a broken link merged with a green check and

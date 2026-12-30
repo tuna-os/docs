@@ -6,6 +6,7 @@ import {readdirSync, readFileSync} from 'node:fs';
 import {dirname, join, relative} from 'node:path';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
+import {maskCode} from '../lib/org-doc-transform.mjs';
 import {syncedTrees} from '../synced-trees.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -158,13 +159,34 @@ test('no page or site data says that TunaOS publishes an ISO', () => {
   assert.deepEqual(found, []);
 });
 
+// A sample inside a code block or span is text, not a link.
+const relativeHrefs = (text) =>
+  [...maskCode(text).masked.matchAll(/<a\b[^>]*?\bhref="(?![a-z][a-z0-9+.-]*:|\/|#)([^"]+)"/gi)]
+    .map((match) => match[1]);
+
+test('a relative href counts outside code only', () => {
+  const page = [
+    '| Markup | `<a href="span.md">` |',
+    '',
+    '- item',
+    '',
+    '  ```html',
+    '  <a href="fence.md">x</a>',
+    '  ```',
+    '',
+    '~~~',
+    '<a href="tilde.md">x</a>',
+    '~~~',
+    '',
+    '<a href="real.md">x</a>',
+  ].join('\n');
+  assert.deepEqual(relativeHrefs(page), ['real.md']);
+});
+
 // Docusaurus checks Markdown links, but not a raw HTML href. A relative one
 // resolves against the page URL and is a 404.
 test('no doc page has a relative href in raw HTML', () => {
-  const found = docs.flatMap((path) =>
-    [...read(path).matchAll(/<a\b[^>]*?\bhref="(?![a-z][a-z0-9+.-]*:|\/|#)([^"]+)"/gi)]
-      .map((match) => `${path}: ${match[1]}`));
-  assert.deepEqual(found, []);
+  assert.deepEqual(findIn(docs, relativeHrefs), []);
 });
 
 test('each required -nvidia-hwe cell is named on its variant page and the GPU guide', () => {
