@@ -166,3 +166,14 @@ test('no doc page has a relative href in raw HTML', () => {
       .map((match) => `${path}: ${match[1]}`));
   assert.deepEqual(found, []);
 });
+
+test('each required -nvidia-hwe cell is named on its variant page and the GPU guide', () => {
+  const {targets} = JSON.parse(read('src/data/build-health-required.json'));
+  const guide = read('docs/gpu-cuda-setup-guide.md');
+  for (const {publication, target} of targets) {
+    if (!target.flavor.endsWith('-nvidia-hwe')) continue;
+    const image = `${publication.repository}:${publication.tag}`;
+    assert.ok(read(`docs/${target.variant}.md`).includes(image), image);
+    assert.ok(guide.includes(image), `GPU guide: ${image}`);
+  }
+});
