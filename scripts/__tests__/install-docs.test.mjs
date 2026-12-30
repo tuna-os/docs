@@ -199,3 +199,19 @@ test('each required -nvidia-hwe cell is named on its variant page and the GPU gu
     assert.ok(guide.includes(image), `GPU guide: ${image}`);
   }
 });
+
+// tunaOS#6522: all three EL10 cells build again, and albacore passed its Gate
+// boot (tunaOS build-albacore.yml run 52773504100).
+test('no page repeats the old -nvidia-hwe claims', () => {
+  for (const page of [
+    'docs/albacore.md',
+    'docs/yellowfin.md',
+    'docs/skipjack.md',
+    'docs/gpu-cuda-setup-guide.md',
+    'docs/tunaos/ai-ml-development.md',
+  ]) {
+    const text = read(page).replace(/\s+/g, ' ');
+    assert.doesNotMatch(text, /does not build (them|these)/, page);
+    assert.doesNotMatch(text, /no boot test of it past/, page);
+  }
+});

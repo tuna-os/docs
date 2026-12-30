@@ -17,10 +17,13 @@ ghcr.io/tuna-os/yellowfin:gnome-nvidia
 ghcr.io/tuna-os/albacore:kde-nvidia
 ```
 
-Do not use `-nvidia-hwe`. `albacore:gnome-nvidia-hwe` is built again, as a
-trial. It is [unproven](../albacore.md#installer-test-status). Old Yellowfin and
-Skipjack `gnome-nvidia-hwe` tags still exist. TunaOS does not build them now,
-and they get no updates.
+Do not use `-nvidia-hwe`. TunaOS builds `albacore:gnome-nvidia-hwe` again, as a
+trial. It is [unproven](../albacore.md#installer-test-status): its Gate boot
+(the start-up test of the built image) passed in a VM, but no test on NVIDIA
+hardware and no installer run is on record. TunaOS also builds
+`yellowfin:gnome-nvidia-hwe` and `skipjack:gnome-nvidia-hwe` again. Both are
+unproven: the Gate boot of [Yellowfin](../yellowfin.md#installer-test-status)
+and of [Skipjack](../skipjack.md#installer-test-status) is not run.
 
 Switch to an `-nvidia` variant:
 
