@@ -35,7 +35,8 @@ The app checks these again before it starts. You can continue either way.
 The first page also offers **Move this computer to TunaOS**. That choice
 replaces the system on the computer you run it on. This guide makes a USB
 stick instead. Choose **Write a USB installer**. Choose Move only if you
-want to replace the system on this computer.
+want to replace the system on this computer. On a Mac, the first choice is called
+**Move This Computer to a New System**.
 :::
 
 *How much space?* The app needs free space on this computer to download TunaOS and make the file. For GNOME that is about 40 GB. The app checks before it starts and tells you what it needs.
@@ -101,31 +102,31 @@ When you see **All done**, close the app and unplug the stick.
 
 1. Plug in the USB stick.
 2. Open **Escape Hatch**.
-3. The first page asks what you want to do. Click **Write a USB installer**.
+3. The first page asks what you want to do. Click **Write a USB Installer**.
 
 <h3>1. Choose your desktop</h3>
 
-1. Click the desktop that you want. The app starts on GNOME.
-2. Leave **Base system** as it is.
-3. Click **Continue**.
+1. The list shows systems from many projects. Scroll down to **TunaOS**.
+2. Click **Bonito**. It is the TunaOS system on Fedora.
+3. On the next page, open **Version** and pick your desktop. The app starts on GNOME.
+4. Click **Continue**. The app checks who signed the system. This takes a moment.
 
-<Shot id="app-macos-choose" caption="Box 1: your desktop. Box 2: leave this. Box 3: Continue." />
+<Shot id="app-macos-choose" caption="Box 1: Bonito, under TunaOS." />
+<Shot id="app-macos-system" caption="Box 1: your desktop. Box 2: Continue." />
 
 :::tip[You should see]
-A list of your USB sticks, with the title **Choose a USB stick**.
+A list of your USB sticks, with the title **Choose a USB Stick**.
 :::
 
 <h3>2. Choose your stick</h3>
 
-1. Check the line above the list. It must say **Intel or AMD PC**.
-2. Find your stick in the list. Look at its name and its size.
-3. Click your stick.
-4. Click **Write to USB stick**.
-5. Read the question. Check the name of the stick.
-6. Click **Erase and Write**.
+1. Find your stick under **USB Sticks**. Look at its name and its size.
+2. Click your stick.
+3. Read the question. Check the name of the stick.
+4. Click **Erase**.
 
-<Shot id="app-macos-destination" caption="Box 1: your stick. Box 2: Write to USB stick." />
-<Shot id="app-macos-confirm" caption="The last question before the erase." />
+<Shot id="app-macos-destination" caption="Box 1: your stick. The row at the bottom saves a file and does not touch a stick." />
+<Shot id="app-macos-confirm" caption="The last question before the erase. Box 1: Erase." />
 
 :::info[If not]
 No stick in the list? Unplug it, wait, and plug it in again. A new Mac may need an adapter.
@@ -136,16 +137,18 @@ No stick in the list? Unplug it, wait, and plug it in again. A new Mac may need 
 1. Keep the stick in.
 2. Keep the Mac awake.
 3. When your Mac asks for your password, type it. This is normal.
+4. The page shows four stages: Download, Build, Write and Check. The dot marks the one it is on.
 
-<Drawing id="i-wait" caption="Two stages. The app makes the file, then writes the stick." />
-<Shot id="app-macos-building" caption="Stage 1: the app makes the file." />
-<Shot id="app-macos-writing" caption="Stage 2: the app writes the stick." />
+<Drawing id="i-wait" caption="The app downloads, makes the file, then writes the stick." />
+<Shot id="app-macos-downloading" caption="First the app downloads the system." />
+<Shot id="app-macos-building" caption="Then it makes the installer." />
+<Shot id="app-macos-writing" caption="Then it writes the stick." />
 
 <h3>4. Done</h3>
 
-When you see **Your USB stick is ready**, click **Quit** and unplug the stick.
+When you see **Your USB stick is ready**, close the app and unplug the stick.
 
-<Shot id="app-macos-done" caption="The last page." />
+<Shot id="app-macos-done" caption="The last page. It also offers to make another stick." />
 
 </OsPanel>
 <OsPanel os="linux">
@@ -221,7 +224,7 @@ as Vanilla OS and Ubuntu Core Desktop. TunaOS does not make these systems.
 
 - **Linux:** On the desktop page, tap **Other Image-Based Systems**.
 - **Windows:** The systems are at the end of the **Installer image** list.
-- **macOS:** Open the **Other image-based systems** menu.
+- **macOS:** At the end of the list, click **Other Image-Based Systems**.
 
 The app gets the file from the project. It compares the file with the checksum
 of the project. Then it writes the stick. The installer of that project does the
@@ -232,7 +235,8 @@ rest, so the next steps of this guide do not apply. See
 
 The app shows a list called **System base**. It is the system under your
 desktop. You do not need to change it. The app starts on Fedora. Your desktop
-looks the same on every base.
+looks the same on every base. On a Mac there is no such list. Each TunaOS system
+in the app has its own base, and Bonito is the one on Fedora.
 
 ## How long will it take?
 
@@ -264,6 +268,6 @@ More in [Something went wrong](./troubleshooting.mdx).
 ## Only save a file
 
 The stick page can also save the installer as a file. This does not touch a stick.
-On Linux, tap **Save the Installer as a File**. On a Mac, click **Save as ISO File**. You need this for a [virtual machine](./try-in-a-vm.mdx).
+On Linux, tap **Save the Installer as a File**. On a Mac, click **Save the Installer as a File**. You need this for a [virtual machine](./try-in-a-vm.mdx).
 
 <StepDone id="write-usb" next={{to: '/docs/install-guide/start-from-usb', label: 'Next: Step 3, start from the stick'}} />
