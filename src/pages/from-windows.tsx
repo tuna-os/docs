@@ -13,7 +13,7 @@ import styles from './from-windows.module.css';
 // so a Windows visitor never has to assemble the path from the download
 // page and the install guide themselves.
 // The keep path is KeepWindowsGetStarted (Escape Hatch and its
-// "Move this PC" mode, one source). The replace path is Escape Hatch and
+// "Move This Computer" mode, one source). The replace path is Escape Hatch and
 // its Move this computer mode: one app, no USB stick. The USB stick route stays
 // at the foot of the replace section as the tested alternative, and the
 // install guide, with pictures, stays its authority.
@@ -41,12 +41,12 @@ function ReplacePath(): ReactNode {
       ),
     },
     {
-      title: 'Choose Move this computer to TunaOS',
+      title: 'Choose Move This Computer to a New System',
       body: (
         <>
           The first page asks what you want to do. Choose{' '}
-          <strong>Move this computer to TunaOS</strong>. The other choice, Write a
-          USB installer, makes a stick instead. Then choose your desktop and follow
+          <strong>Move This Computer to a New System</strong>. The other choice, Write a
+          USB Installer, makes a stick instead. Then choose your desktop and follow
           the steps in the app. The app replaces the system on this computer.
         </>
       ),
