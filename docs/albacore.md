@@ -54,8 +54,9 @@ The installer test has seven stages. The grid on
 result for each Albacore desktop. Each mark links to its run.
 
 `ghcr.io/tuna-os/albacore:gnome-nvidia-hwe` (x86_64) is **unproven**. This
-image has GNOME, the NVIDIA driver and the HWE kernel. It builds again, but no
-boot test of it past the `sysroot.mount` step is on record.
+image has GNOME, the NVIDIA driver and the HWE kernel. TunaOS builds it again,
+as a trial. Its Gate boot (the start-up test of the built image) passed in a VM.
+No test on NVIDIA hardware and no installer run is on record.
 
 ## Install
 
