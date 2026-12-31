@@ -12,8 +12,8 @@ See [VERSIONING.md](https://github.com/tuna-os/tunaOS/blob/main/docs/VERSIONING.
 
 | Variant | Base OS | Status |
 |---|---|---|
-| Yellowfin | AlmaLinux Kitten 10 | ✅ Mature |
-| Albacore | AlmaLinux 10 | ✅ Mature |
+| Yellowfin | AlmaLinux Kitten 10 | ⚠️ Beta |
+| Albacore | AlmaLinux 10 | ⚠️ Beta |
 | Skipjack | CentOS Stream 10 | ⚠️ Beta |
 | Bonito | Fedora 44 | ⚠️ Beta |
 | Bonito Rawhide | Fedora Rawhide | ⚠️ Beta |

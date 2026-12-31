@@ -108,19 +108,19 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
   {
     id: 'albacore',
     bestFor:
-      'Best for: the computer you depend on every day, and people who want a system that changes slowly. Not for: people who want the newest apps and kernels first.',
+      'Best for: people who want a system that changes slowly. Not for: people who want the newest apps and kernels first, or who need a finished release. It is a beta.',
     editions: ['nvidia', 'hwe'],
     emoji: '🐟',
     name: 'Albacore',
     base: 'AlmaLinux 10',
     baseUrl: 'https://almalinux.org',
-    blurb: '10-year support cycle. The one to install on the machine you depend on.',
+    blurb: 'AlmaLinux 10, with a 10-year support cycle.',
     lede:
-      'Albacore is TunaOS on AlmaLinux 10, with a full decade of support behind it. The variant you install on the machine you depend on every day.',
+      'Albacore is TunaOS on AlmaLinux 10, a base with a full decade of support. The TunaOS image is in beta.',
     accent: '#0b6e4f',
     accent2: '#0ea5e9',
     stats: [
-      {label: 'Status', value: 'Stable'},
+      {label: 'Status', value: 'Beta'},
       {label: 'Support', value: '10 years'},
       {label: 'Cadence', value: 'Enterprise-stable'},
       {label: 'Arch', value: 'x86_64 · aarch64'},
@@ -158,7 +158,7 @@ const VARIANT_METADATA: Omit<Variant, 'platforms'>[] = [
     accent: '#d97706',
     accent2: '#f59e0b',
     stats: [
-      {label: 'Status', value: 'Stable'},
+      {label: 'Status', value: 'Beta'},
       {label: 'Base', value: 'Kitten 10'},
       {label: 'Cadence', value: 'Fresh + stable'},
       {label: 'Microarch', value: 'x86_64_v2 builds'},
