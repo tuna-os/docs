@@ -237,6 +237,13 @@
   margin-left: auto;
 }
 
+.flavorUnproven {
+  margin-left: auto;
+  font-size: 0.82rem;
+  color: var(--tu-dim);
+  text-decoration: underline;
+}
+
 .rebaseBox {
   margin: 1.25rem 0 0;
 }

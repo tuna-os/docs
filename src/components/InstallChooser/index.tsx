@@ -178,6 +178,10 @@ function UsbCard({visitor, release}: {visitor: Visitor; release: MediaWriterRele
         <dd>A USB stick, 32 GB or larger. Everything on it is erased.</dd>
       </dl>
       <EraseWarning windows={platform?.kind === 'windows'} />
+      <p className={styles.text}>
+        TunaOS supports installing only the images marked proven in the{' '}
+        <Link to="/docs/validation">installer test grid</Link>. Other images are not proven.
+      </p>
 
       {platform?.kind === 'mobile' ? (
         <p className={styles.text}>Open this page on the computer to get Escape Hatch.</p>

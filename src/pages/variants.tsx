@@ -5,6 +5,7 @@ import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
 import {MAIN_VARIANTS, OTHER_VARIANTS, type Variant} from '@site/src/data/variants';
 import {emojiMarkFor} from '@site/src/data/identity';
+import {hasInstallerEvidence} from '@site/src/data/installer-support';
 import BuildStreamFamily from '@site/src/components/BuildStreamFamily';
 import useIsoNames from '@site/src/hooks/useIsoNames';
 import {ISO_BASE_URL, isoNameForImage} from '@site/src/utils/isoNaming';
@@ -83,7 +84,11 @@ function FlavorRows({variant, isoNames}: {variant: Variant; isoNames: Set<string
                 {f.note && <span className={styles.flavorNote}>{f.note}</span>}
               </span>
               <code className={styles.flavorImage}>{f.image}</code>
-              {presetUrl ? (
+              {!hasInstallerEvidence(variant.id, f.image) ? (
+                <Link to="/docs/validation" className={styles.flavorUnproven}>
+                  Installer not proven
+                </Link>
+              ) : presetUrl ? (
                 <>
                   <a href={presetUrl} className={clsx('button button--sm button--primary', styles.flavorDownload)}>
                     Build
