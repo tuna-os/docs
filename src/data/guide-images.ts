@@ -30,6 +30,7 @@ export const GUIDE_IMAGES: Record<string, GuideImageSize> = {
   'app-windows-confirm': {w: 1024, h: 688, sm: 640, lg: 1024},
   'app-windows-done': {w: 1024, h: 688, sm: 640, lg: 1024},
   'app-windows-start': {w: 1024, h: 688, sm: 640, lg: 1024},
+  'app-windows-systems': {w: 1024, h: 688, sm: 640, lg: 1024},
   'app-windows-writing': {w: 1024, h: 688, sm: 640, lg: 1024},
   'cosmic-account': {w: 1280, h: 800, sm: 640, lg: 1024},
   'cosmic-confirm': {w: 1280, h: 800, sm: 640, lg: 1024},
