@@ -46,6 +46,18 @@ store do not connect to the screen there either
 ([tunaOS#6005](https://github.com/tuna-os/tunaOS/issues/6005)). If you need a
 working Ubuntu desktop today, look at Grouper first. It is in beta.
 
+A fix was tested later, in
+[tunaOS run 52939629567](https://github.com/tuna-os/tunaOS/actions/runs/52939629567).
+The run used a test build of the GNOME release image from a pull request (a
+proposed change). It was written to disk with `bootc install`, a command that
+installs the image.
+
+- **Proven:** the setup assistant of the first start makes a user account. That
+  account gets a desktop session, and the desktop has a network tile.
+- **Not run:** a password login at the login screen.
+- **Unproven:** the setup assistant of the first start on a published release
+  image. The warning above about the published image still applies.
+
 The test results of the retired image and the design of Snapper are in
 [UBUNTU-CORE-DESKTOP.md](https://github.com/tuna-os/tunaOS/blob/main/docs/UBUNTU-CORE-DESKTOP.md)
 in tuna-os/tunaOS.
