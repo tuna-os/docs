@@ -207,14 +207,29 @@ When you see **Your USB stick is ready**, close the app and unplug the stick.
 
 <h3>1. Choose your desktop</h3>
 
-1. Tap the desktop that you want. The app starts on GNOME.
-2. Leave **Based on** as it is.
-3. Tap **Continue**.
+The next page has the title **Try a new desktop**. It lists systems from many projects.
 
-<Shot id="app-linux-choose" caption="Pick a desktop. The list below it names the system under it." />
+1. Skip **For This Computer**. Under **For a Different Computer**, scroll down to **TunaOS**.
+2. Tap **Bonito**. It is the TunaOS system on Fedora.
+3. On the next page, if there is a **Version** list, open it and pick your desktop.
+4. Look at **Computer type** and **Desktop**. Check that they are what you want.
+5. Tap **Continue**. The app checks who signed the system. This takes a moment.
+
+:::note[Other systems in the list]
+Keep **Bonito** to follow this guide. Some other systems are only for trying, even some
+under **TunaOS**. A stick made from one of them may have no installer. See
+[Can I write another system?](#can-i-write-another-system)
+:::
 
 :::tip[You should see]
-A list of your USB sticks, with the title **Choose a USB stick**.
+A list of your USB sticks, with the title **Choose a USB Stick**.
+:::
+
+:::info[If not]
+Do you see cards with desktop names, with the title **Choose your desktop**? The app could
+not load the list, your organization limits which systems you can use, or your version of
+the app does not have the list yet. Tap your desktop.
+Leave **Based on** as it is. Then tap **Continue**.
 :::
 
 <h3>2. Choose your stick</h3>
@@ -266,11 +281,16 @@ about 32 GB. If you are not sure, do the unplug test.
 
 Yes. Escape Hatch can also write systems that TunaOS does not make.
 
-- **Linux:** On the desktop page, tap **Other Image-Based Systems**.
+- **Linux:** Pick another system in the list under **For a Different Computer**. A stick
+  made this way may only be for trying the system, with no installer. The app says so when
+  that is the case. For the installers of other projects, scroll to the end and tap
+  **Other Image-Based Systems**. If your app shows desktop cards, it has no list. Look for
+  **Other Image-Based Systems** below the cards. It is hidden if your organization limits
+  which systems you can use.
 - **Windows:** Use the list **Try a new desktop**, below the USB stick. See the steps below.
 - **macOS:** At the end of the list, click **Other Image-Based Systems**.
 
-On Linux and Mac, this includes the installers of a few other projects, such as
+**Other Image-Based Systems** on Linux and Mac includes the installers of a few other projects, such as
 Vanilla OS and Ubuntu Core Desktop. The app gets the file from the project. It
 compares the file with the checksum of the project. Then it writes the stick. The
 installer of that project does the rest, so the next steps of this guide do not apply.
@@ -296,9 +316,11 @@ have it yet. A Windows computer with an ARM processor does not get the list.
 
 The base is the system under your desktop. Your desktop looks the same on every
 base. You do not need to change it. On Windows, each TunaOS line in the
-**Installer image** list names the base after the words **based on**. On Linux, it is the list called **Based on**.
-On a Mac there is no such list. Each TunaOS system in the app has its own base,
-and Bonito is the one on Fedora.
+**Installer image** list names the base after the words **based on**. In the list of systems
+on Linux and Mac, each TunaOS system has its own base, and Bonito is the one on Fedora. On
+Linux, the page of a system names its base after **Based on**, and you cannot change it
+there. Keep **Bonito** to follow this guide. Some other TunaOS systems are only for trying.
+If your Linux app shows desktop cards instead, leave the list called **Based on** as it is.
 
 ## How long will it take?
 
