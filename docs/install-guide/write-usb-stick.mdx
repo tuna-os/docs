@@ -53,7 +53,9 @@ computer.
 
 <h3>1. Choose the system and the stick</h3>
 
-The next page has the title **Write a USB Installer**. It has both lists.
+The next page has the title **Write a USB Installer**. Under **For a Different Computer**
+it has the two things you need: **Installer image** and **USB stick**. Use these two
+to install TunaOS.
 
 1. Wait until the app has read the list of systems.
 2. Open **Installer image**. Pick the line with your desktop, such as **TunaOS GNOME · based on AlmaLinux Kitten 10**. If you are not sure, keep the line that the app picked.
@@ -75,7 +77,13 @@ The question **Erase this USB stick?**
 :::info[If not]
 No stick in the list? Plug it in again, or use another USB port. Then click **Refresh drives**.
 
-The list of systems did not load? Check your internet. Then click **Try again**.
+The list of installer images did not load? Check your internet. Then click **Try again**.
+:::
+
+:::note[The list of desktops further down]
+Below the stick, the app can show a second list with the title **Try a new desktop**.
+You do not need it for this guide. A stick made from that list is for trying the
+system, and it may have no installer. See [Can I write another system?](#can-i-write-another-system)
 :::
 
 <h3>2. Erase and write</h3>
@@ -256,17 +264,31 @@ about 32 GB. If you are not sure, do the unplug test.
 
 ## Can I write another system?
 
-Yes. Escape Hatch can also write the installers of a few other projects, such
-as Vanilla OS and Ubuntu Core Desktop. TunaOS does not make these systems.
+Yes. Escape Hatch can also write systems that TunaOS does not make.
 
 - **Linux:** On the desktop page, tap **Other Image-Based Systems**.
-- **Windows:** The TunaOS build of the app does not offer these systems yet.
+- **Windows:** Use the list **Try a new desktop**, below the USB stick. See the steps below.
 - **macOS:** At the end of the list, click **Other Image-Based Systems**.
 
-The app gets the file from the project. It compares the file with the checksum
-of the project. Then it writes the stick. The installer of that project does the
-rest, so the next steps of this guide do not apply. See
-[all of these systems](https://bootables.org/systems.html).
+On Linux and Mac, this includes the installers of a few other projects, such as
+Vanilla OS and Ubuntu Core Desktop. The app gets the file from the project. It
+compares the file with the checksum of the project. Then it writes the stick. The
+installer of that project does the rest, so the next steps of this guide do not apply.
+See [all of these systems](https://bootables.org/systems.html).
+
+The TunaOS app for Windows does not offer those installers. It has the desktops
+of the [Bootables](https://bootables.org) catalog, grouped by project:
+
+1. Under **For a Different Computer**, scroll down to **Try a new desktop**.
+2. To find a desktop, type in **Search desktops and bases**, or pick one in **Desktop**.
+3. Click a system. Its page opens.
+4. If there is a **Version** list, pick a version.
+5. Click **Continue** on that page. The app checks who signed the system. The system is now picked at the top of the page.
+6. Click your stick, then click **Continue** under the stick.
+
+A stick made this way starts the system so that you can try it. It may have no
+installer. The list is new. If your app does not show it, your version does not
+have it yet. A Windows computer with an ARM processor does not get the list.
 
 ## Which base should I take?
 
