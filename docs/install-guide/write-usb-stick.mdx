@@ -128,6 +128,11 @@ Another title means the stick is not ready. Read the text under it. Then click *
 </OsPanel>
 <OsPanel os="macos">
 
+:::note[A stick made on a Mac is for trying TunaOS]
+The Mac app says about this stick: "This starts the system so that you can try it. It may have no installer."
+To install TunaOS, make the stick on a Windows or Linux computer.
+:::
+
 <h3>0. What to do</h3>
 
 1. Plug in the USB stick.
@@ -136,12 +141,12 @@ Another title means the stick is not ready. Read the text under it. Then click *
 
 <h3>1. Choose your desktop</h3>
 
-1. The list shows systems from many projects. Scroll down to **TunaOS**.
+1. The list shows systems from many projects. It may start with **For This Mac**. Skip those. Scroll down to **For a Different Computer**, then to **TunaOS**.
 2. Click **Bonito**. It is the TunaOS system on Fedora.
 3. On the next page, open **Version** and pick your desktop. The app starts on GNOME.
 4. Click **Continue**. The app checks who signed the system. This takes a moment.
 
-<Shot id="app-macos-choose" caption="Box 1: Bonito, under TunaOS." />
+<Shot id="app-macos-choose" caption="Box 1: For a Different Computer. TunaOS is further down." />
 <Shot id="app-macos-system" caption="Box 1: your desktop. Box 2: Continue." />
 
 :::tip[You should see]
@@ -171,7 +176,7 @@ No stick in the list? Unplug it, wait, and plug it in again. A new Mac may need 
 
 <Drawing id="i-wait" caption="The app downloads, makes the file, then writes the stick." />
 <Shot id="app-macos-downloading" caption="First the app downloads the system." />
-<Shot id="app-macos-building" caption="Then it makes the installer." />
+<Shot id="app-macos-building" caption="Then it makes the system to try." />
 <Shot id="app-macos-writing" caption="Then it writes the stick." />
 
 <h3>4. Done</h3>
@@ -305,9 +310,11 @@ More in [Something went wrong](./troubleshooting.mdx).
 
 ## Only save a file
 
-On Linux and Mac, the stick page can also save the installer as a file. This does not touch a stick.
-On Linux, tap **Save the Installer as a File**. On a Mac, click **Save the Installer as a File**. You need this for a [virtual machine](./try-in-a-vm.mdx).
+On Linux and Mac, the stick page can also save a file. This does not touch a stick.
 
-The Windows app has no such button. On Windows, make the file in the browser at [iso.tunaos.org](https://iso.tunaos.org/).
+- **Linux:** Tap **Save the Installer as a File**. You need this for a [virtual machine](./try-in-a-vm.mdx).
+- **macOS:** Click **Save the System as a File**. This file may have no installer.
+
+The Windows app has no such button. To get an installer file on Windows or a Mac, make it in the browser at [iso.tunaos.org](https://iso.tunaos.org/).
 
 <StepDone id="write-usb" next={{to: '/docs/install-guide/start-from-usb', label: 'Next: Step 3, start from the stick'}} />
