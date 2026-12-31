@@ -16,6 +16,7 @@ export const GUIDE_IMAGES: Record<string, GuideImageSize> = {
   'app-linux-error-mismatch': {w: 630, h: 710, sm: 630},
   'app-linux-error-storage': {w: 630, h: 710, sm: 630},
   'app-linux-start': {w: 630, h: 710, sm: 630},
+  'app-linux-system': {w: 630, h: 710, sm: 630},
   'app-linux-writing': {w: 630, h: 710, sm: 630},
   'app-macos-building': {w: 640, h: 684, sm: 640},
   'app-macos-choose': {w: 640, h: 684, sm: 640},
