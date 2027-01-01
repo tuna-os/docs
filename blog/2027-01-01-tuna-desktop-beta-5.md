@@ -4,7 +4,7 @@ title: "Tuna Desktop beta.5: a new shell, and your windows come back"
 authors: [james]
 tags: [tuna-desktop, ohio, release]
 date: 2027-01-01
-draft: true
+draft: false
 description: "Tuna Desktop 1.0.0-beta.5 has a new shell, reopens your windows after you log in, and adds a scrolling layout, a dock and touchscreen gestures."
 ---
 
