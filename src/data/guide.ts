@@ -236,7 +236,8 @@ const TUNA: Row[] = [
 ];
 
 const APPS: Row[] = [
-  ['app-linux-start', '7-start.png', 'The first page of Escape Hatch on Linux: What would you like to do, a note that begins Not tested and says this way of moving to a new system has not passed a test on a real computer yet, then Move This Computer to a New System and Write a USB Installer.'],
+  ['app-linux-funnel', '0-funnel-question.png', 'The first start of Escape Hatch on Linux: a question called Share Which Steps You Reach? over the start page. It says only the names of steps are counted and no files or names are sent. Buttons Don\'t Share and Share.'],
+  ['app-linux-start', '7-start.png', 'The first page of Escape Hatch on Linux: What would you like to do, a note that begins Not tested and says this way of moving to a new system has not passed a test on a real computer yet, then Move This Computer to a New System and Write a USB Installer, and a Share step counts switch that is off.'],
   ['app-linux-choose', '1-choose.png', 'Try a new desktop on Linux: a search box, a Desktop filter set to Any Desktop, Move This Computer to a New System under For This Computer, and under For a Different Computer the test systems Fake OS, PC Only OS and Other OS with letter tiles.'],
   ['app-linux-system', '1-system.png', 'The page of a test system called Fake OS: a letter tile, the words For a Different Computer, a Version list set to Standard, Computer type Intel or AMD PC, Desktop GNOME, Based on Fedora, a link to screenshots on Bootables and the button Continue.'],
   ['app-linux-destination', '2-destination.png', 'Choose a USB stick: the stick with its label and a summary of what is on it, and a row to save the installer as a file.'],
