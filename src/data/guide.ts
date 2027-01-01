@@ -248,7 +248,7 @@ const APPS: Row[] = [
   ['app-linux-error', '5-error.png', 'An error page: Could not download TunaOS, with the buttons Try again and Show details. This one comes from a test that cuts the network.'],
   ['app-linux-error-storage', '5-error-storage.png', 'Not enough space: This needs about 26 GB free; you have 14 GB. Buttons Try again and Show details.'],
   ['app-linux-error-mismatch', '5-error-image-mismatch.png', 'This system is being updated: the published installer does not fit this system yet. Buttons Choose a different system, Try again and Show details.'],
-  ['app-windows-start', 'usb-start.png', 'The first page of Escape Hatch on Windows: What would you like to do, with Move This Computer to a New System, Write a USB Installer and the button Next.'],
+  ['app-windows-start', 'usb-start.png', 'The first page of Escape Hatch on Windows: What would you like to do, a note that begins Not tested and says this way of moving to a new system has not passed a test on a real computer yet, then Move This Computer to a New System, Write a USB Installer and the button Next.'],
   ['app-windows-choose', 'usb-choose.png', 'Escape Hatch on Windows, Write a USB Installer: the Installer image list shows TunaOS GNOME, and two USB sticks, SanDisk Ultra 30.8 GB and Kingston DataTraveler 3.0 61.5 GB. Box 1 marks the list. Box 2 marks the first stick. Box 3 marks Continue.'],
   ['app-windows-confirm', 'usb-confirm.png', 'Erase this USB stick? Everything on SanDisk Ultra will be erased and replaced with the TunaOS GNOME installer. Buttons Back and Erase and write. Box 1 marks Erase and write.'],
   ['app-windows-building', 'usb-building.png', 'Building the installer image on Windows, with a progress bar and a Cancel button.'],
