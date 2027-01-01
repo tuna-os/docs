@@ -660,7 +660,7 @@ function PromiseBand(): ReactNode {
       icon: 'disc',
       name: 'The same installer',
       desc: 'One installer does the disk work for every desktop. Each desktop has its own screens on top. One download boots as a CD and as a USB stick.',
-      limit: 'We build and test the installer. The ISO you download today may still use the older installer.',
+      limit: 'Only some images have this installer so far. The others still use the older one.',
     },
     {
       icon: 'layers',

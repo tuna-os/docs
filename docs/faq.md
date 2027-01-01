@@ -39,7 +39,7 @@ See [How we test the install](validation.mdx) for the grid and the limits.
 ### What is not done?
 
 - Most cells have no installer run. The grid on [How we test the install](validation.mdx) shows which.
-- The new installer is not the default download. [ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md) sets 14 green nightly runs as one exit criterion. Scheduled runs test the grid cells and do not publish.
+- Most images have no published medium with the new installer. It is the default ([ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md)), but only some images have it. The others still get the older ISO. See [Which installer do you get?](installer.mdx#which-installer-do-you-get).
 - The install progress bar does not move during the copy ([tunaOS#5167](https://github.com/tuna-os/tunaOS/issues/5167)).
 - Tromsø and Brussels are alphas. Athens has no public image. See [sibling images](siblings.md).
 - Snapper, the image made of Ubuntu snaps, is experimental and not ready for daily use. It replaces the retired [Ubuntu Core Desktop](ubuntu-core-desktop.md) image.
@@ -67,7 +67,7 @@ Three ways. The [download page](https://tunaos.org/download) shows all three:
 
 **Where do I download the ISOs?**
 
-TunaOS has no prebuilt ISOs, but [Ohio](/download#ohio) has a ready installer image. For other images, the ISO is built for you from the current image: use Escape Hatch from [tunaos.org/download](https://tunaos.org/download), or [build it in your browser](https://iso.tunaos.org). CI also builds a hybrid medium for the new installer. It is one file that boots as a CD and as a USB stick. CI does not publish it by default. See [Install TunaOS](installer.mdx).
+TunaOS has no prebuilt ISOs, but some images have a ready installer image: [Ohio](/download#ohio), Albacore with GNOME and Bonito with Tuna. It is one file that boots as a CD and as a USB stick. Get it with Escape Hatch from [tunaos.org/download](https://tunaos.org/download), or [in your browser](https://iso.tunaos.org). For other images, the same tools build the ISO for you from the current image. See [Which installer do you get?](installer.mdx#which-installer-do-you-get).
 
 **Can I keep Windows?**
 

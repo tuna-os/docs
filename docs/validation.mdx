@@ -58,7 +58,8 @@ Other lines of the standard:
   live session runs SELinux in enforce mode, where the base has SELinux.
 - **Release.** CI signs the installer image. A scheduled run covers the cell.
   The decision record, [ADR 0018](https://github.com/tuna-os/tunaOS/blob/main/docs/adr/0018-image-installer-suite-and-fisherman-retirement.md),
-  asks for 14 green nightly runs before the old installer goes away.
+  asked for 14 green nightly runs first. The owner made the new medium the
+  default on 2026-12-17, before that. The runs are follow-up work.
 
 The full text of the standard is in the notes of the installer program. We
 have not published it as a file. This page is its public summary.
@@ -188,9 +189,13 @@ and
 - **Known gaps.** The install progress bar does not move during the copy
   ([tunaOS#5167](https://github.com/tuna-os/tunaOS/issues/5167)). No run
   has shown the fix on a medium.
-- **Release path.** CI publishes the new medium only when someone sets
-  `publish`. All the runs above set it to false. The ISO that you download
-  today may still use the older installer. See [Install TunaOS](installer.mdx).
+- **Release path.** CI publishes a medium only after it passes all seven
+  stages from USB and CD. The first one with the installer on Rune is
+  `albacore:gnome`
+  ([run 53121040611](https://github.com/tuna-os/tunaOS/actions/runs/53121040611),
+  2027-01-01). We read its log and did not open its pictures. Most cells have
+  no published medium yet. For those, the builders make the older ISO. See
+  [Install TunaOS](installer.mdx#which-installer-do-you-get).
 
 ## The siblings
 
