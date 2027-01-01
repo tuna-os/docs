@@ -128,8 +128,9 @@ black screen. Most other desktops started in our hosted tests without a GPU.
 ### Security Features
 - **Secure Boot**: Supported. See the [Secure Boot & UEFI Guide](secure-boot.md).
 - **TPM**: Optional but recommended. The installer encrypts the disk by
-  default. A TPM 2.0 chip unlocks it at each start. Without one, you type a
-  passphrase at each start. The recovery key works in both cases.
+  default. A TPM 2.0 chip unlocks it at each start, if Secure Boot is on.
+  Without a TPM, or with Secure Boot off, you type a passphrase at each start.
+  The recovery key works in both cases.
 - **Intel TXT/AMD SVM**: Supported for virtualization
 
 ## Compatibility Notes
