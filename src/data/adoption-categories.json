@@ -1,8 +1,10 @@
 {
   "variant": [
     "albacore",
+    "athens",
     "bonito",
     "bonito-rawhide",
+    "brussels",
     "flounder",
     "flounder-sid",
     "grouper",
@@ -10,9 +12,13 @@
     "gurnard",
     "hummingbird",
     "marlin",
+    "ohio",
     "sailfin",
     "skipjack",
+    "stingray",
+    "tromso",
     "wahoo",
+    "wolffish",
     "yellowfin"
   ],
   "flavor": [
@@ -29,6 +35,7 @@
     "gnome-hwe",
     "gnome-nvidia",
     "gnome-t2",
+    "gnome-x13s",
     "gnome-zfs",
     "kde",
     "kde-cachyos",
@@ -39,6 +46,7 @@
     "niri-hwe",
     "niri-nvidia",
     "pantheon",
+    "tuna",
     "xfce",
     "xfce-cachyos",
     "xfce-hwe",
