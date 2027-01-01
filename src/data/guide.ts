@@ -236,7 +236,7 @@ const TUNA: Row[] = [
 ];
 
 const APPS: Row[] = [
-  ['app-linux-start', '7-start.png', 'The first page of Escape Hatch on Linux: What would you like to do, with Move This Computer to a New System and Write a USB Installer.'],
+  ['app-linux-start', '7-start.png', 'The first page of Escape Hatch on Linux: What would you like to do, a note that begins Not tested and says this way of moving to a new system has not passed a test on a real computer yet, then Move This Computer to a New System and Write a USB Installer.'],
   ['app-linux-choose', '1-choose.png', 'Try a new desktop on Linux: a search box, a Desktop filter set to Any Desktop, Move This Computer to a New System under For This Computer, and under For a Different Computer the test systems Fake OS, PC Only OS and Other OS with letter tiles.'],
   ['app-linux-system', '1-system.png', 'The page of a test system called Fake OS: a letter tile, the words For a Different Computer, a Version list set to Standard, Computer type Intel or AMD PC, Desktop GNOME, Based on Fedora, a link to screenshots on Bootables and the button Continue.'],
   ['app-linux-destination', '2-destination.png', 'Choose a USB stick: the stick with its label and a summary of what is on it, and a row to save the installer as a file.'],
@@ -255,7 +255,7 @@ const APPS: Row[] = [
   ['app-windows-writing', 'usb-writing.png', 'Writing to the USB stick on Windows, with a progress bar and a Cancel button.'],
   ['app-windows-done', 'usb-done.png', 'The USB installer is ready, with the buttons Back and Write another USB stick.'],
   ['app-windows-systems', 'usb-this-computer.png', 'Try a new desktop on Windows: a Desktop list set to Any Desktop, then systems with letters in coloured or grey discs. Bazzite is under New Here, marked Good First Desktop. Bluefin is under Universal Blue. Yellowfin and Marlin, marked Preview, are under TunaOS. Below are a link to the Bootables catalog and the button Move This Computer.'],
-  ['app-macos-choose', 'writer-1-choose.png', 'Escape Hatch on macOS, Try a new desktop. The list starts with For This Mac and two TunaOS GNOME systems. Below is For a Different Computer, then New Here with Bazzite and Universal Blue with Aurora. Box 1 marks For a Different Computer.'],
+  ['app-macos-choose', 'writer-1-choose.png', 'Escape Hatch on macOS, Try a new desktop. The list starts with For This Mac and two TunaOS GNOME systems, the one with an Ubuntu base marked Preview. Below is For a Different Computer, then New Here with Bazzite and Universal Blue with Aurora. Box 1 marks For a Different Computer.'],
   ['app-macos-system', 'writer-2-system.png', 'The page of Bonito on macOS: the fish logo, the words For a Different Computer, a Version list set to GNOME, Computer type Intel or AMD PC, Desktop GNOME, Based on Fedora 44, and the button Continue. Box 1 marks the Version list. Box 2 marks Continue.'],
   ['app-macos-destination', 'writer-3-destination.png', 'Choose a USB Stick on macOS: a note that the stick starts the system to try and may have no installer, then SanDisk Ultra 32.01 GB, Kingston DataTraveler 15.94 GB and a row to save the system as a file. Box 1 marks the first stick.'],
   ['app-macos-confirm', 'writer-4-erase.png', 'A question on macOS, Erase SanDisk Ultra (32.01 GB)? Everything on it will be deleted. The text says it may have no installer. Buttons Cancel and Erase. Box 1 marks Erase.'],
