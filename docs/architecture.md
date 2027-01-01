@@ -235,8 +235,8 @@ builds the medium on a personal computer.
 
 `fishermand` is a daemon with four Varlink sockets. It does the work on the
 disk, with `systemd-repart` and `systemd-cryptenroll`. A native frontend for
-each desktop talks to it: gnome-setup for GNOME, Tuna and Pantheon, and
-separate KDE, COSMIC, XFCE and niri frontends. See
+each desktop talks to it. GNOME, KDE, COSMIC, XFCE, niri and Pantheon use our
+installer on Rune, which shares its pages and its logic. Tuna uses gnome-setup. See
 [Install TunaOS](installer.mdx).
 
 ---

@@ -20,8 +20,8 @@ First, tell us your desktop. The pictures below change to match.
 <DesktopPicker />
 
 :::note[Your pages may look a little different]
-The pictures show the new TunaOS installer that our tests use. We did not check
-which installer your stick has. An older one may be on it.
+We are changing to a newer installer. The pictures show the one before it. We
+did not check which installer your stick has.
 
 Its pages can look different. The questions are the same: language, keyboard,
 drive, name and password. If a page does not look like our picture, read the text.
@@ -141,7 +141,7 @@ not need to do anything. The installer picks a good choice for you.
 
 There are three ways to unlock the drive.
 
-- **TPM.** A small security chip in your computer unlocks the drive. You type nothing. Take this if you can.
+- **TPM.** A small security chip in your computer unlocks the drive. You type nothing. Take this if you can. Some pages call it **Automatic**.
 - **Passphrase.** You type a secret phrase each time the computer starts.
 - **TPM and passphrase.** The chip unlocks the drive. Your phrase is the backup.
 
@@ -149,7 +149,7 @@ There are three ways to unlock the drive.
 
 **What to do**
 
-1. If you see these choices, tap **TPM**.
+1. If you see these choices, tap **TPM** or **Automatic**.
 2. If you see no choice, do nothing. The installer picks for you.
 3. Tap **Next**.
 
@@ -167,8 +167,9 @@ If you pick a passphrase, the page asks you to type it twice.
 One choice has a tick or a dot. The installer also makes a recovery key for you. You will save it in [Step 5](./recovery-key.mdx).
 :::
 
-*What if my computer has no TPM?* Then the installer asks for a passphrase. Pick
-a long one that you can remember. Write it down too.
+*Why does it ask for a passphrase?* Your computer has no TPM, or a safety check
+called Secure Boot is off. Both are fine. Pick a long phrase that you can
+remember. Write it down too. You type it each time the computer starts.
 
 ## 7. Your name and password
 

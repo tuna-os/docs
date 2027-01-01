@@ -45,15 +45,16 @@ page.
   Nobody builds the medium on a personal computer.
 - **One daemon.** `fishermand` does the work on the disk. It speaks Varlink on
   a local socket. It uses `systemd-repart` and `systemd-cryptenroll`.
-- **A native screen set for each desktop.** GNOME, Tuna and Pantheon use
-  gnome-setup. KDE uses Qt and Kirigami. COSMIC uses Iced. XFCE uses GTK.
-  niri uses Quickshell. They all use one flow.
+- **One installer, drawn for each desktop.** GNOME, KDE, COSMIC, XFCE, niri
+  and Pantheon use our installer on Rune, a Rust toolkit. The pages, the words
+  and the order are the same on all six. Each one has the look of its desktop.
+  Tuna uses gnome-setup, the installer that the flow comes from.
 - **Apps on the medium.** The medium carries a fixed set of Flatpak apps. They
   work in the live session without a network.
 
 <InstallerWalkthrough
   title="See it before you run it"
-  subtitle="These captures come from CI test runs on the COSMIC desktop. They can lag behind the installer. The other desktops have the same steps."
+  subtitle="These captures show the COSMIC installer that we used before the change to Rune. The new screens look different. The steps are nearly the same."
   prefix="cosmic_"
 />
 
@@ -119,10 +120,11 @@ dark.
 The installer encrypts the disk by default. It does not offer an unencrypted
 install.
 
-- **With a TPM 2.0 chip.** The TPM unlocks the disk at each start. You do not
-  type a passphrase.
-- **Without a TPM.** The installer asks for a passphrase. You type it at each
-  start.
+- **With a TPM 2.0 chip and Secure Boot on.** The TPM unlocks the disk at each
+  start. You do not type a passphrase.
+- **Without a TPM, or with Secure Boot off.** The installer asks for a
+  passphrase. You type it at each start. With Secure Boot off, a TPM would
+  unlock the disk for any system that starts, so the installer does not use it.
 - **The recovery key.** The installer shows a key. It offers Copy and a QR
   code. The Done button stays off until you tick the box that says you saved
   the key. The key unlocks the disk without the TPM, and if you forget the
@@ -224,9 +226,10 @@ a disk.
 
 The source of each frontend:
 
-- [gnome-setup](https://gitlab.gnome.org/Teams/STF/setup): GNOME, Tuna and Pantheon, with the TunaOS patch series
-- [tuna-os/installer](https://github.com/tuna-os/installer): the daemon and the native frontends
-- [KDE frontend](https://github.com/tuna-os/installer/tree/dev/frontends/kde): Qt 6 and Kirigami
-- [COSMIC frontend](https://github.com/tuna-os/installer/tree/dev/frontends/cosmic): Iced and Rust
-- [niri frontend](https://github.com/tuna-os/installer/tree/dev/frontends/niri): Quickshell and Go
-- [XFCE frontend](https://github.com/tuna-os/installer/tree/dev/frontends/xfce): GTK
+- [shared/wizard](https://github.com/tuna-os/installer/tree/dev/shared/wizard): the pages, the words and the logic of all six installers on Rune
+- [GNOME](https://github.com/tuna-os/installer/tree/dev/gnome-rune), [KDE](https://github.com/tuna-os/installer/tree/dev/kde-rune), [COSMIC](https://github.com/tuna-os/installer/tree/dev/cosmic-rune), [niri](https://github.com/tuna-os/installer/tree/dev/niri-rune), [XFCE](https://github.com/tuna-os/installer/tree/dev/xfce-rune) and [Pantheon](https://github.com/tuna-os/installer/tree/dev/pantheon-rune): the part that draws them
+- [gnome-setup](https://gitlab.gnome.org/Teams/STF/setup): Tuna, with the TunaOS patch series
+- [tuna-os/fisherman](https://github.com/tuna-os/fisherman): the daemon, `fishermand`
+
+The frontends in the `frontends/` folder of tuna-os/installer are the older
+ones. They get only fixes for a blocked install, lost data or security.

@@ -46,9 +46,9 @@ Other lines of the standard:
 - **Disk page.** It shows a friendly name, the size and the bus. It lists a
   disk that is too small, but you cannot select it. The Confirm page repeats
   the disk and the erase warning.
-- **Encryption.** It is on by default. A TPM unlocks the disk. The recovery
-  key page keeps the Done button off until you tick the box. A computer with
-  no TPM asks for a passphrase.
+- **Encryption.** It is on by default. With Secure Boot on, a TPM unlocks the
+  disk. The recovery key page keeps the Done button off until you tick the box.
+  A computer with no TPM, or with Secure Boot off, asks for a passphrase.
 - **Install and failure pages.** The install page shows a percentage. The
   failure page says in one sentence whether the disk changed.
 - **Accessibility.** You can walk the installer with the keyboard. The image
@@ -75,9 +75,45 @@ Each mark links to the newest run for that cell. These facts are in
 They come from the program log, not from a live feed. A newer run can change a
 cell before this page does.
 
+## The new installers on Rune
+
+On 2027-01-01, tunaOS `main` changed the installer of six desktops: GNOME, KDE,
+COSMIC, XFCE, niri and Pantheon. They now use our installer on Rune
+([tunaOS#6645](https://github.com/tuna-os/tunaOS/pull/6645),
+[tunaOS#6662](https://github.com/tuna-os/tunaOS/pull/6662)). Tuna still uses
+gnome-setup. The grid above links to runs with the older installers of those
+six desktops, so its marks do not prove the new ones.
+
+These runs test the new installers, all from one commit of tuna-os/installer
+(`3ea40eed`). Each started from a USB stick in a virtual machine with a TPM and
+with Secure Boot off.
+
+| Cell | The seven stages on USB | Run |
+|---|---|---|
+| `bonito:gnome` | proven | [53081160243](https://github.com/tuna-os/tunaOS/actions/runs/53081160243) |
+| `bonito:kde` | proven | [53081156311](https://github.com/tuna-os/tunaOS/actions/runs/53081156311) |
+| `albacore:kde` | proven | [53081158222](https://github.com/tuna-os/tunaOS/actions/runs/53081158222) |
+| `bonito:cosmic` | proven | [53081166613](https://github.com/tuna-os/tunaOS/actions/runs/53081166613) |
+| `bonito:xfce` | proven | [53081164519](https://github.com/tuna-os/tunaOS/actions/runs/53081164519) |
+| `bonito:niri` | proven | [53081168685](https://github.com/tuna-os/tunaOS/actions/runs/53081168685) |
+| `marlin:pantheon` | proven | [53081162495](https://github.com/tuna-os/tunaOS/actions/runs/53081162495) |
+
+| Claim about that commit | Status |
+|---|---|
+| The same result from a CD | unproven |
+| The same result with Secure Boot on | unproven |
+| A person or an agent opened the pictures | unproven |
+| Each other cell of those six desktops | unproven |
+| Real hardware | not run |
+
+The source is
+[retire-path.md](https://github.com/tuna-os/tunaOS/blob/main/installer-medium/docs/retire-path.md).
+
 ## Bonito with niri
 
-The newest installer run for `bonito:niri` in this record is
+This section is about the older niri installer.
+
+The newest run of that installer for `bonito:niri` in this record is
 [52116840296](https://github.com/tuna-os/tunaOS/actions/runs/52116840296)
 (2026-12-27). It ran on tunaOS `main`. The grid marks the cell as partial
 because of the limits below.
