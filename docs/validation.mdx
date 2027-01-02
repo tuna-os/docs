@@ -113,10 +113,22 @@ The source is
 
 The `marlin:pantheon` row above backs the seven stages of the new installer in
 run 53081162495. A second run tests another way to install the same cell:
-the Btrfs "seed" install, with systemd-boot and composefs. It is
+the Btrfs "seed" install, with systemd-boot and composefs. In plain words:
+
+- Btrfs is the file system, the way the disk stores files.
+- The "seed" install first copies a small starter system onto the disk, then
+  moves it to Btrfs and restarts into it.
+- systemd-boot is the small program that starts the system when the computer
+  turns on.
+- composefs is how the system image is mounted, as read-only files that the
+  computer can check.
+- The TPM is a security chip that can open an encrypted disk without a
+  passphrase.
+
+The run is
 [53300551743](https://github.com/tuna-os/tunaOS/actions/runs/53300551743)
 (2027-01-02). It started from a USB stick in a virtual machine with a TPM and
-with Secure Boot off.
+with Secure Boot off (the check that only trusted software starts).
 
 | Claim about run 53300551743 | Status |
 |---|---|
@@ -124,9 +136,9 @@ with Secure Boot off.
 | TPM unlock (no passphrase prompt) on this install only | proven |
 | An agent opened the pictures from `seed-reboot` on | proven. The pictures show the login screen for "Tester". |
 | A person opened the pictures | unproven |
-| A login at the login screen | unproven |
-| The CD lane | unproven |
-| `bootc upgrade` | unproven. The record shows `unsupported transport "oci"`. |
+| A login at the login screen (LightDM, the screen where you type a password) | unproven |
+| The CD lane (the same test started from a CD) | unproven |
+| `bootc upgrade` (the command that updates the system image) | unproven. The record shows `unsupported transport "oci"`. |
 | Secure Boot on | unproven |
 
 This run does not back the seven-stage row above. Run
