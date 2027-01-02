@@ -74,6 +74,43 @@ The installer test has seven stages. The grid on
 [How we test the install](validation.mdx#current-status) shows the newest
 result for each Marlin desktop. Each mark links to its run.
 
+### Pantheon on a Btrfs disk
+
+`marlin:pantheon` is proven for the Btrfs seed install with systemd-boot and
+composefs. The run is
+[53300551743](https://github.com/tuna-os/tunaOS/actions/runs/53300551743)
+(2027-01-02, `btrfs_migrate` lane). It started from a USB stick in a virtual
+machine with a TPM and with Secure Boot off. Our installer, `fishermand`,
+created the account `tester`. The installed image is `sha256:def40710ecc4`.
+
+- `seed-sprout`, `seed-migrate`, `seed-reboot`, `seed-switch-rollback` and
+  `seed-upgrade-rollback` passed.
+- `live-left` was empty. `medium-live-undo` removed
+  `/etc/lightdm/lightdm.conf.d/90-medium-live-autologin.conf` and `liveuser`.
+- An agent opened the `seed-reboot` picture and the ones after it. They show
+  the LightDM login screen for "Tester". They do not show first-time setup or
+  an automatic login.
+
+These are unproven or not run:
+
+- A login at the login screen.
+- Secure Boot on.
+- The CD lane.
+- `bootc upgrade`. Its record shows `unsupported transport "oci"` for the
+  local image reference.
+- A person opening the pictures.
+
+The earlier run
+[53196253939](https://github.com/tuna-os/tunaOS/actions/runs/53196253939)
+does not count as proof. It made no account and its frames were stale.
+
+The sources are `docs/WHAT-WE-CAN-PROVE.md` and
+`installer-medium/docs/btrfs-seed-migrate-hook.md` in
+[tunaOS](https://github.com/tuna-os/tunaOS). See
+[tunaOS#6784](https://github.com/tuna-os/tunaOS/pull/6784),
+[tunaOS#6674](https://github.com/tuna-os/tunaOS/issues/6674) and
+[tunaOS#6793](https://github.com/tuna-os/tunaOS/issues/6793).
+
 ## Install
 
 To install Marlin on a PC, go to [Download TunaOS](/download). That page
