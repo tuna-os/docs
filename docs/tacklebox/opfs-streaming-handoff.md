@@ -1,10 +1,7 @@
 ---
 sidebar_position: 16
-title: "opfs streaming handoff"
+title: "OPFS streaming and the wasm32 4 GiB ceiling (#156)"
 ---
-
-
-# OPFS streaming and the wasm32 4 GiB ceiling (#156)
 
 Status: **cause found, fixed, measured.** The earlier revision of this doc
 said "nobody has identified what holds ~4 GiB" and listed four suspects

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 22
-title: "vanilla vs extra"
+sidebar_position: 23
+title: "🍦 Vanilla vs. ✨ Extra Features"
 ---
 
 This document outlines the split between standard core features and automated enhancements in `bluefin-cli`.

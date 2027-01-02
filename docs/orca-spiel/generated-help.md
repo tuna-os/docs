@@ -1,6 +1,6 @@
 ---
 sidebar_position: 4
-title: "generated help"
+title: "Generated Help"
 ---
 
 The generator creates Mallard documentation in `help/C/` from source metadata.

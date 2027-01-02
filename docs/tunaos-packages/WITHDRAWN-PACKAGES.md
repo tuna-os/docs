@@ -1,6 +1,6 @@
 ---
-sidebar_position: 22
-title: "WITHDRAWN PACKAGES"
+sidebar_position: 24
+title: "Withdrawing a shadowed package"
 ---
 
 ## The problem
@@ -21,7 +21,8 @@ newer build. So for any name both repositories carry, ours is what
 installs -- and when ours is the older build, upstream's fix never reaches
 the image. See [tunaos-packages#525](https://github.com/tuna-os/tunaos-packages/issues/525).
 
-`scripts/check-upstream-shadowing.py`, wired into `upstream-drift.yml`,
+`scripts/check-upstream-shadowing.py`, run daily at 14:45 UTC by
+`upstream-shadowing.yml` (report only) and also wired into `upstream-drift.yml`,
 detects this: it compares a target's served index against its declared
 upstream index and reports every name where ours is older.
 
@@ -57,8 +58,8 @@ GitHub environments only.
 ## How to withdraw a package
 
 1. Run `python3 scripts/check-upstream-shadowing.py --target <target>` (or
-   read the `upstream-shadowing-<target>` artifact `upstream-drift.yml`
-   already uploads) to get the exact `package` and `served_evr` of what is
+   read the job summary or the `upstream-shadowing` artifact of the latest
+   `upstream-shadowing.yml` run) to get the exact `package` and `served_evr` of what is
    shadowed.
 2. Add one entry per `(name, evr)` under that target in
    `manifests/withdrawn-packages.yaml`:
@@ -78,6 +79,9 @@ GitHub environments only.
    package, or this factory legitimately catching back up -- is a
    different glob and is served normally; nothing here can suppress it by
    accident.
+
+   Keep a nonzero epoch (`9:0.99.34-528.1.fc43`). The exclude glob drops it,
+   because an RPM file name has none. An epoch of `0:` may be left out.
 3. Open a PR. `tests/test_withdrawn_packages.py` validates the manifest
    (declared targets are real, no duplicate entries, no glob metacharacters
    in `name`/`evr`); `scripts/check-upstream-shadowing.py` stops failing
@@ -91,7 +95,8 @@ GitHub environments only.
    `publish-build-chain-rpms.yml`'s matrix publisher (the
    `hummingbird-x86_64` / `hummingbird-aarch64` cells in
    `manifests/package-builds.yaml` reach the same prefix the fanout
-   workflow does) -- both plan their excludes from this manifest via
+   workflow does), including that workflow's ORAS job, which serves
+   `hummingbird-x86_64` -- all plan their excludes from this manifest via
    `scripts/plan-withdrawn-excludes.py`, so withdrawal holds regardless of
    which path a maintainer dispatches next.
 

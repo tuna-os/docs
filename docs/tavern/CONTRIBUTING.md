@@ -59,7 +59,7 @@ On Ubuntu, install the same dependencies as CI:
 ```bash
 sudo apt-get update
 sudo apt-get install -y python3-gi python3-gi-cairo python3-pip \
-  gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-gdkpixbuf-2.0 \
+  gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-gdkpixbuf-2.0 gir1.2-gly-2 \
   libglib2.0-dev-bin libxml2-utils blueprint-compiler xvfb dbus-x11
 /usr/bin/python3 -m pip install --break-system-packages -r requirements-test.txt
 ```
@@ -89,6 +89,27 @@ GTK needs a display and session bus; the fixtures alone do not provide these.
 The host job may skip tests that need `Adw.Spinner` (libadwaita 1.6 or later).
 Both the host and GNOME 50 Flatpak test jobs must pass before merge.
 Use `just dev` for the Flatpak path for development.
+
+### Mutation testing
+
+[mutmut](https://github.com/boxed/mutmut) checks that
+`tests/test_cache_policy.py` notices a weakened `src/cache_policy.py`.
+`pyproject.toml` limits it to those two files. CI does not run it.
+
+```bash
+xvfb-run -a dbus-run-session -- /usr/bin/python3 -m mutmut run
+/usr/bin/python3 -m mutmut results   # lists the survivors
+/usr/bin/python3 -m mutmut show <name>
+```
+
+A new survivor needs a test, unless no test can tell it from the original.
+These survivors are equivalent in that way:
+
+- `strip(None)` for `strip('._')` in either step of `cache_slug`;
+- `'UTF-8'` for `'utf-8'`;
+- `replaced = None` for `replaced = False`, and `delete=None` for `delete=False`;
+- a changed `missing_ok`, because the `except OSError` also covers a missing file;
+- no `mode='wb'`, because the default `w+b` writes the same bytes.
 
 ## Working on the UI
 

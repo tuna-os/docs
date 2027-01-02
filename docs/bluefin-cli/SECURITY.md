@@ -3,8 +3,6 @@ sidebar_position: 4
 title: "Security"
 ---
 
-
-
 Report issues privately via [GitHub security advisories](https://github.com/tuna-os/bluefin-cli/security/advisories/new).
 
 Include steps to reproduce and impact. Do not open public issues for security reports.

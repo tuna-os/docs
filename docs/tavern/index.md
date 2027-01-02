@@ -5,6 +5,7 @@ title: "Tavern"
 hide_title: true
 
 status: stable
+source_repo: https://github.com/tuna-os/Tavern
 ---
 
 [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](https://github.com/tuna-os/Tavern/blob/main/LICENSE)
@@ -84,7 +85,7 @@ Never post account credentials or API keys in issues or pull requests.
 - **📄 Brewfile Support**: View complete Brewfiles and install all Homebrew-supported entry types without loss of options. Remove formulae and casks as a group.
 - **⚡ Task Management**: Queued installs, removals, and upgrades with per-package progress and a task panel.
 - **🫖 Tap Manager**: Add, remove, update, and trust Homebrew taps; browse tap contents.
-- **🩺 Brew Doctor**: Check Homebrew health, inspect warnings, queue fixes that are a single `brew` command, retry, and copy diagnostic output.
+- **🩺 Brew Doctor**: Check Homebrew health, inspect warnings, queue fixes that are a single `brew` command, retry, and copy or export diagnostic output.
 - **🛠 Maintenance**: Installed security scans, install previews, user services, cleanup previews, and a tool for historical formulae. See [Homebrew features](https://github.com/tuna-os/Tavern/blob/main/docs/HOMEBREW_FEATURES.md).
 - **🌗 Native Design**: Libadwaita interface following the GNOME HIG — dark mode, adaptive layouts, keyboard shortcuts, and a preferences dialog.
 - **🐧 Linux First**: Filters out macOS-only casks on Linux systems.
@@ -126,6 +127,7 @@ are not headless install commands.
 | Cask link | `brew://cask/NAME` (also `brew://casks/NAME`) |
 | Package-name shorthand | `brew://NAME` |
 | Tap link | `brew://tap/OWNER/REPO` |
+| Search link | `brew://search/QUERY` (percent-encode QUERY, for example `brew://search/video%20editor`) |
 | Homebrew web link | `https://formulae.brew.sh/formula/NAME`, `https://formulae.brew.sh/cask/NAME` |
 
 For example, with the Linux executable on your PATH:

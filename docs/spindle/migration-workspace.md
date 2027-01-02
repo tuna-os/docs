@@ -1,6 +1,6 @@
 ---
-sidebar_position: 20
-title: "migration workspace"
+sidebar_position: 23
+title: "Synapse migration workspace"
 ---
 
 `scripts/migration-workspace.py` is the durable go/no-go control for a

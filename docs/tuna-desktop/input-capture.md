@@ -1,6 +1,6 @@
 ---
-sidebar_position: 23
-title: "input capture"
+sidebar_position: 35
+title: "Input capture"
 ---
 
 Tuna Desktop serves `org.gnome.Mutter.InputCapture` (#1040), the private
@@ -40,8 +40,9 @@ cursor_position)` reports the crossing point, and from then on pointer
 motion, buttons, scroll and keys reach no client (the pointer stays put).
 They go to the session's EIS receiver as mutter sends them: a "captured
 relative pointer" (pointer, button, scroll; one region per zone) and a
-"captured keyboard" (the current keymap, sealed), emulating with the
-activation id as sequence; wheel notches as `scroll_discrete` in v120,
+"captured keyboard" (the current keymap, sealed; when the layouts change, a
+new keyboard with the new keymap takes its place, in the same activation),
+emulating with the activation id as sequence; wheel notches as `scroll_discrete` in v120,
 continuous scroll as `scroll` with `scroll_stop`. Touchpad swipes stay local,
 as mutter's `process_event` passes gestures. A key or button pressed into a
 capture is released into it, also after the capture ends; releases of
@@ -51,6 +52,17 @@ barrier (mutter's released barrier state). A pointer constraint (locked
 pointer) crosses nothing. Super+Shift+Escape (mutter's
 `cancel-input-capture` default) disables the session once every captured
 key and button is released.
+
+**Clipboard.** `org.gnome.Mutter.Clipboard` on the session's path, as mutter's
+`meta-clipboard-session.c` serves it: `Enable`, `Disable`, `SetSelection`,
+`SelectionWrite`, `SelectionWriteDone` and `SelectionRead`, with
+`SelectionOwnerChanged` and `SelectionTransfer` to the owner. What is copied
+on one computer can be pasted on the other once the portal has enabled it.
+It shares its rules, limits and transfers with RemoteDesktop's session
+clipboard (`remote_clipboard.rs`): every call needs the session's owner and is
+denied while locked. When the session closes, by lock included, its transfers
+stop, pastes left waiting end empty, and a selection the session owned is
+cleared.
 
 **Ending.** `Release`, `Disable`, `Close`, the cancel shortcut, a monitor
 change, lock and owner loss end a capture with `Deactivated`; lock and
@@ -65,12 +77,9 @@ EIS client binding neither pointer nor keyboard); mutter declares the signal
 but never emits it, and the portal forwards it to the application as the
 portal's `Disabled`. A barrier on no monitor edge is refused with "Barrier
 not adjacent to any monitor edge". Captured-press counts restart with each
-activation. Not implemented: the cursor is not hidden while capturing, the
-session clipboard on the capture session (`org.gnome.Mutter.Clipboard` at
-the session path), keymap changes during an EIS connection, absolute
-pointers and tablets crossing barriers, and the configurable cancel
-keybinding.
+activation. Not implemented: absolute pointers and tablets crossing
+barriers, and the configurable cancel keybinding.
 
 Tests: `cargo test -p tuna-compositor input_capture` runs the barrier,
-state-machine, router and private-bus tests
+state-machine, router, clipboard and private-bus tests
 (`mutter/input_capture_bus_tests.rs`, which drive a reis receiver client).

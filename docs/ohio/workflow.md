@@ -1,6 +1,6 @@
 ---
-sidebar_position: 14
-title: "workflow"
+sidebar_position: 17
+title: "Community workflow"
 ---
 
 ## Issue flow
@@ -20,15 +20,13 @@ title: "workflow"
 - Issues must have a kind label (`kind/bug`, `kind/feature`, etc.) or Prow applies `needs-kind`
 - Categorization is managed via `/area <area>`
 - Priority is assigned via `/priority critical-urgent` or `/priority important-soon`
-- `report: attached` means the diagnostic bundle from `ujust report` is present. Prioritize it over reports without diagnostic data
-- Multiple user confirmations (`ujust confirm`) indicate reproduction across distinct hardware instances
-- Post-fix evidence on hardware (`ujust verify`) helps maintainers confirm bug resolution
+- `report: attached` means the diagnostic bundle from Dakota's reporter is present. Prioritize it over reports without diagnostic data
+- Multiple user confirmations in comments indicate reproduction across distinct hardware instances
+- Post-fix evidence on hardware helps maintainers confirm bug resolution
 
 ### Data donation pattern
 
-`ujust report` is a deliberate data donation. The Report a Problem app shows you the scrubbed payload before anything is published, then files the issue itself with your `gh` login and attaches the report to it (a secret gist only when GitHub refuses the artifact). That is not telemetry.
-
-`ujust confirm` adds another hardware instance without opening a duplicate. `ujust verify` adds post-fix evidence on real hardware and moves the issue toward closure.
+Ohio users report through **Report a Problem**, which opens the issue form. They confirm a bug on another machine, or verify a fix, in a comment on the issue.
 
 **`flow/agent-donation` issues:** write the report as a comment, cite sources, close the issue. Do not open a PR.
 
@@ -77,38 +75,26 @@ Copy `files/hive/hive-project.yaml.example` to `/etc/hive/hive-project.yaml` and
 ## Image stream and branch model
 
 Ohio uses trunk-based development. `testing` is the default branch and
-integration trunk. Changes merge there; `sync-next.yml` synthesizes `next`
-from testing plus its stream-specific overlay. Stable promotion selects a
-published testing commit SHA, not a commit from `main`.
+integration trunk. Changes merge there through pull requests that pass
+`test.yml` and `validate.yml`. Stable promotion moves `:stable` to the digest
+of a published `:testing` build; it never builds from `main`.
 
 ```text
-testing change or manual dispatch
-  → build.yml
-  → publish.yml on successful build
-      ├─ :sha
-      └─ :testing
+daily schedule or manual dispatch
+  → build-ohio.yml (multi-runner build on tuna-os/bst-ci)
+      ├─ :testing, :testing-YYYYMMDD, :latest, :nightly, :nightly-YYYYMMDD, :<sha>
+      └─ cosign keyless and tuna-os key signatures
+  → build-iso.yml (live ISO and boot gate)
 
-testing merge
-  → sync-next.yml
-  → next + next-stream overlay (separate rolling stream)
-
-just release (default: preflight only)
-  → successful publish for testing SHA + default-image digest comparison
-just release --apply
-  → signature checks and digest-based promotion
-  → :stable + GitHub release
+promote-stable.yml (manual, or auto-promote-stable.yml)
+  → ISO and install gates
+  → :stable by digest
 ```
 
-`next` follows the same build/publish machinery but advances `:next` and `:btw`;
-it never promotes to `:stable`. The `next` stream is currently paused until the
-next GNOME beta: it is neither synced nor built, so target `testing`. E2e is
-manually dispatched against an already published image and is not a
-pull-request check.
+Ohio has no `next` stream.
 
 **All normal PRs target `testing`.** Stable promotion does not move `main` or
-require any merge into it. Post-release verification checks the published image
-digests directly against the selected testing SHA. See [the CI reference](https://github.com/tuna-os/ohio/blob/testing/docs/ci.md#stable-release)
-for preflight limitations and recovery-SHA handling. Confirm live branch
+require any merge into it. See [the CI reference](https://github.com/tuna-os/ohio/blob/testing/docs/ci.md#stable-release). Confirm live branch
 protection and required checks in GitHub rather than copying them into
 documentation.
 

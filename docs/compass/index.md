@@ -5,6 +5,7 @@ title: "Compass"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/compass
 ---
 
 <div>
@@ -99,7 +100,9 @@ Compass draws as a layer surface, not as a window. On GNOME it uses portals and 
 or dark mode live. X11 is not a target.
 
 **Nothing phones home.** Compass has no telemetry and no news feed. It checks this repository's
-GitHub releases for updates, and you can turn that check off.
+GitHub releases for updates, and you can turn that check off. The few other requests it makes on
+its own, such as a website's icon for a link you copied, are listed with their switches under
+[Privacy](https://github.com/tuna-os/compass/blob/main/docs/getting-started.md#privacy).
 
 **Tested where it runs.** The Rust port covers 152 of 152 feature rows in the
 [parity ledger](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/PARITY.md) (`python3 scripts/ci/parity-score.py`). A Bluefin VM
@@ -176,7 +179,7 @@ smoke-tested in CI. See [`packaging/README.md`](https://github.com/tuna-os/compa
 The toolchain is pinned in `rust-toolchain.toml`, and [rustup](https://rustup.rs) fetches it:
 
 ```sh
-cargo build --release -p compass
+cargo build --release -p compass -p compass-client
 target/release/compass start
 ```
 
@@ -184,14 +187,17 @@ target/release/compass start
 
 ```sh
 compass start        # start the engine and open the launcher (what the app grid entry runs)
-compass toggle       # show or hide it; bind this to a key in your compositor
+compass toggle       # show or hide it
 compass doctor       # what works on this machine and what does not
 ```
 
 When running from the Flatpak, prefix these with `flatpak run org.tunaos.compass`.
 
 On GNOME and KDE, `start` asks the GlobalShortcuts portal for <kbd>Super</kbd>+<kbd>Space</kbd>.
-On Sway, Hyprland or niri, bind `compass toggle` in your compositor config.
+On Sway, Hyprland or niri, bind a key in your compositor config to `compass-client toggle`, or
+with the Flatpak to `flatpak run --command=compass-client org.tunaos.compass toggle`.
+`compass-client` is a small front end to `compass toggle`, in releases after 0.31.0; on 0.31.0 and
+earlier, bind `compass toggle`. With the AppImage, bind the AppImage itself with `toggle`.
 <kbd>Ctrl</kbd>+<kbd>B</kbd> opens the action panel, and <kbd>Esc</kbd> goes back or hides the
 launcher.
 
@@ -213,7 +219,7 @@ Quick start:
 
 ```sh
 make dev                 # build and run the launcher
-make check-rust          # what Rust CI runs: fmt, clippy -D warnings, tests
+make check-rust          # fmt, clippy -D warnings, tests (CI runs more: docs/DEVELOPMENT.md)
 just bench-compare       # the Compass-versus-Vicinae benchmarks
 ```
 

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 5
-title: "gsettings schemas"
+title: "Orca GSettings Schemas Reference"
 ---
 
 [TOC]

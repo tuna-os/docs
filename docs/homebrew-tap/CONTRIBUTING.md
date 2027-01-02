@@ -22,9 +22,14 @@ Never post account credentials or API keys in issues or pull requests.
 - `Formula/` contains source-built Homebrew formulae.
 - `Casks/` contains packaged application casks.
 - `scripts/validate-tap.sh` checks every formula and cask. It checks the Ruby
-  syntax, the download URLs, and the `sha256` digests.
-- `scripts/test-validate-tap.sh` is the regression suite for the validation
+  syntax, the download URLs, and the `sha256` digests. It needs `ruby` to pass
+  a file that mentions `version`. With `ruby`, it also refuses `eval`, `send`
+  and similar calls (`scripts/check-eval.rb`).
+- `tests/test-validate-tap.sh` is the regression suite for the validation
   script.
+- `tests/test-auto-qa-tuner.mjs` tests `scripts/auto-qa-tuner.mjs`.
+- `tests/mutation-auto-qa-tuner.mjs` checks that those tests fail for each listed
+  mutant of the tuner. Update its list when you change a mutated expression.
 - `README.md` lists packages that are available now or not yet added.
 - `ROADMAP.md` describes admission, ownership, freshness, and validation goals.
 
@@ -34,10 +39,12 @@ release in the upstream repository linked from the package definition.
 
 ## Local prerequisites
 
-The repository's validation script needs:
+The repository's validation script and tests need:
 
 - Bash
 - Ruby, including the `ruby` executable on `PATH`
+- Node.js, in a version that has `node --test`, for the tuner tests
+- ShellCheck, to lint the shell scripts (CI uses v0.11.0)
 
 Homebrew is also needed for install or package-specific tests, but it is not
 required by the syntax validation script.
@@ -55,7 +62,21 @@ required by the syntax validation script.
    If you change `scripts/validate-tap.sh`, also run its regression suite:
 
    ```sh
-   bash scripts/test-validate-tap.sh
+   bash tests/test-validate-tap.sh
+   ```
+
+   If you change a `.sh` file, also run ShellCheck:
+
+   ```sh
+   shellcheck scripts/*.sh tests/*.sh
+   ```
+
+   If you change `scripts/auto-qa-tuner.mjs` or its tests, also run the tuner
+   tests and the mutation run:
+
+   ```sh
+   node --test tests/test-auto-qa-tuner.mjs
+   node tests/mutation-auto-qa-tuner.mjs
    ```
 
 4. In the pull request, name the upstream release or issue that motivates
@@ -79,22 +100,29 @@ The command prints `<asset>: OK` when the digest matches.
 The script also checks each formula that GoReleaser generates. The header of
 such a file says `DO NOT EDIT`. Renovate must not change such a formula, so
 `renovate.json` must have a `packageRules` entry for the file, with
-`"enabled": false`. If you add a generated formula, add this entry in the
-same pull request.
+`"enabled": false`. Do not add other `match*` or `exclude*` keys to this
+entry, and do not enable the file again in a later entry. Keep `renovate.json`
+as plain JSON, with no comments. If you add a generated formula, add this entry
+in the same pull request.
 
-CI (`.github/workflows/ci.yml`) runs the regression suite and the validation
-script. It also runs `brew audit` and installs `corral-vm` and the `tavern`
-cask on Linux. CI does not install `bluefin-cli`, and it does not install on
-macOS. For these packages, examine the download URL and the checksum
-yourself.
+CI (`.github/workflows/ci.yml`) has a `Validate formulas and casks` job
+(`validate-tap`). It checks that `ruby` is available, runs the regression suite,
+installs ShellCheck and lints the shell scripts, runs the tuner tests and the
+mutation run, and then runs the validation script. CI also runs `brew audit`, installs `corral-vm` and `bluefin-cli` with
+their `brew test` blocks, and installs the `tavern` cask on Linux. The
+`brew fetch --os=all --arch=all` step downloads the package for each platform
+and compares it with the pinned `sha256` digest. A wrong digest for macOS fails
+the check too. CI does not install on macOS. For behaviour that occurs only on
+macOS, examine the download URL and the checksum yourself, and say in the pull
+request how you did it.
 
 Run the script for documentation-only changes too, when Ruby is available, so
 the pull request reports the repository's current validation state.
 
 For a change to Markdown only, CI skips the validation and test jobs in
 `ci.yml`. The `Select checks` job examines the changed files. It starts these
-jobs only when the change includes `Formula/`, `Casks/`, `scripts/` or
-`ci.yml`. One other check runs:
+jobs only when the change includes `Formula/`, `Casks/`, `scripts/`,
+`tests/`, `renovate.json`, `.github/auto-qa-tuning.json` or `ci.yml`. One other check runs:
 
 - The `actions-security` check (`.github/workflows/actions-security.yml`)
   runs on all pull requests. It compares the workflow action pins with

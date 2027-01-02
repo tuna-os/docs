@@ -1,6 +1,6 @@
 ---
 sidebar_position: 12
-title: "ddi smoke ci"
+title: "DDI smoke — CI wiring"
 ---
 
 This document carries the workflow that turns `scripts/ddi-smoke.sh` into

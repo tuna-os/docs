@@ -1,11 +1,13 @@
 ---
-sidebar_position: 49
-title: "site"
+sidebar_position: 68
+title: "Project site"
 ---
 
-The GitHub Pages site shows Tuna Desktop beside GNOME 51. It opens with
-what GNOME cannot copy: a recorded shell crash the apps survive, the
-process architecture as a diagram, and scrollable tiling. Then come paired
+The GitHub Pages site leads with Runa Tuna, the shell built with Rune: its
+screens, which parts of the desktop are Rune and which are still GTK, its
+features and its cost against the GTK shell. Then come the architecture (a
+recorded shell crash the apps survive, a diagram and scrollable tiling) and
+the comparisons with GNOME 51, which CI runs with the GTK shell: paired
 screens with their pixel difference, window-motion curves, the paired
 benchmark with the October baseline it improved on, a stack comparison, the
 parity ledger and the sources. Every figure on it links to the CI run, the
@@ -15,25 +17,39 @@ committed document or the recording record it came from.
 
 [`scripts/tuna-site`](https://github.com/tuna-os/tuna-desktop/blob/main/scripts/tuna-site) has two steps.
 
-`fetch` finds, for each artifact below, the newest successful run on `main`
-of the workflow that produces it and still holds the artifact (artifacts
-expire after 14 days). It downloads the artifact through the REST API and
-keeps only the files the site reads. `sources.json` records the run behind
-each artifact, or why none was found.
+`fetch` looks up each artifact below by name through the repository's artifact
+listing, so its cost does not grow with the number of runs. It takes the newest
+one made by a run of that workflow on `main`, among the newest 25, whose
+producing job succeeded. Where the table says a failed job may stand in, it is
+used only if none of those succeeded, and the page says that the job failed.
+It downloads the artifact through the REST API and keeps only the files the
+site reads. `sources.json` records the run behind each artifact, or why none
+was found, and `release.json` the newest v1 release.
 
 A run counts as a run on `main` only when its head repository is this
 repository, its head branch is `main` and its event is `push`, `schedule` or
-`workflow_dispatch`. The API's `branch=main` filter alone matches the head
-branch by name, so it also lists a fork pull request's run when the fork's
-branch is called `main`, and that run's workflow file and artifacts are the
-fork's.
+`workflow_dispatch`. A fork pull request's branch can also be called `main`,
+and that run's workflow file and artifacts are the fork's.
 
-| Artifact | Workflow | Section |
-| --- | --- | --- |
-| `marlin-performance` | `performance-baseline.yml` | hero frames, overview/desktop/banner/top-bar pairs, benchmarks |
-| `native-gnome51-reference`, `native-tuna-reference` | `ci.yml` | Alt+Tab and Super+Tab pairs on the installed Marlin image |
-| `gtk-shell` (`motion-pairing/comparison.json`) | `ci.yml` | motion charts and the per-family table |
-| `overview-demo` | `ci.yml` | the recorded overview clip |
+| Artifact | Workflow and job | Failed job may stand in | Section |
+| --- | --- | --- | --- |
+| `marlin-performance` | `performance-baseline.yml`, whole run | no | hero frames, overview/desktop/banner/top-bar pairs, benchmarks |
+| `native-gnome51-reference`, `native-tuna-reference` | `ci.yml`, the job of the same name | no | Alt+Tab and Super+Tab pairs on the installed Marlin image |
+| `gtk-shell` (`motion-pairing/comparison.json`) | `ci.yml`, `gtk-shell` | yes | motion charts and the per-family table |
+| `overview-demo` | `ci.yml`, `gtk-shell-shard (5)` | no | the recorded overview clip |
+| `runa-parity` (kept 7 days) | `runa.yml`, `runa` | yes | the screens beside the feature list |
+| `runa-gpu-report` | `runa-gpu.yml`, `gpu` | no | Runa against the GTK shell and GNOME Shell on a real GPU |
+
+[`runa-gpu-weekly.yml`](https://github.com/tuna-os/tuna-desktop/blob/main/.github/workflows/runa-gpu-weekly.yml) asks for a
+GPU measurement every Monday.
+
+The feature list is [`site/features.json`](https://github.com/tuna-os/tuna-desktop/blob/main/site/features.json). Each entry
+names the `runa/parity` state whose picture illustrates it. The list and the
+table of other desktops are written by hand; update them when a feature or a
+linked claim changes.
+
+Whether the page calls Runa the default shell follows the packaging: it does
+once `packaging/arch/PKGBUILD` installs `runa-tuna`.
 
 `build` writes `_site/` from the fetched data, the committed
 [parity ledger](https://github.com/tuna-os/tuna-desktop/blob/main/docs/parity-ledger.md) and the measurement tables of
@@ -84,7 +100,7 @@ report; the current figures come from the performance artifact.
 ## Deployment
 
 [`.github/workflows/pages.yml`](https://github.com/tuna-os/tuna-desktop/blob/main/.github/workflows/pages.yml) runs on every
-push to `main` and on manual dispatch. It runs the generator's tests,
+push to `main`, once a day and on manual dispatch. It runs the generator's tests,
 fetches, builds and deploys with `actions/upload-pages-artifact` and
 `actions/deploy-pages`. Its token has `actions: read` for the artifacts;
 only the deploy job gets `pages: write` and `id-token: write`. A pull request
@@ -93,8 +109,8 @@ build without deploying. No `ci.yml` lane runs this tooling, so those files
 select no proof lane.
 
 A push to `main` starts this workflow alongside `ci.yml`, so a build uses the
-previous successful CI run's artifacts. A manual dispatch picks up a newer
-run, for example after a scheduled `performance-baseline.yml` run.
+previous CI run's artifacts. The daily run picks up newer ones, for example
+after a scheduled `performance-baseline.yml` run.
 
 ## Building locally
 

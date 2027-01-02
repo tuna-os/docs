@@ -1,6 +1,6 @@
 ---
-sidebar_position: 6
-title: "brewfile guide"
+sidebar_position: 7
+title: "Brewfile Guide"
 ---
 
 One Brewfile can list the packages for Linux, macOS, and Windows.
@@ -32,7 +32,7 @@ choco "git"
 | `cask` | macOS, Linux | `brew bundle install` |
 | `winget` | Windows | `winget install --exact --accept-package-agreements --accept-source-agreements --id <id>` |
 | `scoop` | Windows | `cmd /c scoop install <id>` |
-| `choco` | Windows | `choco install -y <id>` |
+| `choco` | Windows | `choco install -y --ignore-package-exit-codes <id>` |
 
 The tool does not read `tap` lines, `flatpak` lines, comments (`#`), or
 blank lines into the package list. `brew bundle install` still reads the `tap` lines.
@@ -66,6 +66,11 @@ Thus you can keep Homebrew lines and Windows lines in the same file.
   `winget: installing Microsoft.VisualStudioCode`.
 - If the install of a Windows package fails, Bluefin CLI shows
   `winget <id> failed: <error>` and continues with the next package.
+- After it tries all packages, the command exits non-zero with an error that
+  names each failed package.
+- A `winget` package that is installed after the command is not a failure,
+  even if `winget install` exits non-zero.
+- A manager that is not installed does not cause an error.
 
 ## 4. Record Your Packages
 

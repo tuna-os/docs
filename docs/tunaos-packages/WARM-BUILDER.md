@@ -1,6 +1,6 @@
 ---
-sidebar_position: 21
-title: "WARM BUILDER"
+sidebar_position: 23
+title: "The warm builder — a host that remembers"
 ---
 
 To bring a desktop up on a new target follows a loop: *build, hit a wall, fix

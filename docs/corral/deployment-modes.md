@@ -1,6 +1,6 @@
 ---
-sidebar_position: 11
-title: "deployment modes"
+sidebar_position: 12
+title: "Corral deployment modes"
 ---
 
 `corral web` serves the dashboard. It has no login of its own. This page shows four ways to deploy it.
@@ -50,9 +50,11 @@ corral-auth --addr 127.0.0.1:8443 \
 | `--cookie-secret` | 32+ byte session key (the gateway refuses short ones) |
 | `--basic-htpasswd` | Apache htpasswd file for simple logins |
 | `--issuer`, `--client-id`, `--client-secret`, `--redirect-url` | OIDC provider settings |
+| `--groups-claim`, `--groups`, `--groups-scope` | Groups of an OIDC sign-in. See [Groups](#groups) |
 | `--passkey-store`, `--passkey-rp-id`, `--passkey-origin` | Passkey settings |
 | `--revocation-store` | File that keeps logged-out sessions revoked across gateway restarts (`CORRAL_AUTH_REVOCATION_STORE`). Defaults to `<passkey-store>.revoked` when a passkey store is set. Unset otherwise, so revocations live in memory and a cookie copied before logout works again after a restart until its 8-hour cap. Set it on OIDC and Basic-auth gateways |
 | `--passkey-enroll-token` | Bootstrap token for the first passkey of a new user (16+ characters) |
+| `--peer-token` | Service token that another Corral sends with `corral peer add --token` (`CORRAL_PEER_TOKEN`). Give `corral web` the same value in `CORRAL_PEER_TOKEN`. A request with this token is an admin |
 
 ### Sign-in rules
 
@@ -73,6 +75,78 @@ CORRAL_ADMINS="alice@github,bob@github" corral web --addr 127.0.0.1:8006
 ```
 
 Check the result at `GET /api/whoami`. It shows login, name, admin state, and whether the allowlist applies.
+
+### Groups
+
+The gateway can pass on the groups of a person who signs in through OIDC. This is off by default. A desktop pool can name the groups that [may use it](https://github.com/tuna-os/corral/blob/main/docs/vdi.md#who-may-use-a-pool).
+
+```bash
+corral-auth --issuer https://idp.example.com ... \
+  --groups-claim groups --groups "design,ops"
+```
+
+| Flag | Variable | Use |
+|---|---|---|
+| `--groups-claim` | `CORRAL_OIDC_GROUPS_CLAIM` | Claim of the ID token that lists the groups. Its value is a list of names, or one name |
+| `--groups` | `CORRAL_OIDC_GROUPS` | Names of the groups to keep, separated by commas or line breaks. Required. Put a name with a comma in double quotes |
+| `--groups-scope` | `CORRAL_OIDC_GROUPS_SCOPE` | Extra scopes to ask for, if the provider needs one for the claim |
+
+- The gateway keeps only the groups in `--groups`. Names must match exactly, with the same upper and lower case. Entra sends object IDs by default, and Keycloak can send full paths such as `/design`.
+- **A change of groups can take 8 hours, the length of a session.** The gateway reads the groups at the sign-in only. The change applies sooner if the person signs out and in again. A group that you remove from `--groups` is gone for everybody after a restart of the gateway.
+- The session is in a cookie of at most 4096 bytes. If the kept groups do not fit, the sign-in stops with an error. List fewer groups then.
+- A person without any of the groups can still sign in. The log of the gateway says why the person has none.
+- Entra leaves the list out for a person in more than 200 groups. The person then has no groups, and the log says so. Let Entra send only the groups that are assigned to the application.
+- Passkey, Basic and Tailscale logins have no groups. This includes a passkey that a person added from an OIDC session. For them there is a [list of groups in Corral](https://github.com/tuna-os/corral/blob/main/docs/vdi.md#who-may-use-a-pool).
+
+`GET /api/whoami` shows the groups that arrive. The gateway sends them in the header `Corral-User-Groups`, and removes that header from each request of a client. Tailscale does not know the header and passes it on, so `corral web` believes it only next to an OIDC login (`https://issuer|subject`). If you use a front proxy of your own in place of `corral-auth`, it must remove the header too.
+
+### In the cluster
+
+`deploy/corral-auth.yaml` is an opt-in layer over `deploy/corral-web.yaml`. It uses the same image, which also carries `/usr/local/bin/corral-auth`.
+
+```text
+browser -> TLS edge -> corral-auth Service -> gateway pod -> corral-web Service -> pod
+```
+
+The manifest ships:
+
+- A `corral-auth` Deployment and Service. The command of the image is overridden.
+- A PersistentVolumeClaim for the `--revocation-store` file, so logouts survive restarts.
+- A NetworkPolicy that replaces `corral-web-only-from-proxy`. It admits only pods with the label `app: corral-auth` in the `corral` namespace to corral-web. It needs a CNI that enforces NetworkPolicy; Flannel does not.
+
+It ships no Secret and no TLS edge.
+
+1. Register a client at your OIDC provider. The redirect URL is `https://<your-host>/auth/callback`.
+2. In `deploy/corral-auth.yaml`, set `CORRAL_OIDC_ISSUER`, `CORRAL_OIDC_CLIENT_ID` and `CORRAL_OIDC_REDIRECT_URL`.
+3. Put the client secret in a file outside the repository, with no trailing newline. Then apply in this order:
+
+```bash
+kubectl apply -f deploy/corral-web.yaml
+
+# Secrets come from files, never from argv or git.
+umask 077
+openssl rand -base64 32 | tr -d '\n' > /path/to/cookie-secret
+kubectl -n corral create secret generic corral-auth \
+  --from-file=CORRAL_OIDC_CLIENT_SECRET=/path/to/client-secret \
+  --from-file=CORRAL_AUTH_COOKIE_SECRET=/path/to/cookie-secret
+
+# Refuse anonymous API calls, and name who may change state.
+kubectl -n corral set env deploy/corral-web \
+  CORRAL_AUTH_REQUIRED=true CORRAL_ADMINS="alice@example.com"
+
+# Drop the Tailscale path, then add the gateway.
+kubectl -n corral delete ingress corral-web
+kubectl apply -f deploy/corral-auth.yaml
+kubectl -n corral rollout status deploy/corral-auth
+```
+
+If you run the proxy from [Without the operator](#without-the-operator), delete it too: `kubectl delete -f deploy/corral-web-tailscale-proxy.yaml`. Delete the file that holds the client secret after you create the Secret.
+
+1. Point your TLS Ingress or load balancer at Service `corral-auth`, port 80. Never expose it without TLS.
+
+`CORRAL_ADMINS` takes the OIDC email if the provider sets `email_verified`. If not, use the `issuer|subject` login that `GET /api/whoami` shows.
+
+`kubectl apply -f deploy/corral-web.yaml` brings back the Tailscale Ingress and the old NetworkPolicy. After each such apply, delete the Ingress and apply `deploy/corral-auth.yaml` again. Anyone who can create pods in the `corral` namespace can use the gateway label to reach corral-web.
 
 ### TLS edge
 
@@ -99,7 +173,7 @@ systemctl reload caddy
 |---|---|
 | Direct hits on port 8006 skip the login | Bind `--addr` to loopback and filter the port |
 | Basic-auth over plain HTTP leaks passwords | End TLS at the edge proxy first |
-| Fake `Tailscale-User-Login` headers | The gateway drops client headers and sets its own |
+| Fake `Tailscale-User-Login` or `Corral-User-Groups` headers | The gateway drops client headers and sets its own |
 | Stolen session cookie | 32+ byte secret, HTTPS at the edge, 8h sessions |
 | Open mutations for each visitor | Set `CORRAL_ADMINS` so guests stay read-only |
 
@@ -174,6 +248,15 @@ your device -> tailnet (WireGuard) -> Tailscale Ingress -> corral-web Service ->
 
 `deploy/corral-web.yaml` ships this shape. One `Ingress` with class `tailscale` fronts the `corral-web` Service. TLS ends at the operator. The manifest holds a single ingress on purpose.
 
+The manifest also ships the NetworkPolicy `corral-web-only-from-proxy`. It admits two sources to corral-web:
+
+- Every pod in the `tailscale` namespace, not only the operator's proxy pods.
+- Pods in the `corral` namespace with the label `app: corral-web-tailscale`. The proxy from [Without the operator](#without-the-operator) has this label.
+
+corral-web trusts the `Tailscale-User-Login` header from any pod that the policy admits. Run only trusted workloads in the `tailscale` namespace, and limit who can create pods in both namespaces.
+
+**The policy needs a CNI that enforces NetworkPolicy. Flannel does not.** Without enforcement, any pod or guest on the cluster network can reach the Service and forge the `Tailscale-User-Login` header. `CORRAL_ADMINS` does not stop a forged header. [ADR-0003](https://github.com/tuna-os/corral/blob/main/docs/adr/0003-identity-source.md) sets the trust rules.
+
 ### Commands
 
 ```bash
@@ -225,7 +308,7 @@ Pin or roll back with `kubectl -n corral set image deploy/corral-web corral-web=
 
 ### Preflight without live infra
 
-`TestTailscaleIngressManifest` guards the trust base in CI. It asserts one `Ingress`, class `tailscale`, live `/healthz` and `/readyz` probes, and the no-second-path note. `TestTailscaleProxyManifest` pins the operator-less proxy: no `Ingress` or `Service` of its own, one `Recreate` pod, state in a Secret, and HTTPS proxied to `corral-web`.
+`TestTailscaleIngressManifest` guards the trust base in CI. It asserts one `Ingress`, class `tailscale`, one ingress `NetworkPolicy` for `app: corral-web` with two rules (it does not check their selectors), live `/healthz` and `/readyz` probes, and the no-second-path note. `TestTailscaleProxyManifest` pins the operator-less proxy: no `Ingress` or `Service` of its own, one `Recreate` pod, state in a Secret, and HTTPS proxied to `corral-web`.
 
 ```bash
 go test ./cmd/ -run 'TestTailscale(Ingress|Proxy)Manifest' -count=1

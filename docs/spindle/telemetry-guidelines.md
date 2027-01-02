@@ -1,6 +1,6 @@
 ---
-sidebar_position: 33
-title: "telemetry guidelines"
+sidebar_position: 38
+title: "Telemetry Guidelines & Observability Architecture"
 ---
 
 ## Observability Architecture Assessment

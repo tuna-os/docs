@@ -1,6 +1,6 @@
 ---
 sidebar_position: 5
-title: "MULTI BOOT DRIVE MANAGEMENT"
+title: "Multi-Boot Drive Management Workflows & CLI Parity"
 ---
 
 This document specifies how iso-builder manages the lifecycle of a multi-boot drive, as issue #2 defines.

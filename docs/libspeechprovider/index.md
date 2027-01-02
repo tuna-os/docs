@@ -5,6 +5,7 @@ title: "libspeechprovider"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/libspeechprovider
 ---
 
 <img alt="libspiel logo" align="right" src="https://raw.githubusercontent.com/project-spiel/libspeechprovider/main/spiel-logo.svg" />

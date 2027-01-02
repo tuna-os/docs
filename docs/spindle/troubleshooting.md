@@ -1,6 +1,6 @@
 ---
-sidebar_position: 34
-title: "troubleshooting"
+sidebar_position: 39
+title: "Troubleshoot a live server"
 ---
 
 This page is for operators. Each section gives a symptom, a check and a

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 14
-title: "observed build result proposal"
+title: "Observed build results"
 ---
 
 This API supports tunaOS#3470 and iso-builder#270.

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 9
-title: "backend support"
+title: "Backend support matrix"
 ---
 
 Corral can show several contexts at once. A context is a named connection to
@@ -13,7 +13,7 @@ command goes. It never hides the rest of the fleet.
 | Start, stop, delete | yes | yes | yes | yes | yes | relayed |
 | Create | yes | yes | yes | yes | yes | remote API |
 | SSH | direct when address is known | direct, then console transport | `incus exec` | not yet; use plain `ssh` | direct when address is known | direct first, relay fallback |
-| Browser console | VNC | virtctl VNC | terminal | VNC/virt-viewer | tickets implemented | direct first, relay fallback |
+| Browser console | VNC, serial terminal | virtctl VNC | terminal | VNC/virt-viewer | tickets implemented | direct first, relay fallback |
 | Snapshots, migration, hotplug | backend-limited | yes | partial, see below | partial, see below | yes | advertised by remote |
 | Backend doctor | yes | yes | yes | yes | yes | tracked in #135 |
 
@@ -32,7 +32,8 @@ advertised/direct guest endpoints first and uses Corral-to-Corral HTTP and
 WebSocket relay only when the network cannot reach the guest directly.
 
 Setup guides for the local and remote backends:
-[Incus](https://github.com/tuna-os/corral/blob/main/docs/incus-backend-setup.md), [libvirt](https://github.com/tuna-os/corral/blob/main/docs/libvirt-backend-setup.md), and
+[Incus](https://github.com/tuna-os/corral/blob/main/docs/incus-backend-setup.md), [libvirt](https://github.com/tuna-os/corral/blob/main/docs/libvirt-backend-setup.md),
+[Talos Hypervisor](https://github.com/tuna-os/corral/blob/main/docs/talos-backend-setup.md), and
 [KubeVirt and Proxmox](https://github.com/tuna-os/corral/blob/main/docs/kubevirt-proxmox-setup.md).
 
 ## Tier 3: enterprise backends
@@ -56,6 +57,11 @@ backends. CI runs their fixture tests only; no live backend runs in CI. See
 | Backend doctor | yes | yes | yes | yes |
 
 [backend-parity.md](https://github.com/tuna-os/corral/blob/main/docs/backend-parity.md) has the full per-operation matrix.
+
+Talos Hypervisor is also a Tier 3 backend. It has inventory, create, start,
+stop, restart, delete, offline CPU and memory change, serial and VNC consoles,
+and a doctor. It has no snapshots, because Talos 1.15 has no API for them. See
+[Talos Hypervisor backend setup](https://github.com/tuna-os/corral/blob/main/docs/talos-backend-setup.md).
 
 ## Incus and libvirt: snapshots, migration, and hotplug
 

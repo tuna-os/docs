@@ -32,9 +32,16 @@ because the next run of the script replaces your changes.
 
 ## Manifest expectations
 
-Each manifest must include non-empty `version`, `description`, `homepage`, and
-`license` fields, plus at least one installation entry (`bin`, `shortcuts`, or
-`installer`). Downloads must use HTTPS URLs and include hashes. When a
+Each manifest must include non-blank `version`, `description`, `homepage`, and
+`license` fields. `homepage` must be a valid HTTPS URL, because Scoop's
+`checkver` fetches it when `checkver` names no other source. `license` is either
+a string (`"Apache-2.0"`) or an object for licenses with no SPDX identifier,
+`{"identifier": "...", "url": "https://..."}`:
+`identifier` must be a non-blank string, and `url` is optional but must be a
+valid HTTPS URL when present. Each manifest also needs at least one
+installation entry (`bin`, `shortcuts`, or `installer`), either at the top level
+or in every `architecture` entry. The validator applies the same rules to these
+fields in both places. Downloads must use HTTPS URLs and include hashes. When a
 manifest uses architecture-specific downloads, every architecture entry must
 provide its own URL and hash.
 
@@ -66,17 +73,57 @@ From the repository root, run all three checks:
 
 ```console
 ruff check .
-python3 scripts/validate_manifests.py
+python3 scripts/validate_manifests.py --forbid-empty
 python3 -m unittest discover -s tests -v
 ```
 
 Ruff runs the same lint command as CI. The validator and its unit tests use
-only the Python standard library; Ruff is the only additional local tool.
+only the Python standard library; Ruff is the only additional tool that these
+checks need.
 
 Another CI check can fail a pull request. The `actions-security` workflow
 verifies `.github/workflows/actions.lock` and scans the workflows with zizmor.
 If you change a `uses:` line in a workflow, update `actions.lock` in the same
 pull request.
+
+## Test the tests with mutations
+
+Line coverage does not show if a test fails when a rule is wrong. Mutation
+testing does: [Cosmic Ray](https://cosmic-ray.readthedocs.io/) makes one small
+change at a time in `scripts/validate_manifests.py` and
+`scripts/update_manifest.py`, and runs the unit tests for each change. A change
+that no test finds is a survivor. This check is optional and CI does not run
+it. Run it when you change a rule in `scripts/`.
+
+Commit your work first. Cosmic Ray changes the files in `scripts/` while it
+runs, and a run that you stop can leave a change there. `git diff scripts/`
+shows it.
+
+```console
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements-mutation.txt
+cosmic-ray init cosmic-ray.toml mutation.sqlite --force
+cr-filter-operators mutation.sqlite cosmic-ray.toml
+cosmic-ray baseline cosmic-ray.toml
+cosmic-ray exec cosmic-ray.toml mutation.sqlite
+cr-report --surviving-only --show-diff mutation.sqlite
+```
+
+The tests write many small files. If the run is slow on Linux, put
+`TMPDIR=/dev/shm` before the `cosmic-ray exec` command.
+
+Add a test for each survivor, unless the change cannot have an effect. These
+survivors are equivalent to the original code, so no test can find them:
+
+| Code | Surviving change | Why it is equivalent |
+| --- | --- | --- |
+| `key != key.lower()` | `<` | An ASCII upper-case letter sorts before its lower-case letter. |
+| `len(body) != length` | `is not` | CPython keeps one object for each integer up to 256. |
+| `len(url) != len(digest)` | `is not` | The same, for lists of up to 256 items. |
+| `int(... // 3600)` in `freshness_error` (two) | `/` | `int()` removes the fraction of a positive number. |
+| `DEFAULT_MAX_LAG.total_seconds() / 3600` | `//` | 24 hours is a whole number of hours. |
+| `__name__ == "__main__"` (both scripts) | `<=`, `is` | The result is the same for the names that these files get. |
 
 ## Make the bluefin-cli manifest
 

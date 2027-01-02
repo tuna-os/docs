@@ -1,7 +1,14 @@
 ---
 sidebar_position: 7
-title: "OCI REMOTE"
+title: "OCI Remote: How TunaOS Serves Flatpaks from GHCR"
 ---
+
+> **Retired.** TunaOS no longer uses this Flatpak remote; it uses
+> [FlatPark](https://dl.flatpark.org/flatpark.flatpakrepo) only. The index at
+> `https://tunaos.org/flatpak/` stays online, frozen, for existing installs, and
+> TunaOS keeps its published data. TunaOS publishes nothing new to it. Do not add
+> the `tuna-os` remote on a new install. If you already have it, follow the
+> migration steps at the top of the [README](https://github.com/tuna-os/flatpak-index/blob/main/README.md).
 
 Do not point Flatpak at raw `ghcr.io`. A bare registry is not a remote.
 Push app images to GHCR. Serve a Flatpak OCI index from an HTTPS host.
@@ -12,7 +19,11 @@ Our index lives at `https://tunaos.org/flatpak/index/static`. It names
 `"Registry": "https://ghcr.io"`. Our remote file is
 `https://tunaos.org/flatpak/tuna-os.flatpakrepo`.
 
-## Publish a New App
+## Publish a New App (retired)
+
+> **Deprecated.** Do not publish new apps to the `tuna-os` remote or wire up
+> `update-flatpak-index` / `scripts/update-index.py`. Publish new apps to
+> [FlatPark](https://flatpark.org) instead.
 
 1. Build the app with `flatpak-builder`. Tag the image with the
    `org.flatpak.ref` label, for example `app/org.tunaos.mariner/x86_64/master`.
@@ -31,28 +42,33 @@ The `tuna-os/docs` repository supplies the production descriptor at
 anonymous token from GHCR.
 
 This repository's root `tuna-os.flatpakrepo` also points at the production
-remote, but intentionally has no `AuthenticatorName`. Use the production
-descriptor above for new installations.
+remote, but intentionally has no `AuthenticatorName`. Do not use either
+descriptor for a new installation; use [FlatPark](https://flatpark.org).
 
 The authenticator does not fix the known `remote-info` 401 (see
 [tuna-os/flatpak-index#96](https://github.com/tuna-os/flatpak-index/issues/96)).
 That client path fetches the manifest without the registry token handshake.
 Keep the authenticator in the production descriptor.
 
-## Install and Update (Client Side)
+## Install and Update, Client Side (retired)
 
-Add the remote once, in one scope:
+> **Retired.** Do not add this remote. Apps installed from it get no more
+> updates, including security fixes. To move them to FlatPark, follow the
+> migration steps at the top of the [README](https://github.com/tuna-os/flatpak-index/blob/main/README.md). The text below
+> stays here only as historical reference for existing installs.
+
+Users added the remote once, in one scope:
 
 ```bash
 flatpak remote-add --user tuna-os https://tunaos.org/flatpak/tuna-os.flatpakrepo
 ```
 
-Then use the same scope for everything. A user-scope remote needs
+An existing install must use the same scope for everything. A user-scope remote needs
 `flatpak install --user` and `flatpak update --user`. Plain `flatpak update`
-checks the system scope and reports nothing to update. For a machine-wide
-setup, add with `--system` under sudo and drop `--user` from later commands.
+checks the system scope and reports nothing to update. A machine-wide
+setup used `--system` under sudo, and no `--user` in later commands.
 
-Check a new remote with `flatpak remote-ls tuna-os`, not with
+Check the remote with `flatpak remote-ls tuna-os`, not with
 `flatpak remote-info`. `remote-info` fetches the manifest without the
 registry token handshake and reports 401 against public GHCR remotes.
 That 401 is a known client-side limitation of flatpak (see
@@ -74,9 +90,14 @@ Flatpak 1.17 and later install a single image with no remote at all:
 flatpak install --image docker://ghcr.io/tuna-os/mariner:master
 ```
 
-Use this to test an image before it enters the index.
+Maintainers use this to test an image before a repair to the frozen index. It
+is not an install path for users: an app installed this way gets no updates
+from FlatPark.
 
-## Verify Changes to This Setup
+## Verify a Repair to the Frozen Index (retired, maintainers only)
+
+> **Retired.** This is not an install path. Maintainers use this temporary
+> remote only to check a repair to the frozen index, then delete it.
 
 ```bash
 flatpak remote-add --user tuna-os-test https://tunaos.org/flatpak/tuna-os.flatpakrepo

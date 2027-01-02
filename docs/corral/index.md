@@ -5,6 +5,7 @@ title: "Corral"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/corral
 ---
 
 **Herd your VMs — and containers — into your tailnet.**
@@ -260,9 +261,10 @@ For a per-user unit to run after you log out, enable linger:
 
 Development tasks run through [`just`](https://github.com/casey/just), and a
 bare `just` lists them. They include `build`, `test`, `vet`, `ci` (the
-pre-push gate), and `regen-catalog`. It checks bootc images on public GHCR
-and candidate installer ISOs. New entries and aliases need an upstream rebuild
-within 60 days. The script keeps stale or unavailable entries for manual review.
+pre-push gate), and `regen-catalog`. That one takes the bootc images from the
+[bootables.org](https://bootables.org) catalog, and checks the installer ISOs.
+It needs `cosign`: without a valid Sigstore signature of that catalog it
+changes nothing. A name that leaves the catalog still works.
 
 Each week, the catalog-refresh workflow opens a PR and dispatches CI. Repository
 Actions settings must allow GitHub Actions to create pull requests. Renovate
@@ -319,7 +321,9 @@ corral ct create myproj --devcontainer ./myproj
 
 For persistent KubeVirt workspaces, use `--import URL` to put a bootable cloud
 image on a root PVC. A container disk remains ephemeral even with a separate
-`--disk` data PVC. See the [persistent workspace recipe](https://github.com/tuna-os/corral/blob/main/docs/user-guide.md#a-persistent-kubevirt-workspace-root)
+`--disk` data PVC. `--import docker://IMAGE` does the same with the disk of a container image, so a
+registry can hold your templates, by digest.
+See the [persistent workspace recipe](https://github.com/tuna-os/corral/blob/main/docs/user-guide.md#a-persistent-kubevirt-workspace-root)
 and [copy/authentication/trust details](https://github.com/tuna-os/corral/blob/main/docs/user-guide.md#copying-files-to-and-from-kubevirt).
 
 Local QEMU defaults to the host architecture. `--arch amd64|arm64` selects
@@ -344,6 +348,12 @@ UEFI search follows the **guest** architecture. Firmware for amd64 comes from
 Homebrew on Apple Silicon; Corral does not replace it with firmware for ARM.
 ARM64 guests use UEFI: Corral selects it when `--firmware` is not set. Files from `CORRAL_OVMF_CODE` and
 `CORRAL_OVMF_VARS` must match the selected guest architecture.
+
+`--secure-boot` (with `--firmware uefi`, amd64 guests, local QEMU only) starts
+the guest with UEFI Secure Boot. It needs firmware with enrolled keys. The
+x86_64 Flatpak includes it. Without the Flatpak, install `edk2-ovmf` on Fedora
+or `ovmf` on Debian and Ubuntu. For other locations set both
+`CORRAL_OVMF_SECBOOT_CODE` and `CORRAL_OVMF_SECBOOT_VARS`.
 Intel Macs also discover Homebrew's ARM64 UEFI firmware under
 `/usr/local/share/qemu`; ARM64 guests there use TCG, not Hypervisor.framework.
 
@@ -379,10 +389,11 @@ The CLI also creates and starts an empty disk.
 It waits for firmware pixels with `qemu//local/NAME`, then stops and deletes
 the VM. CI keeps the frame and checks that Corral removed its own files.
 
-All four hosts retain the amd64-guest UEFI case.
-The Intel macOS job also runs an empty ARM64 guest with Homebrew firmware.
-It checks QMP's guest architecture, live TCG translation state and attached firmware files.
-Both cases keep runtime and owned-cleanup receipts with the firmware frame.
+All three hosts run the amd64-guest UEFI case.
+This case keeps runtime and owned-cleanup receipts with the firmware frame.
+CI does not run an ARM64 guest with Homebrew firmware.
+That case ran only on macOS on Intel hardware. CI removed that job (#836).
+Homebrew does not supply a built QEMU for Intel macOS, so that job timed out.
 
 These checks qualify backend/CLI behavior, not a Tuna guest or the desktop
 launcher. They do not prove firstboot, login, or a browser session.
@@ -494,29 +505,37 @@ corral plugin install windows
 corral windows create win11 --iso https://example/Win11.iso --cpu 4 --mem 8Gi
 ```
 
+With `--import URL` or `--import docker://IMAGE` it takes a finished Windows disk
+instead, which must have the virtio drivers. Prepare it with `sysprep` if you will
+make a pool of it.
+
 The plugin imports the installer ISO via CDI. It provisions a UEFI+TPM+q35 VM
 with Hyper-V enlightenments. It attaches the virtio-win driver ISO as a second
 CD-ROM, so Setup can see the virtio disk/network. It also sets up proper
 access to the console.
 
+An ISO that is already in a PVC (for example uploaded with `virtctl image-upload`)
+can be reused instead of importing a new copy: pass
+`--iso-pvc <pvc>` in place of `--iso`. The PVC must be in the VM's namespace.
+Pass `--virtio-image <image>` (KubeVirt only) to override the default pinned
+VirtIO driver containerdisk image (for example
+`quay.io/kubevirt/virtio-container-disk:v1.10.0`).
+
 ### The VDI plugin
 
-`corral vdi` — desktop pools. Phase 1 of [RFC-0001](https://github.com/tuna-os/corral/blob/main/docs/rfc/0001-vdi-plugin.md):
-clone an already-built VM into a pool, hand members to users, connect,
-release, delete. **Full setup guide: [docs/vdi.md](https://github.com/tuna-os/corral/blob/main/docs/vdi.md).**
+`corral vdi` — desktop pools. People open `/desk` in a browser, and their desktop opens.
+Each time, it is a new one from your image, with their account and their files. **Full setup guide: [docs/vdi.md](https://github.com/tuna-os/corral/blob/main/docs/vdi.md).**
 
 ```bash
 corral plugin install vdi
-corral vdi pool create devpool --from golden-desktop --size 3
-corral vdi assign devpool alice
-corral vdi connect devpool-1
-corral vdi unassign devpool-1
+corral vdi pool create devpool --from golden-desktop --size 3 \
+  --ephemeral --accounts --home-size 20Gi --allow group:design
+CORRAL_VDI_BROKER=1 CORRAL_ADMINS=you@example.com corral web
 ```
 
-There is no broker, no self-serve web page, and no idle reclaim yet. See the
-RFC and [issue #69](https://github.com/tuna-os/corral/issues/69) for what's
-next. Pool membership and assignment are plain K8s labels on the VM objects,
-nothing more.
+Accounts are a Preview and need a GNOME image that was made for them. A pool can also
+give each person a desktop to keep: see
+[Which pool to make](https://github.com/tuna-os/corral/blob/main/docs/vdi.md#which-pool-to-make).
 
 `corral vdi ct-pool` keeps a declared pool of CTs: ephemeral Linux desktops
 built from a container image. When a user releases a member, Corral makes it
@@ -607,7 +626,7 @@ never touches a VM without `--ephemeral`.
 
 `corral ct create --devcontainer <path>` reads a project's
 `.devcontainer/devcontainer.json` and provisions a Container (CT) from it. It
-reads `image`, `postCreateCommand`, `remoteUser`, and `forwardPorts`. If the
+reads `image`, `postCreateCommand`, `remoteUser`, `mounts`, and `forwardPorts`. If the
 file uses `build.dockerfile` in place of `image`, you get an error that points
 you at `--image`:
 
@@ -622,6 +641,11 @@ privileged (persistent rootfs) by default, because that's the whole point of
 a dev container. Pass `--privileged=false` to turn that off. Any of
 `--image`, `--cpu`, `--mem`, etc. still override what the json would
 otherwise set.
+
+In `mounts`, a `type=volume` entry gets its own volume. A `type=bind` entry is
+a path on the cluster node, not on your machine, and Corral refuses it unless
+you pass `--allow-host-mounts`. Read the project's devcontainer.json before
+you pass this flag. The web UI and its API have no such option.
 
 This is a scoped MVP, not full devcontainer-spec/VS Code support. Corral
 does not support **Features**, `build.dockerfile`, or `postCreateCommand`'s
@@ -648,8 +672,13 @@ Environment overrides (handy for the in-cluster web deployment):
 |---|---|
 | `CORRAL_NAMESPACE` | default VM namespace (code default: `corral-vms`) |
 | `CORRAL_ADMINS` | comma-separated tailnet logins allowed to mutate; unset = single-user/open (see [Web UI](#web-ui)) |
+| `CORRAL_AUTH_REQUIRED` | `1` refuses anonymous calls to `/api`, `/api2` and `/metrics` |
+| `CORRAL_METRICS_TOKEN` | bearer token that lets a scraper read `/metrics` when a login is required |
 | `CORRAL_REGISTRY_MIRROR` | override/disable (`off`) the bootc builder's pull-through cache host |
+| `CORRAL_BOOTC_BUILDER_IMAGE` | your own copy of the VM that installs bootc disks, for a cluster that cannot reach quay.io (default `quay.io/containerdisks/fedora:42`) |
+| `CORRAL_BOOTC_CA_FILE` | PEM file with the certificates of your own registry's CA, which the VM that installs bootc disks then trusts. A mirror in `CORRAL_REGISTRY_MIRROR` must then have TLS |
 | `CORRAL_BOOTC_BUILD_TIMEOUT` | minutes to wait for a bootc builder VM (default 45) |
+| `CORRAL_QEMU_GPU` | prototype: `1` gives a new local VM [3D graphics](https://github.com/tuna-os/corral/blob/main/docs/rfc/0005-integrated-display.md#phases). The VM has no VNC. The GNOME app on the same computer has its Display console, with the picture that the guest draws on the GPU if the window can import its buffer. Not tried on a real QEMU or GPU, so use a disk image and SSH |
 
 ## Web UI
 
@@ -687,7 +716,7 @@ corral list             all VMs, every configured context
 corral context          get | use <name> | add <name> --backend <bck> | list | rm <name>
 corral create <name>    --kubevirt | (default: local qemu)
                         --mem 4G --cpu 2 --disk 20G --iso … --container-disk …
-                        --pvc … --node … --cloud-init … --instancetype …
+                        --pvc … --template … --node … --cloud-init … --instancetype …
                         --storage-class … --ephemeral --ttl 4h
                         --lan | --network-nad ns/name [--bridge-iface net1]  (LAN bridge NIC)
 corral gc               [kubevirt] [--dry-run] [--delete-after 72h]
@@ -727,12 +756,13 @@ corral delete <name>…   [-f] [--wait [--timeout 5m]] [--json] removes each VM
 corral ct create <name>  --image … [--cpu 1] [--mem 512Mi] [--disk 5Gi]
                           [--privileged]  (distrobox-style persistent rootfs)
                           --devcontainer <path>  (scoped MVP — see below)
+                          [--allow-host-mounts]  (let it mount node paths)
 corral ct list|start|stop|delete|console <name>
 
-corral vdi pool create <name> --from <golden-vm> --size N   (plugin, desktop pools)
+corral vdi pool create <name> --from <golden-vm> --size N --allow <who>|--everybody   (plugin, desktop pools)
 corral vdi pool list|delete <name>
 corral vdi assign <pool> <user>
-corral vdi unassign <member>
+corral vdi unassign <member> [--wipe]
 corral vdi connect <member>
 ```
 
@@ -770,6 +800,9 @@ works depends on the cluster:
   Corral applies it in a single stop→patch→start. Corral creates new VMs
   sockets-based, with `maxSockets` / `maxGuest` headroom, so they *can*
   hotplug.
+  Windows VMs keep their vCPUs in `cores` (Windows 10/11 use at most 2
+  sockets), with `maxSockets: 2`, so most CPU changes restart them.
+  Their memory must be at least 1Gi and rounds up to a multiple of 2Mi.
 - **Live migration / live hotplug** — needs `vmRolloutStrategy: LiveUpdate`
   and masquerade networking (Corral sets this). It also needs migratable
   storage (RWX), **and a target node with the same CPU vendor**. You cannot
@@ -799,6 +832,10 @@ Full design document: [SPEC.md](https://github.com/tuna-os/corral/blob/main/SPEC
 - **[`docs/kubevirt-proxmox-setup.md`](https://github.com/tuna-os/corral/blob/main/docs/kubevirt-proxmox-setup.md)** — from-scratch KubeVirt + Longhorn + Corral setup guide
 - **[`docs/incus-backend-setup.md`](https://github.com/tuna-os/corral/blob/main/docs/incus-backend-setup.md)** — Incus remotes, trust, contexts, and checks
 - **[`docs/libvirt-backend-setup.md`](https://github.com/tuna-os/corral/blob/main/docs/libvirt-backend-setup.md)** — libvirt URIs (local and `qemu+ssh://`), permissions, contexts, and checks
+- **[`docs/talos-backend-setup.md`](https://github.com/tuna-os/corral/blob/main/docs/talos-backend-setup.md)** — Talos Hypervisor hosts: `talosctl`, storage pool and content library settings, and what delete keeps
+- **[`docs/client-gestures.md`](https://github.com/tuna-os/corral/blob/main/docs/client-gestures.md)** — what clicks, keys, drags and touch do in every Corral client (proposal)
+- **[`desktop/README.md`](https://github.com/tuna-os/corral/blob/main/desktop/README.md)** — the experimental desktop client: how to run it, and its limits
+- **[`desktop/gnome/README.md`](https://github.com/tuna-os/corral/blob/main/desktop/gnome/README.md)** — the client for GNOME: local QEMU machines with USB redirection, and your servers
 - **[`docs/testing.md`](https://github.com/tuna-os/corral/blob/main/docs/testing.md)** — test strategy & plan (unit, integration, E2E)
 - **[`docs/vdi.md`](https://github.com/tuna-os/corral/blob/main/docs/vdi.md)** — setup guide for the VDI plugin (desktop pools)
 - **[`docs/vdi-epic-status.md`](https://github.com/tuna-os/corral/blob/main/docs/vdi-epic-status.md)** — status of the VDI epic: dependency chain & hardware gates (#69)

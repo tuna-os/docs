@@ -1,6 +1,6 @@
 ---
-sidebar_position: 58
-title: "visual capture corral request"
+sidebar_position: 80
+title: "Visual capture: installed-image (Corral) request"
 ---
 
 States that nested fixtures cannot show truthfully, requested for
@@ -117,11 +117,10 @@ behavior differs from nested (marked below).
   Suggested capture: toggle automatic time zone, still of the Date &
   Time panel and the panel clock; record timedate1 state.
 
-## Privacy, lockdown, remote desktop (P-ST-04, P-ST-05, P-ST-06, P-NT-03)
+## Privacy, lockdown, remote desktop (P-ST-04, P-ST-05, P-ST-06)
 
 - State: camera/mic/output disable, privacy screen, USB protection
-  (P-ST-04); lockdown keys (P-ST-05); per-app notification prefs and
-  lock-screen privacy (P-NT-03).
+  (P-ST-04); lockdown keys (P-ST-05).
   Why nested is insufficient: no consumers exist (`missing-product`).
   Suggested capture: none until implemented.
 - State: GNOME Settings Desktop Sharing and Remote Control over RDP,

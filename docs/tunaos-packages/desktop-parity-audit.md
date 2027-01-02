@@ -1,45 +1,77 @@
 ---
-sidebar_position: 24
-title: "desktop parity audit"
+sidebar_position: 27
+title: "Desktop parity audit and gate specification"
 ---
 
-This document outlines the desktop parity requirements, contract specifications, and verification tools established to address [tuna-os/tunaos-packages#133](https://github.com/tuna-os/tunaos-packages/issues/133).
+This document defines the desktop parity contract and verification gate for
+[tuna-os/tunaos-packages#822](https://github.com/tuna-os/tunaos-packages/issues/822)
+and [tuna-os/tunaos-packages#133](https://github.com/tuna-os/tunaos-packages/issues/133).
 
-## Context & Problem Statement
+## Background
 
-An audit of 37 published edition images identified that **24 editions were undersized or missing expected desktop packages**. Specifically:
+An audit of 37 published editions found undersized images with missing packages:
 
-- **`marlin` non-GNOME editions (`marlin:kde`, `marlin:cosmic`, `marlin:niri`, `marlin:xfce`)**: No-op builds resulting in images identical in size (1.51 GB) containing zero desktop session files or desktop packages (`marlin:kde` contains 338 packages vs `marlin:base` 480 packages and `marlin:gnome` 631 packages).
-- **`flounder` cosmic/niri editions (`flounder:cosmic` 0.73 GB, `flounder:niri` 0.71 GB)**: Smaller than `flounder:base` (1.11 GB), missing essential session components.
-- **`sailfin`, `flounder`, and `grouper` across all desktops**: Authoring package lists against RPM/DNF package names resulted in unresolved names failing softly under `apt` and `zypper`, yielding incomplete desktop installations.
+- **`marlin` non-GNOME editions (`marlin:kde`, `marlin:cosmic`, `marlin:niri`, `marlin:xfce`)**:
+  `marlin:kde` shipped 338 packages against 480 in `marlin:base`, zero KDE packages, and no session file.
+- **`flounder:cosmic` and `flounder:niri`**: Both editions were smaller than `flounder:base`.
+- **`sailfin`, `flounder`, and `grouper`**: Package lists used RPM names that failed softly under `apt` and `zypper`.
 
-Furthermore, image compressed size alone cannot reliably distinguish between missing packages and legitimate architectural differences (e.g. EL-family XFCE Wayland stack vs Fedora X11 XFCE).
+Image size alone cannot separate missing packages from a leaner Wayland architecture
+such as `xfwl4` and `greetd` on Enterprise Linux.
 
-## Desktop Experience Contracts & Validation
+## Parity gate rules
 
-To guarantee desktop completeness and prevent regression before publishing images, package-level contracts and verification tools must be enforced for all target desktops across all base distributions (RPM, DEB, openSUSE).
+Per the maintainer decision on `#822`, every published desktop edition must pass
+three falsifiable checks against its variant base:
 
-### 1. GNOME Desktop Contract
+1. **Package count floor**: The edition has at least as many installed packages as its base image. Both package lists must be non-empty.
+2. **Session file presence**: The edition ships a valid `.desktop` session file in `/usr/share/wayland-sessions/` or `/usr/share/xsessions/`.
+3. **Core package set**: The edition installs every core component slot for its desktop and package manager.
 
-Defined in [`docs/gnome-desktop-contract.md`](https://github.com/tuna-os/tunaos-packages/blob/main/docs/gnome-desktop-contract.md) and checked via [`scripts/verify-gnome-desktop-experience.py`](https://github.com/tuna-os/tunaos-packages/blob/main/scripts/verify-gnome-desktop-experience.py).
-Required package components:
+The contract lives in `manifests/desktop-parity.yaml`.
+The checker lives in `scripts/check-desktop-parity.py`.
 
-- `gdm`
-- `gnome-keyring`
-- `gnome-session`
-- `gnome-shell`
-- `gvfs`
-- `mutter`
-- `nautilus`
-- `xdg-desktop-portal-gnome`
+## Enforcement schedule
 
-### 2. Contract Enforcement Rules for All Desktops
+The workflow `.github/workflows/desktop-parity.yml` runs daily and by manual dispatch.
+The gate is now **blocking** (`enforcement: blocking` in `manifests/desktop-parity.yaml`),
+so the daily scheduled run (which uses `--mode contract`) goes red when any measured edition fails.
+Unmeasured editions are reported but do not block; a live audit with zero measured editions still exits 2.
+To revert, set `enforcement: report-only`.
 
-1. **Hard Failure on Unresolved Package Names**: Package resolution in image builds for Debian/Ubuntu (`apt`), openSUSE (`zypper`), and Enterprise Linux/Fedora (`dnf`) must fail hard on any unresolved desktop package name rather than ignoring missing dependencies.
-2. **Published Installed Package Inventory**: Every edition build must export its effective installed package list (`rpm -qa` / `dpkg-query -W`) alongside image metadata so desktop parity is diffable directly.
-3. **Session & Portal Verification**: Every desktop edition must ship valid session entries in `/usr/share/wayland-sessions/` or `/usr/share/xsessions/`, appropriate greeters/display managers, and required XDG desktop portals.
+The 2026-12-20 audit was the clean baseline: 0 failed, 55 passed, 21 unmeasured.
+`marlin:kde`, the defect that motivated #822, passes in that audit, and this gate is its regression oracle.
 
-## Status & Action Plan
+## Desktop contracts
 
-1. **`marlin` non-GNOME & `flounder` cosmic/niri**: Fixed by enforcing mandatory package verification and hard-failing builds when desktop session files or required desktop roots are missing.
-2. **Package Name Mapping (zypper/apt)**: Cross-base package list mappings are continuously audited and synchronized across DNF, APT, and ZYPPER definitions in `manifests/`.
+`manifests/desktop-parity.yaml` defines core component slots and session globs for
+`gnome`, `kde`, `cosmic`, `niri`, `xfce`, `pantheon`, and `tuna`.
+Package names map per package manager (`dnf`, `zypper`, `apt`, `pacman`, `portage`, `apk`).
+
+For standalone GNOME package-list checks, [`docs/gnome-desktop-contract.md`](https://github.com/tuna-os/tunaos-packages/blob/main/docs/gnome-desktop-contract.md)
+and [`scripts/verify-gnome-desktop-experience.py`](https://github.com/tuna-os/tunaos-packages/blob/main/scripts/verify-gnome-desktop-experience.py)
+remain active.
+
+## Run locally
+
+Validate contract structure offline:
+
+```bash
+python3 scripts/check-desktop-parity.py --check-structure
+```
+
+Audit published editions from GHCR `.packages` artifacts and `tunaOS` provenance:
+
+```bash
+python3 scripts/check-desktop-parity.py --live --mode report-only
+```
+
+Check one local root directory and base package list:
+
+```bash
+python3 scripts/check-desktop-parity.py \
+  --variant marlin --desktop kde \
+  --image-root /path/to/rootfs \
+  --base-packages-file base-packages.txt \
+  --mode blocking
+```

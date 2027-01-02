@@ -94,16 +94,29 @@ ruff check .
 
 ## Other checks on a pull request
 
-One more workflow runs on pull requests. It can fail a pull request that
-does not change an SVG:
+Two more workflows run on every pull request to `main`. Each can fail a pull
+request that does not change an SVG:
 
 - `actions-security.yml` runs on every pull request. The `lockfile` job
   compares `.github/workflows/actions.lock` with the `uses:` pins in the
   workflows. If you change a `uses:` line, update `actions.lock` in the same
   pull request. The `zizmor` job is a security linter for workflow files. It
   fails on a security problem.
+- `coverage-gate.yml` runs the test suite under coverage. Its job,
+  `Check script coverage`, fails if statement coverage of `scripts/` is below
+  `minimumStatementPercent` in `.coverage-thresholds.json`, now 60. If you add
+  code under `scripts/`, add tests for it.
 
-A second workflow, `upstream-sync.yml`, runs when a pull request changes
+To run the coverage gate before you push, run these commands from the root of
+this repository. The `60` is the number in `.coverage-thresholds.json`:
+
+```bash
+python3 -m pip install -r requirements-ci.txt
+coverage run --source=scripts -m unittest discover -s tests
+coverage report --show-missing --fail-under=60
+```
+
+Another workflow, `upstream-sync.yml`, runs when a pull request changes
 `marks/`, `wordmarks/` or `scripts/check_upstream.py`. It also runs every day
 at 06:17 UTC. It compares each copy in `marks/` and `wordmarks/` with its
 tuna-os/tunaos source, as `NOTICE` maps it. It fails if a copy is missing,

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 6
-title: "crates"
+title: "How the code is organised"
 ---
 
 Compass is a Cargo workspace (`crates/`) plus the TypeScript extension SDK and runtime
@@ -31,6 +31,7 @@ has the full rules.
 | `compass-core` | Application state and the decisions about it: the app index and ranking, frecency, `compass.json`, commands, the calculator, snippets, themes, the extension stores, Rhai and script commands' manifests, and more. No UI dependency. |
 | `compass-search` | Fuzzy matching: the matcher and the weighted-field searchable trait every list uses. |
 | `compass-xdg` | Desktop entries, MIME associations, XDG directories and terminals. |
+| `compass-ai` | The local AI client, off by default: talks to the OpenAI-compatible endpoint the user configures, refuses one that is not on this computer unless remote use is allowed, and keeps AI Search's passage index. |
 
 ## Storage
 
@@ -53,6 +54,7 @@ has the full rules.
 | `compass-script` | Rhai scripts, the in-process extension tier ([RHAI-SCRIPTS.md](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/RHAI-SCRIPTS.md)). |
 | `compass-ipc` | The engine's Unix-socket protocol, used by the CLI and the launcher window. |
 | `compass-figura` | Generates the TypeScript bindings for the extension runtime's protocol from `figura/*.fig` (`make figen`). |
+| `compass-browser-host` | The native messaging host a browser spawns: relays the browser's tabs to the engine over `compass-ipc`, and focus requests back ([BROWSER-HOST-PROTOTYPE.md](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/BROWSER-HOST-PROTOTYPE.md)). |
 
 ## Platform
 
@@ -64,9 +66,10 @@ has the full rules.
 | `compass-wayland-protocols` | Generated bindings for Wayland protocols no published crate carries yet. Allowed `unsafe` in the generated interface tables only. Linux-bound. |
 | `compass-wayland-foreign` | Turns the toolkit window's raw Wayland handles into proxies. The third crate allowed `unsafe`. Linux-bound. |
 | `compass-portals` | The XDG desktop portals Compass uses, such as GlobalShortcuts. Linux-bound. |
-| `compass-shell` | The client for the Compass GNOME Shell extension (`extensions/gnome-shell`). Linux-bound. |
+| `compass-shell` | The client for the Compass GNOME Shell extension (`extensions/gnome-shell`), and a separate client (`src/history.rs`) for Tuna Desktop's own clipboard history, `org.tuna.Shell.ClipboardHistory1`, an optional backend. Linux-bound. |
 | `compass-power` | Power actions over systemd-logind. Linux-bound. |
 | `compass-media` | Media players over MPRIS. Linux-bound. |
+| `compass-search-provider` | Search results over D-Bus, in both directions. The client discovers GNOME Shell `SearchProvider2` providers from their `.search-provider.ini` files and queries them; the server (`src/serve.rs`) offers Compass's own results to GNOME Shell and other desktop overviews through the same `org.gnome.Shell.SearchProvider2` interface. Linux-bound. |
 | `compass-input-server` | The small privileged helper behind snippet keyword expansion. Linux-bound. |
 | `compass-a11y-linux` | The launcher window's accessibility tree on AT-SPI, through AccessKit's Unix adapter (ADR-0022). Linux-bound. |
 

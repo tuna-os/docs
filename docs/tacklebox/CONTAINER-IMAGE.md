@@ -1,6 +1,6 @@
 ---
 sidebar_position: 7
-title: "CONTAINER IMAGE"
+title: "Run Tacklebox in Docker or Podman"
 ---
 
 The image `ghcr.io/tuna-os/tacklebox` contains the native `tacklebox` binary

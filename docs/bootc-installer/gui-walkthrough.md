@@ -1,6 +1,6 @@
 ---
-sidebar_position: 8
-title: "gui walkthrough"
+sidebar_position: 10
+title: "GNOME installer walkthrough"
 ---
 
 CI renders every image below from the real GTK4 / libadwaita wizard with

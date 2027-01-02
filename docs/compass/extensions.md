@@ -1,6 +1,6 @@
 ---
 sidebar_position: 7
-title: "extensions"
+title: "Writing extensions for Compass"
 ---
 
 Compass has three ways to add commands. Pick the smallest one that does the job:

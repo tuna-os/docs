@@ -5,6 +5,7 @@ title: "icefish"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/tunaOS
 ---
 
 **TunaOS on NixOS.** Icefish builds each TunaOS desktop from a Nix flake as a
@@ -14,7 +15,8 @@ sealed [bootc](https://bootc.dev) image on bootc's
 
 > [!WARNING]
 > **Experimental.** The composefs backend has no automatic rollback (no boot
-> counter) yet, and there is no installer ISO. Use Icefish in a VM or on a
+> counter) yet, and its installer medium cell is not promoted
+> ([installer path](https://github.com/tuna-os/tunaOS/blob/main/docs/NIXOS-INSTALLER-PATH.md)). Use Icefish in a VM or on a
 > machine you can reinstall. The issue for this work is [tuna-os/tunaOS#5246](https://github.com/tuna-os/tunaOS/issues/5246).
 
 Icefish was the repository tuna-os/icefish. It is now this directory of
@@ -22,24 +24,63 @@ tunaOS, with its history. The flake is [`flake.nix`](https://github.com/tuna-os/
 root of this repository, and the workflow is
 [`build-icefish.yml`](https://github.com/tuna-os/tunaOS/blob/main/.github/workflows/build-icefish.yml).
 
-| Image | Desktop |
-|---|---|
-| `ghcr.io/tuna-os/icefish:base` | none |
-| `ghcr.io/tuna-os/icefish:gnome` | GNOME (GDM) |
-| `ghcr.io/tuna-os/icefish:kde` | KDE Plasma 6 (SDDM, Wayland) |
-| `ghcr.io/tuna-os/icefish:cosmic` | COSMIC (cosmic-greeter) |
-| `ghcr.io/tuna-os/icefish:niri` | niri (greetd + regreet) |
-| `ghcr.io/tuna-os/icefish:xfce` | XFCE, Wayland session (LightDM) |
+| Image | Desktop | MAC |
+|---|---|---|
+| `ghcr.io/tuna-os/icefish:base` | none | none |
+| `ghcr.io/tuna-os/icefish:gnome` | GNOME (GDM) | AppArmor (enforce profiles for the installer daemon and frontend; install-boot gate proven, run 51032076295) |
+| `ghcr.io/tuna-os/icefish:kde` | KDE Plasma 6 (SDDM, Wayland) | none |
+| `ghcr.io/tuna-os/icefish:cosmic` | COSMIC (cosmic-greeter) | none |
+| `ghcr.io/tuna-os/icefish:niri` | niri (greetd + regreet) | none |
+| `ghcr.io/tuna-os/icefish:xfce` | XFCE, Wayland session (LightDM) | none |
+| `ghcr.io/tuna-os/icefish:pantheon` | Pantheon, Wayland session (LightDM + io.elementary.greeter) | none |
+| `ghcr.io/tuna-os/icefish:tuna` | Tuna Desktop (GDM) | none |
 
-Images are x86_64 only. Before CI pushes and signs a tag, it installs that
+The `gnome` job of [Build Icefish run 51032076295](https://github.com/tuna-os/tunaOS/actions/runs/51032076295)
+(`main`, 2026-12-22) passed the AppArmor enforce-mode gate. The gate proves:
+
+- AppArmor is enabled and has profiles loaded.
+- `fishermand` and `gnome-setup` run under their profiles in enforce mode.
+- Partition, format, mount and copy operations on a loop disk work under the
+  `fishermand` profile.
+- The kernel logs no `DENIED` event for either profile.
+
+Two items are not run: a full install through the frontend under the profiles,
+and the `mac` field of a stage 6 `image-installer.yml` run.
+
+Images are x86_64 only. Before CI publishes a tag, it installs that
 exact image on a blank disk in a VM and boots it. Then it gets to the desktop
 session and boots the disk again from cold. `/home`, `/etc`, the users and
 the machine ID must persist.
 
 **niri:** the session starts in the VM test. But niri does not draw without
 a GPU render node, because it skips software renderers. CI pushes niri only
-after a job on a runner with a render node sees niri draw. The other four
+after a job on a runner with a render node sees niri draw. Four of the other
 desktops are below, from the VM test.
+The shell is Dux Modular Shell (DMS, formerly DankMaterialShell), as on the
+other niri images.
+
+**Pantheon** has the experience of `marlin:pantheon`: the `pantheon-wayland`
+session, LightDM with io.elementary.greeter, and the image's wallpaper in the
+session and on the greeter. The accent is the elementary stylesheet of the
+record's `gnome_accent` (blue is blueberry).
+
+**Tuna** is Tuna Desktop 1.0.0-beta.3, the release that `tunaos.toml` pins
+for the RPM, DEB and Gentoo bases (Arch has beta.4). No distribution packages it for Nix, so
+[`pkgs/tuna-desktop.nix`](https://github.com/tuna-os/tunaOS/blob/main/icefish/pkgs/tuna-desktop.nix) builds it. That file names
+its source (the tunaos-packages recipe and its commit) and what it changes
+for NixOS. Tuna is the only session that GDM offers.
+
+**Wallpaper.** KDE, COSMIC, niri, XFCE and Pantheon show the wallpaper of
+tunaOS's [`system_files`](https://github.com/tuna-os/tunaOS/blob/main/system_files/usr/share/backgrounds/tunaos) in the
+session and on the greeter. COSMIC and Pantheon compile their greeter's
+background into the program, so the image builds those two greeters again. XFCE
+compiles its default desktop background into xfdesktop, so the image builds
+xfdesktop again. The GDM login screen (GNOME, Tuna) shows the TunaOS logo. The
+XFCE wallpaper and the GDM logo are proven by Build Icefish run 51851236960:
+`xfce-session.png` shows the brand wallpaper, `published-xfce.png` shows it
+behind LightDM, and `published-gnome.png` and `published-tuna.png` show the
+TunaOS logo on GDM, with no NixOS logo in any of them.
+The KDE, COSMIC and XFCE screenshots below are from before these changes.
 
 | GNOME | KDE Plasma |
 |---|---|
@@ -72,6 +113,11 @@ desktops are below, from the VM test.
   nothing to run there. It takes a few minutes, so the apps can appear after
   your first login.
 - To change the system, change the flake and build your own image.
+- The version is the date and short hash of the tunaOS commit, for example
+  `20261222.6147b77`. `bootc status` shows it with the date of that commit,
+  and `/etc/os-release` has it as `IMAGE_VERSION`. The full hash is the
+  image label `org.opencontainers.image.revision`. The build takes these from
+  the source, not from the clock, so the same commit gives the same image.
 
 ## How it differs from the other TunaOS bases
 
@@ -136,8 +182,69 @@ skopeo copy oci:result:latest containers-storage:localhost/icefish:gnome
 
 ## Verify
 
+An installed Icefish checks the signature of its updates. Its `policy.json`
+requires the key in [`keys/tuna-os.pub`](https://github.com/tuna-os/tunaOS/blob/main/icefish/keys/tuna-os.pub) for
+`ghcr.io/tuna-os/icefish`, so `bootc upgrade` and `podman pull` refuse an image
+without it. Other images and registries are accepted as before
+([#5491](https://github.com/tuna-os/tunaOS/issues/5491)).
+
+- A machine installed from an older image starts to check after its next
+  update. That one update is not checked.
+- Images published before the release key (2026-12-25) have no key signature.
+  A machine that checks refuses to `bootc switch` to them.
+- The `podman pull` and `bootc install` of a first install do not check the
+  signature. Check it yourself with the command below.
+
+CI first pushes the dated tag `:<flavor>-<date>`. It adds the keyless
+signature and the key signature to that digest, and verifies the key signature
+against the public key. Only then does it move `:<flavor>` to the digest
+([`ci/publish.sh`](https://github.com/tuna-os/tunaOS/blob/main/icefish/ci/publish.sh)). If a signature fails, `:<flavor>` stays on
+the previous image. The dated tag of that run can be unsigned.
+
+A push to `main` builds and publishes only the flavors that differ from the
+commit of their published `:<flavor>` tag
+([`icefish-changed-flavors.py`](https://github.com/tuna-os/tunaOS/blob/main/scripts/icefish-changed-flavors.py)). A
+skipped flavor keeps its older revision label and version, and that push gives
+it no new `:<flavor>-<date>` tag. A flavor is also built when that comparison
+cannot be made. The nightly run and a manual dispatch build every flavor (the
+`gpu_only` and `boot_loop` inputs publish nothing).
+
+A fork gets no signature rule until it adds `keys/<image owner>.pub` and the
+`COSIGN_PRIVATE_KEY` and `COSIGN_PASSWORD` secrets. Publish signed images
+before you add the public key.
+
+The check `base-update-signature`
+([`icefish/tests/update-signature.nix`](https://github.com/tuna-os/tunaOS/blob/main/icefish/tests/update-signature.nix)) installs an image
+without the policy and upgrades to one that has it. It expects a signed update
+to be accepted and an unsigned one to be refused. It uses a key made for the
+test.
+
+To check an image by hand, use the keyless signature. It names the workflow
+that built the image:
+
 ```sh
 cosign verify ghcr.io/tuna-os/icefish:gnome \
+  --certificate-identity-regexp 'https://github.com/tuna-os/tunaOS/.github/workflows/build-icefish.yml@refs/heads/main' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+CI also attaches an SPDX SBOM of the image to the digest, with the same
+keyless identity. It lists the packages and not their files. Build Icefish
+run 53120978297 (push of 5314c61b9, 2027-01-01) gave this result (#5241),
+from the run's annotations and the anonymous GHCR referrer indexes:
+
+- **Proven:** `base`, `gnome`, `kde`, `xfce`, `pantheon` and `tuna` each have
+  an SPDX attestation (`https://spdx.dev/Document`) beside the cosign
+  signature.
+- `cosmic` and `niri` are published and signed, but have no SBOM. Their
+  package-level SBOMs were 30528074 and 21522476 bytes, over the 10485760 byte
+  limit in `.github/scripts/sbom-for-rekor.sh`, so the publish only warned.
+  The separate `niri-gpu` job publishes `niri`. #6702 tracks `cosmic`.
+
+A failed SBOM does not stop a publish, so an image can lack one.
+
+```sh
+cosign verify-attestation --type spdxjson ghcr.io/tuna-os/icefish:gnome \
   --certificate-identity-regexp 'https://github.com/tuna-os/tunaOS/.github/workflows/build-icefish.yml@refs/heads/main' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
@@ -145,14 +252,61 @@ cosign verify ghcr.io/tuna-os/icefish:gnome \
 Images signed before the move have the identity
 `https://github.com/tuna-os/icefish/.github/workflows/build.yml@refs/heads/main`.
 
+## Update size
+
+What an installed system downloads to update, measured on 2026-12-26 from the
+published images (#5241):
+
+| Update | Image | Layered (published) | One layer per store path (model) |
+|---|---|---|---|
+| base 20261224 to 20261225 | 2010 MB | 286 MB | 92 MB |
+| base 20261219 to 20261225 | 2010 MB | 286 MB | 92 MB |
+| base 20261201 to 20261225 | 2010 MB | 286 MB | 97 MB |
+| gnome 20261224 to 20261225 | 3696 MB | 734 MB | 120 MB |
+| gnome 20261219 to 20261225 | 3696 MB | 734 MB | 120 MB |
+
+Measure two tags again with
+`python3 icefish/ci/update_delta.py <old-tag> <new-tag>`, for example
+`base-20261224 base-20261225`. Use only dates that are over (UTC). Each publish
+on the same day moves the dated tag to the new image, so figures taken from it
+can change.
+
+- The last column is not a nix2container build. It gzips each new or changed
+  store path alone and adds the files outside the store (UKI, root files).
+- A rebuild can change the bytes of a path and keep its name. That path is then
+  downloaded again. From gnome 20261224 to 20261225, `bootc-1.17.5` and
+  `X11-fonts` did this, about 13 MB of the 120 MB. A binary cache that hands a
+  build the earlier output avoids it (#5241).
+- It is a best case. An image has more than a thousand store paths, which is
+  more layers than container tools accept, so a real build must group some.
+- None of these updates brings a new glibc, so none includes a nixpkgs bump.
+  These figures do not show the cost of one.
+
+## CI binary cache
+
+Decision record, 2026-12-31
+([#5241](https://github.com/tuna-os/tunaOS/issues/5241)).
+
+- CI has no Nix binary cache yet.
+- A home-grown `file://` cache kept in the GitHub Actions cache was tried in
+  [PR #6409](https://github.com/tuna-os/tunaOS/pull/6409) and dropped.
+- A future cache must hold complete closures. Nix refused a path whose
+  references the cache lacked (reproduced in review with Nix 2.32.9). Any
+  eviction must keep the closures complete.
+- Jobs that publish images must accept only signed substitutes. Keep the
+  signing key away from build steps, and do not use `trusted=true`.
+- Prove the cache with a real Nix: a second run must substitute from the first.
+- A signed cache needs a key or a hosted service. That is a separate decision
+  on #5241.
+
 ## Layout
 
 | Path | Contents |
 |---|---|
 | [`../flake.nix`](https://github.com/tuna-os/tunaOS/blob/main/flake.nix) | The flake. It reads the flavors and the installer pins from [`tunaos.toml`](https://github.com/tuna-os/tunaOS/blob/main/tunaos.toml). |
 | `modules/` | The NixOS modules: the TunaOS contract and one module for each desktop. |
-| `pkgs/` | remora, uupd, fishermand, gnome-setup and the installer medium payload. |
-| `tests/` | The two VM tests of each flavor. |
+| `pkgs/` | remora, uupd, tuna-desktop, fishermand, gnome-setup and the installer medium payload. |
+| `tests/` | The two VM tests of each flavor, the boot loop and the update signature test. |
 | `patches/` | The patch to nixos-bootc. |
 | `ci/` | The niri GPU job of the workflow. |
 
@@ -165,5 +319,12 @@ then add the desktop to that record.
 
 The files in this directory are under the MIT license ([`LICENSE`](https://github.com/tuna-os/tunaOS/blob/main/icefish/LICENSE)).
 Built on [nixos-bootc](https://github.com/yeetypete/nixos-bootc) (MIT).
-`vendor/verify-desktop-experience.sh` is a copy of
-[`build_scripts/checks/verify-desktop-experience.sh`](https://github.com/tuna-os/tunaOS/blob/main/build_scripts/checks/verify-desktop-experience.sh).
+The image installs the three shared checkers for the contract —
+[`verify-desktop-experience.sh`](https://github.com/tuna-os/tunaOS/blob/main/build_scripts/checks/verify-desktop-experience.sh),
+[`verify-branding.sh`](https://github.com/tuna-os/tunaOS/blob/main/build_scripts/checks/verify-branding.sh) and
+[`verify-base-contract.sh`](https://github.com/tuna-os/tunaOS/blob/main/build_scripts/checks/verify-base-contract.sh) —
+from the tunaOS tree (`icefish.desktopContract`, `icefish.brandingContract`
+and `icefish.baseContract`, set in `flake.nix`). The VM test runs all three and
+prints their results. It asserts only two rows of `verify-branding`: the Flatpak
+remotes, and on KDE, COSMIC, niri and Pantheon that the wallpaper is installed.
+This directory does not keep a copy of them.

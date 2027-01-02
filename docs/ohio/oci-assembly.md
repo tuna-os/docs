@@ -1,6 +1,6 @@
 ---
-sidebar_position: 9
-title: "oci assembly"
+sidebar_position: 11
+title: "OCI Assembly — Required Post-Install Steps"
 mdx:
   format: md
 ---

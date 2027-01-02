@@ -43,6 +43,9 @@ New here? Start with an **[org-wide good first issue](https://github.com/issues?
 
 The current starter runway lives in the **[org-wide good first issue](https://github.com/issues?q=org%3Atuna-os+is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)** pool. Most of it is in `tuna-os/docs` (docs-parity and guide tasks — e.g. desktop quick-starts, verification guides, cheat sheets). These tasks are intentionally independent of the image build pipeline, and maintainers curate them for first-time contributors. If another contributor claims one, or if it closes, pick another bounded task from the same search.
 
+[Governance](https://github.com/tuna-os/tunaOS/blob/main/docs/GOVERNANCE.md) says who decides what, and has the
+[contribution ladder](https://github.com/tuna-os/tunaOS/blob/main/docs/GOVERNANCE.md#contribution-ladder).
+
 For the repository map, voluntary mentorship ladder, requests for a mentor, office
 hours, and review escalation, see [the ecosystem guide](https://github.com/tuna-os/tunaOS/blob/main/docs/CONTRIBUTING-ADVANCED.md).
 
@@ -65,7 +68,7 @@ You do not need write access to the upstream repository. GitHub's fork-based PR 
 Use the [fork and branch commands](https://github.com/tuna-os/tunaOS/blob/main/docs/CONTRIBUTOR-FIRST-PR.md#from-claim-to-review)
 to start a focused branch. Choose a link whose label names an existing page,
 but whose path has a typo. This fictional example assumes that the Tests link
-in `CONTRIBUTING.md` reads `[Tests](https://github.com/tuna-os/tunaOS/blob/main/docs/TESTNG.md)`; do not add that typo
+in `CONTRIBUTING.md` reads `[Tests](docs/TESTNG.md)`; do not add that typo
 to the repository to follow along.
 
 1. Inspect the target from the repository root:
@@ -81,8 +84,8 @@ to the repository to follow along.
 2. In your editor, change only the link target:
 
    ```diff
-   -[Tests](https://github.com/tuna-os/tunaOS/blob/main/docs/TESTNG.md)
-   +[Tests](https://github.com/tuna-os/tunaOS/blob/main/docs/TESTING.md)
+   -[Tests](docs/TESTNG.md)
+   +[Tests](docs/TESTING.md)
    ```
 
 3. Check that the corrected file exists, then review the change:

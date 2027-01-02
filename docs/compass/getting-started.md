@@ -1,6 +1,6 @@
 ---
 sidebar_position: 8
-title: "getting started"
+title: "Getting started with Compass"
 ---
 
 Compass is a keyboard launcher for the Linux desktop. Open it with a key, type a few letters, and
@@ -81,10 +81,15 @@ compositor's autostart instead, for example `exec compass start --hidden` in Swa
 
 ## Set a keyboard shortcut
 
-The launcher opens with `compass toggle`, which shows it or hides it. If Compass is not running,
-this command starts it for you, so the shortcut works from the first press without a service or a
-login-start entry. `compass query` likewise starts the engine it needs; headless, it starts only
-the engine and no window.
+The launcher opens with `compass toggle`, which shows it or hides it. For a key binding, use
+`compass-client toggle`: a small program that does the same without loading the whole launcher
+first. With the Flatpak it is `flatpak run --command=compass-client org.tunaos.compass toggle`.
+`compass-client` is in releases after 0.31.0; on 0.31.0 and earlier, bind `compass toggle`. With
+the AppImage, bind the AppImage itself with `toggle`.
+
+If Compass is not running, either command starts it for you, so the shortcut works from the first
+press without a service or a login-start entry. `compass query` likewise starts the engine it
+needs; headless, it starts only the engine and no window.
 
 Compass asks for <kbd>Super</kbd>+<kbd>Space</kbd> by default. To change it, run **Open Settings**
 and set **Launcher hotkey** under General, or set `launcher.hotkey` in the configuration file.
@@ -99,14 +104,14 @@ If you declined the dialog, or you prefer a different key, add a custom shortcut
 
 1. Open **Settings**, then **Keyboard**, then **View and Customize Shortcuts**.
 2. Choose **Custom Shortcuts** and add one.
-3. Set the command to `compass toggle` (or `flatpak run org.tunaos.compass toggle`) and pick a
-   key.
+3. Set the command to `compass-client toggle` (or
+   `flatpak run --command=compass-client org.tunaos.compass toggle`) and pick a key.
 
 ### KDE Plasma
 
 Plasma provides the same GlobalShortcuts portal, so Compass asks for the shortcut when it starts.
 To use another key, open **System Settings**, then **Keyboard**, then **Shortcuts**, add a new
-command shortcut, and set its command to `compass toggle`.
+command shortcut, and set its command to `compass-client toggle` (or the Flatpak command above).
 
 ### Sway, Hyprland and niri
 
@@ -115,27 +120,27 @@ Bind the key in your compositor's configuration file.
 Sway, in `~/.config/sway/config`:
 
 ```text
-bindsym $mod+space exec compass toggle
+bindsym $mod+space exec compass-client toggle
 ```
 
 Hyprland, in `~/.config/hypr/hyprland.conf`:
 
 ```text
-bind = SUPER, SPACE, exec, compass toggle
+bind = SUPER, SPACE, exec, compass-client toggle
 ```
 
 niri, in the `binds` section of `~/.config/niri/config.kdl`:
 
 ```kdl
-Mod+Space { spawn "compass" "toggle"; }
+Mod+Space { spawn "compass-client" "toggle"; }
 ```
 
-With the Flatpak, the command is `flatpak run org.tunaos.compass toggle`:
+With the Flatpak, the command is `flatpak run --command=compass-client org.tunaos.compass toggle`:
 
 ```text
-bindsym $mod+space exec flatpak run org.tunaos.compass toggle
-bind = SUPER, SPACE, exec, flatpak run org.tunaos.compass toggle
-Mod+Space { spawn "flatpak" "run" "org.tunaos.compass" "toggle"; }
+bindsym $mod+space exec flatpak run --command=compass-client org.tunaos.compass toggle
+bind = SUPER, SPACE, exec, flatpak run --command=compass-client org.tunaos.compass toggle
+Mod+Space { spawn "flatpak" "run" "--command=compass-client" "org.tunaos.compass" "toggle"; }
 ```
 
 Reload the compositor's configuration after you edit it. On these compositors the
@@ -144,7 +149,7 @@ Reload the compositor's configuration after you edit it. On these compositors th
 ### Other desktops
 
 Compass binds the key itself where the compositor offers a hotkey protocol (`xx-hotkey-v1`) or
-the GlobalShortcuts portal. Anywhere else, bind a key to `compass toggle` in your desktop's
+the GlobalShortcuts portal. Anywhere else, bind a key to `compass-client toggle` in your desktop's
 keyboard settings.
 
 `compass doctor` says which of these mechanisms your session has.
@@ -357,7 +362,7 @@ Compass reads theme files in the same format as Vicinae, so a Vicinae theme work
 
 ## Privacy
 
-Compass sends no telemetry. On its own, it makes two kinds of request:
+Compass sends no telemetry. On its own, it makes three kinds of request:
 
 - It asks Compass's GitHub releases whether a newer version is out, at most every six hours. Turn
   this off with **Check for updates** in Settings, or `launcher.check_for_updates` in the
@@ -367,6 +372,16 @@ Compass sends no telemetry. On its own, it makes two kinds of request:
   you convert one and the rates are a day old. Nothing is downloaded if you never convert a
   currency. To stop it entirely, set `COMPASS_DISABLE_AUTO_RATE_REFRESH=1` in Compass's
   environment; conversions then use the last rates downloaded, if any.
+- For the icon of a website, it asks a favicon service, `twenty-icons.com` unless you choose
+  another. This happens when Clipboard History lists a web link you copied, and when root search
+  shows a shortcut that uses its site's icon, which is the default for a web link. The request
+  carries the link's host name, such as `example.com`, and nothing else of the link. A host that
+  is not a public website is never sent, and its links show a generic icon: an IP address, a
+  one-word name such as `wiki` or `localhost`, and a name that ends in `.local`, `.internal`,
+  `.lan`, `.home`, `.corp`, `.home.arpa`, `.onion`, `.test` or `.invalid`. A fetched icon is
+  kept in `$XDG_CACHE_HOME/compass/images` and not asked for again. To stop it, set
+  `"favicon_service": "none"` in `compass.json` and restart Compass; links then show a generic
+  icon. `"google"` asks Google's favicon service instead.
 
 Everything else happens only when you ask for it, such as browsing the Vicinae Store or the
 Raycast Store and installing an extension. What an installed extension does is up to it.
@@ -384,6 +399,12 @@ compass doctor --check-only
 `--check-only` prints only the problems. When you
 [report a bug](https://github.com/tuna-os/compass/issues/new), include the full `compass doctor`
 output, your distribution and desktop, and how you installed Compass.
+
+### The launcher's renderer
+
+Compass draws with Vulkan where the driver can run it, and otherwise switches to OpenGL or to
+software rendering and says so in its output. To choose yourself, set `WGPU_BACKEND` (`vulkan` or
+`gl`) or `ICED_BACKEND` (`wgpu` or `tiny-skia`); Compass then keeps your choice.
 
 ### Live file-index settings
 

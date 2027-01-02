@@ -1,6 +1,6 @@
 ---
-sidebar_position: 19
-title: "TUNA DESKTOP DEB PUBLICATION PROOF"
+sidebar_position: 21
+title: "Tuna Desktop Debian publication proof"
 ---
 
 The Debian publisher retains a separate `tuna-desktop-publication-<distro>-<arch>`

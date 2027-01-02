@@ -1,6 +1,6 @@
 ---
 sidebar_position: 5
-title: "METAINFO"
+title: "App metadata for the TunaOS remote"
 ---
 
 Software centres — [Bazaar](https://github.com/kolunmi/bazaar), GNOME Software,
@@ -123,9 +123,13 @@ for k in sorted(labels):
 If that prints nothing, the metainfo file was not installed into the build —
 check that the build system installs it to `/app/share/metainfo/`.
 
-## Publishing
+## Publishing (retired)
 
-App repositories vendor [`scripts/update-index.py`](https://github.com/tuna-os/flatpak-index/blob/main/scripts/update-index.py)
+> **Deprecated.** Do not wire new repositories to `update-flatpak-index` or
+> vendor `scripts/update-index.py`. TunaOS retired the `tuna-os` remote; publish
+> new apps to [FlatPark](https://flatpark.org) instead.
+
+Historically, app repositories vendored [`scripts/update-index.py`](https://github.com/tuna-os/flatpak-index/blob/main/scripts/update-index.py)
 at `.github/scripts/update-index.py`. Pass `--require-appstream` so the publish
 job fails when an app has no metadata:
 

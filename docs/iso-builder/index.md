@@ -5,7 +5,11 @@ title: "ISO builder"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/iso-builder
 ---
+
+> **Development moved to [tuna-os/escape-hatch](https://github.com/tuna-os/escape-hatch)**
+> (`iso-builder/`). This repository keeps its history.
 
 Build a bootable **live ISO** from any bootable container image — **entirely in your browser**. No server, no upload: CI uses the same engine ([tacklebox](https://github.com/tuna-os/tacklebox)). We compile it to WebAssembly, and it runs client-side.
 
@@ -81,11 +85,12 @@ sequenceDiagram
 | Path | Description |
 |------|-------------|
 | `app/public/` | Static web application assets. `tbox.wasm` is tacklebox compiled for `GOOS=js GOARCH=wasm`. |
-| `app/wrangler.jsonc` | Cloudflare Workers static-assets deployment configuration. Deployed to `iso.tunaos.org`. |
+| `app/wrangler.jsonc` | Cloudflare Workers static-assets configuration for `iso.tunaos.org`. Deployed only from tuna-os/escape-hatch. |
 | `worker/` | `cors-shim.js` — Cloudflare Worker shim (`relay.tunaos.org`) proxying GHCR + Flathub/package search APIs. |
 | `e2e/` | Playwright test suite driving the real WASM engine against live container registries. |
 | [`native/`](https://github.com/tuna-os/iso-builder/blob/main/native/README.md) | Cross-platform desktop writer for creating and managing persistent multi-boot drives. |
 | [`docs/`](https://github.com/tuna-os/iso-builder/blob/main/docs/MULTI-BOOT-DRIVE-MANAGEMENT.md) | Design and lifecycle documentation for multi-boot drive management. |
+| [`docs/auto-qa-tuning.md`](https://github.com/tuna-os/iso-builder/blob/main/docs/auto-qa-tuning.md) | Auto-QA self-tuning policy for quality-gate thresholds. |
 | [`CONTRIBUTING.md`](https://github.com/tuna-os/iso-builder/blob/main/CONTRIBUTING.md) | Developer guide, test suite instructions, and contribution process. |
 
 ---
@@ -114,9 +119,8 @@ npx playwright test --grep-invert @full        # Runs UI & inspect network flow
 ### Retained same-byte strict guest observations
 
 CI's opt-in `strict_roundtrip_test` route needs `run_full=true`,
-`retain_iso_artifact=true`, `keep_iso=false`, `retain_candidate=false`,
-`benchmark=false`, `pair=false` and exactly one `only=` cell. Its
-`strict_install_mode` choice applies **only** to this route:
+`retain_iso_artifact=true`, `benchmark=false`, `pair=false` and exactly one
+`only=` cell. Its `strict_install_mode` choice applies **only** to this route:
 
 | Strict install mode | `diagnostic_unqualified` | `only=` | Evidence scope |
 |---|---|---|---|
@@ -130,8 +134,7 @@ For example, dispatch an observed plain run with:
 gh workflow run ci.yml \
   -f run_full=true -f only=skipjack-gnome -f retain_iso_artifact=true \
   -f strict_roundtrip_test=true -f strict_install_mode=plain \
-  -f diagnostic_unqualified=false -f keep_iso=false \
-  -f retain_candidate=false -f benchmark=false -f pair=false
+  -f diagnostic_unqualified=false -f benchmark=false -f pair=false
 ```
 
 For diagnostic LUKS, use `strict_install_mode=luks` and
@@ -162,10 +165,14 @@ cell closed if the host has no KVM, no render node or no QEMU with GL. With
 ISO on a GitHub-hosted runner. The `karnataka-gpu` cell only downloads the ISO
 and runs the guest.
 
-The ISO, its round-trip copy and the guest overlay must fit on the disk at the
-same time. Before the round trip, a strict cell on a hosted runner compares the
-free disk space with the ISO size. If the space is too small, the cell shows a
-warning. Then dispatch the cell again with `-f runner=karnataka-gpu` (#447).
+The reassembled ISO and the guest install disk must fit on the disk at the
+same time. During verification, the strict route writes the round-trip ISO and
+checks the downloaded chunks. It removes each chunk after the check, so the
+runner does not hold another full copy of the ISO. Before verification, a
+strict cell on a hosted runner compares the available disk space with the ISO
+size and the space that the guest needs. If the available space is too small,
+the cell shows a warning. Then dispatch the cell again with
+`-f runner=karnataka-gpu` (#447).
 
 #### Test a retained ISO again (`strict-reuse.yml`)
 
@@ -274,25 +281,18 @@ for the drive-management lifecycle and safety model.
 
 ## Deploy
 
-```sh
-(cd app    && npm ci && npx --no-install wrangler deploy)   # Deploys Workers static assets (iso.tunaos.org)
-(cd worker && npm ci && npx --no-install wrangler deploy)   # Deploys to Workers (relay.tunaos.org)
-```
+This repository does not deploy. Production deploys of `iso.tunaos.org` and `relay.tunaos.org` come only from [`iso-builder-ci.yml`](https://github.com/tuna-os/escape-hatch/blob/main/.github/workflows/iso-builder-ci.yml) in tuna-os/escape-hatch, which holds the builder under `iso-builder/`. Do not deploy from a checkout of this repository, and do not re-run its old `deploy` jobs: that puts an older site and relay into production.
 
-`npm ci` installs the wrangler version locked in that directory's `package-lock.json`. Without it, `npx` downloads the newest wrangler from the npm registry and runs it with your Cloudflare token.
-
-*Note: You need `CLOUDFLARE_API_TOKEN` in your environment, with the Workers and Pages deployment scope.*
-
-Normally this is automatic: the `deploy` job in `.github/workflows/ci.yml` deploys both surfaces on every push to `main`. Its final step checks the app response, compares the served engine digest with the tested artifact, and checks relay `/healthz`. A failed check stops the run; rollback remains manual. For checks after a manual deploy and rollback steps, see [`runbooks/deploy-and-rollback.md`](https://github.com/tuna-os/iso-builder/blob/main/runbooks/deploy-and-rollback.md).
+For deploy checks and rollback, see the [Escape Hatch runbook](https://github.com/tuna-os/escape-hatch/blob/main/iso-builder/runbooks/deploy-and-rollback.md).
 
 ---
 
 ## Updating the WASM Engine
 
 Update the tacklebox module pin in `native/go.mod` and its checksums in
-`native/go.sum`. CI resolves that pin to a full commit, builds the WASM,
-tests it, and deploys the same artifact. A source fix in tacklebox alone
-does not change the engine served by ISO Builder.
+`native/go.sum`. CI resolves that pin to a full commit, builds the WASM
+and tests it. This does not change the engine that `iso.tunaos.org` serves:
+tuna-os/escape-hatch builds and deploys that one (see [Deploy](#deploy)).
 
 For example, browser install run
 [`41270163456`](https://github.com/tuna-os/iso-builder/actions/runs/41270163456)

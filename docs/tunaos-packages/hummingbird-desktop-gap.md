@@ -1,6 +1,6 @@
 ---
-sidebar_position: 28
-title: "hummingbird desktop gap"
+sidebar_position: 31
+title: "What Hummingbird's repository actually ships, and what it does not"
 ---
 
 > **2026-09-02 addendum.**  Finding 1 below ("Hummingbird is Fedora

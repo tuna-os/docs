@@ -39,10 +39,10 @@ stays open until every row is evidenced.
 | Outcome | Exit evidence | Status (2026-11-13) |
 | --- | --- | --- |
 | Reproducible OCI image | A scheduled multi-runner build publishes an image and records its immutable digest | Blocked — last successful scheduled multi-runner build was 2026-11-02; scheduled runs from 2026-11-03 through 2026-11-13 failed or were cancelled; the release tracker has no candidate digest |
-| Matching live media | ISO, checksum, signature, and certificate are published for the candidate | In progress — `Sign ISO (cosign keyless)` failures were fixed; the live-ISO run at e077aa4 (2026-11-13) succeeded, but no candidate image digest exists to match it against |
+| Matching live media | A CI run builds, signs and boot-tests the ISO for the candidate. The ISO is a test artifact, not a download | In progress — `Sign ISO (cosign keyless)` failures were fixed; the live-ISO run at e077aa4 (2026-11-13) succeeded, but no candidate image digest exists to match it against |
 | Install validation | Plain and LUKS install E2E checks pass against the candidate | In progress — manually dispatched plain and LUKS checks passed on 2026-11-13 (8a8c8b1); latest scheduled checks failed (LUKS 2026-11-09, plain 2026-11-10, #135) |
 | Stable promotion | `stable` resolves to the candidate digest and the promotion workflow verifies the image and ISO objects | Blocked on build and install gates; the weekly `promote-stable` schedule last failed on 2026-10-13 |
-| Discoverable release | A GitHub Release records the digest, signed artifact URLs, known limitations, and upgrade path | Not started — no releases or tags |
+| Discoverable release | A GitHub Release records the digest, the signed image references, known limitations, and upgrade path | Not started — no releases or tags |
 | User-path validation | The public install guide is followed successfully against the promoted candidate | Not started |
 
 The first five rows are release blockers. User-path validation may be completed
