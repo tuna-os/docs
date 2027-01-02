@@ -80,8 +80,10 @@ result for each Marlin desktop. Each mark links to its run.
 composefs. The run is
 [53300551743](https://github.com/tuna-os/tunaOS/actions/runs/53300551743)
 (2027-01-02, `btrfs_migrate` lane). It started from a USB stick in a virtual
-machine with a TPM and with Secure Boot off. Our installer, `fishermand`,
-created the account `tester`. The installed image is `sha256:def40710ecc4`.
+machine with Secure Boot off. TPM unlock (the chip that holds the disk unlock
+key) passed in this run. Our installer, `fishermand`, created the account
+`tester`. The installed image is `sha256:def40710ecc4`. For disk encryption
+on other installs, see [Known limitations](#known-limitations).
 
 - `seed-sprout`, `seed-migrate`, `seed-reboot`, `seed-switch-rollback` and
   `seed-upgrade-rollback` passed.
