@@ -114,6 +114,7 @@ const sidebars: SidebarsConfig = {
         {type: 'doc', id: 'bonito', label: 'Bonito (Fedora 44)'},
         {type: 'doc', id: 'grouper', label: 'Grouper (Ubuntu 26.04)'},
         {type: 'doc', id: 'marlin', label: 'Marlin (Arch Linux)'},
+        {type: 'doc', id: 'wolffish', label: 'Wolffish (Wolfi)'},
         // Link item: the page's synced sidebar_label overrides a doc label.
         {type: 'category', label: 'Icefish (NixOS)', link: {type: 'doc', id: 'icefish/index'}, items: []},
         {type: 'doc', id: 'gurnard-pantheon', label: 'Gurnard (retired)'},
