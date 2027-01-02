@@ -258,12 +258,12 @@ const APPS: Row[] = [
   ['app-windows-systems', 'usb-this-computer.png', 'Try a new desktop on Windows: a Desktop list set to Any Desktop, then systems with letters in coloured or grey discs. Bazzite is under New Here, marked Good First Desktop. Bluefin is under Universal Blue. Yellowfin and Marlin, marked Preview, are under TunaOS. Below are a link to the Bootables catalog and the button Move This Computer.'],
   ['app-macos-choose', 'writer-1-choose.png', 'Escape Hatch on macOS, Try a new desktop. The list starts with For This Mac and two TunaOS GNOME systems, the one with an Ubuntu base marked Preview. Below is For a Different Computer, then New Here with Bazzite and Universal Blue with Aurora. Box 1 marks For a Different Computer.'],
   ['app-macos-system', 'writer-2-system.png', 'The page of Bonito on macOS: the fish logo, the words For a Different Computer, a Version list set to GNOME, Computer type Intel or AMD PC, Desktop GNOME, Based on Fedora 44, and the button Continue. Box 1 marks the Version list. Box 2 marks Continue.'],
-  ['app-macos-destination', 'writer-3-destination.png', 'Choose a USB Stick on macOS: a note that the stick starts the system to try and may have no installer, then SanDisk Ultra 32.01 GB, Kingston DataTraveler 15.94 GB and a row to save the system as a file. Box 1 marks the first stick.'],
-  ['app-macos-confirm', 'writer-4-erase.png', 'A question on macOS, Erase SanDisk Ultra (32.01 GB)? Everything on it will be deleted. The text says it may have no installer. Buttons Cancel and Erase. Box 1 marks Erase.'],
+  ['app-macos-destination', 'writer-3-destination.png', 'Choose a USB Stick on macOS: a note that tuna-os/tunaOS built and signed the system, then SanDisk Ultra 32.01 GB, Kingston DataTraveler 15.94 GB and a row to save the installer as a file. Box 1 marks the first stick.'],
+  ['app-macos-confirm', 'writer-4-erase.png', 'A question on macOS, Erase SanDisk Ultra (32.01 GB)? Everything on it will be deleted, and the text says who signed the system. Buttons Cancel and Erase. Box 1 marks Erase.'],
   ['app-macos-downloading', 'writer-5-downloading.png', 'Downloading Bonito GNOME on macOS: a bar at 17 percent, 1.1 GB of 2.6 GB, with the stages Download, Build, Write and Check below.'],
-  ['app-macos-building', 'writer-6-building.png', 'Making the system to try on macOS: a bar at 52 percent, with the stages Download, Build, Write and Check below.'],
+  ['app-macos-building', 'writer-6-building.png', 'Making the installer on macOS: a bar at 52 percent, with the stages Download, Build, Write and Check below.'],
   ['app-macos-writing', 'writer-7-writing.png', 'Writing to the USB stick on macOS: a bar at 84 percent, with the stages Download, Build, Write and Check below.'],
-  ['app-macos-done', 'writer-8-done.png', 'The last page on macOS: a green tick, Your USB stick is ready, a note that it may have no installer, a link on how to start a PC from the stick and the button Make Another.'],
+  ['app-macos-done', 'writer-8-done.png', 'The last page on macOS: a green tick, Your USB stick is ready, a line that says to start the PC from the USB stick, a link on how to start a PC from the stick and the button Make Another.'],
 ];
 
 const RUNS: Record<string, string> = {
