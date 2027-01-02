@@ -25,6 +25,8 @@ export const GUIDE_IMAGES: Record<string, GuideImageSize> = {
   'app-macos-destination': {w: 640, h: 684, sm: 640},
   'app-macos-done': {w: 640, h: 684, sm: 640},
   'app-macos-downloading': {w: 640, h: 684, sm: 640},
+  'app-macos-funnel': {w: 640, h: 684, sm: 640},
+  'app-macos-start': {w: 640, h: 684, sm: 640},
   'app-macos-system': {w: 640, h: 684, sm: 640},
   'app-macos-writing': {w: 640, h: 684, sm: 640},
   'app-windows-building': {w: 1024, h: 688, sm: 640, lg: 1024},
