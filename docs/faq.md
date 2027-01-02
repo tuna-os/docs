@@ -163,6 +163,12 @@ sudo bootc-migrate --target-image ghcr.io/tuna-os/yellowfin:cosmic
 sudo systemctl reboot
 ```
 
+A switch keeps your `/etc`, and with it the old desktop's login screen
+setting. TunaOS and Ohio images built with the login screen repair fix a
+broken setting at boot. If no login screen appears after a switch, choose the
+previous entry in the boot menu to get your old system back. The repair is
+tested in x86-64 virtual machines, not on real hardware.
+
 ## Package Management
 
 **Can I use apt/dnf on TunaOS?**
