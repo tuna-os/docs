@@ -42,7 +42,22 @@ Each desktop is a separate image tag:
 | KDE Plasma | `ghcr.io/tuna-os/skipjack:kde` |
 | COSMIC | `ghcr.io/tuna-os/skipjack:cosmic` |
 | Niri | `ghcr.io/tuna-os/skipjack:niri` |
+| XFCE | `ghcr.io/tuna-os/skipjack:xfce` |
 | Tuna (TunaOS-branded GNOME) | `ghcr.io/tuna-os/skipjack:tuna` |
+
+## arm64 (ARM computers)
+
+The GNOME, COSMIC and XFCE images of Skipjack are set up to build for arm64 as
+well as x86_64. The published `skipjack:gnome`, `skipjack:cosmic` and `skipjack:xfce` tags
+have no arm64 image yet, so the arm64 build of each is enabled but **unproven**.
+The Tuna, HWE, NVIDIA and GNOME Asahi images stay x86_64 only.
+
+| Check | Status |
+| --- | --- |
+| arm64 boot | unproven |
+| arm64 install | unproven |
+
+No run covers arm64 boot or install. There is no arm64 download.
 
 ## Installer test status
 

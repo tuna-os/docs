@@ -47,6 +47,20 @@ Each desktop is a separate image tag:
 | XFCE | `ghcr.io/tuna-os/albacore:xfce` |
 | Tuna (TunaOS-branded GNOME) | `ghcr.io/tuna-os/albacore:tuna` |
 
+## arm64 (ARM computers)
+
+The GNOME, COSMIC and XFCE images of Albacore are set up to build for arm64 as
+well as x86_64. The published `albacore:gnome`, `albacore:cosmic` and `albacore:xfce` tags
+have no arm64 image yet, so the arm64 build of each is enabled but **unproven**.
+The Tuna, HWE, NVIDIA and GNOME Asahi images stay x86_64 only.
+
+| Check | Status |
+| --- | --- |
+| arm64 boot | unproven |
+| arm64 install | unproven |
+
+No run covers arm64 boot or install. There is no arm64 download.
+
 ## Installer test status
 
 The installer test has seven stages. The grid on
