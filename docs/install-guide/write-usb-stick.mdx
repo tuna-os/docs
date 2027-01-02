@@ -82,8 +82,8 @@ The list of installer images did not load? Check your internet. Then click **Try
 
 :::note[The list of desktops further down]
 Below the stick, the app can show a second list with the title **Try a new desktop**.
-You do not need it for this guide. A stick made from that list is for trying the
-system, and it may have no installer. See [Can I write another system?](#can-i-write-another-system)
+You do not need it for this guide. A stick for an Intel or AMD PC made from that list
+has an installer. See [Can I write another system?](#can-i-write-another-system)
 :::
 
 <h3>2. Erase and write</h3>
@@ -136,9 +136,9 @@ Another title means the stick is not ready. Read the text under it. Then click *
 </OsPanel>
 <OsPanel os="macos">
 
-:::note[A stick made on a Mac is for trying TunaOS]
-The Mac app says about this stick: "This starts the system so that you can try it. It may have no installer."
-To install TunaOS, make the stick on a Windows or Linux computer.
+:::note[A stick for an Intel or AMD PC has an installer]
+The Mac app writes the same installer as the Windows and Linux apps. A stick for an ARM
+computer has no TunaOS installer. The app says so on its pages.
 :::
 
 <h3>0. What to do</h3>
@@ -169,8 +169,8 @@ A list of your USB sticks, with the title **Choose a USB Stick**.
 3. Read the question. Check the name of the stick.
 4. Click **Erase**.
 
-<Shot id="app-macos-destination" caption="Box 1: your stick. The row at the bottom saves a file and does not touch a stick." />
-<Shot id="app-macos-confirm" caption="The last question before the erase. Box 1: Erase." />
+<Shot id="app-macos-destination" caption="Box 1: your stick. The row at the bottom saves a file and does not touch a stick. Test run 53210795001." />
+<Shot id="app-macos-confirm" caption="The last question before the erase. Box 1: Erase. Test run 53210795001." />
 
 :::info[If not]
 No stick in the list? Unplug it, wait, and plug it in again. A new Mac may need an adapter.
@@ -185,14 +185,14 @@ No stick in the list? Unplug it, wait, and plug it in again. A new Mac may need 
 
 <Drawing id="i-wait" caption="The app downloads, makes the file, then writes the stick." />
 <Shot id="app-macos-downloading" caption="First the app downloads the system." />
-<Shot id="app-macos-building" caption="Then it makes the system to try." />
+<Shot id="app-macos-building" caption="Then it makes the installer. Test run 53210795001." />
 <Shot id="app-macos-writing" caption="Then it writes the stick." />
 
 <h3>4. Done</h3>
 
 When you see **Your USB stick is ready**, close the app and unplug the stick.
 
-<Shot id="app-macos-done" caption="The last page. It also offers to make another stick." />
+<Shot id="app-macos-done" caption="The last page. It also offers to make another stick. Test run 53210795001." />
 
 </OsPanel>
 <OsPanel os="linux">
@@ -224,8 +224,8 @@ The next page has the title **Try a new desktop**. It lists systems from many pr
 <Shot id="app-linux-system" caption="The page of one system, with Continue at the bottom. This picture uses test data and letter tiles instead of real logos. Test run 52956782972." />
 
 :::note[Other systems in the list]
-Keep **Bonito** to follow this guide. Some other systems are only for trying, even some
-under **TunaOS**. A stick made from one of them may have no installer. See
+Keep **Bonito** to follow this guide. A stick made from another system for an Intel or AMD PC also has an
+installer. An ARM stick has no TunaOS installer. See
 [Can I write another system?](#can-i-write-another-system)
 :::
 
@@ -290,8 +290,8 @@ about 32 GB. If you are not sure, do the unplug test.
 Yes. Escape Hatch can also write systems that TunaOS does not make.
 
 - **Linux:** Pick another system in the list under **For a Different Computer**. A stick
-  made this way may only be for trying the system, with no installer. The app says so when
-  that is the case. For the installers of other projects, scroll to the end and tap
+  for an Intel or AMD PC made this way has an installer. A stick for an ARM computer has no
+  TunaOS installer, and the app says so. For the installers of other projects, scroll to the end and tap
   **Other Image-Based Systems**. If your app shows desktop cards, it has no list. Look for
   **Other Image-Based Systems** below the cards. It is hidden if your organization limits
   which systems you can use.
@@ -316,8 +316,7 @@ of the [Bootables](https://bootables.org) catalog, grouped by project:
 
 <Shot id="app-windows-systems" caption="The list of desktops on Windows. This picture uses a short test list." />
 
-A stick made this way starts the system so that you can try it. It may have no
-installer. The list is new. If your app does not show it, your version does not
+A stick for an Intel or AMD PC made this way has an installer. The list is new. If your app does not show it, your version does not
 have it yet. A Windows computer with an ARM processor does not get the list.
 
 ## Which base should I take?
@@ -327,8 +326,7 @@ base. You do not need to change it. On Windows, each TunaOS line in the
 **Installer image** list names the base after the words **based on**. In the list of systems
 on Linux and Mac, each TunaOS system has its own base, and Bonito is the one on Fedora. On
 Linux, the page of a system names its base after **Based on**, and you cannot change it
-there. Keep **Bonito** to follow this guide. Some other TunaOS systems are only for trying.
-If your Linux app shows desktop cards instead, leave the list called **Based on** as it is.
+there. Keep **Bonito** to follow this guide. If your Linux app shows desktop cards instead, leave the list called **Based on** as it is.
 
 ## How long will it take?
 
@@ -368,8 +366,8 @@ More in [Something went wrong](./troubleshooting.mdx).
 On Linux and Mac, the stick page can also save a file. This does not touch a stick.
 
 - **Linux:** Tap **Save the Installer as a File**. You need this for a [virtual machine](./try-in-a-vm.mdx).
-- **macOS:** Click **Save the System as a File**. This file may have no installer.
+- **macOS:** Click **Save the Installer as a File**.
 
-The Windows app has no such button. To get an installer file on Windows or a Mac, make it in the browser at [iso.tunaos.org](https://iso.tunaos.org/).
+The Windows app has no such button. To get an installer file on Windows, make it in the browser at [iso.tunaos.org](https://iso.tunaos.org/).
 
 <StepDone id="write-usb" next={{to: '/docs/install-guide/start-from-usb', label: 'Next: Step 3, start from the stick'}} />
