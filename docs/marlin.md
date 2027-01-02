@@ -76,30 +76,50 @@ result for each Marlin desktop. Each mark links to its run.
 
 ### Pantheon on a Btrfs disk
 
-`marlin:pantheon` is proven for the Btrfs seed install with systemd-boot and
-composefs. The run is
-[53300551743](https://github.com/tuna-os/tunaOS/actions/runs/53300551743)
-(2027-01-02, `btrfs_migrate` lane). It started from a USB stick in a virtual
-machine with Secure Boot off. TPM unlock (the chip that holds the disk unlock
-key) passed in this run. Our installer, `fishermand`, created the account
-`tester`. The installed image is `sha256:def40710ecc4`. For disk encryption
-on other installs, see [Known limitations](#known-limitations).
+Btrfs is a way to lay out files on a disk. In this test, the install runs from
+a Btrfs "seed" (a copy of the install USB stick that cannot change). The
+computer does not restart to install. systemd-boot is the program that starts
+the system. composefs is how the system files are stored on the disk.
 
-- `seed-sprout`, `seed-migrate`, `seed-reboot`, `seed-switch-rollback` and
-  `seed-upgrade-rollback` passed.
-- `live-left` was empty. `medium-live-undo` removed
+`marlin:pantheon` is proven for this install with systemd-boot and composefs.
+The run is
+[53300551743](https://github.com/tuna-os/tunaOS/actions/runs/53300551743)
+(2027-01-02, lane `btrfs_migrate`). It started from a USB stick in a virtual
+machine with a TPM (a security chip) and with Secure Boot off. Our installer,
+`fishermand`, created the account `tester`. The installed image is
+`sha256:def40710ecc4`.
+
+The TPM part is narrow. In this run, the disk opened with no passphrase
+prompt, and the record says `tpm-unlock` passed. That is one run of one cell
+(`marlin:pantheon`, this install). It does not show that TPM unlock works on
+other Marlin desktops or on other ways to install. See
+[Known limitations](#known-limitations) for the open problem.
+
+These steps passed. Each name is one step of the test:
+
+- `seed-sprout`: the seed is ready to install from.
+- `seed-migrate`: the install moves to the target disk.
+- `seed-reboot`: the computer restarts from the installed disk.
+- `seed-switch-rollback`: the computer switches to a new image, then goes back
+  to the old one.
+- `seed-upgrade-rollback`: the same check for an upgrade.
+
+Other results:
+
+- `live-left` was empty. It lists what is left of the live session.
+  `medium-live-undo` removed
   `/etc/lightdm/lightdm.conf.d/90-medium-live-autologin.conf` and `liveuser`.
 - An agent opened the `seed-reboot` picture and the ones after it. They show
-  the LightDM login screen for "Tester". They do not show first-time setup or
-  an automatic login.
+  the LightDM login screen (the screen where you type your name and password)
+  for "Tester". They do not show first-time setup or an automatic login.
 
 These are unproven or not run:
 
 - A login at the login screen.
 - Secure Boot on.
-- The CD lane.
-- `bootc upgrade`. Its record shows `unsupported transport "oci"` for the
-  local image reference.
+- The CD lane (the same test from a CD).
+- `bootc upgrade` (the command that updates the system image). Its record
+  shows `unsupported transport "oci"` for the local image reference.
 - A person opening the pictures.
 
 The earlier run
@@ -132,10 +152,14 @@ example to `:kde`. Do not use the `:latest` tag.
 
 ## Known limitations
 
-- **No disk encryption**: Marlin has no LUKS with TPM2 auto-unlock today.
-  Arch's `pacman` has no `tpm2-tools` or `tpm2-tss` package, so the dracut
-  TPM2 probe finds nothing. See
-  [tuna-os#714](https://github.com/tuna-os/tunaOS/issues/714).
+- **Disk encryption with TPM2 auto-unlock**: not proven for Marlin in
+  general. Arch's `pacman` has no `tpm2-tools` or `tpm2-tss` package, so the
+  dracut TPM2 probe finds nothing. See
+  [tuna-os#714](https://github.com/tuna-os/tunaOS/issues/714). One run
+  reports TPM unlock as passed for `marlin:pantheon` on the Btrfs seed install:
+  see [Pantheon on a Btrfs disk](#pantheon-on-a-btrfs-disk). That run does not
+  say why it passed while the package gap is open. Other desktops and other
+  install paths are unproven.
 - **Apple Silicon (`gnome-asahi`)**: see the note above and
   [Apple Silicon Macs](apple-silicon.md).
 
