@@ -12,7 +12,7 @@ This file covers what is specific to this repository.
 ## Getting started
 
 1. Pick or open an issue. Comment on the one you want to own.
-   Issue templates exist for bugs and feature requests.
+   Issue templates exist for bugs, feature requests, and release validation.
 2. Fork the repository and branch from `main`.
 3. Set up and build following [README.md](https://github.com/tuna-os/quickcast/blob/main/README.md#build-and-test) and
    [AGENTS.md](https://github.com/tuna-os/quickcast/blob/main/AGENTS.md).
@@ -22,8 +22,12 @@ This file covers what is specific to this repository.
 
 - For changes touching the Flatpak or recording path, run
   `./scripts/build-local.sh` and `./scripts/test-local.sh`.
-- Follow the lint rules in [AGENTS.md](https://github.com/tuna-os/quickcast/blob/main/AGENTS.md); CI fails on clippy findings
-  covered by the Meson tests.
+- For manual portal, hardware, companion extension, shortcut, or app-paste
+  checks that CI cannot cover, follow [docs/MANUAL_VALIDATION.md](https://github.com/tuna-os/quickcast/blob/main/docs/MANUAL_VALIDATION.md).
+- Run `cargo fmt` before committing (`cargo fmt --check` needs the generated
+  `src/config.rs`, so run it after `meson setup`).
+- Follow the lint rules in [AGENTS.md](https://github.com/tuna-os/quickcast/blob/main/AGENTS.md); CI fails on formatting and
+  clippy findings covered by the Meson tests.
 - Keep pull requests focused. Reference the issue (for example `Closes #123`).
 - Use a short Conventional Commit style title such as `fix: ...` or `docs: ...`.
 - Sign off your commits (`git commit -s`). A formal DCO policy is not

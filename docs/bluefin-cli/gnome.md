@@ -1,12 +1,11 @@
 ---
-sidebar_position: 11
-title: "gnome"
+sidebar_position: 12
+title: "Full GNOME Desktop Tools"
 ---
 
 *A curated collection of GNOME Circle and community applications available as Flatpaks.*
 
 - `Biblioteca`
-- `Damask`
 - `Dialect`
 - `EarTag`
 - `Elastic`

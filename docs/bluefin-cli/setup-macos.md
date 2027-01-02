@@ -1,6 +1,6 @@
 ---
-sidebar_position: 16
-title: "setup macos"
+sidebar_position: 17
+title: "macOS Setup Guide"
 ---
 
 This guide shows how to install and set up `bluefin-cli` on macOS.

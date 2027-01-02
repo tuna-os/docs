@@ -1,6 +1,6 @@
 ---
-sidebar_position: 18
-title: "extension ports"
+sidebar_position: 27
+title: "Porting Dakota's GNOME Shell extensions"
 ---
 
 Bluefin Dakota, and Ohio (its Tuna Desktop variant), ship sixteen GNOME
@@ -12,13 +12,16 @@ dropped the extension stack from its image (tuna-os/ohio commit
 page decides, for each one, where its behaviour lives in Tuna. It also
 records how existing users' settings carry over.
 
-There are three homes:
+There are four homes:
 
 - **Built-in.** Core desktop behaviour that belongs in the shell
-  itself, written natively in `tuna-shell-gtk` or `tuna-shell-host`.
-- **Tuna extension.** An out-of-process Rust program on extension API
-  v1 ([extensions](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extensions.md#tuna-extensions-api-v1)), in the
-  `tuna-extension-ports` crate. One binary and one manifest per port.
+  itself, written natively in `tuna-shell-gtk` (and shared cores in `crates/shell-host`).
+- **Ohio extension.** An out-of-process Rust program on extension API
+  v1 ([extensions](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extensions.md#tuna-extensions-api-v1)), kept in
+  tuna-os/ohio ([Ohio's extensions](#ohios-extensions)). Parity with
+  Bluefin and Dakota is Ohio's goal, so what only parity needs lives there.
+- **Tuna extension.** The same kind of program, kept here in the
+  `tuna-extension-ports` crate. Only Agent Quota, which ports nothing.
 - **Covered elsewhere.** Native Tuna work owned by another stream.
 
 Each port reimplements behaviour; none loads the upstream JavaScript.
@@ -41,15 +44,15 @@ its port is written from a description of its behaviour alone.
 | Dash to Dock (`dash-to-dock@micxgx.gmail.com`) | on | GPL-2.0 | Covered elsewhere: native dock | Owned by the dock stream | other stream |
 | Fuzzy Application Search (`fuzzy-application-search@mkhl.codeberg.page`) | on | 0BSD | Built-in: app search ranking in `crates/shell-host/src/apps.rs` | No settings | planned |
 | Gradia (`gradia-integration@alexandervanhee.github.io`) | on | GPL-3.0 | Built-in: the screenshot UI's "Open in Gradia" and "Extract Text" | `org.gnome.shell.extensions.gradia-companion` keys that still apply, read in place | planned |
-| GSConnect (`gsconnect@andyholmes.github.io`) | on | GPL-2.0+ | Tuna extension: Quick Settings toggle and device menu over the GSConnect daemon | `org.gnome.Shell.Extensions.GSConnect` is the daemon's own schema: unchanged | planned |
-| Custom Command Menu (`custom-command-list@storageb.github.com`) | on | GPL-3.0 | Tuna extension: a top-bar menu | `org.gnome.shell.extensions.custom-command-list`, read in place | planned |
-| BudsLink Companion (`BudsLink-Companion@maniacx.github.com`) | on | GPL-3.0 | Tuna extension: battery indicator and controls over the BudsLink app's D-Bus API | `org.gnome.shell.extensions.BudsLink-Companion`, read in place | planned |
-| Tiling Shell (`tilingshell@ferrarodomenico.com`) | on | GPL-3.0 | Covered elsewhere: Tuna's tiling and scroll (strip) mode | Not mapped (different model) | other stream |
-| Power Status Color (`power-status-color@projectbluefin.io`) | off | none declared | Tuna extension: a reboot-pending / long-uptime indicator | No settings | planned |
+| GSConnect (`gsconnect@andyholmes.github.io`) | on | GPL-2.0+ | Ohio extension for **Valent** (owner decision): a Quick Settings tile and device menu over Valent's D-Bus API; Valent replaces GSConnect's daemon | Paired devices do not carry over; re-pair in Valent ([Valent](#valent-tuna-extension)) | `tuna-ext-valent` |
+| BudsLink Companion (`BudsLink-Companion@maniacx.github.com`) | on | GPL-3.0 | Ohio extension: battery indicator and controls over the BudsLink app's D-Bus API | `org.gnome.shell.extensions.BudsLink-Companion`, read in place | ported: `tuna-ext-budslink` |
+| Custom Command Menu (`custom-command-list@storageb.github.com`) | on | GPL-3.0 | Ohio extension: a top-bar menu (`tuna-ext-command-menu`) | `org.gnome.shell.extensions.custom-command-list`, read in place | done |
+| Tiling Shell (`tilingshell@ferrarodomenico.com`) | on | GPL-3.0 | Covered elsewhere: Tuna's tiling, opt-in quarter tiling (`org.tuna.shell.wm corner-tiling`) and scroll (strip) mode | Not mapped (different model) | other stream |
+| Power Status Color (`power-status-color@projectbluefin.io`) | off | none declared | Ohio extension: a yellow, then red, restart icon and menu (or power button) while an update waits or uptime is long (`tuna-ext-power-status`) | Tuna's own `power-button` | done |
 | Audio Devices Hider (`quicksettings-audio-devices-hider@marcinjahn.com`) | off | MIT | Built-in: the Sound menus | `org.tuna.shell.audio-devices`, same keys; one-time dconf import | [#1499](https://github.com/tuna-os/tuna-desktop/pull/1499) |
 | Audio Devices Renamer (`quicksettings-audio-devices-renamer@marcinjahn.com`) | off | MIT | Built-in: the Sound menus | as above | [#1499](https://github.com/tuna-os/tuna-desktop/pull/1499) |
-| Sync Folder Toggle (`syncthing-toggle@projectbluefin.io`) | off | GPL-3.0+ | Tuna extension: Quick Settings toggle for the Syncthing user unit | `org.gnome.shell.extensions.syncthing-toggle`, read in place | planned |
-| Tailscale QS (`tailscale-gnome-qs@tailscale-qs.github.io`) | off | GPL-3.0 | Tuna extension: Quick Settings toggle and menu over the Tailscale LocalAPI; hides `tailscale systray`'s tray icon while it runs | No settings | `tuna-ext-tailscale` |
+| Sync Folder Toggle (`syncthing-toggle@projectbluefin.io`) | off | GPL-3.0+ | Ohio extension: Quick Settings toggle for the Syncthing user unit | `org.gnome.shell.extensions.syncthing-toggle`, read in place | ported: `tuna-ext-syncthing` |
+| Tailscale QS (`tailscale-gnome-qs@tailscale-qs.github.io`) | off | GPL-3.0 | Ohio extension: Quick Settings toggle and menu over the Tailscale LocalAPI; hides `tailscale systray`'s tray icon while it runs; adds tailnet files (Taildrive in Nautilus) | No settings | ported: `tuna-ext-tailscale` |
 
 **Defaults.** Tuna follows GNOME's defaults, and Ohio follows Dakota's
 (owner rule).
@@ -63,10 +66,13 @@ its port is written from a description of its behaviour alone.
   - Bazaar's store pages (`org.tuna.shell.app-menu flatpak-store-pages`);
   - Gradia's actions (`org.tuna.shell.screenshot gradia-integration`).
 - The audio hider and renamer do nothing until a device is listed.
-- Ohio's image (tuna-os/ohio `files/tuna-extensions/`) turns on exactly
-  the equivalents of Dakota's default set:
-  - GSConnect, Custom Command Menu and BudsLink, as Tuna extensions;
-  - Caffeine, fuzzy search, Bazaar and Gradia, as built-ins.
+- Ohio's image (tuna-os/ohio `files/tuna-extensions/`) turns on the
+  equivalents of Dakota's default set, plus one exception:
+  - Valent (for GSConnect), Custom Command Menu and BudsLink, as Ohio extensions;
+  - Caffeine, fuzzy search, Bazaar and Gradia, as built-ins;
+  - Tailscale, which Dakota leaves off (owner decision, tuna-os/ohio#235).
+    It shows nothing without a running tailscaled, so it costs machines
+    without Tailscale nothing.
 - Image defaults are never taken for the user's choice. The shell
   imports GNOME's `enabled-extensions` only when the user set it.
 
@@ -87,8 +93,10 @@ v1 must never grant:
   the input path of the overview; they stay in-process and synchronous.
 
 Out-of-process search providers already exist for apps
-(`org.gnome.Shell.SearchProvider2`, `crates/shell-gtk/src/providers.rs`).
-An `add-search-provider` capability is left for a later API minor.
+(`org.gnome.Shell.SearchProvider2`, `crates/shell-common/src/providers.rs`).
+A Tuna extension can answer searches that start with its own prefix, with
+`add-search-provider` ([extensions](https://github.com/tuna-os/tuna-desktop/blob/main/docs/extensions.md#answering-searches)). No
+port uses it yet.
 
 ## How settings carry over
 
@@ -128,9 +136,8 @@ installed. Ports therefore:
 | `…quicksettings-audio-devices-renamer`: `output-names-map`, `input-names-map` | `org.tuna.shell.audio-devices`, same keys, imported once |
 | `org.gnome.shell.extensions.appindicator`: `legacy-tray-enabled`, `icon-*`, `tray-pos`, `custom-icons` | Not carried. XEmbed tray icons are not hosted (P-TR-01), and icon effects are theming |
 | `org.gnome.shell.extensions.custom-command-list`: `command1`…`command99` `(sssb)`, `command-order`, `menuoptions-setting`, `menutitle-setting`, `menuicon-setting` | Read in place by the port |
-| custom-command-list: `menulocation-setting`, `menuposition-setting` | v1 places extension menus left of the tray. Left-box placement needs a placement hint in a later API minor |
-| `org.gnome.Shell.Extensions.GSConnect` and its `.Device` / `.Plugin.*` relocatable schemas | Unchanged: they belong to the GSConnect daemon, which keeps running |
-| GSConnect: `show-indicators`, device `menu-actions` | Read in place by the port; per-device indicators use `add-panel-menu` |
+| custom-command-list: `menulocation-setting`, `menuposition-setting` | Read in place; they become the menu's `set-panel-menu` placement, as upstream's `addToStatusArea` call |
+| `org.gnome.Shell.Extensions.GSConnect` and its `.Device` / `.Plugin.*` relocatable schemas | Not carried: Valent replaces GSConnect and keeps its own settings (`ca.andyholmes.Valent.*`). Devices are re-paired ([Valent](#valent-tuna-extension)) |
 | `org.gnome.shell.extensions.BudsLink-Companion`: `indicator-type`, `level-indicator-color`, `enable-battery-indicator-text`, `default-selected-path` | Read in place. Mode 0 (system tray) and mode 1 (panel button) both become one `add-panel-menu` |
 | BudsLink: `level-indicator-type`, `level-bar-position`, `*-custom-colors`, `indicator-size`, `on-hover-*` | Not representable in declarative v1 (custom drawing) |
 | `org.gnome.shell.extensions.syncthing-toggle`: `start-stop-only`, `service-name`, `port`, `icon-name` | Read in place. Dakota's default `start-stop-only=true` is the only mode the first port implements |
@@ -172,7 +179,7 @@ shows it:
 
 The StatusNotifier watcher runs either way, so items registered while
 the tray is hidden appear as soon as it is turned on
-(`crates/shell-gtk/src/tray_switch.rs`, proof G-TRAY-OFF).
+(`crates/shell-common/src/tray_switch.rs`, proof G-TRAY-OFF).
 
 ### Fuzzy Application Search (built-in)
 
@@ -191,11 +198,38 @@ gsettings set org.tuna.shell.search fuzzy-app-search true
 
 ### Bazaar (built-in)
 
-In the app menu, App Details for a Flatpak app opens
-`appstream:<app-id>` with its default handler (Bazaar). Otherwise it
-asks GNOME Software (`org.gtk.Actions.Activate("details", …)`), as
-GNOME 51 does. Uninstall opens the same Bazaar page rather than running
-`flatpak uninstall` from the shell.
+Bazaar Companion is the only shell integration Bazaar's authors
+publish ([bazaar-org/bazaar-companion](https://github.com/bazaar-org/bazaar-companion),
+not on extensions.gnome.org). Tuna's port covers both of its features
+in the app menu of the grid, the dash and dock, and the search results:
+
+- **App Details** for a Flatpak app launches the store with
+  `appstream:<app-id>`, as the extension launches Bazaar. Other apps
+  keep GNOME 51's App Details: GNOME Software's
+  `org.gtk.Actions.Activate("details", …)`.
+- **Uninstall…** for a Flatpak app is the extension's remove dialog
+  (`crates/shell-gtk/src/app_remove.rs`):
+  1. `flatpak info --user`, then `--system`, finds the app.
+  2. Installed nowhere: a "Cannot Uninstall App" notification.
+  3. Installed in both: a dialog that refers the person to the store.
+  4. Installed once: "Remove &lt;app>?" with Keep Data (the default) or
+     Delete Data, then `flatpak uninstall <--user|--system> -y <id>
+     [--delete-data]`.
+  5. The icon greys while the uninstall runs, and a notification from
+     the store reports the outcome.
+
+  Unlike the extension, only the icon the menu came from greys; the
+  app's other icons go when its desktop file does.
+
+A Flatpak app is one whose desktop file is a Flatpak export, as the
+extension tells. Both rows need the store installed:
+`org.tuna.shell.app-menu store-app-id` (for example
+`io.github.kolunmi.Bazaar`), or, when that key is empty (the default),
+whatever handles `appstream:` URIs.
+
+The switch is `org.tuna.shell.app-menu flatpak-store-pages`. It is off
+by default, so the menu stays GNOME's. Ohio turns it on and names Bazaar
+as its store, as Dakota enables the extension.
 
 ### Gradia (built-in)
 
@@ -204,90 +238,73 @@ The shell's screenshot notification offers "Open in Gradia" (launch
 (`flatpak run be.alexandervanhee.gradia --ocr-file=<path>`) when Gradia
 is installed. The annotation toolbar stays in Gradia.
 
-### Tailscale (Tuna extension)
+The switch is `org.tuna.shell.screenshot gradia-integration`. It is off
+by default, so the notification stays GNOME's. Ohio turns it on, as
+Dakota enables the extension.
 
-A Quick Settings toggle titled Tailscale, over the LocalAPI
-(`/run/tailscale/tailscaled.sock`, `GET /localapi/v0/status`,
-`/localapi/v0/prefs`, `PATCH /localapi/v0/prefs` with `…Set` keys),
-polled every 5 s as Ohio's patch does. The menu lists exit nodes, the
-Accept Routes / Accept DNS / Allow LAN Access / Shields Up switches,
-and "Set up Tailscale…". Setup launches
-`org.projectbluefin.dakota.TailscaleSetup.desktop` when the operator is
-not the user or the backend needs login, as Ohio's patch does.
-Capabilities: `add-quick-settings-toggle`, `send-notification` and
-`supersede-tray-items`. The manifest supersedes `tailscale systray`'s
-StatusNotifier item (`Id` `tailscale`, process `tailscale`). Hiding it
-needs no change to the systray process, and the icon returns when the
-extension is off or crashes.
+<a id="valent-tuna-extension"></a>
 
-Implemented as `tuna-ext-tailscale` (`crates/extension-ports/src/tailscale.rs`).
-Off by default, as in Dakota: turn it on in Extensions. Without
-tailscaled (no socket) it shows nothing and checks again on each poll.
+### Ohio's extensions
 
-### GSConnect (Tuna extension)
+These six are Ohio's, not Tuna Desktop's. Their code, manifests, settings,
+pictures, tests and notes are in tuna-os/ohio's
+[`extensions/`](https://github.com/tuna-os/ohio/blob/testing/extensions/README.md):
 
-GSConnect's daemon (`service/daemon.js`, D-Bus name
-`org.gnome.Shell.Extensions.GSConnect`) is a GApplication that runs
-outside GNOME Shell. The port is the shell half:
+- [Tailscale](https://github.com/tuna-os/ohio/blob/testing/extensions/README.md#tailscale)
+- [Valent, for GSConnect](https://github.com/tuna-os/ohio/blob/testing/extensions/README.md#valent)
+- [Custom Command Menu](https://github.com/tuna-os/ohio/blob/testing/extensions/README.md#custom-command-menu)
+- [BudsLink](https://github.com/tuna-os/ohio/blob/testing/extensions/README.md#budslink)
+- [Sync Folder Toggle](https://github.com/tuna-os/ohio/blob/testing/extensions/README.md#sync-folder)
+- [Power Status Color](https://github.com/tuna-os/ohio/blob/testing/extensions/README.md#power-status)
 
-- A Quick Settings toggle bound to the daemon's `enabled` key, with
-  subtitle "%d Connected" or the device name.
-- A menu with one row per paired, connected device: its battery level,
-  plus Ring, Ping, Mount and Share from the device's `org.gtk.Actions`.
-- "Mobile Settings" opens the daemon's preferences.
+They use only the public extension API, so any image or user can build and
+install them the same way. Tuna Desktop's own packages don't carry them.
 
-Clipboard sync needs the shell-side
-`org.gnome.Shell.Extensions.GSConnect.Clipboard` service. That service
-needs clipboard access no extension gets, so clipboard sync is not
-offered.
+The shell's tests still run them, because they use more of the API than any
+other extension. `scripts/tuna-ohio-extensions` fetches Ohio at a pinned
+commit and builds them into `target/debug`. A change to the API that breaks
+one shows up in the gtk-shell lane. To test a change to an extension itself,
+merge it in Ohio first, then move the pinned commit.
 
-### Custom Command Menu (Tuna extension)
+### Agent Quota (Tuna extension)
 
-A top-bar menu built from `command1`…`command99` in `command-order`,
-with the extension's label grammar:
+Not a port: Tuna's own extension in the same crate, after Omarchy's
+agent usage meter (#1898). `tuna-ext-agent-quota`, manifest
+`share/tuna/extensions/org.tuna.extensions.AgentQuota.toml`
+(`add-panel-menu`), code `crates/extension-ports/src/agent_quota.rs`.
 
-- `---Text` / `~~~Text`: a separator plus a section label.
-- `---` / `~~~` / `───`: a separator.
-- `*Item`: an item in the submenu named by the row above it. Submenus
-  are flattened to a header, since v1 has no nested menus.
-- `$(cmd)`: substituted once with a 2 s timeout.
-- `##showapplications`: opens the app grid.
-- Any other command runs as `bash -c <command>`.
-
-Bluefin's logo menu sits at the left of the bar. v1 puts it left of the
-tray until a placement hint exists.
-
-### BudsLink (Tuna extension)
-
-Holds the BudsLink service (`io.github.maniacx.BudsLink`,
-`HoldService`/`ReleaseService` with a 120 s heartbeat) only while a
-connected Bluetooth device advertises a supported UUID. It shows a panel
-menu with each device's battery levels, toggles and radio options
-mapped to declarative rows (`UiAction`). Without a supported device it
-shows nothing.
-
-### Sync Folder Toggle (Tuna extension)
-
-A Quick Settings toggle that starts and stops the `service-name` user
-unit (`systemctl --user`). Status comes from `GET /rest/system/status`
-with the API key from `$XDG_STATE_HOME/syncthing/container.env`. "Sharing
-Settings" opens the web UI. Off by default, as in Dakota. Ohio ships the
-native `syncthing.service` again for it.
-
-### Power Status Color (Tuna extension)
-
-An indicator that appears only when a reboot is pending or uptime passes
-30 days. A reboot is pending when any of these holds:
-
-- `/run/reboot-required` exists;
-- `/run/ostree/staged-deployment` or `/run/composefs/staged-deployment`
-  exists;
-- `bootc status --format=json` reports a staged image.
-
-The icon is yellow-toned for a pending reboot and red for long uptime,
-using theme icons and a tooltip. A "Restart…" row opens the shell's
-restart dialog. It can no longer recolour the power button: v1 has no
-capability for restyling shell widgets. Off by default, as in Dakota.
+- It reads a `ccleft serve` instance's `GET /readings`: one entry per
+  provider account, with its state and quota windows (remaining
+  percentage, reset time). Read only: no credentials are read or sent.
+- Settings: `org.tuna.extensions.agent-quota` in the ports' schema
+  directory, edited from the Extensions window. `endpoint` (default
+  empty) is the server's base URL; while it is empty nothing is fetched
+  or shown. Only `http://` is supported.
+- A server on another computer (anything but `localhost` or a loopback
+  address, a tailnet address included) is queried only while
+  `allow-remote` is also on, because the requests then leave this
+  computer. Otherwise the meter stays hidden and logs why.
+- The top-bar button's label is the lowest remaining percentage among
+  every account's binding windows. API v1 cannot colour a label, so the
+  icon carries the state: `power-profile-performance-symbolic` when all
+  is well, `dialog-warning-symbolic` at 20 % or less or when an account
+  is limited, `dialog-error-symbolic` at 0 % or when one is exhausted,
+  and `dialog-question-symbolic` when no account reports a percentage
+  (rate limited, sign-in required, errors).
+- Its menu has a header per account (provider, home labels, plan) and
+  a row per window with the percentage left and the time to reset.
+  Accounts without windows say why ("Sign-in required", "Not checked:
+  rate limited" with the retry time). Readings the server marks stale
+  say "out of date". The menu ends with the last update time and
+  Refresh.
+- Polled every 60 s on a worker thread, so the shell's pings are
+  answered meanwhile. When the server cannot be reached the last
+  readings stay, marked unreachable, for 15 minutes; then the button
+  goes until the server answers again.
+- Unit tests parse a fixture captured from a live server
+  (`crates/extension-ports/src/agent_quota/fixtures/readings.json`,
+  identifiers replaced) and drive the loop against a stand-in server
+  through a broker session. No nested proof yet.
 
 ## Order of work
 
@@ -295,7 +312,7 @@ capability for restyling shell widgets. Off by default, as in Dakota.
    shell's host, the Extensions window, and capability-boundary tests.
 2. Built-ins: Caffeine (#1500), then the audio device hider and renamer
    (#1499).
-3. Tuna extensions in daily-use order: Tailscale, GSConnect, Custom
+3. Tuna extensions in daily-use order: Tailscale, Valent (for GSConnect), Custom
    Command Menu, BudsLink, Sync Folder Toggle, Power Status Color.
 4. Built-ins that touch busier files: Bazaar (app menu), Gradia
    (screenshot UI) and fuzzy search.
@@ -304,6 +321,6 @@ capability for restyling shell widgets. Off by default, as in Dakota.
    The GNOME Shell extension elements stay out of the image. Ohio has no
    GNOME session, and they would pull `core/gnome-shell.bst` back in.
 
-Each port lands with unit tests of its pure logic, a docs entry here,
-and its manifest. Ports that talk to a daemon (Tailscale, Syncthing,
-GSConnect, BudsLink) also get tests against a fake of that daemon's API.
+Each port lands with unit tests of its pure logic, a docs entry, and its
+manifest. The ports of step 3 moved to tuna-os/ohio afterwards. Ports that talk to a daemon (Tailscale, Syncthing,
+Valent, BudsLink) also get tests against a fake of that daemon's API.

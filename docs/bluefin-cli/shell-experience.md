@@ -1,6 +1,6 @@
 ---
-sidebar_position: 18
-title: "shell experience"
+sidebar_position: 19
+title: "Shell experience guide"
 ---
 
 The **shell experience** is the set of aliases, tool initializers, and prompt

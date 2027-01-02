@@ -1,11 +1,11 @@
 ---
-sidebar_position: 12
-title: "speech"
+sidebar_position: 15
+title: "Speech synthesis"
 ---
 
 Ohio speaks through [Spiel](https://project-spiel.org/). `libspiel` finds
 speech providers on the session bus, and each provider is a D-Bus service for
-one engine. Ohio ships two providers, eSpeak NG and Piper, as system packages
+one engine. Ohio ships three providers, eSpeak NG, Piper and Kokoro, as system packages
 rather than Flatpaks. dbus starts each one the first time a client asks it for
 voices.
 
@@ -33,6 +33,8 @@ is `elements/tuna/orca.bst`.
 | eSpeak NG provider (`org.espeak.Speech.Provider`), on the image's espeak-ng 1.52.0 | `speech-provider-espeak.bst` | tuna-os fork, `SPEECH_PROVIDER_ESPEAK_0_1_0+tuna2` | GPL-3.0-or-later |
 | libpiper, with its own eSpeak NG data and ONNX Runtime 1.22.0, under `/usr/lib/speech-provider-piper` | `libpiper.bst` | piper1-gpl `v1.9.0`; eSpeak NG 212928b and open_jtalk 4a1ef70 as its CMake pins them; ONNX Runtime from Microsoft's NuGet package (sha256-pinned) | GPL-3.0-or-later; ONNX Runtime MIT (notices installed); open_jtalk Modified BSD |
 | Piper provider (`ai.piper.Speech.Provider`) on libpiper | `speech-provider-piper.bst` | tuna-os fork, branch `libpiper` at cac1f3a | GPL-3.0-or-later |
+| Kokoro provider (`ai.kokoro.Speech.Provider`), on libpiper's ONNX Runtime and the image's eSpeak NG | `speech-provider-kokoro.bst` | hanthor/speech-provider-kokoro `v0.1.0` | GPL-3.0-or-later |
+| Kokoro-82M int8 model and its 41 listed voices (54 in the file) | `kokoro-model-int8.bst` | kokoro-onnx `model-files-v1.0`, sha256-pinned | Apache-2.0 |
 | Default English voice `en_US-ljspeech-high` | `piper-voice-en-us-ljspeech-high.bst` | rhasspy/piper-voices at 9642c3d, sha256-pinned | Public domain (see below) |
 | Spiel's default English voice | `spiel-defaults.bst` | | |
 | Speech Dispatcher's `spiel` module (`sd_spiel`), made the default | `speechd-spiel.bst` | tuna-os/speechd-spiel at 80e559b | GPL-2.0-or-later and BSD-2-Clause |
@@ -49,6 +51,18 @@ fix lost SSML mark names, keep the audio pipeline ready between utterances
 (key echo latency), time events to playback, correct the eSpeak provider's
 mark forwarding and MBROLA listing, and fix a provider crash above about 450
 words per minute.
+
+### Kokoro voices
+
+Kokoro-82M voices (American and British English, Spanish, French, Hindi,
+Italian, Brazilian Portuguese) are listed by Spiel next to the Piper and
+eSpeak NG voices, so Read Aloud and the Settings Speech page can pick them. No
+client defaults to Kokoro. The model adds about 125 MB to the image (92 MB int8
+model, 28 MB voices, 4 MB provider; ONNX Runtime is already there for Piper).
+On one core of an AMD Ryzen AI Max+ 395 it speaks the first sentence after about 0.7 s
+and holds 410 MB of memory while loaded; the provider starts the model on the
+first request and keeps it. Japanese and Mandarin voices are not listed, as
+they need Kokoro's own G2P (misaki).
 
 ### The default voice and its licence
 

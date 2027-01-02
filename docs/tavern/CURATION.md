@@ -1,6 +1,6 @@
 ---
 sidebar_position: 9
-title: "CURATION"
+title: "Catalog curation"
 ---
 
 `data/curation.json` is Tavern's versioned, declarative recommendation feed. TunaOS can update it without new executable content or HTML.

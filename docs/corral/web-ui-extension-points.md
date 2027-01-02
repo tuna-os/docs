@@ -1,6 +1,6 @@
 ---
-sidebar_position: 26
-title: "web ui extension points"
+sidebar_position: 31
+title: "Web UI extension points"
 ---
 
 This page shows where to add things to the web UI. It also gives three rules
@@ -159,8 +159,17 @@ give it. The action then needs a deliberate look at what is on screen. For one
 object, that identifier is its name. For a selection of many it is the word
 `delete`, because one name is the wrong thing to ask for.
 
-Leave everything else on a plain `confirm()`. A dialog that always demands a
-typed answer teaches people to answer without a look, which defeats it.
+For everything else that stops or removes something, call `confirmAction()`
+from `ui/ask.js` with `danger: true`. Cancel then has the focus. A dialog that
+always demands a typed answer teaches people to answer without a look, which
+defeats it.
+
+When an action needs a name, a size or a choice, call `ask()` from the same
+module. Do not use the browser's `prompt()` and `confirm()`. They cannot show a
+list, hide a password or say which answer is wrong.
+
+To stop, restart or delete several VMs, call `bulkAction()` from `bulk.js`. It
+asks once with the count and names each guest that failed.
 
 For an action over many objects, collect each failure with what the API said
 and hand the list to `reportFailures()` in `ui/dom.js`. Nobody can act on a count in
@@ -244,9 +253,16 @@ arrow keys come from the list.
 ### A dashboard widget
 
 Add an entry to the `widgets` map for `mountDashboard(root, { scope, widgets,
-layout })`. The shape is `{ id: { title, w, h, minW?, minH?, live?,
-render(body) } }`. A `live` widget polls its own data, and `refresh()` does not
-render it again. Each scope saves its own layout and gets Reset layout.
+layout, templates? })`. The shape is `{ type: { title, about?, w, h, minW?,
+minH?, live?, many?, fields?(), name?(opts), render(body, opts) } }`. A `live`
+widget polls its own data, and `refresh()` does not render it again. `about` is
+the line that Add widget shows. Each scope saves its own layout and gets Reset
+layout.
+
+A widget that the operator sets up has `many` and `fields()`. The fields are
+those of `ask()`, and the answers come back as `opts`, which are always strings.
+They can come from a file that somebody else made, so escape them.
+`content/widgets.js` has the ones that every dashboard offers.
 
 A scope can hold several dashboards. `mountDashboard()` reads the current one
 and keys the arrangement and the density off it. A widget map stays per scope,
@@ -255,10 +271,27 @@ dashboard writes to the storage keys that existed before this, so an older
 layout survives with no migration step. Every action in the picker remounts
 into the same root, which is the one path that builds a dashboard.
 
-Each dashboard also carries a density, in `DASH_DENSITIES`. Two of its numbers
+The store is `ui/boards.js`. A widget can only be moved between Edit and Done.
+On a narrow page the stylesheet flows the widgets in one or two columns, and
+the grid keeps its arrangement.
+
+Each dashboard also carries a density, in `DENSITIES`. Two of its numbers
 go to GridStack: the gap between widgets, and the height of one grid row. The
 stylesheet holds the third, the padding inside a widget, and reads the mode
 off the dashboard root. A widget with its own fixed padding will ignore it.
+
+### A dialog
+
+Any `<dialog>` that opens can be moved by its first `h2` or `h3` and resized by
+its corner (`ui/dialogs.js`). There is nothing to call. The size is kept by the
+`data-size-key`, the id or the first class of the dialog. A question that is
+only two buttons sets `data-fixed-size`.
+
+### A preference of this browser
+
+Add it to the table in `ui/prefs.js`, with its values and the default first.
+Read it with `pref()`. A key that starts with `corral.` is in the settings file
+that Settings exports, so it must never hold a secret.
 
 ### A tree view
 

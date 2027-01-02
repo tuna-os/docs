@@ -68,4 +68,4 @@ installers, docs, press kit) as a **versioned contract**, not a file drop.
 
 | Goal | Owner | Tracking | Status |
 |------|-------|----------|--------|
-| New-variant mark process (hummingbird/gurnard et al.) documented | tuna-os | (org variant tracking) | ⬜ Not started |
+| New-variant mark process (hummingbird et al.) documented | tuna-os | (org variant tracking) | ⬜ Not started |

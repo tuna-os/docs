@@ -1,6 +1,6 @@
 ---
-sidebar_position: 26
-title: "gnome parity gap"
+sidebar_position: 29
+title: "GNOME desktop parity gap — sailfin / flounder / grouper"
 ---
 
 Measured 2026-08-11 21:51:17 UTC by `scripts/measure-gnome-parity-gap.py` (tunaos-packages#132).  Two measurements, both from live sources: GHCR amd64 compressed layer sizes (the issue's own method, refreshed), and the per-base requested package lists from the tunaOS desktop manifests resolved against the GNOME desktop contract.  Machine-readable result: `docs/gnome-parity-gap.json`.

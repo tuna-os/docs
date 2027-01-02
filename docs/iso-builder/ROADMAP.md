@@ -24,6 +24,7 @@ stream a custom bootable ISO to local storage.
 - Native cross-platform desktop writer app (`native/`) implements multi-boot drive management across Linux, macOS, and Windows.
 - Browser streaming and OPFS quota management implemented (#47, #48, #49).
 - Browser build readiness verification ongoing (#126, full-matrix pipeline).
+- The [latest full-matrix sweep](https://github.com/tuna-os/iso-builder/blob/main/docs/full-matrix-results.md) (run 53055952533, 2026-12-31 to 2027-01-01) finished all 79 editions: 50 were green, 26 were gated by the catalog, and [3 failed](https://github.com/tuna-os/iso-builder/blob/main/docs/full-matrix-results.md#new-findings) (`ublue-os/aurora:stable`, `bonito:niri`, `skipjack:xfce`). The causes of all three were established later ([`ublue-os/aurora:stable`](https://github.com/tuna-os/iso-builder/blob/main/docs/full-matrix-results.md#new-findings), [`bonito:niri`](https://github.com/tuna-os/iso-builder/blob/main/docs/full-matrix-results.md#bonito-niri-failures-in-runs-53055952533-and-53121706345), [`skipjack:xfce`](https://github.com/tuna-os/iso-builder/blob/main/docs/full-matrix-results.md#skipjack-xfce-failure-in-run-53055952533)), and `bonito:niri` (on the GPU runner) and `ublue-os/aurora:stable` have since passed on `main`. `bluefin-dakota` passed with a LUKS install and reboot, which [ended its documented exception](https://github.com/tuna-os/iso-builder/blob/main/docs/full-matrix-results.md#the-bluefin-dakota-exception-has-ended). The sweep does not measure the later tacklebox bumps, so another is due (#126). Encrypted install and reboot is still not measured for the TunaOS cells.
 
 ### Priorities
 
@@ -47,9 +48,12 @@ stream a custom bootable ISO to local storage.
 | Goal | Owner | Tracking | Status |
 |------|-------|----------|--------|
 | Browser channel compatibility validation across all catalog editions | iso-builder | #126 | 🟡 Active |
-| Native desktop writer versioned distribution release (Linux, macOS, Windows) | iso-builder | native/ | 🟢 In Progress |
-| Code signing & macOS notarization integration for native desktop releases | iso-builder | native/package/ | ⚪ Planned |
+| Versioned TunaOS Media Writer (Escape Hatch) downloads for Linux, macOS, and Windows | media-writer | [`media-writer-v*` releases](https://github.com/tuna-os/media-writer/releases) | 🟢 Shipped |
+| Desktop package signing and macOS notarization | media-writer | [Release signing status](https://github.com/tuna-os/media-writer/releases/download/media-writer-v0.11.0/signing.json) | 🟡 Pending — macOS ad hoc; Windows MSI and Linux Flatpaks unsigned |
 | Multi-boot USB drive bundle format contract and restore/recovery verification | iso-builder | docs/ | ⚪ Planned |
+
+The Media Writer releases are the versioned desktop distribution channel.
+The Fyne app in `native/` is not a separate release channel.
 
 ### Next Quarter (2027 Q1) — "Scale"
 
@@ -64,7 +68,7 @@ stream a custom bootable ISO to local storage.
 
 | Item | Issue | Priority | Effort |
 |------|-------|----------|--------|
-| Automated signing & notarization pipeline | native/package/ | P1 | M |
+| Complete desktop package signing and macOS notarization | [media-writer](https://github.com/tuna-os/media-writer) | P1 | M |
 | Renovate dependency health tracking | #7 | P2 | L |
 
 ---

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 10
-title: "getting started"
+sidebar_position: 11
+title: "Quick start"
 ---
 
 Follow this guide after [installation](https://github.com/tuna-os/bluefin-cli/blob/main/README.md#-installation) to set up your

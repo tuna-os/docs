@@ -1,6 +1,6 @@
 ---
-sidebar_position: 39
-title: "reference repos"
+sidebar_position: 57
+title: "Reference repositories (read-only)"
 ---
 
 Cloned 2026-09-28 into `/home/ubuntu/dev/references/` (outside this repo,
@@ -23,3 +23,18 @@ Notes:
   (compatible as a combination), mutter is GPL-2.0-or-later.
 - Cite file paths under `/home/ubuntu/dev/references/` in research notes,
   never as build inputs.
+
+## Projects to watch for ideas
+
+Similar desktop projects, noted 2026-12-29 from their READMEs and a partial
+read of their source; none was built or run. Look at them again when choosing
+new work. The rule above applies: all Tuna Desktop code stays original.
+
+| Project | License | Worth watching for |
+|---|---|---|
+| [Olo](https://github.com/benmyles/olo) (Rust, BeOS-style) | MIT | Agent screens (#3704), limiting background jobs to some CPU cores |
+| [RediWM](https://github.com/oxydizer/rediwm) (Zig) | See repository | UI tests that target widgets by identity (#3705), nested theme preview session, try-in-browser demo |
+| [Sinty](https://github.com/singularityos-lab/singularity-desktop) (on labwc), [shell](https://github.com/singularityos-lab/singularity-shell) | See repository | Snap-layout picker on the maximize button, window groups |
+| [Ferron](https://github.com/jeganxthan/Ferron) (Rust, Smithay) | Apache-2.0 at the root; compositor GPL-3.0-or-later | Little beyond niri: its compositor derives from niri |
+| [Strata Shell](https://github.com/GlitchSlayed/Strata-Shell) (Rust, Smithay, follows GNOME 51) | GPL-3.0-only | The closest in approach: paired GNOME 51 benchmarks with published method and raw data, per-component blur, editable tiling layouts |
+| [gnutshell](https://github.com/miklo187/gnutshell) (Rust on libmutter) | GPL-2.0-or-later | GNOME-style shell without GJS, keeping Mutter: taskbar, window previews, grouping |

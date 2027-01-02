@@ -1,6 +1,6 @@
 ---
 sidebar_position: 9
-title: "SCREENSHOTS"
+title: "Automated screenshots"
 ---
 
 An app with no `<screenshots>` renders an empty frame in Bazaar, GNOME
@@ -109,6 +109,6 @@ curl -sSfL -o served.json https://tunaos.org/flatpak/index/static
 ```
 
 Screenshot-less apps come back as `~` warnings, not `!` problems: such
-an app is installable and correctly described, but poorly presented. The daily
+an app is installable and correctly described, but poorly presented. A manual
 [`check-metadata.yml`](https://github.com/tuna-os/flatpak-index/blob/main/.github/workflows/check-metadata.yml) run surfaces
 them.

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 9
-title: "development"
+sidebar_position: 10
+title: "Developer guide: code organization"
 ---
 
 This guide maps the repository so you can find where a change belongs. For
@@ -33,15 +33,18 @@ Each file registers a Cobra command on the root command in `cmd/root.go`
 (for example `doctor.go`, `install.go`, `shell.go`, `profile.go`, `update.go`).
 Keep argument parse and wiring code here. Put reusable behavior in `internal/`.
 
-The `menu*.go`, `shell_menu.go`, and `install_menu.go` files assemble the
-interactive menu:
+The `menu*.go` and `*_menu.go` files assemble the interactive menu:
 
 - `menu.go` defines the `menu` command, starts the TUI with `app.Run`, and
   runs the background update check.
 - `menu_model.go` describes the main menu as data (items, icons, descriptions).
 - `menu_router.go` maps a selected menu value to a handler.
-- `menu_native.go` holds in-shell flows: forms, text views, and runner screens
-  that capture command output.
+- `<feature>_menu.go` files (`shell_menu.go`, `install_menu.go`, `motd_menu.go`,
+  `wallpaper_menu.go`, `fonts_menu.go`, `starship_menu.go`, `advanced_menu.go`)
+  hold each feature's in-shell flows: menus, forms, and runner screens that
+  capture command output.
+- `menu_native.go` holds the small remaining screens: the doctor runner and the
+  game.
 - `menu_vanilla.go`, `menu_extra.go`, and `menu_extra_actions.go` hold the
   parts that differ between builds.
 
@@ -61,8 +64,9 @@ this split.
 | `tui/app` | The persistent Bubble Tea program: screen stack, header and footer, command palette, and runners. See below. |
 | `tui` and `tui/theme` | Shared styles and theme definitions for the TUI. |
 | `shell` | Shell experience for Bash, Zsh, Fish, ash, Nushell, and PowerShell: enabling and disabling, rendering the init script, status, and uninstall. |
-| `install` | Packages, bundles, Brewfiles, and wallpaper collections. Embeds Brewfiles and wallpaper metadata from `install/resources/`. |
-| `pkgmanager` | Package manager selection on Alpine-family hosts (coldbrew, then apk). |
+| `install` | Packages, bundles, Brewfiles, and wallpaper collections. Embeds Brewfiles and wallpaper metadata from `install/resources/`. `install/render` formats the bundle list. |
+| `notice` | Progress messages from `shell` and `install`, which never print or style output themselves. `notice/render` formats them; `cmd/root.go` connects the two. |
+| `pkgmanager` | Package manager adapters: selection on Alpine-family hosts (coldbrew, then apk), and winget on Windows. |
 | `config` | Persisted configuration file. |
 | `env` | Config directory lookup and terminal environment detection. |
 | `profile` | Portable profiles: export, import, diff, and gist sync. |

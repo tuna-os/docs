@@ -40,7 +40,8 @@ Run the checks for your change before you open a pull request:
 just --summary >/dev/null
 just --evaluate >/dev/null
 
-# Unit tests (requires bats and pytest)
+# Unit tests (requires bats, pytest, pyyaml and hypothesis:
+# pip install pytest pytest-cov pyyaml hypothesis)
 just test
 # Or directly: bats tests/bats/*.bats && pytest tests/pytest/ -v --tb=short
 
@@ -54,10 +55,11 @@ just bst --no-interactive show --deps all oci/tromso.bst
 Changes to shell scripts, YAML, or GitHub Actions should also run
 ShellCheck, yamllint with `.yamllint.yml`, or actionlint respectively.
 
-Another CI check can fail a pull request: the `actions-security` workflow
-verifies `.github/workflows/actions.lock` and scans the workflows with zizmor.
-If you change a `uses:` line in a workflow, update `actions.lock` in the same
-pull request.
+One other CI check can fail a pull request:
+
+- The `actions-security` workflow verifies `.github/workflows/actions.lock`
+  and scans the workflows with zizmor. If you change a `uses:` line in a
+  workflow, update `actions.lock` in the same pull request.
 
 ## Pull Requests
 

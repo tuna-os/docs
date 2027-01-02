@@ -1,6 +1,6 @@
 ---
-sidebar_position: 6
-title: "auto qa tuning"
+sidebar_position: 7
+title: "Auto-QA tuning policy"
 ---
 
 `.github/auto-qa-tuning.json` defines the initial Auto-QA policy for ACMM

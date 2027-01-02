@@ -5,6 +5,7 @@ title: "Escape Hatch"
 hide_title: true
 
 status: alpha
+source_repo: https://github.com/tuna-os/escape-hatch
 ---
 
 > ⚠️ **Alpha** — early development. Not production-ready. APIs and behaviour may change without notice.
@@ -19,8 +20,8 @@ under the same name.
 
 The apps have two modes:
 
-- **Move this computer to TunaOS** — migrate this machine to a TunaOS bootc
-  image.
+- **Move this computer to a new system** — migrate this machine to a bootc
+  image, such as TunaOS or Bluefin.
   This also works from older Universal Blue Bluefin systems (the
   `ghcr.io/ublue-os/bluefin*` images).
   [`docs/migrators.md`](https://github.com/tuna-os/escape-hatch/blob/main/docs/migrators.md#from-older-universal-blue-bluefin-systems)
@@ -78,6 +79,8 @@ Ask for help in the
 The [Windows start guide](https://github.com/tuna-os/escape-hatch/blob/main/windows/docs/getting-started.md) shows each
 step in more detail.
 
+If something goes wrong, [get help](https://github.com/tuna-os/escape-hatch/blob/main/docs/support.md).
+
 All releases, with checksums and signatures, are on the
 [releases page](https://github.com/tuna-os/escape-hatch/releases). To make install media with no app, use the browser builder at
 [iso.tunaos.org](https://iso.tunaos.org).
@@ -112,7 +115,7 @@ which shows every screen of every app.
 
 | Linux | macOS |
 |---|---|
-| <img src="https://raw.githubusercontent.com/tuna-os/escape-hatch/refs/heads/screenshots/linux/7-start.png" width="380" alt="Linux app: the start page" /> | <img src="https://raw.githubusercontent.com/tuna-os/escape-hatch/refs/heads/screenshots/macos/01-welcome.png" width="380" alt="macOS app: the welcome page" /> |
+| <img src="https://raw.githubusercontent.com/tuna-os/escape-hatch/refs/heads/screenshots/linux/7-start.png" width="380" alt="Linux app: the start page" /> | <img src="https://raw.githubusercontent.com/tuna-os/escape-hatch/refs/heads/screenshots/macos/01-welcome.png" width="380" alt="macOS app: the start page" /> |
 | **Windows** | **Website** |
 | <img src="https://raw.githubusercontent.com/tuna-os/escape-hatch/refs/heads/screenshots/windows/startup.png" width="380" alt="Windows app: the start page" /> | <img src="https://raw.githubusercontent.com/tuna-os/escape-hatch/refs/heads/screenshots/website/01-home.png" width="380" alt="iso.tunaos.org: the download page" /> |
 
@@ -130,14 +133,33 @@ secrets that sign the apps.
 
 ## Your own image
 
-You can also keep this app as it is and install your own image with it. The
-image must be public on `ghcr.io`, and a workflow on the `main` branch of your
-GitHub repository must sign it. The helper builds an ISO from it
-([`helper/README.md`](https://github.com/tuna-os/escape-hatch/blob/main/helper/README.md)). The Windows engine moves a PC to it
-([`windows/docs/custom-images.md`](https://github.com/tuna-os/escape-hatch/blob/main/windows/docs/custom-images.md)).
+You can also keep this app as it is and use your own image with it. The
+image must be public on `ghcr.io` or `quay.io`, and a workflow of your GitHub
+repository must sign it, on the `main` branch unless you name another one. The
+image comes from its builder, not from TunaOS. The signature shows only who
+built it, not that it is safe or that it starts.
+
+- The Linux app makes a USB stick from it that starts the system with the
+  TunaOS installer added, to try it and to install it: "Use Your Own Image…" in the menu of the
+  first USB step ([`linux/README.md`](https://github.com/tuna-os/escape-hatch/blob/main/linux/README.md#your-own-image)).
+- The helper builds an ISO from it on the command line
+  ([`helper/README.md`](https://github.com/tuna-os/escape-hatch/blob/main/helper/README.md)).
+- The Windows engine moves a PC to it
+  ([`windows/docs/custom-images.md`](https://github.com/tuna-os/escape-hatch/blob/main/windows/docs/custom-images.md)).
+
+iso.tunaos.org does not build images from arbitrary owners. Its relay serves
+only a fixed list of organizations, and it stays that way: a relay for every
+owner would be open to all. Use one of the three ways above instead.
+
+## What a move keeps
+
+[`docs/data-contract.md`](https://github.com/tuna-os/escape-hatch/blob/main/docs/data-contract.md) says, for each starting system, what
+is carried, what is not, and what is unproven.
 
 ## Status
 
+- The [support matrix for newcomers](https://github.com/tuna-os/escape-hatch/blob/main/docs/support-matrix.md) says which paths
+  passed on real computers. No path has passed.
 - All three apps have both modes. CI builds and tests the macOS app, the
   Windows setups, the MSI and the Linux Flatpak on their own runners.
 - `release.yml` ships the macOS DMG from `macos/`, the Windows MSI and the
@@ -146,6 +168,8 @@ GitHub repository must sign it. The helper builds an ISO from it
 - "Move this computer" from Windows and macOS still installs with
   `bootc install`. A change to the installer image as the payload must wait
   until tunaOS publishes one (`windows/docs/status.md`, `macos/ROADMAP.md`).
+- The [five-person newcomer test](https://github.com/tuna-os/escape-hatch/blob/main/docs/newcomer-test.md) on real computers is
+  not run.
 
 History: `windows/` is tuna-os/wootc, `macos/` is tuna-os/bootsahi,
 `iso-builder/` is tuna-os/iso-builder and `bootc-migrate/` is

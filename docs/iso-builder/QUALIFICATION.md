@@ -1,6 +1,6 @@
 ---
 sidebar_position: 6
-title: "QUALIFICATION"
+title: "Browser qualification admission"
 ---
 
 Catalog availability and an ISO format check do not prove live-install parity.
@@ -61,8 +61,12 @@ Issue #270 still needs these steps:
 
 The benchmark (`benchmark=true`) uses three cold profiles. It does not prove warm reuse.
 
-A maintainer must review and approve deployment. A merge to main automatically
-deploys the app and relay. Public download routes, R2 publication, retention and existing objects stay intact.
+A maintainer must review and approve deployment. A merge to main here deploys
+nothing: production deploys of the app and relay come only from
+[`iso-builder-ci.yml`](https://github.com/tuna-os/escape-hatch/blob/main/.github/workflows/iso-builder-ci.yml)
+in tuna-os/escape-hatch (see its
+[runbook](https://github.com/tuna-os/escape-hatch/blob/main/iso-builder/runbooks/deploy-and-rollback.md)).
+Public download routes and existing objects stay intact; no workflow publishes ISOs to R2.
 
 Admission timestamps use UTC whole seconds (`YYYY-MM-DDTHH:MM:SSZ`), as the
 strict harness emits. Both consumers reject dates that are invalid and strings
@@ -88,7 +92,24 @@ That script reads `tunaos.toml`, the published image indexes and the receipts
 in `iso-qualification/receipts/`. Import its output with
 `python3 scripts/sync-catalog-snapshot.py <file>`. The import validates the
 document and then writes the web copy, the native copy, the fallback in
-`app.js` and the guided catalog. `just test` runs the `--check` form.
+`catalog.js` and the guided catalog. `just test` runs the `--check` form.
+
+### Installer image pins
+
+The tunaOS snapshot carries no `installer` pins. `just pin-installers` adds
+them after an import: `scripts/pin-installer-images.py` lists the dated
+`<cell>-<YYYYMMDD>` tags of each repository in
+`scripts/installer-images.json`, checks the newest image of each cell
+(contract, `cosign verify`, `cosign verify-attestation` of the receipt, and
+that every stage passed), and pins it on the `linux/amd64` target of that
+cell. A target with no verified image loses its pin. The
+`installer-pins.yml` workflow runs the same steps each day and uploads the
+new snapshot as an artifact when a pin changes. The browser engine checks no signature: it trusts
+the digest that this step pinned.
+
+A pinned cell downloads the installer image by default. The old in-tab ISO
+build stays as a labelled fallback for two `:stable` promotions (ADR 0018),
+then it is removed.
 
 A target is `qualified` only if a committed receipt names its variant and
 flavor. The receipt image digest must also be the current digest of the
@@ -131,8 +152,8 @@ receipt.
 The existing `ci.yml` route accepts `run_full=true`, `pair=true` and one
 `only=<slug>`. A new six-build campaign needs explicit resource authorization
 after source tests and review; this protocol is not that authorization.
-The plan refuses `pair` with `benchmark`, `keep_iso`, `retain_candidate`,
-`retain_iso_artifact` or `strict_roundtrip_test`. Pair mode is **build-only**:
+The plan refuses `pair` with `benchmark`, `retain_iso_artifact` or
+`strict_roundtrip_test`. Pair mode is **build-only**:
 no installation guest, retained ISO copy, registry fallback, or qualification
 promotion. It does not change production admission or catalog authority.
 
@@ -309,7 +330,7 @@ build, publication or change to download routes.
 
 ## Diagnostic build of an unqualified target (test only)
 
-The browser gate (`catalogQualification` in `app/public/app.js`) refuses each
+The browser gate (`catalogQualification` in `app/public/catalog.js`) refuses each
 target that has incomplete qualification evidence. A target cannot make its first
 evidence through the gate. The `@full` spec can build one named target for
 diagnosis only:
@@ -319,7 +340,7 @@ gh workflow run ci.yml -f run_full=true -f only=skipjack-gnome -f diagnostic_unq
 ```
 
 - The input is off by default. It needs `only=`. The plan rejects an empty
-  `only`, `keep_iso`, and a run without `run_full`.
+  `only` and a run without `run_full`.
 - `ci.yml` sets `DIAGNOSTIC_ALLOW_UNQUALIFIED=1` and `DIAGNOSTIC_TARGET=<image>`
   on the `@full` build step only. The spec stops if `DIAGNOSTIC_TARGET` is not the
   image it builds.
@@ -331,7 +352,6 @@ gh workflow run ci.yml -f run_full=true -f only=skipjack-gnome -f diagnostic_unq
 - Each evidence file sets `qualification` to `diagnostic-unqualified`. It also
   holds a `diagnosticUnqualified` block with label, image, platform and gate
   reason. A diagnostic file is not a qualification and never says `qualified`.
-  The scripts for R2 retention accept only `not-assessed`, so they reject it.
 - The snapshot holds the registry digests from its generation date. The engine
   builds the pinned platform manifest and gets it by digest (tacklebox#452).
   Before that change, it resolved the tag and refused a moved tag. The first
@@ -346,7 +366,12 @@ gh workflow run ci.yml -f run_full=true -f only=skipjack-gnome -f diagnostic_unq
   2026-11-07 snapshot. An overlay is bound to one base. Run 42894083700
   refreshed only the image (`80f53cbc` to `5edcb582`), and the engine refused
   the pair: `liveOverlayBaseDigest ... does not match platformManifestDigest`.
-  For such a target, the refresh now also reads
+  The refresh reads the published overlay for every target, pinned or not.
+  Run 50549295477 (guppy-gnome) pinned no overlay, so the check was skipped.
+  The engine then refused a stale published overlay about 20 minutes into the
+  build. A target with no published overlay still refreshes; a stale one fails
+  in seconds and the job summary names it with both digests. For a pinned
+  target, the refresh also reads
   `live-overlay:<variant>-<flavor>`. It takes the platform manifest and the
   `org.tunaos.live-overlay.base-digest` annotation. If that base is not the
   live image, the cell fails before the build starts and names the stale

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 13
-title: "tunaos live iso"
+sidebar_position: 16
+title: "TunaOS live ISO and install tests"
 ---
 
 Ohio's live ISO follows the TunaOS contract shared with tuna-os/tromso and
@@ -35,21 +35,28 @@ debug ISO → fisherman install over SSH → reboot → (LUKS: Plymouth prompt, 
    Ohio's own `00-defaults.toml` (files/bootc-install) is kept.
 2. `just container ohio` builds `ohio/Containerfile`: a Debian stage builds a
    dmsquash-live initramfs from Ohio's kernel modules (with the
-   `95ohio-isofile` Ventoy module and Ohio's bgrt Plymouth theme), then the
+   `95ohio-isofile` Ventoy module and Ohio's Plymouth theme), then the
    final stage installs the installer Flatpak (`ohio/src/install-flatpaks.sh`)
    and the live session (`ohio/src/configure-live.sh`).
-3. `scripts/embed-oci-payload.sh` exports the prepared image as a gzip OCI
+3. `scripts/embed-oci-payload.sh` exports the prepared image as a zstd OCI
    layout at `/usr/lib/tunaos/payload` and writes
    `/etc/bootc-installer/media-input.json` from its manifest and config.
    `usr-lib-tunaos-payload.mount` binds it read-only in the live session.
 4. `ohio/src/build-iso.sh` assembles a systemd-boot UEFI ISO, volume
-   `OHIO_LIVE`. The live command line has `splash` and no `quiet`.
+   `OHIO_LIVE`. The live command line has `splash` and no `quiet`. The live
+   splash also says that starting from a USB drive can take a few minutes
+   (`96ohio-plymouth` adds it to the initramfs copy of the theme, so an
+   installed system does not show it). It is only seen where Plymouth draws
+   its graphical splash.
 
 The live session:
 
 - `liveuser` (uid 1000), GDM autologin into the Tuna session
   (`FallbackSession=tuna`, AccountsService `Session=tuna`), initial setup off,
   no lock, blanking or sleep (`/etc/dconf/db/distro.d/99-ohio-live`).
+- It starts on the desktop, not the startup overview, so the autostarted
+  installer has keyboard focus (same keyfile; installed systems keep the
+  overview).
 - Dakota's live masks (updaters, first-boot jobs, ESP writers, swap file).
 - The installer is `org.bootcinstaller.Installer`, the GNOME frontend from
   tuna-os/installer, in the ISO only. It is built into the ISO from the
@@ -73,6 +80,29 @@ The live session:
 - `live-ready.service` prints `OHIO_LIVE_READY` on ttyS0 after GDM starts and
   the payload is mounted. It is not proof of a rendered desktop:
   `ohio/src/luks-unlock.py wait-live` waits for a bright, stable frame.
+
+## Decision: which apps the ISO carries
+
+The ISO carries the installer and every app the image declares in
+`flatpak preinstall.d`, so an offline install has them
+(tuna-os/ohio#630). `ohio/src/install-flatpaks.sh` reads the list from the
+image, so there is no second copy of it; `ohio/src/flatpaks` names only what
+the live session needs itself. fisherman copies the live system's whole
+Flatpak installation to the target.
+
+The ISO holds the OS twice, as the live system and as the offline payload. To
+keep it under GHCR's 10 GB limit for one layer, the published build uses
+`compression=release` and the payload layers are zstd.
+
+Moving Ohio to a `fishermand` medium (tuna-os/tunaOS#4907), which is the
+installed system copied to disk, removes the second copy
+(tuna-os/ohio#654). Settle these first:
+
+- An arm64 medium, with the X13s device tree and kernel arguments tested.
+- The USB disk dropping out when the live session runs from it
+  (tuna-os/tunaOS#3368); running from memory avoided it.
+- `systemd.tpm2_wait=0` in the installed boot entry for encrypted installs
+  (tuna-os/ohio#629).
 
 ## Publication (`build-iso.yml`)
 
@@ -101,11 +131,44 @@ just plain-test-qemu ohio
 just luks-test-qemu ohio         # passphrase: testpassphrase
 ```
 
-The recipes run the fisherman shipped on the ISO with a recipe that creates
-the user `ohiotest`: Ohio cannot yet run GNOME Initial Setup on Tuna
-(tuna-desktop#1431), so without a user GDM would not show the Tuna greeter
-the boot check waits for. Only the console arguments are changed after the
-install, so the installed boot is visible on serial.
+`LUKS_PROMPT_WAIT=120 just luks-test-qemu ohio` leaves the installed system's
+passphrase prompt unanswered for that many seconds first, and fails if the boot
+drops to emergency mode meanwhile. systemd gives the root device 90 seconds by
+default, so the image ships `systemd.default_device_timeout_sec=infinity`
+(`elements/tuna/unlock-wait-kargs.bst`, tuna-os/ohio#491). It also applies to
+the booted system, where a missing `/etc/fstab` device without `nofail` waits
+forever. CI leaves the prompt unanswered for 120 s on every LUKS install test,
+including the promotion gate.
+
+The plain gate takes its recipe from the installer GUI's own code on the
+booted ISO (`scripts/gui-recipe.py` runs the shipped recipe loader and
+processor inside the Flatpak) and runs the fisherman bundled with it. It stops
+before the disk is touched if the recipe misses the image or the storage
+settings of `images.json`. It does not click through the wizard. The LUKS gate
+runs the ISO's `/usr/local/bin/fisherman` with a hand-written recipe. Both
+create the user `ohiotest`: without a user GDM starts GNOME Initial Setup instead
+of the Tuna greeter the
+boot check waits for. `INITIAL_SETUP_PROOF=1 just
+plain-test-qemu ohio` omits the user to boot into Initial Setup. Only the
+console arguments are changed after the install, so the installed boot is
+visible on serial.
+
+GNOME Initial Setup pages must fit 1280x800 at the default text size and with
+Large Text (1.25): the window and its header-bar controls are wholly on the
+screen, and page content may scroll inside the window but is never cut off
+without a way to reach it. To check, dispatch `test-plain-install.yml` with
+`initial_setup_proof=true`, which runs `scripts/initial-setup-walk.sh`, and
+look at the screenshots in the `initial-setup-proof` artifact. The walk goes on
+into the new account's first login and fails if a second "Setup Complete" page
+shows there, or if Online Accounts or AI Assistant does not.
+
+The ISO ships `/etc/bootc-installer/recipe.json` with an `imgref`, because
+fisherman's probe reports no image on this dmsquash-live media
+(tuna-os/fisherman#589). Without it the GUI matches no `images.json` entry and
+drops composefs, btrfs and systemd-boot. The GUI install proof
+(`gui_install_proof` in `test-plain-install.yml`, `GUI_INSTALL=1` for
+`just plain-test-qemu`) drives the installer over AT-SPI. It runs on dispatch,
+and `promote-stable.yml` requires it on the `ohio` plain install gate.
 
 ## Not ported (yet)
 

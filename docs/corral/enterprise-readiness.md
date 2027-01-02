@@ -1,6 +1,6 @@
 ---
-sidebar_position: 12
-title: "enterprise readiness"
+sidebar_position: 13
+title: "Enterprise readiness criteria"
 ---
 
 This document defines "enterprise ready" for Corral. It is the policy for
@@ -119,7 +119,7 @@ tests each backend.
 |---|---|---|---|
 | Tier 1 | A real backend runs in CI on each push to `main`. | KubeVirt, Incus, libvirt, local QEMU | [ci.yml](https://github.com/tuna-os/corral/blob/main/.github/workflows/ci.yml) job `e2e-kind` (kind with emulated KubeVirt), [e2e-incus.yml](https://github.com/tuna-os/corral/blob/main/.github/workflows/e2e-incus.yml) (Incus, libvirt and QEMU) |
 | Tier 2 | Unit tests and fixture tests. No live backend in CI. | Proxmox VE | `pkg/proxmoxbe` tests |
-| Tier 3 | A proposal or a work in progress. | vSphere, Nutanix, XenServer, VirtualBox | [RFC-0003](https://github.com/tuna-os/corral/blob/main/docs/rfc/0003-enterprise-backends.md), #507, [manual pass](https://github.com/tuna-os/corral/blob/main/docs/runbooks/enterprise-backends-manual-pass.md) |
+| Tier 3 | A proposal or a work in progress. | vSphere, Nutanix, XenServer, VirtualBox, Talos Hypervisor | [RFC-0003](https://github.com/tuna-os/corral/blob/main/docs/rfc/0003-enterprise-backends.md), #507, [manual pass](https://github.com/tuna-os/corral/blob/main/docs/runbooks/enterprise-backends-manual-pass.md), [ADR-0014](https://github.com/tuna-os/corral/blob/main/docs/adr/0014-talos-hypervisor-backend.md) |
 
 Rules:
 
@@ -143,6 +143,7 @@ Rules:
 | Corral refuses an index that is not `corral.marketplace/v2` | `pkg/plugin` | Enforced. The operator can opt out for each source with `--allow-unverified`. |
 | Core binaries have a `SHA256SUMS` file | `release-binaries` job | Enforced |
 | Signed plugin artifacts and SBOMs, verified at install time | `publish-plugins` job, `pkg/plugin` (#505) | Enforced |
+| Signed marketplace index, verified each time that Corral reads it | `publish-plugins` job, `pkg/plugin` | Enforced for the built-in marketplace |
 | Signed core binaries and container image, with SBOMs | `release-binaries` and `publish-image` jobs, [release.yml](https://github.com/tuna-os/corral/blob/main/.github/workflows/release.yml), `scripts/install.sh` (#584) | Enforced |
 
 ### Requirements
@@ -163,7 +164,8 @@ it:
   install fails when the signature or the SBOM attestation is missing or not
   valid.
 - **Immutable targets.** CI signs digests and immutable release assets, not
-  mutable tags or channels that change.
+  mutable tags or channels that change. The marketplace index is the exception:
+  it is the channel, so Corral also refuses one older than the last it read.
 
 The existing Ed25519 `signature` field in the marketplace index does not
 meet these requirements. The public key comes from the same index as the

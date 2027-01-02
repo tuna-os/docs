@@ -1,6 +1,6 @@
 ---
-sidebar_position: 17
-title: "media moderation tools"
+sidebar_position: 20
+title: "Media moderation tools"
 ---
 
 This note lists the media calls that Spindle answers for tools such as Draupnir and Meowlnir.

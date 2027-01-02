@@ -1,6 +1,6 @@
 ---
 sidebar_position: 6
-title: "ARCHITECTURE"
+title: "Architecture overview"
 ---
 
 Tavern is a Homebrew client for Linux and macOS. It is a GTK 4 and
@@ -110,6 +110,11 @@ does not import GTK or `BrewBackend`. `search_provider.py` gets results from the
 cached `linux_packages.json`. When the user selects a result, the process opens
 a `brew://` link, and the desktop gives that link to the Tavern app.
 
+The two processes share these rules, and each rule has one owner without GTK.
+`external_links.py` builds and parses `brew://` links. A result id is the target
+of such a link (`formula/NAME` or `cask/NAME`). `cache_policy.py` gives the file
+name of a cached icon.
+
 ## Main parts
 
 ### Mixins
@@ -166,7 +171,8 @@ chance to queue follow-up work.
 ### Media URLs
 
 Package metadata gives the URLs for icons, screenshots, and READMEs.
-`url_security.py` examines each URL before `media.py` gets it. It accepts
+`media.py` gets each URL through `backend_transport.media_urlopen()`.
+`url_security.py` examines the URL first. It accepts
 only HTTPS on port 443 to public addresses. It also examines each redirect.
 For non-curated hosts, the socket or proxy CONNECT target uses the approved
 IP address. The original hostname stays in TLS SNI and in the HTTP Host header.
@@ -211,7 +217,7 @@ state. `_icon_lock` protects the map of icon downloads in progress.
 | `package_details.py` | UI | Package presentation and user actions; delegates asset requests, README transforms, and task signal lifecycle. |
 | `asset_loader.py` | UI/backend boundary | Coordinates icon and screenshot requests and drops stale page callbacks. |
 | `readme_renderer.py` | presentation | Pure README preview, HTML, base-URI, and install-count transformations. |
-| `external_links.py` | UI | The only module that opens a URI outside Tavern. It examines each URI first. |
+| `external_links.py` | UI | The only module that opens a URI outside Tavern. It examines each URI first. It also builds and parses `brew://` links. |
 | `task_binding.py` | operations/UI boundary | Owns task signal connection lifecycle for package details. |
 | `backend.py` | backend | The `BrewBackend` facade. |
 | `catalog_store.py` | backend | `CatalogStore`. It owns catalog and package state. |
@@ -220,6 +226,7 @@ state. `_icon_lock` protects the map of icon downloads in progress.
 | `backend_remote.py` | backend | `RemoteMixin`: catalog, detail, and analytics data from the API, curation, and version history. |
 | `backend_cache.py` | backend | `CacheMixin`: the local cache, the Homebrew JWS cache, Brewfile parse, and the Linux cask filter. |
 | `backend_state.py` | backend | `StateMixin`: installed, outdated, and pinned state from the `brew` CLI. |
+| `backend_transport.py` | backend | The transport for the backend mixins: the `brew` command builder, `urlopen` for the fixed API hosts, and `media_urlopen` for URLs from package metadata. It does not import `backend.py`. |
 | `backend_icons.py` | backend | ICO to PNG decoder. |
 | `media.py` | backend | `MediaMixin`: icons, screenshots, and READMEs, with download size limits. |
 | `url_security.py` | backend | The URL check for media downloads. |
@@ -231,10 +238,11 @@ state. `_icon_lock` protects the map of icon downloads in progress.
 | `doctor.py` | policy | Makes a report from the `brew doctor` output. `DoctorService` keeps the last good report for one hour, in memory and in `state.db`. |
 | `tap_metadata.py` | policy | Gets formula and cask data from the files of a local tap. |
 | `catalog_policy.py` | policy | Catalog validation and search rank. |
-| `cache_policy.py` | policy | Atomic JSON cache files, TTLs, and eviction. |
+| `cache_policy.py` | policy | Atomic JSON cache files, cache file names, TTLs, and eviction. |
 | `state_db.py` | backend | `StateDB`: the SQLite file `state.db` in the cache directory. It keeps the catalogs, the installed, outdated, and pinned lists, and the last Doctor report between sessions. |
 | `brew_commands.py` | policy | Read-only `brew` subcommands. |
 | `brew_env.py` | platform | Flatpak and `brew` detection, PATH ordering policy (Bluefin parity), missing-Homebrew install commands, and `brew` subprocess construction. |
+| `visual_fixture.py` | platform | Opt-in fixture mode for visual evidence: a stub `brew` and a fixed catalog (`docs/VISUAL_EVIDENCE.md`). |
 | `search_provider.py` | integration | GNOME Shell search through D-Bus, from the cached `linux_packages.json`. |
 | `search_service.py` | integration | The `tavern-search-provider` process. It runs `search_provider.py` on D-Bus without GTK or the backend. |
 | `git_forge.py` | backend | Finds GitHub, GitLab, or Codeberg from a source URL for the version history. |

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 10
-title: "ci boot gate"
+title: "Corral as a CI boot gate for bootc images"
 ---
 
 If a bootc OS image builds, that proves that it *assembles*. It does not prove that
@@ -45,8 +45,9 @@ Add `--rm` for a pure gate, where nothing runs after it.
 ### What it writes
 
 Every run fills an artifact directory (`--artifacts`, default
-`corral-vmtest-out/`). Upload it from CI; a failure is diagnosable without a
-second run. The generated SSH identity is kept in a private temporary directory
+`corral-vmtest-out/`). It is for the machine that ran the test: its logs are
+raw. Do not upload it. From CI, upload the files that `--publish` writes
+([below](#what-to-upload-from-ci)). The generated SSH identity is kept in a private temporary directory
 outside the artifact directory. With the default `--keep`, use the SSH command
 printed in the summary.
 
@@ -58,6 +59,108 @@ printed in the summary.
 | `ready.png` / `failure.png` | the screen at the moment the run ended |
 | `timelapse.webm` | the boot as a video (`--video`, needs ffmpeg) |
 | `diagnostics/` | failed units, `bootc status`, journal warnings |
+
+### What to upload from CI
+
+`--publish DIR` (`publish:` in the file) writes evidence that is safe to upload to
+a second directory. corral copies only the files in this table. It redacts text
+files and keeps at most the last 1 MiB of each:
+
+| File | What it holds |
+|---|---|
+| `receipt.json` | what was tested, and what each assertion found |
+| `serial.log` | the guest console |
+| `failed-units.txt`, `bootc-status.json`, `journal-warnings.txt` | the diagnostics |
+
+corral does not publish any screen: not the last one, not the frames of the
+boot, and not the timelapse. It can redact text, but not pixels, and a frame can
+show a passphrase prompt in use. The receipt has the hash, size and deviation of
+the last screen, and `ready.png` or `failure.png` stays on the machine. SSH
+state, build contexts, disks and `result.json` also stay on the machine.
+
+Redaction removes the passwords and file contents in the spec, the values that
+its commands and kernel arguments give to names such as `token`, and text with
+the shape of a credential. It cannot know a secret that the guest prints in
+some other form. Do not print secrets in hooks or checks.
+
+**Upload the files that `uploads` in `result.json` lists, not `DIR` itself.**
+corral lists only the files that it wrote in this run, also when the run or the
+publication failed. `DIR` can hold other content: corral cannot always move
+that out, and it does not look at `DIR` when the spec is invalid or the run
+stops early. A run with no `uploads` has nothing to upload.
+
+Each entry has a `path` and a `sha256`. A file can change after corral wrote it,
+so do not upload it from `path`. Copy it to a new directory without following a
+symlink, and upload the copy only when its hash is `sha256`. The
+[GitHub Actions example](#github-actions) does this. It fails the job when a file
+changed, and still uploads the others.
+
+Start with no artifact directory, as a new CI runner does: an invalid spec does
+not remove the `result.json` of an earlier run.
+
+`DIR` and the artifact directory must not contain each other. corral empties a
+directory that it published to before, and refuses one that holds other files.
+It moves those files to an `unpublished-*` directory. That directory is in the artifact
+directory, or next to `DIR` when the two are on different filesystems. When
+`DIR` is or contains the artifact directory, corral moves nothing.
+When corral cannot publish the evidence, a run that passed becomes exit 10. A
+run that failed keeps its first failure.
+
+The receipt (`corral.vmtest.receipt/v1`) states:
+
+- the corral version, the calling repository and commit, and the IDs of the
+  run, the CI attempt and the boot;
+- the image you asked for and the image that corral installed, each with its ID
+  and digest, and a summary of the changes;
+- each assertion as `passed`, `failed`, `not-run`, `not-requested` or
+  `unsupported`. Only `passed` is coverage. With `--require-paint`, when the
+  guest never became ready and corral could not get a usable last screen,
+  `screen-painted` is `failed` and the exit code stays 6;
+- `checkpoint`: the `screen-painted` assertion again, in the
+  [shared vocabulary](#the-shared-checkpoint);
+- the hash and time of the last screen, the warnings, and the cleanup result;
+- `missing`: each identity that corral could not find.
+
+`image.shippedImage.qualified` is true only when corral installed the image
+from the registry with no derived layer, knows its ID and digest, and `missing`
+is empty. So a run outside CI, or a `--ready-marker` run that has no boot ID,
+can pass but does not qualify. When the
+pull fails and corral uses the copy in local storage, `testedSource` is
+`local-storage` and the claim is false. A run
+with `--user`, `--package` or `--post-boot` tests a derived image. Do not
+report it as a test of the image that shipped.
+
+#### The shared checkpoint
+
+`checkpoint` gives the `screen-painted` assertion the outcome and reason names
+of the tunaOS screen checkpoints (`scripts/install-checkpoints.py` in
+[tuna-os/tunaOS](https://github.com/tuna-os/tunaOS), schema version 1). corral
+calls that contract `tunaos.install-checkpoints`. A reason that starts with
+`corral.` is not in the shared contract.
+
+With `--require-paint`, the status of the last screen (`capture.status`) gives:
+
+| Capture status | Outcome | Reason |
+|---|---|---|
+| `captured` | `passed` | `checks-held` |
+| `blank` | `failed` | `frame-blank` |
+| `missing`, `capture-error`, or no capture | `failed` | `frame-missing` |
+| `stale`, or a screen from another run or moment | `failed` | `frame-stale` |
+| `empty`, `unreadable` | `blocked` | `frame-unreadable` |
+| `unbound` | `blocked` | `corral.frame-unbound` |
+| `unsupported` | `blocked` | `corral.capture-unsupported` |
+| any other | `blocked` | `corral.unknown-capture-status` |
+
+When the guest never became ready, `captured` or no capture gives `not-run` and
+`corral.guest-not-ready`. The other statuses give the result in the table.
+
+Without `--require-paint`, the outcome is never `passed`. It is `unsupported`
+with `corral.capture-unsupported` when corral cannot capture the screen, and
+`not-run` with `corral.not-requested` in all other cases.
+
+`checkpoint` covers paint only. It makes no claim about OCR, branding or product
+state: those assertions stay in the product adapters. It also does not claim
+that corral conforms to the whole shared contract.
 
 ### Exit codes
 
@@ -74,7 +177,8 @@ One code per failure class, so a pipeline can branch on the answer:
 | 6 | the guest never became ready |
 | 7 | the post-boot hook failed |
 | 8 | a check failed |
-| 9 | the guest painted nothing, and `--require-paint` was set |
+| 9 | `--require-paint` was set, and no frame from this run shows paint |
+| 10 | the run passed, but `--publish` could not publish its evidence |
 
 Code 2 is the important one. It separates a broken runner from a broken image,
 which is the distinction a red pipeline usually hides.
@@ -125,15 +229,36 @@ A production desktop image ships sshd in a disabled state. No SSH probe can
 gate such an image. Gate on the console instead:
 
 ```bash
-corral vmtest desk --bootc "$IMAGE" --ready-marker 'Reached target Graphical' \
-  --require-paint
+corral vmtest desk --bootc "$IMAGE" --ready-marker 'Reached target Graphical'
 ```
 
 `--ready-marker` waits for a regular expression on the guest's serial console.
 `--require-paint` fails the run when the last frame is blank: the standard
 deviation of its luminance is at or under 0.02. A guest that boots and never
-draws is the failure an SSH probe hides. Without this flag, no exit code
+draws is the failure an SSH probe hides. The run also fails when the frame is
+missing, unreadable, empty, or not from this run and boot. The error names the
+cause. Without this flag, no exit code
 catches it and somebody has to look at a picture.
+
+`--require-paint` needs SSH. corral reads the guest's boot ID before and after
+the capture, and fails the run when it cannot: nothing else shows which boot
+the frame is from. Each boot ID read is stopped after 20 seconds, so these reads
+can end shortly after `--timeout` but cannot hang the run. To require paint from
+an image with no sshd, add a layer, for example `--user tester`. The layer
+enables the image's sshd, and the receipt then names a derived image.
+
+With `--ready-marker`, corral tries SSH only when the run needs it: for
+`--check`, `--require-paint`, guest assertions or a derived image. It does this
+before it takes the last screen. The wait is at most 60 seconds, and at most the
+rest of `--timeout`. In all other runs corral does not try SSH. Such a run has no
+diagnostics and no boot ID, and can still pass. The receipt lists `run.bootId`
+as missing.
+
+A guest can be ready before its desktop has painted. While the screen is blank,
+corral captures `ready.png` again every second, until something shows or the
+rest of `--timeout` runs out. It does this with or without `--require-paint`.
+A capture that fails leaves the previous `ready.png` in place.
+`finalFrameAttempts` in `result.json` is the number of captures.
 
 Paint is a point-in-time measurement, not proof of guest initialization or
 that a later screenshot will remain painted. QEMU's initial host-rendered
@@ -331,7 +456,7 @@ The existing **VM test harness** Actions workflow exposes the same cases on
 manual dispatch. To use them, enable `guest_assertions` and configure `image`,
 `headless_id` and `headless_version`. Then supply `desktop_image`, `desktop_id`,
 and the desktop command/unit (plus an optional desktop version). The workflow runs all three
-cases with required prerequisites and uploads `vmtest-guest-out/` alongside its
+cases with required prerequisites and uploads what each case published alongside its
 usual evidence, even on failure. Guest acceptance is opt-in; scheduled and PR
 runs keep their existing scope. A successful job for the container layer does not
 satisfy guest acceptance.
@@ -356,14 +481,37 @@ jobs:
         run: |
           sudo -E "$(which corral)" vmtest gate --bootc "$IMAGE" \
             --check 'systemctl --failed --no-legend' \
-            --video --rm
+            --publish boot-evidence --rm
+
+      # Not boot-evidence/ itself: corral lists the files that it wrote. Each
+      # copy must have the hash in that list.
+      - name: Select the evidence
+        if: always()
+        run: |
+          mkdir boot-upload
+          sudo test -f corral-vmtest-out/result.json || exit 0
+          failed=0
+          uploads=$(sudo jq -r '.uploads[]? | "\(.sha256) \(.path)"' corral-vmtest-out/result.json) || failed=1
+          while read -r sha256 file; do
+            [ -n "$file" ] || continue
+            copy="boot-upload/$(basename "$file")"
+            if [ -f "$file" ] && [ ! -L "$file" ] &&
+              cp --no-dereference "$file" "$copy" && [ ! -L "$copy" ] &&
+              [ "$(sha256sum < "$copy")" = "${sha256#sha256:}  -" ]; then
+              continue
+            fi
+            rm -rf "$copy"
+            echo "::error::a published file changed after corral wrote it: $(basename "$file")"
+            failed=1
+          done <<< "$uploads"
+          exit "$failed"
 
       - name: Upload the evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: boot-gate
-          path: corral-vmtest-out/
+          path: boot-upload/
 ```
 
 `sudo` is not optional: `bootc install` partitions a disk and installs a

@@ -10,8 +10,8 @@ title: "Roadmap"
 ## Mission
 
 bootc-installer is the org's install front door: the monorepo for every
-TunaOS / Bluefin installer frontend. Five frontends (GNOME at the root; KDE,
-COSMIC, Niri and XFCE under `frontends/`) render one shared screen contract
+TunaOS / Bluefin installer frontend. Six frontends (GNOME at the root; KDE,
+COSMIC, Niri, XFCE and Pantheon under `frontends/`) render one shared screen contract
 and write one shared recipe for the `fisherman` Go backend, which executes the
 install pipeline (partition → format → LUKS → mount → `bootc install` →
 post-install → finalize) on both the systemd-boot/UKI stack (Dakota) and the

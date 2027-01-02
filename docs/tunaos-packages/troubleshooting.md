@@ -1,6 +1,6 @@
 ---
-sidebar_position: 32
-title: "troubleshooting"
+sidebar_position: 36
+title: "Package build failures"
 ---
 
 Candidates do not form published supply. Keep failed tries and check each

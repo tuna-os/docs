@@ -5,6 +5,7 @@ title: "speech-provider-piper"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/speech-provider-piper
 ---
 
 This is a Spiel speech provider for neural TTS models like Piper.

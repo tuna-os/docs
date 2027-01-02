@@ -74,12 +74,17 @@ CI gate: `--cov-fail-under=51` (the minimum coverage for unit tests).
 
 ### PR checks versus the weekly branch sweep
 
-`Go Tests` and `Python Tests` check the PR head SHA and its pinned fisherman
-submodule. Push and merge-group runs check the event SHA.
+Every PR check runs on GitHub. Path-filtered checks (the screenshots, the
+cosmic cargo tests, the niri CI, Validate Flatpak manifests, actionlint) use
+the same filter for pull requests as for pushes. The tuna-os cluster
+(Pipelines-as-Code, `.tekton/`) keeps only the non-required pilots of the
+End to end and Flatpak lanes, which run when a maintainer comments
+`/pilot-e2e`, `/pilot-flatpak`, `/pilot-flatpak-frontends` or `/pilot-all`
+on a PR.
 
-`CI Tests` checks `prod` and `dev`, not the PR head. It runs on PRs only when
+`CI Tests` checks `dev`, not the PR head. It runs on PRs only when
 `.github/workflows/nightly.yml` changes. The Sunday 06:00 UTC schedule and
-manual runs still check both branches. Do not require this path-filtered
+manual runs still check `dev`. Do not require this path-filtered
 workflow: GitHub leaves skipped PR workflows pending.
 
 ## Branch workflow
@@ -88,6 +93,28 @@ workflow: GitHub leaves skipped PR workflows pending.
 - **Open all PRs against `dev`** — do not target `main`
 - Follow [Conventional Commits](https://www.conventionalcommits.org/) for commit messages
 - PR title format: `feat:`, `fix:`, `docs:`, `chore:`, `ci:`
+
+## Translations
+
+The GNOME frontend's catalogs are `po/<lang>.po`. A translation is contributed
+as a pull request that edits one of them. `gettext` shows English for a message
+that is untranslated or marked `#, fuzzy`.
+
+```bash
+python3 po/update-pot.py --no-merge   # refresh the template from the source
+msgmerge --update --backup=none po/<lang>.po po/bootc-installer.pot
+# edit po/<lang>.po: fill each empty msgstr; correct each fuzzy one and remove its "fuzzy" flag
+msgfmt --check --statistics -o /dev/null po/<lang>.po
+pytest tests/unit/test_i18n.py tests/unit/test_frontend_translation_catalogs.py -q
+```
+
+- A fuzzy entry is a guess copied from a similar string, and it is often wrong. Read it against the `msgid` before you remove the flag.
+- Keep every placeholder as it is. `%s`, `%d` and `{}` must stay in the same order. Named ones (`{name}`, `%(name)s`) may move.
+- The other frontends build their French catalogs from `po/fr.po`. After you edit it, run `python3 shared/i18n/catalogs.py fr` and commit the files it changes. The same applies to any other language they come to ship.
+- That script keeps a translation that a frontend catalog already has. When you correct an existing French translation, also correct it in the catalogs under `frontends/`.
+- For a new language, create the file with `msginit -i po/bootc-installer.pot -l <lang> -o po/<lang>.po` and add the code to `po/LINGUAS`.
+- Review is the normal pull request review. Say in the description whether you speak the language or used machine translation, so the reviewer knows what still needs a reader.
+- When a catalog is finished, add its code to `FINISHED_LANGUAGES` in `tests/unit/test_i18n.py`.
 
 ## Adding images to the catalog
 

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 4
-title: "DESIGN AUDIT"
+title: "Design audit: each frontend against its desktop's native apps"
 ---
 
 Scope: the five installer frontends as captured by the screenshot
@@ -156,8 +156,8 @@ Findings:
 
 What it gets right: nearly everything. A header that carries "Step n of 6 ·
 name" and a progress bar in the title area, `widget::settings::section`
-groups with COSMIC Settings' rounded rows, dropdowns for filesystem and
-encryption, a warning row with an icon, pill buttons with the accent
+groups with COSMIC Settings' rounded rows, the same rows to pick the
+filesystem and the encryption, a warning row with an icon, pill buttons with the accent
 colour, a red **Install**, monospace log in a container, "Do not power off"
 in the warning colour, a large check on the done page. This is the frontend
 the others should copy for structure.
@@ -294,7 +294,7 @@ report enforce them.
    screens inserted only where the frontend supports the feature) and put
    it in `shared/walkthrough/contract`.
 2. **Encryption choices.** GNOME: switch + hardware toggle; Niri: four
-   radios (none, passphrase, TPM, TPM+passphrase); COSMIC: dropdown; KDE
+   radios (none, passphrase, TPM, TPM+passphrase); COSMIC: a pick list; KDE
    and XFCE: two radios. The recipe supports all four; every frontend
    should offer all four with the same four descriptions.
 3. **Confirm summary.** GNOME shows hostname and encryption only; KDE,

@@ -1,10 +1,11 @@
 ---
 sidebar_position: 1
-sidebar_label: "Brussels (XFCE)"
+sidebar_label: "Brussels"
 title: "Brussels"
 hide_title: true
 
 status: alpha
+source_repo: https://github.com/tuna-os/brussels
 ---
 
 > ⚠️ **Alpha** — early development. Not production-ready. APIs and behaviour may change without notice.
@@ -37,10 +38,6 @@ Never post account credentials or API keys in issues or pull requests.
 
 ## Quick Start
 
-> **Not published yet:** `ghcr.io/tuna-os/brussels` has no public image yet.
-> Until it has, use the earlier name `ghcr.io/tuna-os/xfce-linux` with the
-> same tags. It gets the same image.
-
 ```bash
 # Pull the image
 podman pull ghcr.io/tuna-os/brussels:latest
@@ -64,9 +61,8 @@ Gray bevels. Navy title bars. A chunky taskbar. Below them is a 2026 system:
 an immutable image, XFCE, and a Wayland compositor (xfwl4) that draws this
 classic look. The variant is one small layer on top of Brussels.
 
-**You cannot install it yet.** The package stays private until a build with
-the artwork and name changes of [issue 330](https://github.com/tuna-os/brussels/issues/330)
-has passed. See [`docs/retro.md`](https://github.com/tuna-os/brussels/blob/main/docs/retro.md).
+It is an experimental nightly variant, tested only in a virtual machine. See
+[`docs/retro.md`](https://github.com/tuna-os/brussels/blob/main/docs/retro.md) for the details.
 
 ## Stable release channel
 
@@ -96,21 +92,25 @@ cosign verify ghcr.io/tuna-os/brussels:latest \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-The identity ends in `@refs/heads/main` on purpose. Nightly and stable ISOs are
-both signed by the workflow file on `main`. A signature from the same workflow
-on another branch does not pass this check.
+The identity ends in `@refs/heads/main` on purpose. A signature from the same
+workflow on another branch does not pass this check.
 
 Images from before this change have no signature, and the command fails for
 them. See [`docs/signing.md`](https://github.com/tuna-os/brussels/blob/main/docs/signing.md) for `:stable`, the variants,
 and the limits. `bootc` does not enforce this signature.
 
-**Live ISO signatures** (`.sig` and `.cert` files accompany each dated ISO,
-such as `xfce-linux-live-<date>-<sha>.iso.sig`):
+**Live ISO signatures.** This ISO is a test artifact of CI, not a download.
+Brussels publishes no ISO file to download. Only a manual dispatch of `build-iso.yml` on `main`
+with `sign=true` signs the ISO. That run keeps two Actions artifacts. The
+artifact `xfce-linux-live-<date>-<sha>.iso` holds `xfce-linux-live.iso`. The
+artifact `signature-xfce-linux-live-<date>-<sha>.iso` holds
+`xfce-linux-live.iso.sig` and `xfce-linux-live.iso.cert`. Put the three files
+in one directory, then run:
 
 ```bash
-cosign verify-blob xfce-linux-live-<date>-<sha>.iso \
-  --certificate xfce-linux-live-<date>-<sha>.iso.cert \
-  --signature xfce-linux-live-<date>-<sha>.iso.sig \
+cosign verify-blob xfce-linux-live.iso \
+  --certificate xfce-linux-live.iso.cert \
+  --signature xfce-linux-live.iso.sig \
   --certificate-identity-regexp '^https://github\.com/tuna-os/(brussels|xfce-linux)/\.github/workflows/build-iso\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```

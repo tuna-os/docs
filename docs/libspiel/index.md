@@ -5,6 +5,7 @@ title: "libspiel"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/libspiel
 ---
 
 [![ Build & Test ](https://github.com/project-spiel/libspiel/actions/workflows/ci.yml/badge.svg)](https://github.com/project-spiel/libspiel/actions/workflows/ci.yml) [![ Docs & Website ](https://github.com/project-spiel/libspiel/actions/workflows/website.yml/badge.svg)](https://github.com/project-spiel/libspiel/actions/workflows/website.yml)

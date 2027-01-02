@@ -5,6 +5,7 @@ title: "tunaos-packages"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/tunaos-packages
 ---
 
 `tunaos-packages` is TunaOS's source-controlled package repository. It owns

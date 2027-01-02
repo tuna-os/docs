@@ -1,6 +1,6 @@
 ---
-sidebar_position: 54
-title: "troubleshooting"
+sidebar_position: 75
+title: "Troubleshooting"
 ---
 
 Fixes for problems building, installing, logging in to and testing Tuna
@@ -36,8 +36,8 @@ names, and add `git rev-parse HEAD`.
 | `pkg-config` cannot find `libseat`, `libinput`, `libudev`, `gbm`, `libdrm`, `xkbcommon`, `gtk4`, `libadwaita-1`, `gweather4`, `libpipewire-0.3` or `gtk4-layer-shell-0` | A development package is missing. Install the list in [Prerequisites](https://github.com/tuna-os/tuna-desktop/blob/main/docs/development.md#prerequisites) for your distribution. |
 | `gtk4-layer-shell-0` is missing on Ubuntu 24.04 | Ubuntu 24.04 does not package it. Build it with `scripts/ci-install-gtk4-layer-shell`, as CI does. The shell needs version 1.1 or later. |
 | The `pipewire` or `libspa` crate's build script fails to find `libclang` | Install `libclang-dev` (Ubuntu) or `clang` (Arch); bindgen needs it at build time. |
-| A dependency says it needs a newer `rustc` | No MSRV is declared and CI uses the current stable toolchain. Run `rustup update stable`. |
-| The machine runs out of memory or disk while building several worktrees | Use the `just` recipes: builds share two machine-wide slots (one per 8 GiB of RAM) at half the CPUs each, and run `just gc` when less than 20 GiB is free. See [local iteration with `just`](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing.md#local-iteration-with-just). |
+| A dependency says it needs a newer `rustc` | No MSRV is declared and CI uses the release `rust-toolchain.toml` pins. With rustup, run `rustup toolchain install` in the checkout. |
+| The machine runs out of memory or disk while building several worktrees | Use the `just` recipes: builds share two machine-wide slots (one per 8 GiB of RAM) at half the CPUs each, and run `just gc` when less than 20 GiB is free. See [local iteration with `just`](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing/ci-lanes.md#local-iteration-with-just). |
 | `just build` or `just proof` waits on `tuna-semaphore: all N slots ... are busy` | Other worktrees hold every build or proof slot; it starts when one frees. A proof holds its slot for at most `TUNA_PROOF_TIMEOUT` (45) minutes. |
 | `cargo fmt --check` or clippy fails in CI but not locally | CI runs `cargo clippy --workspace --all-targets -- -D warnings`, so any warning fails. Run `just check` before pushing. |
 
@@ -82,9 +82,11 @@ followed by the step that failed (`crates/compositor/src/drm.rs:390-433`):
 | `open drm device: /dev/dri/cardN: ... Operation not permitted` | The seat did not grant the device: the session is not the active one on that seat. |
 | `egl display`, `egl context`, `gles` | The GPU's Mesa driver is missing or broken. |
 
-With several GPUs, `TUNA_DRM_DEVICE=/dev/dri/cardN` chooses one. CI proves
+With several GPUs, `TUNA_DRM_DEVICE=/dev/dri/cardN` chooses one. A card with
+no connector (the render-only GPU of Apple Silicon and some other SoCs) is
+passed over without it. CI proves
 the backend on the kernel's virtual KMS driver (`scripts/tuna-drm-smoke`,
-[running tests locally](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing.md#nested-proofs)); physical GPUs are not
+[running tests locally](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing/nested-proofs.md#nested-proofs)); physical GPUs are not
 qualified yet.
 
 ## Installing and upgrading
@@ -198,6 +200,18 @@ upgraded from the former name.
 See [the lock screen](https://github.com/tuna-os/tuna-desktop/blob/main/docs/session-operations.md#lock-screen) for the PAM checks
 and for unlocking from another terminal.
 
+## Tailnet files
+
+The **Tailnet** bookmark opens
+`dav://100.100.100.100:8080/<tailnet>/`, which tailscaled serves itself
+(Taildrive). Tuna only adds the bookmark, so it cannot change which machines
+are listed or what they answer.
+
+| Symptom | Cause and fix |
+|---|---|
+| `HTTP Error: Not Found` on opening a listed machine, such as `gio: dav://100.100.100.100:8080/<tailnet>/pixel-9a-1: HTTP Error: Not Found` | That machine does not serve Taildrive. Android and iOS devices [cannot share folders](https://tailscale.com/kb/1369/taildrive), but tailscaled [can still list them](https://github.com/tuna-os/tuna-desktop/blob/main/docs/upstream-reports/taildrive-lists-peers-that-cannot-share.md), and there is nothing to fix on either side. A Linux, macOS or Windows machine answers the same when the tailnet policy does not give it the `drive:share` node attribute. |
+| A listed machine opens and is empty | It shares no folder with you. On that machine, check `tailscale drive list` and the tailnet policy's Taildrive grants. |
+
 ## Tests and CI
 
 ### Locally
@@ -210,13 +224,13 @@ just check
 
 - The PAM tests print `pam_unlock: pam_wrapper not installed, skipped` and
   pass without `pam_wrapper`. Set `TUNA_REQUIRE_PAM_WRAPPER=1` to make that a
-  failure, as CI does ([before opening a PR](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing.md#before-opening-a-pr)).
+  failure, as CI does ([before opening a PR](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing/ci-lanes.md#before-opening-a-pr)).
 - A failing proof script keeps its artifacts directory and prints its path.
   Read `nested.log` and `assertions.txt` there first. `just proof <name>` runs
   one with a fresh `HOME` so your own settings cannot affect it.
 - Start `tuna-gtk-shell-proof` from an empty artifacts directory; a reused one
   carries the previous run's notifications over
-  ([nested proofs](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing.md#nested-proofs)).
+  ([nested proofs](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing/nested-proofs.md#nested-proofs)).
 
 ### In CI
 
@@ -232,10 +246,10 @@ just ci-artifacts <run-id>
 
 - A PR runs only the proof lanes its change can affect. The `select-lanes`
   job's summary says which and why ([which lanes a pull request
-  runs](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing.md#which-lanes-a-pull-request-runs)).
+  runs](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing/ci-lanes.md#which-lanes-a-pull-request-runs)).
 - The `parity-ledger` job fails when a test that a row of
-  `docs/parity-ledger.md` cites is renamed or removed. Update the row in the
-  same PR ([parity ledger check](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing.md#parity-ledger-check)).
+  the parity ledger (`docs/parity/<ID>.md`) cites is renamed or removed. Update
+  the row in the same PR ([parity ledger check](https://github.com/tuna-os/tuna-desktop/blob/main/docs/testing/ci-lanes.md#parity-ledger-check)).
 - A `gtk-shell` job uploads its evidence (logs, frames, receipts) as the
   `gtk-shell` artifact and its executables as `gtk-shell-binaries`, at the
   same relative paths, with their SHA-256 sums in the evidence's

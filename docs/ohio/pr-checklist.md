@@ -1,6 +1,6 @@
 ---
-sidebar_position: 11
-title: "pr checklist"
+sidebar_position: 13
+title: "PR checklist"
 ---
 
 ## All PRs
@@ -16,7 +16,7 @@ title: "pr checklist"
 ## Secure Boot signing inputs (kernel, modules, shim, systemd-boot, fwupd, junction bumps)
 
 - [ ] A maintainer booted the `:pr-N` image on real hardware with Secure Boot on
-- [ ] `dakota-secure-boot status` and `ujust verify` pass on that boot
+- [ ] `dakota-secure-boot status` passes on that boot
 
 ## Junction bumps (`gnome-build-meta.bst` or `freedesktop-sdk.bst`)
 

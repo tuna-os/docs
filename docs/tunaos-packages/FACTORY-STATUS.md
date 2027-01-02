@@ -1,14 +1,13 @@
 ---
-sidebar_position: 9
-title: "FACTORY STATUS"
+sidebar_position: 10
+title: "Factory status — built vs needed, per target"
 mdx:
   format: md
 ---
 
 
 
-
-Measured 2026-12-03T05:51:32+00:00 from the live published indexes;
+Measured 2026-12-19T12:05:40+00:00 from the live published indexes;
 provenance (repomd revision, primary.xml sha256) is in
 `docs/factory-status.json`, which also carries the full built and
 needed lists this page truncates.
@@ -20,32 +19,41 @@ needs catalog version pins, which most entries do not carry yet.
 
 ## Progress since the last measurement
 
-Compared against 2026-11-30T17:14:50+00:00, the last measurement
+Compared against 2026-12-03T05:51:32+00:00, the last measurement
 that actually MERGED — so a large gap here means the daily
 refresh is not landing, which is its own defect:
 
+> **⚠ the previous measurement is 16 days old.** The refresh PR is not merging; every delta
+> below spans that whole window, and nothing in between
+> was recorded.
+
 | target/arch | built Δ | needed Δ | no movement for | newly built |
 |---|---|---|---|---|
-| debian/amd64 | +0 | +0 | 47 days | — |
-| debian/arm64 | +0 | +0 | 47 days | — |
-| el10/aarch64 | +0 | +0 | 47 days | — |
-| el10/x86_64 | +0 | +0 | 14 days | — |
-| eln/aarch64 | +0 | +0 | 14 days | — |
-| eln/x86_64 | +0 | +0 | 14 days | — |
-| fedora/x86_64 | +0 | +0 | 47 days | — |
-| gentoo/amd64 | +0 | +0 | 14 days | — |
-| hummingbird/aarch64 | +0 | +4 | 14 days | — |
-| hummingbird/x86_64 | +0 | +4 | 14 days | — |
-| noble/amd64 | +0 | +0 | 14 days | — |
-| noble/arm64 | +0 | +0 | 14 days | — |
-| opensuse-tumbleweed/aarch64 | +0 | +0 | 47 days | — |
-| opensuse-tumbleweed/x86_64 | +0 | +0 | 47 days | — |
-| rawhide/aarch64 | +0 | +0 | 14 days | — |
-| rawhide/x86_64 | +0 | +0 | 14 days | — |
-| trixie/amd64 | +0 | +0 | 14 days | — |
-| trixie/arm64 | +0 | +0 | 14 days | — |
-| ubuntu/amd64 | +0 | +0 | 47 days | — |
-| ubuntu/arm64 | +0 | +0 | 47 days | — |
+| debian/amd64 | +0 | +0 | 64 days | — |
+| debian/arm64 | +0 | +0 | 64 days | — |
+| el10/aarch64 | +0 | +1 | 64 days | — |
+| el10/x86_64 | +0 | +1 | 30 days | — |
+| eln/aarch64 | +0 | +0 | 30 days | — |
+| eln/x86_64 | +0 | +0 | 30 days | — |
+| fedora/x86_64 | +0 | +0 | 64 days | — |
+| gentoo/amd64 | +0 | +15 | 30 days | — |
+| hummingbird/aarch64 | +33 | +45 | — | accountsservice, adw-gtk3-theme, adwaita-fonts, alsa-firmware, alsa-tools, augeas, … (76 total) |
+| hummingbird/x86_64 | +55 | +23 | — | accountsservice, adw-gtk3-theme, adwaita-fonts, alsa-firmware, alsa-tools, augeas, … (99 total) |
+| noble/amd64 | +0 | +0 | 30 days | — |
+| noble/arm64 | +0 | +0 | 30 days | — |
+| opensuse-tumbleweed/aarch64 | +0 | +0 | 64 days | — |
+| opensuse-tumbleweed/x86_64 | +0 | +0 | 64 days | — |
+| rawhide/aarch64 | +0 | +0 | 30 days | — |
+| rawhide/x86_64 | +0 | +0 | 30 days | — |
+| trixie/amd64 | +0 | +0 | 30 days | — |
+| trixie/arm64 | +0 | +0 | 30 days | — |
+| ubuntu/amd64 | +30 | +0 | — | elementary-default-settings, gala, io.elementary.applications-menu, io.elementary.bluetooth-daemon, io.elementary.dock, io.elementary.greeter, … (30 total) |
+| ubuntu/arm64 | +30 | +0 | — | elementary-default-settings, gala, io.elementary.applications-menu, io.elementary.bluetooth-daemon, io.elementary.dock, io.elementary.greeter, … (30 total) |
+
+**Retired — built by the previous measurement, no longer in the catalog.** The target adopted them, so the factory stopped owing them; this is work REMOVED (RFC 011 criterion 2), and it is why `built` can fall without anything being lost:
+
+- hummingbird/aarch64: NetworkManager-openconnect, NetworkManager-openvpn, NetworkManager-ssh, abseil-cpp, freerdp, gnome-backgrounds, gnome-browser-connector, gnome-color-manager, gnome-disk-utility, gnome-menus, gnome-remote-desktop, gnome-system-monitor, … (43 total)
+- hummingbird/x86_64: NetworkManager-openconnect, NetworkManager-openvpn, NetworkManager-ssh, abseil-cpp, freerdp, gnome-backgrounds, gnome-browser-connector, gnome-color-manager, gnome-disk-utility, gnome-initial-setup, gnome-menus, gnome-remote-desktop, … (44 total)
 
 ## Reproducibility verification
 
@@ -163,10 +171,10 @@ libxfce4ui
 
 | arch | catalog entries | built | needed | index packages |
 |---|---|---|---|---|
-| aarch64 | 144 | 44 | 100 | 64 |
-| x86_64 | 144 | 117 | 27 | 439 |
+| aarch64 | 145 | 44 | 101 | 64 |
+| x86_64 | 145 | 117 | 28 | 439 |
 
-Needed on aarch64 (100; first 40, full list in the JSON):
+Needed on aarch64 (101; first 40, full list in the JSON):
 
 ```
 autoconf
@@ -211,7 +219,7 @@ libgda
 libgexiv2
 ```
 
-Needed on x86_64 (27):
+Needed on x86_64 (28):
 
 ```
 cli11-devel
@@ -237,6 +245,7 @@ ptyxis
 quickshell
 simdutf
 sqlcipher
+update-m1n1-hook
 vte291
 xdg-desktop-portal
 xdg-desktop-portal-gnome
@@ -342,103 +351,123 @@ xfwl4
 
 | arch | catalog entries | built | needed | index packages |
 |---|---|---|---|---|
-| amd64 | 1 | 1 | 0 | 1 |
+| amd64 | 16 | 1 | 15 | 1 |
+
+Needed on amd64 (15):
+
+```
+cosmic-app-library
+cosmic-bg
+cosmic-icon-theme
+cosmic-idle
+cosmic-launcher
+cosmic-notifications
+cosmic-osd
+cosmic-osk
+cosmic-panel
+cosmic-randr
+cosmic-screenshot
+cosmic-term
+cosmic-wallpapers
+pop-icon-theme
+pop-launcher
+```
 
 ## hummingbird
 
 | arch | catalog entries | built | needed | index packages |
 |---|---|---|---|---|
-| aarch64 | 681 | 617 | 64 | 3916 |
-| x86_64 | 681 | 639 | 42 | 8791 |
+| aarch64 | 759 | 650 | 109 | 3916 |
+| x86_64 | 759 | 694 | 65 | 8791 |
 
-Needed on aarch64 (64; first 40, full list in the JSON):
+Needed on aarch64 (109; first 40, full list in the JSON):
 
 ```
+alsa-sof-firmware
+anaconda
 brltty
 cockpit
 cosmic-osk
 cxx-rust-cssparser
+dms-greeter
 dotconf
+double-conversion
 espeak-ng
 evolution-data-server
 evolution-ews
 firefox
 fprintd
 fwupd
+gdm
 ghc-pandoc
+glibc
 glycin
-gnome-initial-setup
-gnome-user-share
+gnome-control-center
+gnome-desktop3
+gnome-session
+gnome-settings-daemon
+gnome-shell
 gpsd
 granite
 grub2
 gstreamer1-plugins-bad-free
+gtk4
+input-remapper
 intel-media-driver-free
+intel-mediasdk
+intel-vpl-gpu-rt
 iw
+jxrlib
 kf6-kcoreaddons
 kf6-kguiaddons
 kf6-kjobwidgets
 kf6-knotifications
 kf6-kstatusnotifieritem
-kf6-kunitconversion
-kf6-kwidgetsaddons
-kf6-kxmlgui
-libao
-libayatana-ido
-libcanberra
-liblouis
-libphonenumber
-librist
-libsoup3
-libvorbis
-libvpl
-libxfce4util
-libxml2_2.13
 ```
 
-Needed on x86_64 (42; first 40, full list in the JSON):
+Needed on x86_64 (65; first 40, full list in the JSON):
 
 ```
+alsa-sof-firmware
+anaconda
 brltty
 cockpit
 cosmic-osk
 cxx-rust-cssparser
+dms-greeter
 dotconf
+double-conversion
 espeak-ng
 evolution-data-server
 evolution-ews
 firefox
 fprintd
-gnome-user-share
+glibc
 gpsd
 granite
 grub2
 gstreamer1-plugins-bad-free
 iw
 libcanberra
+libffado
 liblouis
 libphonenumber
+libratbag
+libreport
 librist
 libvorbis
 libxfce4util
-libxml2_2.13
+llvm
+mozc
 oo7
+openssl
 orca
 papirus-icon-theme
 pcaudiolib
+plasma-milou
 plasma-union
 plymouth
 pyatspi
-qca
-qt6-qtwebengine
-rpm-ostree
-rust-pathrs
-samba
-speech-dispatcher
-stoken
-vdirsyncer
-webkitgtk
-xfce4-settings
 ```
 
 ## noble
@@ -501,8 +530,8 @@ wayland-protocols
 
 | arch | catalog entries | built | needed | index packages |
 |---|---|---|---|---|
-| amd64 | 57 | 6 | 51 | 17 |
-| arm64 | 57 | 6 | 51 | 17 |
+| amd64 | 87 | 36 | 51 | 110 |
+| arm64 | 87 | 36 | 51 | 110 |
 
 Needed on amd64 (51; first 40, full list in the JSON):
 
@@ -613,8 +642,8 @@ desktops tunaOS can wire (tunaOS#1755).
 | desktop | roots present | missing |
 |---|---|---|
 | bluefin | 49/77 | anaconda-live, bootc, bootupd, dracut-live, evolution-ews-core, firefox, … (28 total) |
-| cosmic | 5/5 | — |
-| gnome | 1/10 | gdm, gnome-control-center, gnome-initial-setup, gnome-session, gnome-settings-daemon, gnome-shell, … (9 total) |
+| cosmic | 6/7 | alsa-sof-firmware |
+| gnome | 2/12 | alsa-sof-firmware, gdm, gnome-control-center, gnome-initial-setup, gnome-session, gnome-settings-daemon, … (10 total) |
 | kde | 3/5 | plasma-desktop, plasma-workspace |
 | niri | 3/6 | dms, dms-cli, dms-greeter |
 | tuna | 1/3 | libcanberra, rpm-ostree |
@@ -629,8 +658,8 @@ desktops tunaOS can wire (tunaOS#1755).
 | desktop | roots present | missing |
 |---|---|---|
 | bluefin | 58/77 | anaconda-live, bootc, bootupd, dracut-live, evolution-ews-core, firefox, … (19 total) |
-| cosmic | 5/5 | — |
-| gnome | 10/10 | — |
+| cosmic | 6/7 | alsa-sof-firmware |
+| gnome | 11/12 | alsa-sof-firmware |
 | kde | 5/5 | — |
 | niri | 3/6 | dms, dms-cli, dms-greeter |
 | tuna | 1/3 | libcanberra, rpm-ostree |

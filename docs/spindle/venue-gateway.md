@@ -1,6 +1,6 @@
 ---
-sidebar_position: 36
-title: "venue gateway"
+sidebar_position: 41
+title: "The venue gateway"
 ---
 
 A venue gateway is a Neutrino node that has the venue's uplink. It is the

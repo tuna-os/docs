@@ -1,6 +1,6 @@
 ---
-sidebar_position: 24
-title: "operator"
+sidebar_position: 27
+title: "Spindle Operator"
 ---
 
 `spindle-operator` is the control plane for a Spindle deployment. It is a
@@ -58,18 +58,30 @@ results and action failures. In light and dark mode, their contrast meets the
 WCAG AA level, and they work on a narrow screen. They have no animation.
 Status always has a text label, not only a color.
 
-The console changes operator operations, not homeserver resources directly.
-Account locks, device sign-out, room blocks and room deletion remain unavailable. A homeserver administration driver must plan these actions, record their approval and preserve their evidence.
+A person with the operator role can lock or unlock an account, sign out a device, and block or unblock a room.
+Each change runs as an operation of the built-in `homeserver` driver, described below. Thus it has a plan, evidence and an audit record.
+Account deactivation, room deletion and media quarantine are not available yet.
 
 ### People and rooms
 
 To browse a homeserver, declare the admin access token in the operator
-configuration under `[credentials]`, for example
-`synapse_admin = "env:SPINDLE_ADMIN_TOKEN"`, and give the connection the
-name: `"credential": "synapse_admin"`. A connection can only name a
-credential declared there. The operator therefore presents only
-credentials from its configuration file. With a credential attached, the
-connection's `base_url` must be https (plain http only on loopback).
+configuration under `[credentials]`, together with the homeserver it is for:
+
+```toml
+[credentials.synapse_admin]
+ref = "env:SPINDLE_ADMIN_TOKEN"
+base_url = "https://matrix.example.org"
+```
+
+Then give the connection the name: `"credential": "synapse_admin"`. A
+connection can only name a credential declared there, and its `base_url` must
+be the declared one. The operator checks this again at each use. Thus a person
+with the operator role cannot have the token sent to a different server. The
+address must be https (plain http only on loopback).
+
+Before v0.1.13, a credential was only the reference:
+`synapse_admin = "env:SPINDLE_ADMIN_TOKEN"`. The operator does not start with
+this form. Write the table above in its place.
 
 The operator calls the homeserver's Synapse admin API
 (`/_synapse/admin`) with that token. Spindle and Synapse both serve this API.
@@ -93,6 +105,7 @@ When a lookup fails, the error code says why:
 | Code | Meaning |
 |---|---|
 | `no_credential` (409) | the connection has no credential |
+| `credential_not_declared` (409) | the configuration does not declare this credential for this address |
 | `credential_unavailable` (503) | the operator cannot read the secret |
 | `homeserver_unreachable` (502) | no answer, or no answer in time |
 | `homeserver_refused` (502) | the homeserver refused the credential |
@@ -173,6 +186,30 @@ write_boundary_crossed`. To recover, start a new operation that goes forward.
 A driver knows one kind of deployment. The engine knows how to run steps in a
 safe order. Each driver has five calls: `plan`, `assess`, `execute`,
 `observe` and `compensate`. The last one must be safe to repeat.
+
+### The built-in `homeserver` driver
+
+This driver changes one account, device or room through the homeserver's
+Synapse admin API. A deployment of it names exactly one connection, and that
+connection must have a credential. The console makes the deployment when a
+person first asks for a change.
+
+| Action | Parameters | Undo |
+|---|---|---|
+| `lock-account`, `unlock-account` | `user_id` | the opposite action |
+| `sign-out-device` | `user_id`, `device_id` | none: the session is gone |
+| `block-room`, `unblock-room` | `room_id` | the opposite action |
+
+Each action is one `low` step, so the default policy does not ask for an
+approval. The driver looks at the target when it plans. It refuses an action
+that would change nothing, a lock of a server administrator, and a sign-out of
+the operator's own credential. After a change, it reads the state back. If the
+homeserver does not show the change, the operation fails.
+
+The name `homeserver` is reserved. A `[drivers.homeserver]` section stops the
+operator at startup.
+
+### Driver programs
 
 A driver program in another language connects through
 `[drivers.<name>]` in the configuration. For each call, the operator starts

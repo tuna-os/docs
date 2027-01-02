@@ -1,6 +1,6 @@
 ---
-sidebar_position: 25
-title: "gnome desktop contract"
+sidebar_position: 28
+title: "GNOME desktop experience contract"
 ---
 
 `gnome-shell` plus a session file is not a complete desktop. In particular,

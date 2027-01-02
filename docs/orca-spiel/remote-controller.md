@@ -1,6 +1,6 @@
 ---
 sidebar_position: 7
-title: "remote controller"
+title: "Orca Remote Controller (D-Bus Interface)"
 ---
 
 [TOC]

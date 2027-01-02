@@ -1,6 +1,6 @@
 ---
-sidebar_position: 41
-title: "release"
+sidebar_position: 59
+title: "Cutting a Tuna Desktop release"
 ---
 
 Target: TunaOS Marlin (Arch-based bootc, x86_64), with GNOME 51 as the comparison baseline ([ADR 0007](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0007-gnome51-marlin-baseline.md)). The project remains a developer preview until the roadmap release gates pass. Debian/Ubuntu production support must include the preferred GTK shell and
@@ -11,7 +11,8 @@ not provide Marlin or physical hardware qualification.
 
 ## Checklist
 
-1. Land everything for the release on `main` with green CI.
+1. Land everything for the release on `main` with green CI, or cut a
+   [release branch](#release-branches) and finish the release there.
 2. Fill the visual review: copy `docs/reviews/TEMPLATE.md` to
    `docs/reviews/vX.Y.Z.md`, compare the CI proof frames against the
    GNOME 51 baseline bundle, and commit it with no `TBD` left. The
@@ -22,14 +23,15 @@ not provide Marlin or physical hardware qualification.
 5. From a clean checkout of the tag, build the package:
    `scripts/tuna-release` — writes `dist/tuna-desktop_X.Y.Z_amd64.deb`.
    Use `--allow-dirty` only for throwaway dev builds, never for a release.
-6. Run `scripts/check-release-package` on the artifact. Require all seven
+6. Run `scripts/check-release-package` on the artifact. Require all nine
    binaries, complete version agreement and the generated ELF dependency
    closure plus explicit runtime floors. Install it on the selected target
    with apt, retaining package/hash/distro dependency receipts and the
    installed GTK control proof; an extracted/debug binary is insufficient.
    Verify the artifact with `scripts/check-deb-clean-install`: require a
    root-owned archive with the GTK shell, then install on a pristine
-   `ubuntu:26.04` container without recommendations. Separately confirm the
+   `ubuntu:26.04` container without recommendations, where the packaged D-Bus
+   activation file must start `tuna-identityd`. Separately confirm the
    login screen lists Tuna Desktop on a real install and every binary's
    `--version` matches the tag.
 7. Capture the demo media from the same tag:
@@ -56,6 +58,17 @@ not provide Marlin or physical hardware qualification.
    walkthrough-media/*.mp4 walkthrough-media/*.png`.
    Link the media index from the release notes. Refresh the canonical feature
    walkthrough only through its [visual capture workflow](https://github.com/tuna-os/tuna-desktop/blob/main/docs/visual-capture-refresh.md).
+10. Run the hardware benchmark by hand on the himachal laptop, on battery,
+    with the same brightness as last time. The laptop must be running the
+    release being measured. Follow [Every release](https://github.com/tuna-os/tuna-desktop/blob/main/docs/benchmarks.md#every-release):
+    - Keep the last release's results: `mv ~/bench ~/bench-<last release>`.
+    - Run `sudo ./himachal-bench.sh --previous ~/bench-<last release>`. If
+      there are no earlier results, run it without `--previous` (and skip
+      the `mv`).
+    - Post the *Against the previous release* section of `~/bench/report.md`
+      to [#1518](https://github.com/tuna-os/tuna-desktop/issues/1518).
+    - Read any `REGRESSION`, `not compared` and `left out` lines before
+      calling the release clean.
 
 The package version, the binaries' `--version` output, and the notes must
 agree — the release script enforces the first two by construction.
@@ -80,7 +93,8 @@ in one reviewed change.
    (`tests/protocols/marlin-gnome51-source.json` names the run that made
    the current one). `scripts/tuna-wayland-info-compare`, run by the
    G-WAYLAND-INFO stage of `scripts/tuna-gtk-shell-proof`, then fails on
-   any `match` or `min:` global Tuna does not meet.
+   a list that differs from its capture, and on any `match` or `min:` global
+   Tuna does not meet.
 2. **D-Bus interface diff.** No script does this yet. Diff the interface
    XML between the old and new release tags of mutter and gnome-shell
    (`git diff 51.0 <new tag> -- data/dbus-interfaces/` in each source tree)
@@ -343,21 +357,22 @@ package versions are mapped so the final `X.Y.Z` always upgrades over them:
 | `v1.0.0` | `1.0.0` | `1.0.0` | `1.0.0` |
 
 Publish it as a GitHub prerelease (`gh release create vX.Y.Z-beta.N
---prerelease`; [automatic betas](#automatic-betas) do this from green `main`) and list every open release gate under "Known limitations":
+--prerelease`; [automatic betas](#automatic-betas) do this from green `main` or the release branch) and list every open release gate under "Known limitations":
 a beta does not claim the gates in the [roadmap](https://github.com/tuna-os/tuna-desktop/blob/main/docs/roadmap.md#global-decision-gates).
 
 ## Automatic betas
 
 The owner gave standing approval for beta releases: they do not wait for
 the owner. `.github/workflows/beta-release.yml` cuts the next
-`vX.Y.Z-beta.N` (or `-rc.N`) from green `main`; `scripts/tuna-beta-plan`
+`vX.Y.Z-beta.N` (or `-rc.N`) from green `main`, or from its
+[release branch](#release-branches) when there is one; `scripts/tuna-beta-plan`
 makes the decision. It keeps every gate a manual beta has and adds none of
 its own exemptions:
 
 | Gate | Rule |
 |---|---|
 | Last release | The last tag has its GitHub Release. A final `vX.Y.Z` ends the automatic track; the next series is a maintainer's call. |
-| Green `main` | The candidate is the newest `main` commit with a successful nested-stress run (`stress.yml`, nightly or dispatched) whose latest `ci` run (push, nightly or dispatched) succeeded with `ci-gate` green, as [ADR 0008](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0008-v1-beta-track-and-release-scope.md) requires. |
+| Green CI | The candidate is the newest `main` commit, or the newest commit of the release branch and no other, with a successful nested-stress run (`stress.yml`, nightly or dispatched) whose latest full `ci` run (push, nightly or dispatched) succeeded with `ci-gate` green and no failed `ci` run after it, as [ADR 0008](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0008-v1-beta-track-and-release-scope.md) requires. A full run is one whose `parity-ledger` passed; a batched light push and a skipped nightly are not. |
 | Something to ship | A first-parent commit since the last tag changes `crates/`, `share/`, `packaging/`, `third-party/`, `Cargo.toml`, `Cargo.lock` or `scripts/tuna-release` (Markdown, `tests/` and `benches/` do not count) and has neither the `release:skip` label nor a `Release: skip` trailer. |
 | Visual review | `docs/reviews/<tag>.md` exists at the candidate with no `TBD`, as `scripts/tuna-release` requires. |
 | Package | `scripts/tuna-release` (no `--allow-dirty`) builds the `.deb` from the candidate with the tag set locally; `scripts/check-release-package`, `scripts/check-deb-clean-install` on `ubuntu:26.04` and every binary's `--version` must pass. |
@@ -365,16 +380,16 @@ its own exemptions:
 
 Only after the package checks pass does the workflow create the tag
 (`gh release create --target`) and publish the prerelease with the `.deb`.
-A failed build leaves no tag. The notes are `docs/releases/<tag>.md` when the
-candidate has one; otherwise they are generated: the pull requests merged
-since the last tag, and every parity-ledger row that is not exactly `pass`
-as a known limitation. Demo media (checklist steps 7–9) are not captured
-automatically; capture and attach them by hand when a release needs them.
+A failed build leaves no tag. The page is written as [below](#the-release-page).
+Demo media (checklist steps 7–9) are not captured automatically; capture and
+attach them by hand when a release needs them.
 
 The visual review is the one step automation cannot do. When everything
 else is green and the review is missing, the workflow keeps one open issue,
 "Release `<tag>`: visual review needed", that names the candidate commit and
-the ci run whose `gtk-shell` and `journey-shots` frames to review. Merge the
+the ci run whose `gtk-shell` and `journey-shots` frames to review. The frames
+to review are also in that run's small `visual-review-gtk-shell` and
+`visual-review-journey` artifacts. Merge the
 review (and optionally curated notes); the next run whose candidate commit
 contains it releases, and closes the issue.
 
@@ -386,6 +401,138 @@ Try it without publishing: `gh workflow run beta-release.yml -f dry_run=true`
 plans, then builds and checks the package (the last tag, as a rehearsal,
 when there is nothing new), and publishes nothing. Set the repository
 variable `TUNA_AUTO_BETA` to `off` to stop the automation.
+
+## Release branches
+
+A release can be finished on its own branch while `main` moves on. The branch
+is named after the tag: `release/v1.0.0-beta.6`. While it exists and the tag
+does not, the release job takes that beta from the branch and never from
+`main`. Every gate [above](#automatic-betas) applies to it unchanged.
+
+1. **Cut it** from the commit to release, usually one on `main` whose full run
+   and stress run are green or nearly so:
+
+   ```sh
+   git push origin <commit>:refs/heads/release/v1.0.0-beta.6
+   ```
+
+2. **Fix it** with pull requests into the branch, only for what blocks the
+   release, and the visual review. They need the same `ci-gate` and `zizmor` as
+   on `main`. There is no merge queue: GitHub does not offer one for a branch
+   name pattern.
+3. **Test it.** A push to the branch starts nothing. Once the last fix is in,
+   start both runs on it:
+
+   ```sh
+   gh workflow run ci.yml --ref release/v1.0.0-beta.6
+   gh workflow run stress.yml --ref release/v1.0.0-beta.6
+   ```
+
+   Only the branch's newest commit can be released, so every later fix needs
+   both runs again. The commit the branch was cut at keeps its runs from `main`.
+4. **Release it.** The daily run does it, or `gh workflow run beta-release.yml
+   --ref main -f dry_run=false`. The workflow and its scripts come from `main`.
+5. **Merge it back** into `main` with a pull request from the branch, as a merge
+   commit (the merge queue makes one). Do not squash it or cherry-pick from it:
+   the next beta is planned from the last tag, which has to be in `main`'s
+   history, and the plan stops with an error until it is. Resolve conflicts on a
+   branch of your own that merges the release branch. You can also merge back
+   earlier, after each fix. The next release page leaves these merges out.
+
+Make a fix on the release branch first and merge it back. If it is already on
+`main`, `git cherry-pick -x` it to the release branch; the next release page
+then lists it a second time.
+
+A merge back is not needed for a branch that is given up: delete it, and the
+release comes from `main` again.
+
+Three things stay on `main`: `vm-release.yml`, whose signature names `main`; the
+pushed `marlin` image; and the build caches, which a branch only reads.
+
+Protect `release/**` with a ruleset, so that the fixes go through pull requests
+([what it must contain](https://github.com/tuna-os/tuna-desktop/blob/main/docs/ci-runners.md#release-branches)).
+
+## The release page
+
+Every release's page on GitHub lists every change since the last one, with
+pictures. `scripts/tuna-changelog` writes it, in this order:
+
+1. **Highlights.** `docs/releases/<tag>.md`, from `main` or else from the
+   release's commit. Without that file, an introduction.
+2. **New and changed screens.** `beta-release.yml` has `runa.yml` take Runa's
+   screens at the release's commit (`runa/parity`, about 100 of them) and
+   compares them with those of the last release, which are attached to it as
+   `runa-screens.zip`. A new screen is shown; a changed one is shown beside
+   the old one.
+3. **Changes in pictures.** Features, fixes and speed-ups whose pull request
+   has pictures in its description, with up to two of them. To show a fix,
+   put a before-and-after picture in the description. Only pictures with the
+   test sessions' plain blue wallpaper (`#023c88`) are used: one of your own
+   desktop may show private details, such as a Wi-Fi name. The job's log
+   names each picture that was skipped. To show one anyway, look at it and
+   put it in the highlights. The check goes by the wallpaper alone, so still
+   keep private details out of pull requests.
+4. **Full changelog.** Every feature, fix and speed-up by area, from the
+   titles of the merged pull requests. The attached `CHANGELOG.md` has the
+   changes to tests, CI and documentation too.
+5. **Known limitations.** Every parity-ledger row that is not exactly `pass`,
+   as [ADR 0008](https://github.com/tuna-os/tuna-desktop/blob/main/docs/adr/0008-v1-beta-track-and-release-scope.md) requires.
+
+A release without screens is not published: the next daily run tries again.
+
+To write highlights, put pictures in `docs/releases/<tag>/` and link them from
+the file. A picture named after a screen of `runa/parity`, such as
+`59-dock.png`, is replaced on the page by the release's own picture of it. The
+page's pictures are kept on the `release-media` branch, one folder per release;
+deleting that branch breaks the pages.
+
+To see a page before its release:
+
+```sh
+gh run download RUN --name runa-parity --dir target/screens   # a run of runa.yml
+scripts/tuna-changelog --tag v1.0.0-beta.5 --prev v1.0.0-beta.4 --sha "$(git rev-parse HEAD)" \
+  --frames target/screens --out target/release-page
+```
+
+A dry run of `beta-release.yml` with something to release uploads the page as
+the `release-page` artifact.
+
+## Publishing to COPR and the AUR
+
+Neither package is published yet (#1365). CI builds both on every full run
+and runs the nested smoke proof on the installed package, but it holds no
+COPR or AUR credentials and pushes nothing. A maintainer has to set up each
+account once.
+
+**Fedora COPR.** `.copr/Makefile` is what COPR's `make_srpm` method calls.
+It runs `scripts/tuna-copr-srpm`, which writes the version of the release
+tag on HEAD into the source RPM and refuses an untagged commit. The
+`fedora-package` job builds the same way. Still to do, once:
+
+1. Create a COPR project with the Fedora 45 chroot.
+2. Turn on network access during builds: the spec runs `cargo fetch`.
+3. Add a `tuna-desktop` package with source type SCM, clone URL
+   `https://github.com/tuna-os/tuna-desktop.git` and SRPM build method
+   `make_srpm`.
+4. Start a build for each release tag, with the tag as the committish.
+
+`v1.0.0-beta.4` and older tags predate the spec and cannot be built this
+way, so the first COPR build is the next release tag.
+
+**AUR (`tuna-desktop-git`).** `scripts/tuna-aur-recipe` writes the PKGBUILD;
+the `aur-package` job builds it and uploads it with its `.SRCINFO` as the
+`tuna-aur-recipe` artifact. Still to do, once:
+
+1. Create an AUR account and add an SSH key to it.
+2. Start from the `tuna-aur-recipe` artifact of a green `main` run. Its
+   `source` is the CI runner's own checkout (`file://…#commit=…`), so do not
+   push it unchanged: on Arch, at the same commit, run
+   `scripts/tuna-aur-recipe OUTDIR` and, in `OUTDIR`,
+   `makepkg --printsrcinfo > .SRCINFO`. Only the source URL (and a `pkgver`
+   that `makepkg` updated) may differ from the artifact.
+3. Push both files to `ssh://aur@aur.archlinux.org/tuna-desktop-git.git`.
+
+Pushing later recipe changes to the AUR is not automated yet.
 
 ## Upgrade and uninstall
 

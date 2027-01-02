@@ -1,6 +1,6 @@
 ---
-sidebar_position: 19
-title: "testing"
+sidebar_position: 20
+title: "TUI tests and test layout"
 ---
 
 This guide tells you how to test the TUI on your computer. It also shows

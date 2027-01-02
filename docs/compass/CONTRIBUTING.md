@@ -35,7 +35,7 @@ Less is more: each new line of code represents additional maintenance for the pr
 
 [How the code is organised](https://github.com/tuna-os/compass/blob/main/docs/crates.md) says what each crate is for and where to start on a given change.
 
-All submitted code needs to be locally tested. `make check-rust` runs what Rust CI runs: formatting, Clippy with warnings denied, and the workspace tests. [AGENTS.md](https://github.com/tuna-os/compass/blob/main/AGENTS.md) has the coding rules, and [RENDER-HARNESSES.md](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/RENDER-HARNESSES.md) explains how to see the launcher without a desktop.
+All submitted code needs to be locally tested. `make check-rust` runs formatting, Clippy with warnings denied, and the workspace tests. Rust CI runs a few more checks; [DEVELOPMENT.md](https://github.com/tuna-os/compass/blob/main/docs/DEVELOPMENT.md#rust-ci-checks) lists them. [AGENTS.md](https://github.com/tuna-os/compass/blob/main/AGENTS.md) has the coding rules, and [RENDER-HARNESSES.md](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/RENDER-HARNESSES.md) explains how to see the launcher without a desktop.
 
 Behaviour inherited from Vicinae should match the pinned upstream release, which is the reference now that the C++ engine is gone ([ADR-0021](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/adr/0021-remove-the-cpp-engine.md)). An intentional difference is recorded in the [parity ledger](https://github.com/tuna-os/compass/blob/main/docs/rust-engine/PARITY.md) with its rationale.
 

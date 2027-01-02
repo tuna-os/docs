@@ -1,6 +1,6 @@
 ---
-sidebar_position: 23
-title: "vdi ct pools"
+sidebar_position: 27
+title: "VDI plugin: CT-backed ephemeral desktop pools"
 ---
 
 A CT-backed pool is a set of ephemeral Linux desktops that Corral builds from
@@ -137,7 +137,7 @@ keeps `/data` only. A privileged member keeps its root file system on the PVC
 - A member pod that the scheduler cannot place is `Unschedulable`. Its status
   row shows the scheduler message. It does not count as free. When the
   cluster gets capacity again, the scheduler starts the pod and the member
-  becomes free without help.
+  becomes free without help. See [Desktop pools and nodes](https://github.com/tuna-os/corral/blob/main/docs/vdi-nodes.md).
 - `exhausted: true` in the status shows that the pool has members but none is
   free.
 - A failed create, start, or delete adds a line to `errors` in the status and
@@ -180,7 +180,11 @@ pool namespace:
 ### Networking
 
 - A member has the pod network of the cluster. Corral does not add a
-  NetworkPolicy. Add one if members must not reach each other.
+  NetworkPolicy for members. Without one, a member can reach the other
+  members and every Service in the cluster, corral-web included. Add a
+  policy if members must not reach each other. Keep the
+  `corral-web-only-from-proxy` policy from `deploy/corral-web.yaml`, and use
+  a CNI that enforces it.
 - `corral ct console <member>` opens a terminal through `kubectl exec`. A CT
   member has no VNC framebuffer. Browser desktop streams (WebRTC/Selkies) are
   a separate RFC-0001 phase.

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 20
-title: "testing"
+sidebar_position: 23
+title: "Corral Testing Plan"
 ---
 
 ## Current state (refreshed 2026-10-12)
@@ -18,12 +18,25 @@ title: "testing"
 - **UI smoke in CI** (`ui-smoke` job in `.github/workflows/ci.yml`): headless Chromium
   drives the actual dashboard against `corral web --demo` on every
   `pkg/web`/`pkg/demo` change (`scripts/ui-smoke.mjs`).
+- **Unused VDI desktops** (`e2e/idle.spec.js`, in the `ui-smoke` job): the
+  dashboard against a Go test server with the real broker and relay, a guest
+  with a black screen, and a clock that the test moves. It sees the notice,
+  cancels it, and lets it end. It needs no cluster.
 - **VDI broker e2e** (`scripts/e2e-vdi.sh`, in the cluster e2e job): a
   second `corral web` runs the broker on real Leases and VMs. It claims desktops, checks ownership, resolves connect, and releases.
-  Then it waits for a reclaim at the maximum session duration. Last, it
+  Then it waits until a desktop stops at the maximum session duration, and
+  checks that its person keeps it. Last, it
   builds `corral-vdi` from the v0.6.0 tag. It checks that an assignment of
   that release carries over (see the
   [upgrade path](https://github.com/tuna-os/corral/blob/main/docs/enterprise-readiness.md#upgrade-path)).
+- **VDI desktop e2e** (`scripts/e2e-desktop.sh`, in
+  the `vdi-desktop` job of `ci.yml`): builds a GNOME image from
+  [Bootables](https://bootables.org) with `--session-disk` and `--home-disk` and
+  boots it in QEMU. It checks who is signed in with the session disk of one
+  person, of another, a bad one and none, and keeps a picture of each. Then
+  `scripts/e2e-desktop/cluster.sh` makes a pool of the same disk in kind with
+  KubeVirt, and two people claim its desktop in turn. It runs
+  for changes to that part of the guest, and on demand.
 - **Cluster e2e** (`e2e-kind` job in `.github/workflows/ci.yml`): kind + emulated KubeVirt on
   GitHub runners — real `kubectl`/`virtctl` against a real API server.
 - **The generated layer, in a real bootc image** (`just vmtest-layer`, the
@@ -37,8 +50,9 @@ title: "testing"
   the guest over SSH. Weekly and on demand, never on a push — it pulls
   gigabytes and boots a VM. Build tag `e2evmtest`, as `pkg/bootc` uses
   `e2ebootc`.
-- **Fuzz targets** (6): each seed corpus runs with the normal suite. The
-  nightly workflow gives each target two minutes. See [Fuzz targets](#fuzz-targets).
+- **Fuzz targets** (14): each seed corpus runs with the normal suite. The
+  nightly workflow fuzzes its explicitly listed targets for two minutes each.
+  See [Fuzz targets](#fuzz-targets).
 - **Matrix conformance** (`pkg/backend/matrix_test.go`): the 9-backend parity
   matrix stays in sync with the code and the docs. See
   [Backend matrix conformance](#backend-matrix-conformance).
@@ -82,7 +96,8 @@ with `-tags bootc`. The bootc plugin compiles only under its tag, so one set
 alone cannot cover it.
 
 Fuzz targets run their seed corpus with the normal suite. The nightly workflow
-gives each target two minutes. That workflow also runs the `@live-only`
+fuzzes only the targets explicitly listed in `.github/workflows/nightly.yml`,
+for two minutes each — add new targets there. That workflow also runs the `@live-only`
 Playwright tier when `CORRAL_E2E_URL` points at the isolated e2e instance.
 
 Known gaps: `config/` and `catalog/` remain thin. The adapter tests do not
@@ -136,13 +151,23 @@ dashboard. Neither needs production.
 
 ## Fuzz targets
 
-Six targets, each beside the code it exercises:
+Seventeen targets, each beside the code it exercises:
 
+- `FuzzDecodePPM` in `pkg/qemu/qmp_fuzz_test.go`
 - `FuzzFind` and `FuzzResolveBootc` in `pkg/catalog/catalog_fuzz_test.go`
 - `FuzzLoad` in `pkg/config/config_fuzz_test.go`
 - `FuzzMemoryMiB` in `pkg/proxmoxbe/ops_fuzz_test.go`
 - `FuzzInstanceRef` in `pkg/types/instance_fuzz_test.go`
+- `FuzzParseCron` in `pkg/schedule/cron_fuzz_test.go`
+- `FuzzParseDocument` in `pkg/plugin/sdk/sdk_fuzz_test.go`
+- `FuzzParseMount` and `FuzzStripJSONComments` in
+  `pkg/ct/devcontainer_fuzz_test.go`
 - `FuzzParseQuantity` in `pkg/web/prometheus_fuzz_test.go`
+- `FuzzParseSize` in `pkg/types/size_fuzz_test.go`
+- `FuzzParseSpec` in `pkg/vmtest/spec_fuzz_test.go`
+- `FuzzRFB`, `FuzzRDP` and `FuzzTerminal` in
+  `pkg/consoleinput/consoleinput_test.go`
+- `FuzzReadMessage` in `pkg/rfb/rfb_fuzz_test.go`
 
 `go test ./...` runs every seed corpus. `.github/workflows/nightly.yml`
 fuzzes each target for 120 seconds, one target at a time. It uploads any
@@ -150,8 +175,8 @@ crasher under `testdata/fuzz/`.
 
 ## Backend matrix conformance
 
-`pkg/backend/matrix.go` lists 9 backends: kubevirt, qemu, incus, libvirt,
-proxmox, virtualbox, vsphere, xen, nutanix. It records what each backend does
+`pkg/backend/matrix.go` lists 10 backends: kubevirt, qemu, incus, libvirt,
+proxmox, virtualbox, vsphere, xen, nutanix, talos. It records what each backend does
 about every operation Corral ships. `pkg/backend/matrix_test.go` checks that
 table against the declared capabilities, the snapshot adapter registry, and
 `docs/backend-parity.md`. The table in the docs cannot drift from the code. No

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 17
-title: "write medium"
+title: "Write a prepared installer medium"
 ---
 
 `tacklebox write-medium` writes an installer image, prepared by CI, to a file or

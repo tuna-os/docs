@@ -1,6 +1,6 @@
 ---
-sidebar_position: 31
-title: "synapse kubernetes cutover"
+sidebar_position: 35
+title: "Synapse to Spindle cutover on Kubernetes"
 ---
 
 A homeserver migration has one non-negotiable invariant: Synapse and Spindle

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 26
-title: "policy servers"
+sidebar_position: 29
+title: "Room policy servers"
 ---
 
 Spindle supports policy servers for Matrix rooms. It uses the stable Matrix

@@ -1,11 +1,11 @@
 ---
-sidebar_position: 50
-title: "soak"
+sidebar_position: 69
+title: "Actual guest endurance evidence"
 ---
 
 `scripts/tuna-vm-soak` observes a running Tuna Desktop session inside an isolated test VM for 24 hours by default. A newly booted GNOME base image is not a Tuna Desktop soak. Install a qualified Tuna Desktop payload, record its source revision and image digest, and establish the real session before starting this observer. It does not change the shipping image, display-manager configuration or user settings.
 
-The root observer reads complete PSS/RSS and fd counts for the session UID. It requires exactly one live compositor and GTK shell, records their PID/start-time identities (the legacy shell host is an alternative renderer, not a concurrent process), and fails if any exits or restarts. Each sample makes bounded calls on the user's real bus to the screen saver, calendar server, portal settings and GNOME portal backend. Missing counters and unreadable live processes fail instead of counting as zero. Departed noncritical processes and zombies are excluded; process identity changes during sampling fail.
+The root observer reads complete PSS/RSS and fd counts for the session UID. It requires exactly one live compositor and one shell, Runa or the GTK shell, records their PID/start-time identities, and fails if either exits or restarts, or if one shell gives way to the other. The nightly soak's login gets the image's own default shell, which is Runa: the fixture asks for the GTK shell for the other boots (`packaging/marlin/vm-lane/tuna-vm-shell.conf`), and the soak boot masks that file. Each sample makes bounded calls on the user's real bus to the screen saver, calendar server, portal settings and GNOME portal backend. Missing counters and unreadable live processes fail instead of counting as zero. Departed noncritical processes and zombies are excluded; process identity changes during sampling fail.
 
 Health helpers and the native workload are spawned directly with the account's UID,
 primary GID and resolved supplementary groups. Only the child drops credentials;
@@ -96,8 +96,8 @@ records the same startup checks. `scripts/tuna-vm-lane --soak 3000
 --soak-warmup 600` then starts the fixture's copy of the observer
 (`/usr/libexec/tuna-soak/`, installed by `Containerfile.published`, whose
 build stage compiles the native workload) as the root transient unit
-`tuna-vm-soak`. The workload uses the session's own
-`tuna-nested-<compositor pid>` socket. With the default 60 s interval that is
+`tuna-vm-soak`. The workload uses the session's own socket,
+the one the compositor listens on (`wayland-0` for the login session). With the default 60 s interval that is
 50 minutes and 50 samples, 40 minutes of them after the ten-minute warmup.
 Pull requests that change the lane, fixture or soak scripts rehearse the
 same wiring for 900 s with a 300 s warmup.

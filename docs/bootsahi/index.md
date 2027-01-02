@@ -1,14 +1,15 @@
 ---
 sidebar_position: 1
-sidebar_label: "Bootsahi (Apple Silicon)"
+sidebar_label: "Bootsahi"
 title: "Bootsahi"
 hide_title: true
 
 status: unknown
+source_repo: https://github.com/tuna-os/escape-hatch
 ---
 
 Bootsahi is the Apple Silicon (Asahi Linux) installer path for TunaOS-family
-bootc images — and anyone else's (Dakota, Bluefin, Bazzite). It is a
+bootc images — and anyone else's (Bluefin, Bluefin Classic, Bazzite). It is a
 macOS-driven install flow for M1/M2 Macs. This tree is the `macos/`
 directory of [`tuna-os/media-writer`](https://github.com/tuna-os/media-writer).
 
@@ -32,6 +33,14 @@ installer change. But a ref **must** pass the Asahi golden-manifest harness
 before the app offers it. "Appears with no installer change" does not mean
 "appears with no verification."
 
+An install path without fisherman, the `bootc` backend
+([ADR 0001](https://github.com/tuna-os/escape-hatch/blob/main/docs/adr/0001-replace-fisherman-recipe-path.md)), is off by
+default. It does not support xfs. On Apple silicon it takes an ext4 or btrfs
+root; run 52907753695 passed btrfs on a stand-in image, not on Apple hardware.
+On an Intel Mac it takes ext4 only: run 52895085723 (commit ea42ab9e) passed the
+install and boot with `yellowfin:gnome` in QEMU, not on Apple hardware. With
+btrfs, the installed system did not start (run 52907753695).
+
 The catalog verifies only `bonito` and `grouper`: they passed 36/36 on
 2026-07-30 and 37/37 on 2026-11-20 ([verify-asahi runs](https://github.com/tuna-os/escape-hatch/blob/main/macos/docs/harness-results.json)). On 2026-07-30 the
 other six promoted `*-asahi` tags would have left a Mac unbootable
@@ -48,12 +57,17 @@ by hand. CI does not generate it from harness results
 harness sweep itself ([#41](https://github.com/tuna-os/bootc-installer-asahi/issues/41))
 produced the two verified entries above, and a maintainer closed it.
 
-The shipped app is **Escape Hatch**. After the welcome screen, the
-user picks one of two modes. **Install TunaOS on this Mac** is the Bootsahi
-flow that this page describes. **Write a USB installer** writes a qualified
+The shipped app is **Escape Hatch**. On the start page, the
+user picks one of two modes. **Move This Computer to a New System** is the Bootsahi
+flow that this page describes. **Write a USB Installer** writes a qualified
 installer image to a stick through the shared helper. See
 [`macos-app/Bootsahi/README.md`](https://github.com/tuna-os/escape-hatch/blob/main/macos/macos-app/Bootsahi/README.md) for both modes.
 
+**If something fails**, the failure screens of both modes have **Make a
+Report**. It shows the exact text, and **Save…** writes that text to a file.
+**Open an Issue** opens an empty GitHub issue. The app sends nothing. The report
+holds only versions, the Mac model, the step, check results and error codes. See
+[Get help](https://github.com/tuna-os/escape-hatch/blob/main/docs/support.md#make-a-report).
 
 ## Contribute compute — no code needed
 
@@ -101,7 +115,7 @@ The project keeps two claims apart. They are easy to conflate (see #27):
 |---|---|---|
 | **"A payload boots"** | `test-payload.sh` + `test-boot-payload.sh` | The kernel, DTBs, modules, and U-Boot EFI chain work. Any asahi-capable image passes this — it proves the *packaging*, not the *product*. |
 | **"The bootstrap handoff is green"** | `test-agent.sh` + `test-agent-disk.sh` + `test-agent-install.sh` | The agent generates a valid recipe, the recipe passes real fisherman `validate`, and a real `bootc install` succeeds end-to-end (canaries on ESP / neighbour / bootstrap / target). |
-| **"The bootstrap image contains everything it needs"** | `test-bootstrap-contents.sh` | Static verification: bootsahi-agent, enabled unit, fisherman, cosign, skopeo, jq, nmcli, blkid and a non-empty `trusted-signers.json` — all present and accounted for. Also gates a negative fixture (agent removed → must fail). |
+| **"The bootstrap image contains everything it needs"** | `test-bootstrap-contents.sh` | Static verification: bootsahi-agent, enabled unit, fisherman, cosign, skopeo, jq, nmcli, blkid, mkfs.ext4, mkfs.btrfs and a non-empty `trusted-signers.json` — all present and accounted for. Also gates a negative fixture (agent removed → must fail). |
 | **"The actual bootstrap image boots"** | `test-bootstrap-boot.sh` (opt-in) | Build, package, and boot the repo's own bootstrap under qemu+U-Boot. The deepest fidelity achievable without Apple hardware. Needs aarch64 + qemu + u-boot-qemu. |
 
 Payload layout & `installer_data.json` schema modeled on

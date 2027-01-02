@@ -1,6 +1,6 @@
 ---
-sidebar_position: 5
-title: "build"
+sidebar_position: 6
+title: "Build reference"
 ---
 
 ## Requirements
@@ -75,6 +75,67 @@ just bst shell --build bluefin/tailscale.bst         # sandbox shell
 just bst show --deps all oci/bluefin.bst             # full dependency graph
 ```
 
+## Test image with the OAuth mail provider
+
+GNOME Online Accounts' OAuth mail provider is off in every image Ohio
+publishes. The project option `goa_mail_oauth` turns it on, for a live check of
+the sign-in against a real server. **Never publish or push an image built with
+it.** No workflow or recipe sets the option.
+
+```bash
+export BUILD_IMAGE_TAG=goa-mail-oauth       # keeps it apart from ohio:latest
+BST_FLAGS="-o goa_mail_oauth true" just build default
+just generate-bootable-image default        # writes ./bootable.raw, and wipes an existing one
+just boot-vm
+```
+
+`just build` also exports the image to podman, so give a separate `just export`
+the same `BST_FLAGS`. `generate-bootable-image` needs `sudo`.
+
+The check needs a test account on a mail server that implements
+[draft-ietf-mailmaint-oauth-public](https://datatracker.ietf.org/doc/html/draft-ietf-mailmaint-oauth-public-08),
+with its DNS records in place. For TunaOS's Stalwart server, see
+[its notes](https://github.com/hanthor/dotfiles/blob/master/docs/src/servers/stalwart-dav.md#tuna-desktop-oauth-provider).
+In the VM, add the account in Settings > Online Accounts, then check that:
+
+- [ ] The sign-in page shows "Tuna Accounts" and asks only for mail, calendars
+      and contacts, plus offline access if the server offers it.
+- [ ] Calendars and contacts appear in GNOME Calendar and Contacts, and changes
+      go both ways.
+- [ ] They still sync after an hour, which proves the token refresh.
+- [ ] Removing the account removes its entry from the server's connected apps.
+
+## Test image with the iCloud provider
+
+The iCloud provider is off in every image Ohio publishes until a real Apple
+Account has been checked. The project option `goa_icloud` turns it on.
+**Never publish or push an image built with it.** No workflow or recipe sets the
+option.
+
+The provider uses an app-specific password, not Apple's own sign-in for mail
+apps. [Apple](https://support.apple.com/en-us/121539) describes authorization
+for supported apps and app-specific passwords otherwise.
+
+```bash
+export BUILD_IMAGE_TAG=goa-icloud           # keeps it apart from ohio:latest
+BST_FLAGS="-o goa_icloud true" just build default
+just generate-bootable-image default        # writes ./bootable.raw, and wipes an existing one
+just boot-vm
+```
+
+The check needs a test Apple Account with iCloud Mail, two-factor
+authentication and an
+[app-specific password](https://support.apple.com/en-us/121539). In the VM, add
+it in Settings > Online Accounts > iCloud, then check that:
+
+- [ ] Mail arrives and can be sent. The account uses the name part of the address
+      for IMAP; [Apple](https://support.apple.com/en-us/102525) says some
+      accounts need the full address.
+- [ ] Calendars and contacts appear in GNOME Calendar and Contacts, and changes
+      go both ways, which shows that the CalDAV and CardDAV redirects are followed.
+- [ ] After revoking the app-specific password, the account asks again, and a new
+      password restores it.
+
 ## Updating source pins
 
 Run the same source-update logic as CI from a feature branch with a clean working
@@ -105,7 +166,12 @@ CI reads its matrix from there too. Every element with a network source must be
 in `TRACKED`, `KERNELS`, `RELEASES`, or `DERIVED` (a pin that must equal another
 component's, moved by that component's updater), or in `PINNED` with the decision
 that blocks it; the updater tests enforce this. A missing updater is not a pin
-reason. Prefer a source kind BuildStream tracks by itself, as freedesktop-sdk and
+reason. An element owned by another updater also belongs in `PINNED`, naming
+that owner: Renovate tracks the `bluefin-bling` extension archives (tag and
+archive digest) in `.github/renovate.json5`, so `power-status-color.bst` and
+`syncthing-toggle.bst` are pinned there. Do not move them back to `TRACKED`;
+tracking `main` would replace the verified release archive with a branch commit.
+Prefer a source kind BuildStream tracks by itself, as freedesktop-sdk and
 gnome-build-meta do: `git_repo` with a tag glob, or `anitya` for a release tarball
 listed on release-monitoring.org; those elements go in `TRACKED`. `RELEASES` is
 for what a source kind cannot express: several assets per release, asset names
@@ -117,8 +183,9 @@ including the OCI source in `brew-tarball.bst`. Architecture-specific ARM URLs a
 checksums stay pinned together, so the two architectures may have different
 versions. Shared sources and junctions still advance; this is not an ARM build
 validation or removal of ARM support. Core updates
-derive the freedesktop-sdk pin from GNOME Build Meta and run `just patch-sync`
-plus `just patch-drift-check`; never track the SDK independently.
+derive the freedesktop-sdk pin from GNOME Build Meta; never track the SDK
+independently. GNOME Build Meta applies no patches to that junction, and the
+update fails if it starts to, because Ohio must then apply the same ones.
 
 ### Kernels and the next stream
 
@@ -217,10 +284,10 @@ native software.
   [Podman's user Quadlet integration](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html).
   Its extension element explicitly declares Podman (including the user Quadlet
   generator), a POSIX shell, GJS, libsoup 3, `xdg-user-dirs`, and Dakota's core
-  utilities as runtime dependencies, alongside GLib and GNOME Shell. Install the complete
-  `extensions/syncthing-toggle/` directory, including hidden deployable assets;
-  `service.js` and `syncthing.container.in` are required runtime assets, not
-  build-only files. Keep the extension-local schemas strictly compiled and
+  utilities as runtime dependencies, alongside GLib and GNOME Shell. Install the
+  complete `syncthing-toggle` release archive, including hidden deployable
+  assets; `service.js` and `syncthing.container.in` are required runtime assets,
+  not build-only files. Keep the extension-local schemas strictly compiled and
   install the schema XML globally as well.
   `bluefin/syncthing.bst` still installs the native `syncthing.service` user unit
   so existing stopped configurations can be inspected safely during migration;
@@ -231,7 +298,8 @@ native software.
   sharing switch independent of login startup. No service is started for every
   user automatically, and no identities, credentials, personal peer settings,
   or user Quadlets are generated during image construction.
-  Pin reviewed source from merged `bluefin-bling` main, not a source-PR head.
+  Pin the published `bluefin-bling` release archive (the `YY.MM.N` tag plus its
+  `SHA256SUMS` digest), never `main` or a source-PR head.
   Rebuild and verify that exact Dakota candidate; a per-user extension overlay
   is diagnostic evidence, not proof of the packaged image.
 - **Tailscale:** the daemon is enabled in the image, but a fresh installation is
@@ -243,11 +311,6 @@ native software.
   assignment. No auth keys, tailnet identity, exit-node selection, or automatic
   privilege grants are baked into the image. Closing setup does not disconnect
   an existing connection or revoke an already-approved operator assignment.
-- **BudsLink:** the companion Flatpak is declared in the image's preinstall
-  configuration. `flatpak-preinstall.service` checks `flatpak preinstall --help`
-  before invoking installation. The extension activates the app's D-Bus service
-  when supported earbuds connect, and retries if installation finishes after
-  login. Installation needs network access; pairing remains the user's choice.
 
 Syncthing and Tailscale are independent controls. There is no automatic tailnet
 folder sharing: Syncthing devices and folders require explicit pairing/sharing.
@@ -269,10 +332,10 @@ modify the same Quick Settings controls.
 
 Ohio ships TunaOS's fastfetch layout, not Common's: `tuna/branding.bst`
 installs Ohio's config (Ohio's name as a two-tone lettermark, then
-`Ohio · part of TunaOS, built on GNOME OS`), and `bluefin/common.bst` *removes*
-Common's `ublue-fastfetch` aliases. See [branding.md](https://github.com/tuna-os/ohio/blob/testing/docs/branding.md) for the
-current arrangement and its proofs. Do not reintroduce Common's fastfetch
-layout or snapshot its icons/colors in tests.
+`Ohio · part of TunaOS`, with `built on GNOME OS` as its own entry), and
+`bluefin/common.bst` *removes* Common's `ublue-fastfetch` aliases. See
+[branding.md](https://github.com/tuna-os/ohio/blob/testing/docs/branding.md) for the current arrangement and its proofs. Do not
+reintroduce Common's fastfetch layout or snapshot its icons/colors in tests.
 
 The install-date record the layout reads is still written by the inherited
 Common machinery: Common's install-date line reads
@@ -292,11 +355,11 @@ record dated 2011, which can only have been written under that build-epoch
 clock, with the date of the first synchronized boot.
 See [systemd-timesyncd.service(8)](https://www.freedesktop.org/software/systemd/man/latest/systemd-timesyncd.service.html).
 
-`patches/common/0006-fastfetch-drop-weekly-stats.patch` removes an input Ohio
-cannot provide. It drops the weekly user and Bazaar install count lines,
-because other images fill `fastfetch-user-count` and `bazaar-install-count`
-with a build-time network fetch that Ohio's sandboxed builds cannot make. Do
-not ship placeholder or invented counts in their place.
+Common prints its weekly user and Bazaar install count lines only when
+`fastfetch-user-count` and `bazaar-install-count` exist. Other images fill them
+with a build-time network fetch that Ohio's sandboxed builds cannot make, so
+Ohio ships neither file and fastfetch leaves both lines out. Do not ship
+placeholder or invented counts in their place.
 
 Run `just bst build bluefin/common.bst` to exercise the patches against the
 pinned source. A source rewrite that invalidates a patch must be reviewed, not
@@ -313,9 +376,8 @@ image.
 `bluefin/common.bst` imports Ghostty's GNOME profile from `projectbluefin/common`.
 In Dakota, which uses Ghostty as its primary terminal emulator:
 
-- `patches/common/0002-ghostty-dual-theme.patch` configures `theme = light:Catppuccin Latte,dark:Catppuccin Mocha`
-  so that Ghostty follows the GNOME Dark/Light style toggle button out of the box.
-  Drop this patch once common carries dual-theme by default.
+- Common's profile sets `theme = light:Catppuccin Latte,dark:Catppuccin Mocha`,
+  so Ghostty follows the GNOME Dark/Light style toggle button out of the box.
 - `patches/ghostty/0001-disable-resize-overlay-by-default.patch` sets the compiled-in
   default for `resize-overlay` to `never` in `elements/bluefin/ghostty.bst`. This ensures
   both existing and new user sessions avoid the Wayland resize feedback loop with

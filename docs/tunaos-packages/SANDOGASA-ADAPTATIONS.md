@@ -1,6 +1,6 @@
 ---
-sidebar_position: 16
-title: "SANDOGASA ADAPTATIONS"
+sidebar_position: 18
+title: "Tooling adapted from sandogasa"
 ---
 
 [slopfest/sandogasa](https://github.com/slopfest/sandogasa) is a Rust
