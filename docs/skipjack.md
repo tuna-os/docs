@@ -42,6 +42,7 @@ Each desktop is a separate image tag:
 | KDE Plasma | `ghcr.io/tuna-os/skipjack:kde` |
 | COSMIC | `ghcr.io/tuna-os/skipjack:cosmic` |
 | Niri | `ghcr.io/tuna-os/skipjack:niri` |
+| XFCE | `ghcr.io/tuna-os/skipjack:xfce` |
 | Tuna (TunaOS-branded GNOME) | `ghcr.io/tuna-os/skipjack:tuna` |
 
 ## arm64 (ARM computers)
